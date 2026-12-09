@@ -1,5 +1,5 @@
 # DS-01 — Scientific workflow stress test (candidate)
-Status: exploratory proposal, not owner-approved requirements or implementation. Baseline: ba02c11d68be77da657700052e4329a6a68f72f6. All examples are synthetic/generalized; no actual research records, unpublished results or institutional details. This is a bounded DS-01 review, not a new development phase. S01–S12 are candidate gap IDs; map to existing requirement IDs before introducing any new formal requirements.
+Status: retained as candidate design inputs after owner acceptance of the overall structure on 2026-12-09; individual scenario details and release allocation are not independently frozen. Baseline: ba02c11d68be77da657700052e4329a6a68f72f6. All examples are synthetic/generalized; no actual research records, unpublished results or institutional details. This is a bounded DS-01 review, not a new development phase. S01–S12 are candidate gap IDs; map to existing requirement IDs before introducing any new formal requirements.
 
 ## Candidate gaps and design tests
 
@@ -37,4 +37,4 @@ R1 preserves only small durable semantic contracts necessary to avoid irreversib
 No library license/compatibility evaluation or instrument format validation performed here. FAIR does not imply public data. Reuse options to be assessed in domain design, not automatically installed.
 
 ## Evidence
-This is a desk-based design review; no real dataset access, software prototype, integration tests or new provider calls. The earlier 30-requirement draft is unchanged. Next: owner review of the DS-01 scope and these candidate gaps, then DS-02 core model with the relevant scenarios.
+This is a desk-based design review; no real dataset access, software prototype, integration tests or new provider calls. The earlier 30-requirement draft is unchanged. Next: DS-02 core model and subsequent domain tasks read applicable S IDs through the task registry.

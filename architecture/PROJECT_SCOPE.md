@@ -1,6 +1,6 @@
-# DS-01 — Project scope and staged delivery (proposal A01)
+# DS-01 — Project scope and staged delivery (accepted scope A01)
 
-Status: proposed, for owner review; revised after owner feedback on open reuse and continuous capture. DS-00 governance accepted; this document does not accept product ADRs or authorize production code. Baseline: 0e3c50a6c60a5db9ec27775f2957c3285698d744.
+Status: owner accepted the structural design and staged direction on 2026-12-09. Detailed product ADRs remain candidates; no production code authorization. Scientific stress-test scenarios are retained as candidate refinements, not additional release blockers. Baseline: 0e3c50a6c60a5db9ec27775f2957c3285698d744.
 
 ## Mission and boundaries
 PRIMS is a personal, local-first research information and provenance workspace, not a new instrument controller, scientific computation engine, institutional archive, or general-purpose cloud drive. Its long-term asset is the durable connection between scientific objects, events, evidence and file locations. A user may change devices, institutions, clients and AI providers without losing authorized records. Use existing specialist applications (Zotero, plotting/image tools, office/LaTeX, simulation/HPC, Git and approved storage/sync) for their native functions. Integrate by reference, import/export and narrowly scoped adapters. No requirement for new hardware or paid services to start.
@@ -42,15 +42,15 @@ R3 extended platform: selectively add automated adapters (storage/HPC/Zotero), m
 - Component review before adoption: record license/obligations and alternative/exit path; show a bounded integration prototype and authorized data round trip where material. No actual third-party selection yet.
 
 ## Execution and scope limits
-Release by vertical workflow, not completion of every domain module. No calendar commitment until architecture/old-code assessment and thin-slice test. Prefer a small safe R1 over an elaborate platform; avoid spending scarce coding capacity on design polish. The existing design tasks DS-02 (identity, events, relationships), DS-03 (locations, references, storage), DS-04/05 (sample/experiment/instrument), DS-06/07/08 (compute/papers/literature), DS-09 (interaction incl. rapid mobile capture), DS-10 (AI), DS-11 (governance/backup/sync), DS-12 (technical choices and execution) refine contracts and tests without silently expanding release scope. DS-02 proceeds only after DS-01 acceptance.
+Release by vertical workflow, not completion of every domain module. No calendar commitment until architecture/old-code assessment and thin-slice test. Prefer a small safe R1 over an elaborate platform; avoid spending scarce coding capacity on design polish. The existing design tasks DS-02 (identity, events, relationships), DS-03 (locations, references, storage), DS-04/05 (sample/experiment/instrument), DS-06/07/08 (compute/papers/literature), DS-09 (interaction incl. rapid mobile capture), DS-10 (AI), DS-11 (governance/backup/sync), DS-12 (technical choices and execution) refine contracts and tests without silently expanding release scope. DS-02 follows this accepted scope. Read applicable candidate scenarios in SCIENTIFIC_WORKFLOW_STRESS_TEST.md.
 
-## Owner decisions requested
+## Scope decisions accepted in principle (details remain open)
 - Accept mission and non-goals; keep existing research tools rather than replacing them.
 - Accept R1 as the first real-use scope including minimal paper/evidence organization; R2/R3 features remain obligations or candidates per requirements, not dropped.
 - Accept single-primary-writer initial operation, external sources referenced by default, no mandatory NAS/server/cloud AI. These deployment choices are proposed; detailed storage/sync rules remain subject to DS-03/11.
 - Confirm that rapid capture, including field photos/notes when authorized, is a first-class workflow; desktop vs mobile/browser implementation remains open.
 
-- Confirm open component selection and extensibility criteria, and approve first-class natural-language capture with an early assisted workflow increment (R1+). Exact implementation and timing remain open.
+- Open component selection and extensibility criteria, first-class natural-language capture and an early assisted workflow increment (R1+) are supported in principle. Exact implementation and timing remain open.
 
 ## Unresolved (not blockers for discussion)
 Actual data sizes, old code reuse, institutional permissions, personal backup targets, hardware, device availability, client platform, schema and exact time-to-release remain to be verified. No private infrastructure details in public repository. ADR-0001–0011 remain candidates pending their own review; ADR-0012 accepted. No production software built or tests executed for this document.

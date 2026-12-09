@@ -33,6 +33,12 @@ class ContextTest(unittest.TestCase):
             for requirement in required:
                 self.assertIn(requirement, packet)
 
+    def test_scenario_routing(self):
+        packet = ctx.render('DS-02')
+        self.assertIn('architecture/PROJECT_SCOPE.md', packet)
+        self.assertIn('architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md', packet)
+        self.assertIn('"S03"', packet)
+
     def test_publication_boundary(self):
         packet = ctx.render('DS-02')
         self.assertIn('governance/PUBLICATION_POLICY.md', packet)
@@ -57,6 +63,9 @@ class ContextTest(unittest.TestCase):
 
     def test_dependency_cycle(self):
         r,a,t,i = ctx.sources()
+        # Isolate graph-cycle detection from live task lifecycle.
+        for item in t.values():
+            item['status'] = 'proposed'
         t['DS-01']['dependencies'] = ['DS-02']
         with patch.object(ctx, 'sources', return_value=(r,a,t,i)):
             with self.assertRaisesRegex(ValueError, 'dependency cycle'):
@@ -64,6 +73,9 @@ class ContextTest(unittest.TestCase):
 
     def test_unapproved_dependency(self):
         r,a,t,i = ctx.sources()
+        # Fixture must remain invalid after real dependencies are accepted.
+        for item in t.values():
+            item['status'] = 'proposed'
         t['DS-02']['status'] = 'ready'
         with patch.object(ctx, 'sources', return_value=(r,a,t,i)):
             with self.assertRaisesRegex(ValueError, 'unaccepted dependency'):

@@ -89,7 +89,7 @@
   {
     "id": "DS-01",
     "title": "项目定位与边界",
-    "status": "in_progress",
+    "status": "accepted",
     "risk": "standard",
     "dependencies": [
       "DS-00"
@@ -145,14 +145,25 @@
     "owner": "Project Control",
     "attempt": "DS-01-A01",
     "baseline": "b47feda8628c580c6b7834ee537022c2b6d10fa1",
-    "evidence": [],
+    "evidence": [
+      {
+        "kind": "owner_scope_acceptance",
+        "date": "2026-12-09",
+        "reviewed_head": "b94b53ec0818a75dc8620f2b50a08f2cfb342c72",
+        "decision": "Owner supports the current structural design following DS-01 scope, open integration, continuous capture and scientific workflow stress-test discussion. Accept scope and staged direction, not every exploratory detail or technical ADR.",
+        "limitations": [
+          "S01–S12 remain candidate refinements; no production code or scientific format tests performed.",
+          "Python regression for updated governance fixtures pending; do not claim pass before execution."
+        ]
+      }
+    ],
     "blockers": [],
-    "next_action": "DS-01 A01 补充需求及范围草案已提交 PR #1；等待用户审阅，包括开源组件准入、可演进性及流式记录。"
+    "next_action": "结构设计与交付方向已获用户认可；进入 DS-02，专项细节及技术 ADR 按任务评审。"
   },
   {
     "id": "DS-02",
     "title": "科研对象与关系模型",
-    "status": "proposed",
+    "status": "in_progress",
     "risk": "standard",
     "dependencies": [
       "DS-00",
@@ -187,18 +198,41 @@
       "governance/",
       "tasks/"
     ],
-    "objective": "形成可评审的设计与验收场景，不进入生产代码实现。",
+    "objective": "建立可演进的科研对象、事件、状态、关系、时间、证据、数据集和权限核心语义；用合成科研场景验证；不冻结物理数据库、UI 或第三方组件。",
     "acceptance": [
-      "保留关联需求和未决事项",
-      "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "定义核心对象、事件、关系、版本、来源、权限与时间语义，区分事实、解释和候选提案",
+      "明确样品身份/谱系/状态/区域、数据集/文件、配置/标定、分析/证据及未知类型扩展边界",
+      "验证连续笔记多事件解析、耗材批次、光路历史、文献回溯、失败/不完整测量、计算及论文证据的合成场景",
+      "区分 R1 必要语义与未来扩展，不强制复杂插件或图数据库；用户审阅后验收"
     ],
-    "owner": null,
-    "attempt": null,
-    "baseline": null,
+    "owner": "Project Control",
+    "attempt": "DS-02-A01",
+    "baseline": "b94b53ec0818a75dc8620f2b50a08f2cfb342c72",
     "evidence": [],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权"
+    "next_action": "读取 DS-01 范围与相关 S01–S08、S10–S12 场景，提出逻辑模型及反例测试；暂不编码。",
+    "design_sources": [
+      {
+        "path": "architecture/PROJECT_SCOPE.md",
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
+        "scenarios": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S10",
+          "S12"
+        ],
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      }
+    ]
   },
   {
     "id": "DS-03",
@@ -241,7 +275,23 @@
     "baseline": null,
     "evidence": [],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权"
+    "next_action": "等待依赖验收及设计授权",
+    "design_sources": [
+      {
+        "path": "architecture/PROJECT_SCOPE.md",
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
+        "scenarios": [
+          "S01",
+          "S04",
+          "S07",
+          "S11"
+        ],
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      }
+    ]
   },
   {
     "id": "DS-04",
@@ -282,7 +332,24 @@
     "baseline": null,
     "evidence": [],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权"
+    "next_action": "等待依赖验收及设计授权",
+    "design_sources": [
+      {
+        "path": "architecture/PROJECT_SCOPE.md",
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
+        "scenarios": [
+          "S01",
+          "S02",
+          "S04",
+          "S06",
+          "S08"
+        ],
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      }
+    ]
   },
   {
     "id": "DS-05",
@@ -321,7 +388,21 @@
     "baseline": null,
     "evidence": [],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权"
+    "next_action": "等待依赖验收及设计授权",
+    "design_sources": [
+      {
+        "path": "architecture/PROJECT_SCOPE.md",
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
+        "scenarios": [
+          "S01",
+          "S03"
+        ],
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      }
+    ]
   },
   {
     "id": "DS-06",
@@ -359,7 +440,21 @@
     "baseline": null,
     "evidence": [],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权"
+    "next_action": "等待依赖验收及设计授权",
+    "design_sources": [
+      {
+        "path": "architecture/PROJECT_SCOPE.md",
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
+        "scenarios": [
+          "S05",
+          "S07"
+        ],
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      }
+    ]
   },
   {
     "id": "DS-07",
@@ -398,7 +493,23 @@
     "baseline": null,
     "evidence": [],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权"
+    "next_action": "等待依赖验收及设计授权",
+    "design_sources": [
+      {
+        "path": "architecture/PROJECT_SCOPE.md",
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
+        "scenarios": [
+          "S05",
+          "S06",
+          "S08",
+          "S10"
+        ],
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      }
+    ]
   },
   {
     "id": "DS-08",
@@ -440,7 +551,21 @@
     "baseline": null,
     "evidence": [],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权"
+    "next_action": "等待依赖验收及设计授权",
+    "design_sources": [
+      {
+        "path": "architecture/PROJECT_SCOPE.md",
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
+        "scenarios": [
+          "S08",
+          "S12"
+        ],
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      }
+    ]
   },
   {
     "id": "DS-09",
@@ -483,7 +608,22 @@
     "baseline": null,
     "evidence": [],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权"
+    "next_action": "等待依赖验收及设计授权",
+    "design_sources": [
+      {
+        "path": "architecture/PROJECT_SCOPE.md",
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
+        "scenarios": [
+          "S08",
+          "S09",
+          "S12"
+        ],
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      }
+    ]
   },
   {
     "id": "DS-10",
@@ -523,7 +663,21 @@
     "baseline": null,
     "evidence": [],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权"
+    "next_action": "等待依赖验收及设计授权",
+    "design_sources": [
+      {
+        "path": "architecture/PROJECT_SCOPE.md",
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
+        "scenarios": [
+          "S09",
+          "S12"
+        ],
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      }
+    ]
   },
   {
     "id": "DS-11",
@@ -565,7 +719,22 @@
     "baseline": null,
     "evidence": [],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权"
+    "next_action": "等待依赖验收及设计授权",
+    "design_sources": [
+      {
+        "path": "architecture/PROJECT_SCOPE.md",
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
+        "scenarios": [
+          "S10",
+          "S11",
+          "S12"
+        ],
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      }
+    ]
   },
   {
     "id": "DS-12",
@@ -611,6 +780,22 @@
     "baseline": null,
     "evidence": [],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权"
+    "next_action": "等待依赖验收及设计授权",
+    "design_sources": [
+      {
+        "path": "architecture/PROJECT_SCOPE.md",
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
+        "scenarios": [
+          "S01",
+          "S05",
+          "S07",
+          "S11"
+        ],
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      }
+    ]
   }
 ]
