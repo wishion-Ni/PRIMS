@@ -214,10 +214,16 @@
         "date": "2026-12-09",
         "reviewed_head": "b3cbe2f65f23e720efa51d8db0a08b3b13ddaddc",
         "scope": "DS-02.1 hybrid typed semantic core and versioned domain extension direction supported; full DS-02 and ADR-0006 not accepted yet."
+      },
+      {
+        "kind": "owner_scenario_feedback",
+        "date": "2026-12-09",
+        "reviewed_head": "8bcfe2030d0f2168db2c0923ccfd80429028ebd0",
+        "scope": "Identity direction supported in principle; uncertain particle correspondence across specimen remounting requires refinement. Added spatial observation/identity contract and eight counterexamples. Await review; no full DS-02.2 acceptance."
       }
     ],
     "blockers": [],
-    "next_action": "审阅 DS-02.2 科研身份及实体匹配草案；随后进入 DS-02.3 事件、状态与时间模型。",
+    "next_action": "审阅 DS-02.2 空间观测与颗粒身份补充方案；继续 DS-02.3 事件、状态及装载时间模型。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -363,6 +369,10 @@
           "S08"
         ],
         "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      },
+      {
+        "path": "architecture/DS02_IDENTITY.md",
+        "purpose": "Read section 6: unresolved spatial observations, remounting and low-friction correspondence; candidate details."
       }
     ]
   },
@@ -637,6 +647,10 @@
           "S12"
         ],
         "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      },
+      {
+        "path": "architecture/DS02_IDENTITY.md",
+        "purpose": "Read section 6: unresolved spatial observations, remounting and low-friction correspondence; candidate details."
       }
     ]
   },
