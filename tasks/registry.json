@@ -390,12 +390,19 @@
         "date": "2026-12-09",
         "reviewed_head": "d4804315d59f6a48b16189ab9e07db7c29393195",
         "scope": "Round 2 A2-01..11 design/acceptance dispositions and 23/23 static remote comparisons; 8 desk counterexamples, two compatible clarifications. 30 req/13 tasks/13 RV slices planned or candidate. No executable product/usability test. Overall review hold, Round 1 smoke and owner disposition pending; see architecture/AUDIT_ROUND_02_REMEDIATION.md."
+      },
+      {
+        "kind": "global_audit_round_3",
+        "date": "2026-12-09",
+        "reviewed_head": "2b71f700f917008a0a7fb90fde404d48769a46a3",
+        "scope": "Owner requested Round 3 engineering feasibility/economy. Exact Git context-source sizes measured (73138 required bytes per DS-02..12); actual disposable Linux CPython/SQLite synthetic probe up to 500000 metadata file refs, no production/Windows/real-data evidence. 4 P1 design gaps, 7 P2 refinements, no observed P0. See architecture/AUDIT_ROUND_03_ENGINEERING.md and reproduction probe."
       }
     ],
     "blockers": [
-      "Overall DS-02 acceptance HOLD: remaining global audits and owner review; Round 1 full-checkout Python RepositorySmoke pending before integration. Round 1 logical corrections and isolated 28-case helper regression complete; product safety tests remain downstream feature gates. No block on separately authorized diagnostic/audit or unrelated work."
+      "Overall DS-02 acceptance HOLD: remaining global audits and owner review; Round 1 full-checkout Python RepositorySmoke pending before integration. Round 1 logical corrections and isolated 28-case helper regression complete; product safety tests remain downstream feature gates. No block on separately authorized diagnostic/audit or unrelated work.",
+      "Round 3 HOLD for overall design acceptance: owner-reviewed disposition of A3-01..04; no new release gate, affected scopes only."
     ],
-    "next_action": "用户审阅第二轮整改及复审（有条件设计通过）；继续第三轮工程可实施性与架构经济性审计。DS-02 仍 review，第一轮完整检出 smoke 未执行。",
+    "next_action": "用户审阅第三轮工程可实施性与架构经济性审计；确认后最小化整改与复审，再开展第四轮。第一轮完整检出 smoke 仍待验证。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -493,6 +500,11 @@
         "path": "architecture/AUDIT_ROUND_02_REMEDIATION.md",
         "load": "reference",
         "purpose": "Round 2 remediation, static evidence and remaining usability/feature tests; not final acceptance."
+      },
+      {
+        "path": "architecture/AUDIT_ROUND_03_ENGINEERING.md",
+        "load": "reference",
+        "purpose": "Round 3 findings, actual synthetic metadata probe and context measurement; no stack selection or remediation yet."
       }
     ],
     "applicability": "current",
