@@ -244,10 +244,16 @@
         "date": "2026-12-09",
         "reviewed_head": "04b7dbddd4312c063f9b4187c625aa003174a00b",
         "scope": "Owner clarified sparse/unavailable measurements and qualitative experience, plus unplanned equipment faults, repair and replacements. Section 10 records candidate concern/incident contracts and T26–T35 counterexamples. No additional measurement obligation or production implementation."
+      },
+      {
+        "kind": "design_stress_review",
+        "date": "2026-12-09",
+        "reviewed_head": "5a6c5a93d249b522df849db91dd358adb554f86d",
+        "scope": "Owner requested further exploration of DS-02.3. Public-source review and candidate T36–T45 on calibration/reference evidence, shared instruments, procedure deviations, path dependence, informative missingness, acquisition chain, log semantics, common dependencies and review coverage. No executed tests or acceptance claim."
       }
     ],
     "blockers": [],
-    "next_action": "审阅 DS-02.3 不可观测演化、经验性风险及偶发故障/维修补充；随后 DS-02.4 类型化关系。",
+    "next_action": "审阅 DS-02.3 第11节最后一轮候选反例；核心语义范围不再主动扩展，进入 DS-02.4 类型化关系，专项细节按任务落实。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -339,6 +345,10 @@
           "S11"
         ],
         "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
       }
     ]
   },
@@ -404,7 +414,7 @@
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read applicable temporal model sections, especially §9–10 on sparse/unknown evolution, experiential concerns, incidents, repairs, scoped applicability and low-friction capture; candidate details, no scope expansion."
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
       }
     ]
   },
@@ -465,7 +475,7 @@
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read applicable temporal model sections, especially §9–10 on sparse/unknown evolution, experiential concerns, incidents, repairs, scoped applicability and low-friction capture; candidate details, no scope expansion."
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
       }
     ]
   },
@@ -521,7 +531,7 @@
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read applicable sections on event/state/time, context pinning and corrections; candidate details."
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
       }
     ]
   },
@@ -584,7 +594,7 @@
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read applicable temporal model sections, especially §9–10 on sparse/unknown evolution, experiential concerns, incidents, repairs, scoped applicability and low-friction capture; candidate details, no scope expansion."
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
       }
     ]
   },
@@ -644,7 +654,7 @@
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read applicable temporal model sections, especially §9–10 on sparse/unknown evolution, experiential concerns, incidents, repairs, scoped applicability and low-friction capture; candidate details, no scope expansion."
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
       }
     ]
   },
@@ -710,7 +720,7 @@
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read applicable temporal model sections, especially §9–10 on sparse/unknown evolution, experiential concerns, incidents, repairs, scoped applicability and low-friction capture; candidate details, no scope expansion."
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
       }
     ]
   },
@@ -768,7 +778,7 @@
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read applicable temporal model sections, especially §9–10 on sparse/unknown evolution, experiential concerns, incidents, repairs, scoped applicability and low-friction capture; candidate details, no scope expansion."
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
       }
     ]
   },
@@ -833,7 +843,7 @@
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read applicable sections on event/state/time, context pinning and corrections; candidate details."
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
       }
     ]
   },
