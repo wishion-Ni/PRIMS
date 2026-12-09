@@ -69,6 +69,11 @@
     "id": "ADR-0012",
     "title": "开发治理",
     "decision": "Git权威来源、有限迭代、按需上下文与资源保留。",
-    "status": "candidate"
+    "status": "accepted",
+    "acceptance": {
+      "date": "2026-12-09",
+      "baseline": "b47feda8628c580c6b7834ee537022c2b6d10fa1",
+      "scope": "Initial DS-00 governance baseline only; later technical ADRs remain candidates."
+    }
   }
 ]
