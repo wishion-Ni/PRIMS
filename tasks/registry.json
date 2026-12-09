@@ -372,12 +372,19 @@
         "date": "2026-12-09",
         "reviewed_head": "a3e56d3ac31176fdb0fd1e3913436f25eb8729dc",
         "scope": "Round 1 A1-01..13 disposition; exact remote code/test blobs matched actual Linux isolated Python tests 28/28 pass; remote registry static cross-check 0 errors, 30 requirements/12 ADRs/13 tasks/113 design source refs; full checkout RepositorySmoke not run due container DNS. Logical application boundary corrections only; owner review and later global audits pending. See architecture/AUDIT_ROUND_01_REMEDIATION.md."
+      },
+      {
+        "kind": "global_audit_round_2",
+        "date": "2026-12-09",
+        "reviewed_head": "97ee4c6a58458de531623a5feda5c2d0484be4dd",
+        "scope": "Owner requested Round 2; desk audit of I01–I10, 30 requirements, 13 tasks, accepted scope, core contracts and staged delivery. 4 P1 design/acceptance gaps, 7 P2 scoped refinements, 12 proposed user-journey walkthroughs; no executed product/usability tests, no observed P0. Optional AI conversation channel requires confirmation. See architecture/AUDIT_ROUND_02_RESEARCH_VALUE.md."
       }
     ],
     "blockers": [
-      "Overall DS-02 acceptance HOLD: remaining global audits and owner review; Round 1 full-checkout Python RepositorySmoke pending before integration. Round 1 logical corrections and isolated 28-case helper regression complete; product safety tests remain downstream feature gates. No block on separately authorized diagnostic/audit or unrelated work."
+      "Overall DS-02 acceptance HOLD: remaining global audits and owner review; Round 1 full-checkout Python RepositorySmoke pending before integration. Round 1 logical corrections and isolated 28-case helper regression complete; product safety tests remain downstream feature gates. No block on separately authorized diagnostic/audit or unrelated work.",
+      "Round 2 HOLD for overall design acceptance: owner-reviewed disposition of A2-01..04; no new product gate, affected scopes only."
     ],
-    "next_action": "审阅第一轮整改与复审报告，保留实际完整工作区 smoke 待验证；随后第二轮科研需求覆盖与实际使用价值审计。DS-02 保持 review，不合并。",
+    "next_action": "用户审阅第二轮科研需求覆盖与实际使用价值审计；确认后集中整改及复审，再开展第三轮。第一轮完整工作区 smoke 仍待验证。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -460,6 +467,11 @@
         "path": "architecture/AUDIT_ROUND_01_REMEDIATION.md",
         "load": "reference",
         "purpose": "Round 1 correction disposition, exact regression blob evidence and remaining verification; not final acceptance."
+      },
+      {
+        "path": "architecture/AUDIT_ROUND_02_RESEARCH_VALUE.md",
+        "load": "reference",
+        "purpose": "Round 2 research demand and daily value findings; owner disposition pending, audit-only, no requirement expansion."
       }
     ],
     "applicability": "current",
