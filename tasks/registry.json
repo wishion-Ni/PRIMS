@@ -310,10 +310,16 @@
         "date": "2026-12-09",
         "reviewed_head": "5aad1f4e7e697553fcaac7c9960c667d495d268c",
         "scope": "Owner approved proceeding after DS-02.5 integrated review. Data-semantics direction supported in principle, not all candidate details or full DS-02 accepted."
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-09",
+        "reviewed_head": "6f828b6c109d7ecbb85dbc2571275dd75662d269",
+        "scope": "Owner replied affirmatively to DS-02.6; interpreted as support for direction and continuation to DS-02.7, not whole DS-02 acceptance."
       }
     ],
     "blockers": [],
-    "next_action": "审阅 DS-02.6 科研陈述、科学证据、假设、认识评价与结论生命周期草案；随后 DS-02.7 自然语言来源、候选提案及登记机制。",
+    "next_action": "审阅 DS-02.7 来源捕获、候选提案、澄清、校验与正式登记草案；随后 DS-02.8 版本、权限及跨模块边界。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -358,6 +364,10 @@
       {
         "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
         "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
       }
     ]
   },
@@ -507,6 +517,10 @@
       {
         "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
         "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
       }
     ]
   },
@@ -576,6 +590,10 @@
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
         "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
       }
     ]
   },
@@ -644,6 +662,10 @@
       {
         "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
         "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
       }
     ]
   },
@@ -719,6 +741,10 @@
       {
         "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
         "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
       }
     ]
   },
@@ -787,6 +813,10 @@
       {
         "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
         "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
       }
     ]
   },
@@ -865,6 +895,10 @@
       {
         "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
         "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
       }
     ]
   },
@@ -935,6 +969,10 @@
       {
         "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
         "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
       }
     ]
   },
@@ -1012,6 +1050,10 @@
       {
         "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
         "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
       }
     ]
   },
@@ -1086,6 +1128,10 @@
       {
         "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
         "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
       }
     ]
   }
