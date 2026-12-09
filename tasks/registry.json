@@ -39,9 +39,16 @@
     "owner": null,
     "attempt": null,
     "baseline": null,
-    "evidence": [],
+    "evidence": [
+      {
+        "kind": "bootstrap_initialization",
+        "commit": "9f1d06aac5100a3275335c6dabf4720d78884e73",
+        "tree": "de811275347596c200794de35e9ff9af08efbd88",
+        "verification": "Remote main and tree verified; 18 tracked files match tested local Git tree. Local context validation and 9/9 unittest passed. Windows/CI not run."
+      }
+    ],
     "blockers": [],
-    "next_action": "公开仓库已创建；审阅公开版候选包，初始化提交并核验远端及授权"
+    "next_action": "远端初始化与哈希核验完成；确认治理基线验收后启动 DS-01；后续技术决策仍为候选"
   },
   {
     "id": "DS-01",
