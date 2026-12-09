@@ -262,10 +262,16 @@
         "date": "2026-12-09",
         "reviewed_head": "0a04c431e9d0feb4d3561c25aceeacc410a756ff",
         "scope": "Owner requested bounded follow-up. Public-source review and L23–L34 candidate cases: joint argument, shared evidence ancestry, vocabulary mappings, attribution, polarity and quantification, conflict, frozen cohorts, derived relation dependencies, source updates, query coverage, annotation burden, alternate scenarios. No full acceptance or executed tests."
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-09",
+        "reviewed_head": "ae535b62530a5716ca7d43471265adcbc888cd87",
+        "scope": "Owner approved proceeding after DS-02.4 stress review; relation direction supported in principle, not all candidate details or whole DS-02 accepted."
       }
     ],
     "blockers": [],
-    "next_action": "审阅 DS-02.4 第10节关系模型集中复盘；进入 DS-02.5 数据集、文件、科学物理量及坐标语义，具体细节按后续任务落实。",
+    "next_action": "审阅 DS-02.5 数据集、文件、坐标、科学物理量及数据选择草案；后续 DS-02.6 科研陈述、证据与不确定性。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -302,6 +308,10 @@
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
         "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "DS-02.5 candidate dataset/artifact/variable/quantity/frame/selection/analysis and uncertainty contracts."
       }
     ]
   },
@@ -369,6 +379,10 @@
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
         "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant dataset, artifact, quantity, coordinate, selection and uncertainty contracts and Q01–Q24; candidate details, no scope expansion."
       }
     ]
   },
@@ -439,6 +453,10 @@
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
         "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant dataset, artifact, quantity, coordinate, selection and uncertainty contracts and Q01–Q24; candidate details, no scope expansion."
       }
     ]
   },
@@ -504,6 +522,10 @@
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
         "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant dataset, artifact, quantity, coordinate, selection and uncertainty contracts and Q01–Q24; candidate details, no scope expansion."
       }
     ]
   },
@@ -564,6 +586,10 @@
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
         "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant dataset, artifact, quantity, coordinate, selection and uncertainty contracts and Q01–Q24; candidate details, no scope expansion."
       }
     ]
   },
@@ -631,6 +657,10 @@
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
         "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant dataset, artifact, quantity, coordinate, selection and uncertainty contracts and Q01–Q24; candidate details, no scope expansion."
       }
     ]
   },
@@ -765,6 +795,10 @@
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
         "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant dataset, artifact, quantity, coordinate, selection and uncertainty contracts and Q01–Q24; candidate details, no scope expansion."
       }
     ]
   },
@@ -827,6 +861,10 @@
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
         "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant dataset, artifact, quantity, coordinate, selection and uncertainty contracts and Q01–Q24; candidate details, no scope expansion."
       }
     ]
   },
@@ -896,6 +934,10 @@
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
         "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant dataset, artifact, quantity, coordinate, selection and uncertainty contracts and Q01–Q24; candidate details, no scope expansion."
       }
     ]
   },
@@ -962,6 +1004,10 @@
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
         "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant dataset, artifact, quantity, coordinate, selection and uncertainty contracts and Q01–Q24; candidate details, no scope expansion."
       }
     ]
   }
