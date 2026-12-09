@@ -304,10 +304,16 @@
         "date": "2026-12-09",
         "reviewed_head": "4d462f9a3c7d70778c23fdde0fe1164112caadd7",
         "scope": "Owner requested whole-section review after resource-bounded capture. Section 15 Q79–Q90 resolves integrated volatility/handoff/session/source/side effects/availability/recovery/durability/backlog/effort cases, adds three design walkthroughs and scope stop rule. No full acceptance or executed validation."
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-09",
+        "reviewed_head": "5aad1f4e7e697553fcaac7c9960c667d495d268c",
+        "scope": "Owner approved proceeding after DS-02.5 integrated review. Data-semantics direction supported in principle, not all candidate details or full DS-02 accepted."
       }
     ],
     "blockers": [],
-    "next_action": "审阅 DS-02.5 第15节整合复盘及范围收敛；进入 DS-02.6 科研陈述、证据、不确定性及结论生命周期。",
+    "next_action": "审阅 DS-02.6 科研陈述、科学证据、假设、认识评价与结论生命周期草案；随后 DS-02.7 自然语言来源、候选提案及登记机制。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -348,6 +354,10 @@
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
         "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+      },
+      {
+        "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
       }
     ]
   },
@@ -493,6 +503,10 @@
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
         "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+      },
+      {
+        "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
       }
     ]
   },
@@ -626,6 +640,10 @@
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
         "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+      },
+      {
+        "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
       }
     ]
   },
@@ -697,6 +715,10 @@
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
         "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+      },
+      {
+        "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
       }
     ]
   },
@@ -761,6 +783,10 @@
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
         "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
       }
     ]
   },
@@ -835,6 +861,10 @@
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
         "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+      },
+      {
+        "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
       }
     ]
   },
@@ -901,6 +931,10 @@
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
         "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+      },
+      {
+        "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
       }
     ]
   },
@@ -974,6 +1008,10 @@
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
         "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+      },
+      {
+        "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
       }
     ]
   },
@@ -1044,6 +1082,10 @@
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
         "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+      },
+      {
+        "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
       }
     ]
   }
