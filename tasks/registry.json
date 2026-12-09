@@ -316,10 +316,16 @@
         "date": "2026-12-09",
         "reviewed_head": "6f828b6c109d7ecbb85dbc2571275dd75662d269",
         "scope": "Owner replied affirmatively to DS-02.6; interpreted as support for direction and continuation to DS-02.7, not whole DS-02 acceptance."
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-09",
+        "reviewed_head": "cc8f588c7781f8a50c04dff30923fe11bcaf9316",
+        "scope": "Owner explicitly agreed to DS-02.7 proposal; direction supported, proceed to DS-02.8. Whole DS-02 and ADR-0006 remain pending."
       }
     ],
     "blockers": [],
-    "next_action": "审阅 DS-02.7 来源捕获、候选提案、澄清、校验与正式登记草案；随后 DS-02.8 版本、权限及跨模块边界。",
+    "next_action": "审阅 DS-02.8 统一版本、权限隔离与跨模块一致性契约；随后 DS-02.9 核心模型综合设计验证及验收准备。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -368,6 +374,10 @@
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
         "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
       }
     ]
   },
@@ -439,6 +449,10 @@
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
         "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
       }
     ]
   },
@@ -521,6 +535,10 @@
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
         "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
       }
     ]
   },
@@ -594,6 +612,10 @@
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
         "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
       }
     ]
   },
@@ -666,6 +688,10 @@
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
         "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
       }
     ]
   },
@@ -745,6 +771,10 @@
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
         "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
       }
     ]
   },
@@ -817,6 +847,10 @@
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
         "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
       }
     ]
   },
@@ -899,6 +933,10 @@
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
         "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
       }
     ]
   },
@@ -973,6 +1011,10 @@
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
         "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
       }
     ]
   },
@@ -1054,6 +1096,10 @@
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
         "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
       }
     ]
   },
@@ -1132,6 +1178,10 @@
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
         "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
       }
     ]
   }
