@@ -84,7 +84,14 @@
       }
     ],
     "blockers": [],
-    "next_action": "已验收初始治理基线；实际跨会话接管时验证并补充证据，未完成事项不扩大为新治理开发。"
+    "next_action": "已验收初始治理基线；实际跨会话接管时验证并补充证据，未完成事项不扩大为新治理开发。",
+    "applicability": "current",
+    "acceptance_record": {
+      "reviewed_head": "b47feda8628c580c6b7834ee537022c2b6d10fa1",
+      "integrated_head": "b47feda8628c580c6b7834ee537022c2b6d10fa1",
+      "approval_kind": "owner_design_acceptance",
+      "note": "Historical evidence already recorded; owner acceptance of baseline, not later changes."
+    }
   },
   {
     "id": "DS-01",
@@ -158,7 +165,14 @@
       }
     ],
     "blockers": [],
-    "next_action": "结构设计与交付方向已获用户认可；进入 DS-02，专项细节及技术 ADR 按任务评审。"
+    "next_action": "结构设计与交付方向已获用户认可；进入 DS-02，专项细节及技术 ADR 按任务评审。",
+    "applicability": "current",
+    "acceptance_record": {
+      "reviewed_head": "b94b53ec0818a75dc8620f2b50a08f2cfb342c72",
+      "integrated_head": "9f0aeebe095ad61b0b0b38829946499616b76d84",
+      "approval_kind": "owner_scope_acceptance",
+      "note": "Historical scope acceptance integrated in main; detailed ADRs remain candidates."
+    }
   },
   {
     "id": "DS-02",
@@ -346,16 +360,23 @@
         "date": "2026-12-09",
         "reviewed_head": "e76e2fb3fffe05e83bd7c67ad6533c84114f60fe",
         "scope": "Internal consistency/liveness review; exact repository inventory, governance/core contract review, 8 mirrored/static mutation checks. 7 P1 and 6 P2 findings, no observed P0 incident. Audit report architecture/AUDIT_ROUND_01_INTERNAL.md. Python tests not run; no remediation or acceptance."
+      },
+      {
+        "kind": "owner_audit_remediation_direction",
+        "date": "2026-12-09",
+        "reviewed_head": "8df4500736c2f419749a111190e603a8b21d7825",
+        "scope": "Owner agreed to Round 1 audit and requested remediation/re-review. Narrow governance helper changes and design clarification authorized; no final DS-02 acceptance or production implementation."
       }
     ],
     "blockers": [
       "Global audit round 1 HOLD: owner-reviewed minimal resolution/disposition of A1-01..A1-07 before overall DS-02 design acceptance; affected scopes only."
     ],
-    "next_action": "用户审阅全局审计第一轮结果（A1-01–A1-13），确认后统一最小整改/后续审计安排；DS-02 保持 review，暂不验收或合并。",
+    "next_action": "完成第一轮整改复审及回归证据记录；保持 review，后续全局审计未完成。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -371,47 +392,80 @@
           "S10",
           "S12"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_CORE_MODEL.md",
-        "purpose": "DS-02.1 supported direction; full model remains under review."
+        "purpose": "DS-02.1 supported direction; full model remains under review.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_IDENTITY.md",
-        "purpose": "DS-02.2 candidate identity and resolution contract."
+        "purpose": "DS-02.2 candidate identity and resolution contract.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "DS-02.3 candidate events, scoped states, temporal semantics and experiment context."
+        "purpose": "DS-02.3 candidate events, scoped states, temporal semantics and experiment context.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
-        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
-        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
-        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "required"
       },
       {
         "path": "architecture/AUDIT_ROUND_01_INTERNAL.md",
-        "purpose": "Round 1 findings and closure criteria; frozen baseline audit, not accepted amended policy. Resolve P1 at appropriate boundary before DS-02 acceptance; no production implementation."
+        "purpose": "Round 1 findings and closure criteria; frozen baseline audit, not accepted amended policy. Resolve P1 at appropriate boundary before DS-02 acceptance; no production implementation.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "required",
+        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      }
+    ],
+    "applicability": "current",
+    "scope_amendments": [
+      {
+        "authority": "owner-approved round 1 remediation and earlier I09/I10",
+        "paths": [
+          "knowledge/BACKLOG.md",
+          "knowledge/LESSONS.md",
+          "scripts/context.py",
+          "tests/test_context.py",
+          "context/index.json",
+          "context/BOOTSTRAP.md",
+          "README.md",
+          "AGENTS.md"
+        ],
+        "scope": "Only audit repair, traceability, context helper and regression tests; no production code or unrelated edits."
       }
     ]
   },
@@ -432,13 +486,17 @@
       "REQ-DATA-004",
       "REQ-DATA-005",
       "REQ-DATA-006",
-      "REQ-CORE-005"
+      "REQ-CORE-005",
+      "REQ-CORE-002"
     ],
     "decisions": [
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0005",
+      "ADR-0006",
+      "ADR-0011"
     ],
     "scope": [
       "architecture/",
@@ -460,7 +518,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -470,29 +529,41 @@
           "S07",
           "S11"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
-        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "required"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "required",
+        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       }
-    ]
+    ],
+    "applicability": "current"
   },
   {
     "id": "DS-04",
@@ -515,7 +586,8 @@
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0006"
     ],
     "scope": [
       "architecture/",
@@ -537,7 +609,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -548,41 +621,56 @@
           "S06",
           "S08"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_IDENTITY.md",
-        "purpose": "Read applicable sections 6–7: spatial observations, remounting and additional scientific identity/measurement stress tests."
+        "purpose": "Read applicable sections 6–7: spatial observations, remounting and additional scientific identity/measurement stress tests.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
-        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
-        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
-        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "required"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "required",
+        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       }
-    ]
+    ],
+    "applicability": "current"
   },
   {
     "id": "DS-05",
@@ -603,7 +691,8 @@
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0006"
     ],
     "scope": [
       "architecture/",
@@ -625,7 +714,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -633,37 +723,51 @@
           "S01",
           "S03"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_IDENTITY.md",
-        "purpose": "Read relevant section 7 candidate cases for this domain; no automatic scope expansion."
+        "purpose": "Read relevant section 7 candidate cases for this domain; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
-        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
-        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "required"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "required",
+        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       }
-    ]
+    ],
+    "applicability": "current"
   },
   {
     "id": "DS-06",
@@ -683,7 +787,8 @@
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0006"
     ],
     "scope": [
       "architecture/",
@@ -705,7 +810,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -713,37 +819,51 @@
           "S05",
           "S07"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
-        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
-        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
-        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "required"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "required",
+        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       }
-    ]
+    ],
+    "applicability": "current"
   },
   {
     "id": "DS-07",
@@ -764,7 +884,8 @@
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0006"
     ],
     "scope": [
       "architecture/",
@@ -786,7 +907,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -796,41 +918,56 @@
           "S08",
           "S10"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_IDENTITY.md",
-        "purpose": "Read relevant section 7 candidate cases for this domain; no automatic scope expansion."
+        "purpose": "Read relevant section 7 candidate cases for this domain; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
-        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
-        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
-        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "required"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "required",
+        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       }
-    ]
+    ],
+    "applicability": "current"
   },
   {
     "id": "DS-08",
@@ -854,7 +991,8 @@
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0006"
     ],
     "scope": [
       "architecture/",
@@ -876,7 +1014,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -884,33 +1023,46 @@
           "S08",
           "S12"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
-        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
-        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
-        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "required"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "required",
+        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       }
-    ]
+    ],
+    "applicability": "current"
   },
   {
     "id": "DS-09",
@@ -935,7 +1087,9 @@
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0009",
+      "ADR-0006"
     ],
     "scope": [
       "architecture/",
@@ -957,7 +1111,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -966,41 +1121,56 @@
           "S09",
           "S12"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_IDENTITY.md",
-        "purpose": "Read applicable sections 6–7: spatial observations, remounting and additional scientific identity/measurement stress tests."
+        "purpose": "Read applicable sections 6–7: spatial observations, remounting and additional scientific identity/measurement stress tests.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
-        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
-        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
-        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "required"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "required",
+        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       }
-    ]
+    ],
+    "applicability": "current"
   },
   {
     "id": "DS-10",
@@ -1022,7 +1192,10 @@
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0010",
+      "ADR-0006",
+      "ADR-0009"
     ],
     "scope": [
       "architecture/",
@@ -1044,7 +1217,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -1052,37 +1226,51 @@
           "S09",
           "S12"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
-        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
-        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
-        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "required"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "required",
+        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       }
-    ]
+    ],
+    "applicability": "current"
   },
   {
     "id": "DS-11",
@@ -1106,7 +1294,10 @@
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0008",
+      "ADR-0011",
+      "ADR-0006"
     ],
     "scope": [
       "architecture/",
@@ -1128,7 +1319,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -1137,41 +1329,56 @@
           "S11",
           "S12"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_IDENTITY.md",
-        "purpose": "Read relevant section 7 candidate cases for this domain; no automatic scope expansion."
+        "purpose": "Read relevant section 7 candidate cases for this domain; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
-        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
-        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
-        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "required"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "required",
+        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       }
-    ]
+    ],
+    "applicability": "current"
   },
   {
     "id": "DS-12",
@@ -1199,18 +1406,25 @@
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0007",
+      "ADR-0006",
+      "ADR-0005",
+      "ADR-0008",
+      "ADR-0009",
+      "ADR-0011"
     ],
     "scope": [
       "architecture/",
       "governance/",
       "tasks/"
     ],
-    "objective": "形成可评审的设计与验收场景，不进入生产代码实现。",
+    "objective": "先开展获准的技术探索及合成原型；最终 R1 实施计划需消费已认可的必要专项契约，明确技术选择、测试与实施入口，不等待全部远期功能。",
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "最终 R1 计划确认前检查 final_r1_plan 前置条件；技术 ADR-0007 与计划同步评审；明确合成开发任务授权及实际数据准入，不将 R2/R3 功能作为 R1 依赖。"
     ],
     "owner": null,
     "attempt": null,
@@ -1221,7 +1435,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -1231,32 +1446,69 @@
           "S07",
           "S11"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_RELATION_MODEL.md",
-        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion."
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries."
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
-        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_CAPTURE_ADMISSION.md",
-        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion."
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "required"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "required",
+        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       }
-    ]
+    ],
+    "applicability": "current",
+    "phase_prerequisites": {
+      "final_r1_plan": {
+        "tasks": [
+          "DS-03",
+          "DS-04",
+          "DS-05",
+          "DS-07",
+          "DS-09",
+          "DS-11"
+        ],
+        "decisions": [
+          "ADR-0001",
+          "ADR-0002",
+          "ADR-0003",
+          "ADR-0004",
+          "ADR-0005",
+          "ADR-0006",
+          "ADR-0008",
+          "ADR-0009",
+          "ADR-0011"
+        ],
+        "note": "Minimal R1 contract acceptance only. ADR-0007 decided with DS-12 plan; no self-dependency. Advanced R2/R3 design and implementation not prerequisites."
+      }
+    }
   }
 ]

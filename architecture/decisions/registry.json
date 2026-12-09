@@ -3,67 +3,78 @@
     "id": "ADR-0001",
     "title": "软件与科研数据分离",
     "decision": "禁止真实科研文件进入代码仓库。",
-    "status": "candidate"
+    "status": "candidate",
+    "responsible_task": "DS-11"
   },
   {
     "id": "ADR-0002",
     "title": "本地优先",
     "decision": "核心功能不依赖互联网或机构网络。",
-    "status": "candidate"
+    "status": "candidate",
+    "responsible_task": "DS-11"
   },
   {
     "id": "ADR-0003",
     "title": "机构共享存储为外部数据源",
     "decision": "遵守组内规则，不依赖共享存储为个人核心存储。",
-    "status": "candidate"
+    "status": "candidate",
+    "responsible_task": "DS-03"
   },
   {
     "id": "ADR-0004",
     "title": "逻辑归档与物理存储分离",
     "decision": "保持对象身份不随路径变化；引用不制造副本。",
-    "status": "candidate"
+    "status": "candidate",
+    "responsible_task": "DS-03"
   },
   {
     "id": "ADR-0005",
     "title": "引用/托管/缓存",
     "decision": "三种模式候选，具体文件生命周期待设计。",
-    "status": "candidate"
+    "status": "candidate",
+    "responsible_task": "DS-03"
   },
   {
     "id": "ADR-0006",
     "title": "科研对象模型",
     "decision": "候选：统一强类型科研语义核心、稳定身份及版本化来源/关系/权限、受控属性及类型扩展、来源捕获与提案登记、逻辑数据集与原生文件分离；物理数据库和技术选型未冻结。参见 architecture/DS02_INTEGRATED_REVIEW.md。",
-    "status": "candidate"
+    "status": "candidate",
+    "responsible_task": "DS-02"
   },
   {
     "id": "ADR-0007",
     "title": "技术选型",
     "decision": "Python/PySide6/SQLite是候选；需评估复用与Web路径。",
-    "status": "candidate"
+    "status": "candidate",
+    "responsible_task": "DS-12"
   },
   {
     "id": "ADR-0008",
     "title": "数据库及同步",
     "decision": "单写入节点、独立快照；多写者暂缓。",
-    "status": "candidate"
+    "status": "candidate",
+    "responsible_task": "DS-11"
   },
   {
     "id": "ADR-0009",
     "title": "Research Inbox",
     "decision": "先捕获后整理；移动端实现待评估。",
-    "status": "candidate"
+    "status": "candidate",
+    "responsible_task": "DS-09"
   },
   {
     "id": "ADR-0010",
     "title": "AI与DCO边界",
     "decision": "DCO可选，PRIMS权威认知独立，外部AI按授权。",
-    "status": "candidate"
+    "status": "candidate",
+    "responsible_task": "DS-10"
   },
   {
     "id": "ADR-0011",
     "title": "备份恢复迁移",
     "decision": "独立版本化备份与恢复验证，授权迁移。",
-    "status": "candidate"
+    "status": "candidate",
+    "responsible_task": "DS-11"
   },
   {
     "id": "ADR-0012",
@@ -74,6 +85,7 @@
       "date": "2026-12-09",
       "baseline": "b47feda8628c580c6b7834ee537022c2b6d10fa1",
       "scope": "Initial DS-00 governance baseline only; later technical ADRs remain candidates."
-    }
+    },
+    "responsible_task": "DS-00"
   }
 ]

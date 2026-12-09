@@ -6,7 +6,8 @@ Personal Research Information Management System（暂定名）。DS-00 初始开
 
 - 人类：阅读 `governance/CHARTER.md`、`governance/USER_INTENT.md`、`governance/WORKFLOW.md`，确认边界。
 - Agent：先读 `AGENTS.md`；从 `tasks/registry.json` 选择明确获准的任务；用 `python scripts/context.py build DS-02`（或 `py -3`）获得按需上下文。不要递归读取整个仓库。
-- 查看状态：`python scripts/context.py status`。
+- 查看状态及异常诊断：`python scripts/context.py status`（不等于验收）。
+- 前置条件：`python scripts/context.py check DS-02`；DS-12 最终 R1 方案另用 `python scripts/context.py check DS-12 --phase final_r1_plan`。
 - 结构检查：`python scripts/context.py validate`。
 - 自检：`python -m unittest discover -s tests -v`。
 
@@ -22,3 +23,5 @@ Personal Research Information Management System（暂定名）。DS-00 初始开
 4. 核验远端 main 与本地提交一致；通过任务注册表及 context.py status 查看当前状态，按授权任务继续。
 
 不需要购买硬件或 API、不要求 DCO 就绪。第一版任务包通过仓库或手工发送；自动调度留待实际需要。
+
+全局审计与整改在任务 PR 上评审，未合并前不改变 main 的权威状态。结构校验、前置条件和实际执行授权分别判断；上下文包中未嵌入的相关设计来源必须按指纹另行取得。

@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "mandatory_sources": [
     "AGENTS.md",
     "governance/WORKFLOW.md",
@@ -18,5 +18,5 @@
     ]
   },
   "history_source": "governance/USER_INTENT.md",
-  "note": "Task requirements/decisions are selected by explicit IDs from registry, not recursive summaries. Other sources on demand."
+  "note": "Required design sources embedded; reference sources individually fingerprinted but read on demand, no implied complete context or permission."
 }

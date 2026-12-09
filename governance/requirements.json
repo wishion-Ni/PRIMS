@@ -6,7 +6,10 @@
     "topic": "core",
     "acceptance_outline": "断网可新建/编辑实验和仪器记录、查询本地信息及组织论文；未缓存的远程文件和云端AI可不可用。",
     "status": "candidate",
-    "priority": "core"
+    "priority": "core",
+    "responsible_task": "DS-11",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "R1"
   },
   {
     "id": "REQ-CORE-002",
@@ -15,7 +18,10 @@
     "topic": "core",
     "acceptance_outline": "移动路径不改变科研对象身份；按多个维度关联同一对象。",
     "status": "candidate",
-    "priority": "core"
+    "priority": "core",
+    "responsible_task": "DS-03",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "R1"
   },
   {
     "id": "REQ-CORE-003",
@@ -24,7 +30,10 @@
     "topic": "core",
     "acceptance_outline": "授权范围内可导出、恢复对象、关系及文件；不依赖原机构在线。",
     "status": "candidate",
-    "priority": "core"
+    "priority": "core",
+    "responsible_task": "DS-11",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "R1"
   },
   {
     "id": "REQ-CORE-004",
@@ -33,7 +42,13 @@
     "topic": "core",
     "acceptance_outline": "个人、机构、合作数据及元数据按授权隔离；不得默认跨域复制或发送。此为设计安全约束。",
     "status": "candidate",
-    "priority": "core"
+    "priority": "core",
+    "responsible_task": "DS-11",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "additional_sources": [
+      "I09"
+    ],
+    "verification_phase": "R1"
   },
   {
     "id": "REQ-DATA-001",
@@ -42,7 +57,10 @@
     "topic": "storage",
     "acceptance_outline": "课题、文章、材料、表征及样品可检索同一数据。",
     "status": "candidate",
-    "priority": "important"
+    "priority": "important",
+    "responsible_task": "DS-03",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "R1"
   },
   {
     "id": "REQ-DATA-002",
@@ -51,7 +69,10 @@
     "topic": "storage",
     "acceptance_outline": "同机交叉归档不新增无意义副本；去重不删除独立科研记录。",
     "status": "candidate",
-    "priority": "important"
+    "priority": "important",
+    "responsible_task": "DS-03",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "R1"
   },
   {
     "id": "REQ-DATA-003",
@@ -60,7 +81,10 @@
     "topic": "storage",
     "acceptance_outline": "跨设备必要冗余，验证数据库与文件恢复。",
     "status": "candidate",
-    "priority": "important"
+    "priority": "important",
+    "responsible_task": "DS-03",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "R1"
   },
   {
     "id": "REQ-DATA-004",
@@ -69,7 +93,10 @@
     "topic": "storage",
     "acceptance_outline": "保留仪器公有PC原名称、组织规则及来源，关联后续处理结果。",
     "status": "candidate",
-    "priority": "core"
+    "priority": "core",
+    "responsible_task": "DS-03",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "R1"
   },
   {
     "id": "REQ-DATA-005",
@@ -78,7 +105,10 @@
     "topic": "storage",
     "acceptance_outline": "组内公用存储为外部数据源，不额外大量复制；不可用不影响本地核心。",
     "status": "candidate",
-    "priority": "core"
+    "priority": "core",
+    "responsible_task": "DS-03",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "R1"
   },
   {
     "id": "REQ-DATA-006",
@@ -87,7 +117,10 @@
     "topic": "storage",
     "acceptance_outline": "旧数据渐进登记；优先清查可能失去访问的数据，不强行迁移。",
     "status": "candidate",
-    "priority": "important"
+    "priority": "important",
+    "responsible_task": "DS-03",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "R2 / later increments"
   },
   {
     "id": "REQ-ELN-001",
@@ -96,7 +129,13 @@
     "topic": "experiment",
     "acceptance_outline": "合成条件、当前存储位置、历史状态及历次表征可查询。",
     "status": "candidate",
-    "priority": "important"
+    "priority": "important",
+    "responsible_task": "DS-04",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "additional_sources": [
+      "I10"
+    ],
+    "verification_phase": "R1"
   },
   {
     "id": "REQ-ELN-002",
@@ -105,7 +144,10 @@
     "topic": "experiment",
     "acceptance_outline": "实验记录关联原始及处理数据和条件。",
     "status": "candidate",
-    "priority": "important"
+    "priority": "important",
+    "responsible_task": "DS-04",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "R1"
   },
   {
     "id": "REQ-INS-001",
@@ -114,7 +156,10 @@
     "topic": "instrument",
     "acceptance_outline": "仪器搭建、光路、腔体、调整、配置、校准及附件可记录；关联实验时状态。",
     "status": "candidate",
-    "priority": "important"
+    "priority": "important",
+    "responsible_task": "DS-05",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "R1"
   },
   {
     "id": "REQ-COMP-001",
@@ -123,7 +168,13 @@
     "topic": "computation",
     "acceptance_outline": "理论计算、仿真、自编代码及其输入、输出、来源版本可组织。",
     "status": "candidate",
-    "priority": "important"
+    "priority": "important",
+    "responsible_task": "DS-06",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "additional_sources": [
+      "I10"
+    ],
+    "verification_phase": "R2 / later increments"
   },
   {
     "id": "REQ-PUB-001",
@@ -132,7 +183,10 @@
     "topic": "publication",
     "acceptance_outline": "核心数据、科学结论、Figure、绘图数据和证据可组织及按授权导出。",
     "status": "candidate",
-    "priority": "important"
+    "priority": "important",
+    "responsible_task": "DS-07",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "R1"
   },
   {
     "id": "REQ-PUB-002",
@@ -141,7 +195,13 @@
     "topic": "publication",
     "acceptance_outline": "主导/参与论文、已发表/待发表版本、数据归属、网站及Scholar更新辅助。",
     "status": "candidate",
-    "priority": "important"
+    "priority": "important",
+    "responsible_task": "DS-07",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "additional_sources": [
+      "I10"
+    ],
+    "verification_phase": "R2 / later increments"
   },
   {
     "id": "REQ-LIT-001",
@@ -150,7 +210,10 @@
     "topic": "literature",
     "acceptance_outline": "保留Zotero并支持整理及研究对象关联；不默认改动原库。",
     "status": "candidate",
-    "priority": "important"
+    "priority": "important",
+    "responsible_task": "DS-08",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "R2 / later increments"
   },
   {
     "id": "REQ-AI-001",
@@ -159,7 +222,10 @@
     "topic": "intelligence",
     "acceptance_outline": "自然语言检索授权科研文档和结果；不强制绑定模型。",
     "status": "candidate",
-    "priority": "important"
+    "priority": "important",
+    "responsible_task": "DS-10",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "R2 / later increments"
   },
   {
     "id": "REQ-KB-001",
@@ -168,7 +234,10 @@
     "topic": "knowledge",
     "acceptance_outline": "长期探索知识库；不是初期交付阻塞项。",
     "status": "candidate",
-    "priority": "long_term"
+    "priority": "long_term",
+    "responsible_task": "DS-08",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "R3"
   },
   {
     "id": "REQ-DEV-001",
@@ -177,7 +246,13 @@
     "topic": "governance",
     "acceptance_outline": "尽快交付有实际科研价值的闭环，避免全功能完成才上线。",
     "status": "candidate",
-    "priority": "core"
+    "priority": "core",
+    "responsible_task": "DS-12",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "additional_sources": [
+      "I09"
+    ],
+    "verification_phase": "all development phases"
   },
   {
     "id": "REQ-DEV-002",
@@ -186,7 +261,13 @@
     "topic": "governance",
     "acceptance_outline": "降低人工协调与转发，科研优先。",
     "status": "candidate",
-    "priority": "core"
+    "priority": "core",
+    "responsible_task": "DS-12",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "additional_sources": [
+      "I09"
+    ],
+    "verification_phase": "all development phases"
   },
   {
     "id": "REQ-DEV-003",
@@ -195,7 +276,10 @@
     "topic": "governance",
     "acceptance_outline": "任意授权AI依据版本化需求、任务及决策恢复进度；不依赖长对话。",
     "status": "candidate",
-    "priority": "core"
+    "priority": "core",
+    "responsible_task": "DS-12",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "all development phases"
   },
   {
     "id": "REQ-DEV-004",
@@ -204,7 +288,13 @@
     "topic": "governance",
     "acceptance_outline": "按风险审核、阻塞项分级、非阻塞事项延期、经验转为规则或测试。",
     "status": "candidate",
-    "priority": "core"
+    "priority": "core",
+    "responsible_task": "DS-12",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "additional_sources": [
+      "I09"
+    ],
+    "verification_phase": "all development phases"
   },
   {
     "id": "REQ-DEV-005",
@@ -213,7 +303,10 @@
     "topic": "governance",
     "acceptance_outline": "跨项目保护稀缺额度；正确性和推进效率优先于经济性；不假定真实配额。",
     "status": "candidate",
-    "priority": "core"
+    "priority": "core",
+    "responsible_task": "DS-12",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "all development phases"
   },
   {
     "id": "REQ-DEV-006",
@@ -222,7 +315,10 @@
     "topic": "governance",
     "acceptance_outline": "按需装载；保留原始诉求；不可因预算漏掉强制信息。",
     "status": "candidate",
-    "priority": "core"
+    "priority": "core",
+    "responsible_task": "DS-12",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "all development phases"
   },
   {
     "id": "REQ-DEV-007",
@@ -231,7 +327,10 @@
     "topic": "governance",
     "acceptance_outline": "先设计并确认实施授权；根据可用开发资源启动科研软件编码。",
     "status": "candidate",
-    "priority": "core"
+    "priority": "core",
+    "responsible_task": "DS-12",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "all development phases"
   },
   {
     "id": "REQ-CORE-005",
@@ -240,7 +339,13 @@
     "topic": "core",
     "acceptance_outline": "通过受控的可扩展对象/事件/关系类型、版本化属性模板及模块接口容纳未预见科研活动；核心身份、来源、权限、时间语义和可导出性不因新增模块改变。用新增耗材批次及关联实验的合成场景验证扩展，不要求重写整个核心模型；允许必要的受控迁移。",
     "status": "candidate",
-    "priority": "core"
+    "priority": "core",
+    "responsible_task": "DS-02",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "additional_sources": [
+      "I10"
+    ],
+    "verification_phase": "R1"
   },
   {
     "id": "REQ-DEV-008",
@@ -249,7 +354,10 @@
     "topic": "governance",
     "acceptance_outline": "选择第三方项目时记录许可证及预期集成/修改/分发义务、可扩展性、接口与数据可移植性、离线及权限兼容、维护状态、集成成本和退出方案；优先可独立调用或改造的成熟组件，不把第三方数据模型或专有服务作为核心不可替换依赖。未审查前不决定采用具体项目。",
     "status": "candidate",
-    "priority": "core"
+    "priority": "core",
+    "responsible_task": "DS-12",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "all development phases"
   },
   {
     "id": "REQ-AI-002",
@@ -258,7 +366,10 @@
     "topic": "intelligence",
     "acceptance_outline": "接受连续自然语言、临时笔记及授权附件；先保存原始输入及捕获时间，再提取多个对象/事件、时间范围和关系，匹配既有记录并生成可审核的写入提案；未知实体/时间和歧义显式标记，保留来源与纠错历史，不编造、不静默合并或覆写。无AI时仍可离线捕获、手工整理及检索；最早可用智能增量验证耗材批次跨实验关联、光路组件和配置有效期、文献发现与后续检索。",
     "status": "candidate",
-    "priority": "core"
+    "priority": "core",
+    "responsible_task": "DS-10",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "R1 manual; R1+ assisted"
   },
   {
     "id": "REQ-LIT-002",
@@ -267,6 +378,9 @@
     "topic": "literature",
     "acceptance_outline": "记录读到/发现文献的时间、来源、主题、科研关联与阅读备注；用DOI/稳定标识和授权Zotero查询匹配条目、提出分类/标签/集合及新增建议，经确认或明确授权执行；避免无意义重复，保留Zotero稳定条目引用，支持按自然语言描述找回曾发现/读过的文献并返回证据和定位；离线时保留待处理线索及本地检索。",
     "status": "candidate",
-    "priority": "important"
+    "priority": "important",
+    "responsible_task": "DS-08",
+    "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
+    "verification_phase": "R1+ / R2"
   }
 ]

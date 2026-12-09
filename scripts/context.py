@@ -1,89 +1,203 @@
 #!/usr/bin/env python3
-"""Read-only task context builder. No network, model or third-party dependency."""
+"""Read-only context, diagnostics and prerequisite checks; never execution authority."""
 import argparse
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+import re
 import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 STATES = {'proposed','ready','in_progress','review','revision','accepted','blocked','deferred','canceled'}
+CLAIMED = {'in_progress','review','revision'}
+APPLICABILITY = {'current','review_required','superseded'}
+ERRORS = (ValueError, KeyError, OSError, TypeError, AttributeError)
+
+
+def checked_path(name):
+    if not isinstance(name, str) or not name or '\\' in name:
+        raise ValueError('invalid source path')
+    rel = Path(name)
+    if rel.is_absolute() or PureWindowsPath(name).drive or '..' in rel.parts:
+        raise ValueError(f'unsafe source: {name}')
+    root = ROOT.resolve()
+    p = (root / rel).resolve()
+    if root not in p.parents or not p.is_file():
+        raise ValueError(f'unsafe or missing source: {name}')
+    return p
 
 
 def load(path):
-    return json.loads((ROOT / path).read_text(encoding='utf-8'))
+    return json.loads(checked_path(path).read_text(encoding='utf-8'))
 
 
 def unique(rows, label):
     result = {}
     for item in rows:
         key = item['id']
-        if key in result:
-            raise ValueError(f'duplicate {label}: {key}')
+        if not isinstance(key, str) or not key or key in result:
+            raise ValueError(f'invalid or duplicate {label}: {key}')
         result[key] = item
     return result
 
 
 def sources():
-    req = unique(load('governance/requirements.json'), 'requirement')
-    adr = unique(load('architecture/decisions/registry.json'), 'decision')
-    tasks = unique(load('tasks/registry.json'), 'task')
-    idx = load('context/index.json')
-    return req, adr, tasks, idx
+    return (unique(load('governance/requirements.json'), 'requirement'),
+            unique(load('architecture/decisions/registry.json'), 'decision'),
+            unique(load('tasks/registry.json'), 'task'), load('context/index.json'))
 
 
-def validate():
-    req, adr, tasks, idx = sources()
-    intent = (ROOT / idx['history_source']).read_text(encoding='utf-8')
-    for r in req.values():
-        if f"## {r['source']} " not in intent:
-            raise ValueError(f"missing intent source: {r['id']}")
-    for t in tasks.values():
-        if t['status'] not in STATES:
-            raise ValueError(f"invalid state: {t['id']}")
-        for key, registry in [('requirements', req), ('decisions', adr), ('dependencies', tasks)]:
-            if len(t[key]) != len(set(t[key])):
-                raise ValueError(f"duplicate {key}: {t['id']}")
-            for ref in t[key]:
-                if ref not in registry:
-                    raise ValueError(f"missing {key} reference {ref}: {t['id']}")
-        if not t['acceptance']:
-            raise ValueError(f"missing acceptance: {t['id']}")
-        if t['status'] in {'ready','in_progress','review','revision','accepted'}:
-            if any(tasks[d]['status'] != 'accepted' for d in t['dependencies']):
-                raise ValueError(f"active task has unaccepted dependency: {t['id']}")
-        if t['status'] == 'accepted' and not t['evidence']:
-            raise ValueError(f"accepted task lacks evidence: {t['id']}")
+def sha(value):
+    return isinstance(value, str) and re.fullmatch(r'[0-9a-f]{40,64}', value) is not None
+
+
+def closure(tasks, keys):
     done, visiting = set(), set()
     def visit(key):
         if key in visiting:
             raise ValueError(f'dependency cycle: {key}')
+        if key not in tasks:
+            raise ValueError(f'missing dependencies reference: {key}')
         if key in done:
             return
         visiting.add(key)
-        for d in tasks[key]['dependencies']:
-            visit(d)
+        for dep in tasks[key]['dependencies']:
+            visit(dep)
         visiting.remove(key)
         done.add(key)
-    for key in tasks:
+    for key in keys:
         visit(key)
-    covered = {r for t in tasks.values() for r in t['requirements']}
-    if set(req) - covered:
-        raise ValueError(f'unmapped requirements: {sorted(set(req) - covered)}')
-    paths = idx['mandatory_sources'] + [idx['history_source']]
-    for values in idx['topic_sources'].values():
-        paths.extend(values)
-    for name in paths:
+    return done
+
+
+def refs(row, key, registry):
+    values = row[key]
+    if not isinstance(values, list) or len(values) != len(set(values)):
+        raise ValueError(f'invalid or duplicate {key}: {row["id"]}')
+    for ref in values:
+        if ref not in registry:
+            raise ValueError(f'missing {key} reference {ref}: {row["id"]}')
+
+
+def design_sources(task):
+    entries = task.get('design_sources', [])
+    seen = set()
+    for entry in entries:
+        name = entry['path']
+        p = checked_path(name)
+        if p in seen:
+            raise ValueError(f'duplicate design source: {task["id"]}: {name}')
+        seen.add(p)
+        if entry.get('load', 'reference') not in {'required', 'reference'}:
+            raise ValueError(f'invalid source load mode: {name}')
+        if not isinstance(entry.get('purpose'), str) or not entry['purpose'].strip():
+            raise ValueError(f'missing source purpose: {name}')
+        selectors = entry.get('scenarios', [])
+        if not isinstance(selectors, list) or any(not isinstance(s, str) or not re.fullmatch(r'[A-Z][0-9]{2,3}', s) for s in selectors):
+            raise ValueError(f'invalid scenario selectors: {name}')
+        if selectors:
+            content = p.read_text(encoding='utf-8')
+            if any(not re.search(r'\b' + s + r'\b', content) for s in selectors):
+                raise ValueError(f'missing scenario selector: {name}')
+    return entries
+
+
+def validate(task_id=None):
+    """Structural checks, globally or for a selected task's ordinary dependency closure.
+
+    Historical acceptance is not current readiness. Phase readiness is checked separately.
+    Registry parse/duplicate-ID errors remain global because authority is ambiguous.
+    """
+    req, adr, tasks, idx = sources()
+    if task_id is not None and task_id not in tasks:
+        raise ValueError(f'unknown task: {task_id}')
+    keys = closure(tasks, tasks if task_id is None else [task_id])
+    intent = checked_path(idx['history_source']).read_text(encoding='utf-8')
+    used_req = set(req) if task_id is None else {r for k in keys for r in tasks[k]['requirements']}
+    used_adr = set(adr) if task_id is None else {a for k in keys for a in tasks[k]['decisions']}
+    for k in sorted(keys):
+        t = tasks[k]
+        if t['status'] not in STATES or t.get('applicability', 'current') not in APPLICABILITY:
+            raise ValueError(f'invalid state: {k}')
+        for field, registry in [('requirements', req), ('decisions', adr), ('dependencies', tasks)]:
+            refs(t, field, registry)
+        if not t['acceptance'] or not isinstance(t['blockers'], list):
+            raise ValueError(f'invalid acceptance or blockers: {k}')
+        if t['status'] in CLAIMED and (not isinstance(t.get('owner'), str) or not t['owner'].strip()
+                or not isinstance(t.get('attempt'), str) or not t['attempt'].strip() or not sha(t.get('baseline'))):
+            raise ValueError(f'missing active claim: {k}')
+        if t['status'] == 'accepted':
+            a = t.get('acceptance_record', {})
+            if (t['blockers'] or not sha(a.get('reviewed_head')) or not sha(a.get('integrated_head'))
+                    or not isinstance(a.get('approval_kind'), str) or not a['approval_kind']
+                    or not any(isinstance(e, dict) and e.get('kind') == a['approval_kind']
+                               and (e.get('reviewed_head') or e.get('reviewed_baseline')) == a['reviewed_head']
+                               and isinstance(e.get('decision'), str) and e['decision'].strip()
+                               for e in t.get('evidence', []))):
+                raise ValueError(f'invalid acceptance evidence or unresolved blockers: {k}')
+        for phase, phase_spec in t.get('phase_prerequisites', {}).items():
+            if not phase or not isinstance(phase_spec, dict):
+                raise ValueError(f'invalid phase: {k}')
+            for field, registry in [('tasks', tasks), ('decisions', adr)]:
+                refs({'id': k, field: phase_spec[field]}, field, registry)
+            if k in phase_spec['tasks']:
+                raise ValueError(f'self phase prerequisite: {k}')
+            # Phase dependencies must not depend back on this task.
+            if k in closure(tasks, phase_spec['tasks']):
+                raise ValueError(f'phase dependency cycle: {k}')
+        design_sources(t)
+    for rid in sorted(used_req):
+        r = req[rid]
+        for source in [r['source'], *r.get('additional_sources', [])]:
+            if f'## {source} ' not in intent:
+                raise ValueError(f'missing intent source: {rid}')
+        if r.get('responsible_task') not in tasks or rid not in tasks[r['responsible_task']]['requirements']:
+            raise ValueError(f'unassigned requirement owner: {rid}')
+    for aid in sorted(used_adr):
+        a = adr[aid]
+        if a.get('responsible_task') not in tasks or aid not in tasks[a['responsible_task']]['decisions']:
+            raise ValueError(f'unassigned decision owner: {aid}')
+    if task_id is None:
+        covered = {r for t in tasks.values() for r in t['requirements']}
+        if set(req) - covered:
+            raise ValueError(f'unmapped requirements: {sorted(set(req) - covered)}')
+    names = idx['mandatory_sources'] + [idx['history_source']]
+    if task_id is None:
+        for values in idx['topic_sources'].values():
+            names.extend(values)
+    else:
+        for topic in {req[r]['topic'] for r in tasks[task_id]['requirements']}:
+            names.extend(idx['topic_sources'].get(topic, []))
+    for name in names:
         checked_path(name)
     return req, adr, tasks, idx
 
 
-def checked_path(name):
-    p = (ROOT / name).resolve()
-    if ROOT not in p.parents or not p.is_file():
-        raise ValueError(f'unsafe or missing source: {name}')
-    return p
+def prerequisites(task_id, tasks, adr, phase=None):
+    """Report current holds; not a claim, approval, merge gate service or proof of rights."""
+    t = tasks[task_id]
+    ids = set(t['dependencies'])
+    decisions = []
+    if phase is not None:
+        spec = t.get('phase_prerequisites', {}).get(phase)
+        if spec is None:
+            raise ValueError(f'unknown phase: {task_id}: {phase}')
+        ids.update(spec['tasks'])
+        decisions = spec['decisions']
+    reasons = []
+    for key in sorted(closure(tasks, ids)):
+        d = tasks[key]
+        if d['status'] != 'accepted' or d.get('applicability', 'current') != 'current' or d['blockers']:
+            reasons.append(f'dependency not currently applicable: {key}')
+    if t.get('applicability', 'current') != 'current':
+        reasons.append(f'task applicability: {t["applicability"]}')
+    if t['blockers']:
+        reasons.append(f'task has recorded blockers: {task_id}')
+    for key in decisions:
+        if adr[key]['status'] != 'accepted':
+            reasons.append(f'decision not accepted: {key}')
+    return reasons
 
 
 def git(*args):
@@ -95,7 +209,6 @@ def git(*args):
 
 
 def snapshot():
-    # Do not expose remote URLs (which may contain credentials).
     head = git('rev-parse', 'HEAD')
     if not head:
         return {'head': None, 'branch': None, 'working_tree': 'unknown/uninitialized', 'remote_freshness': 'not_checked'}
@@ -104,25 +217,65 @@ def snapshot():
 
 
 def render(task_id):
-    req, adr, tasks, idx = validate()
-    if task_id not in tasks:
-        raise ValueError(f'unknown task: {task_id}')
+    req, adr, tasks, idx = validate(task_id)
     task = tasks[task_id]
-    topics = {req[r]['topic'] for r in task['requirements']}
     selected = list(idx['mandatory_sources'])
-    for topic in sorted(topics):
+    for topic in sorted({req[r]['topic'] for r in task['requirements']}):
         selected.extend(idx['topic_sources'].get(topic, []))
+    entries = design_sources(task)
+    selected.extend(e['path'] for e in entries if e.get('load') == 'required')
     selected = list(dict.fromkeys(selected))
-    # Source digests cover full authoritative registries, even when output is filtered.
-    hash_paths = selected + ['tasks/registry.json', 'governance/requirements.json', 'architecture/decisions/registry.json', 'context/index.json', idx['history_source']]
-    digests = {name: hashlib.sha256(checked_path(name).read_bytes()).hexdigest() for name in dict.fromkeys(hash_paths)}
+    # Read each source once; embedded text and digest refer to the same bytes.
+    names = list(dict.fromkeys(selected + [e['path'] for e in entries] +
+        ['tasks/registry.json','governance/requirements.json','architecture/decisions/registry.json','context/index.json',idx['history_source']]))
+    data = {name: checked_path(name).read_bytes() for name in names}
+    digests = {name: hashlib.sha256(raw).hexdigest() for name, raw in data.items()}
+    # Detect registry change between validation and packet assembly.
+    for name, obj in [('tasks/registry.json', tasks), ('governance/requirements.json', req), ('architecture/decisions/registry.json', adr)]:
+        if unique(json.loads(data[name]), name) != obj:
+            raise ValueError(f'registry changed during context build: {name}')
+    if json.loads(data['context/index.json']) != idx:
+        raise ValueError('context index changed during build')
     def dump(obj):
         return json.dumps(obj, ensure_ascii=False, indent=2, sort_keys=True)
-    parts = [f'# PRIMS task context: {task_id}', 'This is a generated view, not approval. Check permissions, dependency state, and remote freshness before acting. Candidate records are not accepted policy.', '## Snapshot\n' + dump(snapshot()), '## Source fingerprints\n' + dump(digests), '## Current task\n' + dump(task), '## Dependencies\n' + dump([{ 'id': d, 'status': tasks[d]['status']} for d in task['dependencies']]), '## Required requirements\n' + dump([req[r] for r in task['requirements']]), '## Relevant decisions\n' + dump([adr[d] for d in task['decisions']])]
+    manifest = [{**e, 'sha256': digests[e['path']], 'included': e['path'] in selected} for e in entries]
+    parts = [f'# PRIMS task context: {task_id}',
+        'Generated view, not approval. Structural checks scoped to this task and ordinary dependencies; remote freshness not checked. Do not start/integrate held work. Read-only review/repair may continue under separate scope. Retrieve non-included relevant references and verify their SHA-256 before relying on them; without access, context is incomplete for that operation.',
+        '## Snapshot\n' + dump(snapshot()), '## Source fingerprints\n' + dump(digests),
+        '## Current prerequisite holds\n' + dump(prerequisites(task_id, tasks, adr)),
+        '## Phase prerequisite holds\n' + dump({ph: prerequisites(task_id, tasks, adr, ph) for ph in task.get('phase_prerequisites', {})}),
+        '## Current task\n' + dump(task),
+        '## Dependencies\n' + dump([{'id': d, 'status': tasks[d]['status'], 'applicability': tasks[d].get('applicability','current')} for d in task['dependencies']]),
+        '## Required requirements\n' + dump([req[r] for r in task['requirements']]),
+        '## Relevant decisions\n' + dump([adr[d] for d in task['decisions']]),
+        '## Design source manifest\n' + dump(manifest)]
     for name in selected:
-        parts.append(f'## Source: {name}\n' + checked_path(name).read_text(encoding='utf-8').strip())
-    parts.append(f'## On-demand provenance\nRead {idx["history_source"]} for public-safe intent summaries if ambiguity arises; consult authorized private originals through the owner if required. Do not invent missing information or publish private sources. Inspect only relevant code/interfaces when available.')
+        parts.append(f'## Source: {name}\n' + data[name].decode('utf-8').strip())
+    parts.append(f'## On-demand provenance\nRead {idx["history_source"]} if needed; consult authorized private originals through the owner. No source omission grants authority. Use a clean pinned checkout for integration; dirty snapshots are diagnostic only.')
     return '\n\n'.join(parts) + '\n'
+
+
+def status():
+    """Diagnostic even if registry fails; not a successful validation."""
+    print(json.dumps(snapshot(), ensure_ascii=False))
+    try:
+        validate()
+        print('Structural validation: OK (not authorization)')
+    except ERRORS as exc:
+        print(f'Structural validation: INVALID; diagnostic only: {exc}')
+    try:
+        rows = load('tasks/registry.json')
+        if not isinstance(rows, list):
+            raise ValueError('task registry not a list')
+        for t in rows:
+            if isinstance(t, dict):
+                print('\t'.join(str(t.get(k, '?')) for k in ('id','status','title','next_action')))
+            else:
+                print('INVALID task row')
+    except ERRORS as exc:
+        print(f'Task registry unreadable: {exc}')
+        return 1
+    return 0
 
 
 def main():
@@ -132,21 +285,26 @@ def main():
     sub.add_parser('status')
     build = sub.add_parser('build')
     build.add_argument('task_id')
+    check = sub.add_parser('check')
+    check.add_argument('task_id')
+    check.add_argument('--phase')
     args = parser.parse_args()
     try:
         if args.command == 'validate':
             req, adr, tasks, _ = validate()
-            print(f'OK: {len(req)} requirements, {len(adr)} decisions, {len(tasks)} tasks; references and dependency graph validated.')
+            print(f'OK: {len(req)} requirements, {len(adr)} decisions, {len(tasks)} tasks; structural checks only, not readiness or approval.')
         elif args.command == 'status':
-            _, _, tasks, _ = validate()
-            print(json.dumps(snapshot(), ensure_ascii=False))
-            for t in tasks.values():
-                print(f"{t['id']}\t{t['status']}\t{t['title']}\t{t['next_action']}")
+            return status()
+        elif args.command == 'check':
+            _, adr, tasks, _ = validate(args.task_id)
+            holds = prerequisites(args.task_id, tasks, adr, args.phase)
+            print(json.dumps({'task': args.task_id, 'phase': args.phase, 'holds': holds, 'authorization': 'not assessed'}, ensure_ascii=False))
+            return 1 if holds else 0
         else:
             packet = render(args.task_id)
             print(packet, end='')
             print(f'Context: {len(packet.encode("utf-8"))} UTF-8 bytes (not model tokens); no truncation.', file=sys.stderr)
-    except (ValueError, KeyError, OSError, TypeError) as exc:
+    except ERRORS as exc:
         print(f'ERROR: {exc}', file=sys.stderr)
         return 1
     return 0

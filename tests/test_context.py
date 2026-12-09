@@ -1,89 +1,217 @@
+import contextlib
+import copy
+import hashlib
 import importlib.util
+import io
+import json
 from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('context_builder', Path(__file__).resolve().parents[1] / 'scripts/context.py')
 ctx = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ctx)
+H = 'a' * 40
+J = 'b' * 40
+
 
 class ContextTest(unittest.TestCase):
-    def test_registry(self):
-        r, a, t, _ = ctx.validate()
-        self.assertEqual((len(r), len(a), len(t)), (30, 12, 13))
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.addCleanup(patch.stopall)
+        patch.object(ctx, 'ROOT', self.root).start()
+        patch.object(ctx, 'git', return_value=None).start()
+        self.req = [{'id':'R1','source':'I01','topic':'core','responsible_task':'A'}]
+        self.adr = [{'id':'D1','status':'accepted','responsible_task':'A'}]
+        def task(key, deps, state='proposed'):
+            return {'id':key,'title':key,'status':state,'applicability':'current','dependencies':deps,
+                    'requirements':['R1'],'decisions':['D1'],'acceptance':['design'],'owner':'owner',
+                    'attempt':key+'-01','baseline':H,'blockers':[],'evidence':[],'next_action':'review',
+                    'design_sources':[{'path':'scope.md','load':'required','purpose':'scope'},
+                                      {'path':'detail.md','load':'reference','purpose':'details','scenarios':['S01']}]}
+        a = task('A', [], 'accepted')
+        a['evidence'] = [{'kind':'owner_scope_acceptance','reviewed_head':H,'decision':'approved'}]
+        a['acceptance_record'] = {'reviewed_head':H,'integrated_head':J,'approval_kind':'owner_scope_acceptance'}
+        self.tasks = [a, task('B',['A'],'review'), task('C',[],'ready'), task('D',['B'])]
+        self.tasks[2]['phase_prerequisites'] = {'final_r1_plan':{'tasks':['B'],'decisions':['D1']}}
+        self.index = {'mandatory_sources':['policy.md'],'history_source':'intent.md','topic_sources':{'core':[]}}
+        self.write('policy.md','policy')
+        self.write('intent.md','## I01 intent\n')
+        self.write('scope.md','required scope')
+        self.write('detail.md','S01 optional details')
+        self.save()
 
-    def test_task_specific(self):
-        packet = ctx.render('DS-02')
-        self.assertIn('REQ-CORE-001', packet)
-        self.assertIn('REQ-INS-001', packet)
-        self.assertIn('ADR-0006', packet)
-        self.assertNotIn('REQ-PUB-002', packet)
-        self.assertNotIn('REQ-LIT-001', packet)
-        self.assertIn('not approval', packet)
-        self.assertIn('Source fingerprints', packet)
+    def write(self, path, value):
+        p = self.root / path
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(value, encoding='utf-8')
 
-    def test_new_intent_routes(self):
-        for task, required in {
-            'DS-02': ['REQ-CORE-005', 'REQ-AI-002'],
-            'DS-08': ['REQ-LIT-002', 'REQ-DEV-008'],
-            'DS-10': ['REQ-AI-002', 'REQ-LIT-002'],
-            'DS-12': ['REQ-DEV-008', 'REQ-CORE-005'],
-        }.items():
-            packet = ctx.render(task)
-            for requirement in required:
-                self.assertIn(requirement, packet)
+    def save(self):
+        for path, value in [('governance/requirements.json',self.req),('architecture/decisions/registry.json',self.adr),
+                            ('tasks/registry.json',self.tasks),('context/index.json',self.index)]:
+            self.write(path,json.dumps(value))
 
-    def test_scenario_routing(self):
-        packet = ctx.render('DS-02')
-        self.assertIn('architecture/PROJECT_SCOPE.md', packet)
-        self.assertIn('architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md', packet)
-        self.assertIn('"S03"', packet)
+    def holds(self, key, phase=None):
+        _, a, t, _ = ctx.validate(key)
+        return ctx.prerequisites(key,t,a,phase)
 
-    def test_publication_boundary(self):
-        packet = ctx.render('DS-02')
-        self.assertIn('governance/PUBLICATION_POLICY.md', packet)
-        self.assertIn('private quota/budget logs', packet)
-        self.assertIn('public-safe intent summaries', packet)
+    def test_registry_and_growth(self):
+        ctx.validate()
+        new = copy.deepcopy(self.tasks[2])
+        new['id'] = 'NEW'
+        self.tasks.append(new)
+        self.save()
+        ctx.validate()
 
-    def test_bad_task(self):
-        with self.assertRaises(ValueError):
-            ctx.render('BAD')
+    def test_reopen_upstream(self):
+        self.tasks[0]['status'] = 'revision'
+        self.save()
+        ctx.validate()
+        self.assertTrue(self.holds('B'))
+        self.assertTrue(self.holds('D'))
+        self.assertFalse(self.holds('C'))
+        self.assertIn('Current prerequisite holds',ctx.render('B'))
+        self.assertEqual(self.tasks[0]['acceptance_record']['reviewed_head'],H)
 
-    def test_no_git(self):
-        with patch.object(ctx, 'git', return_value=None):
-            self.assertIsNone(ctx.snapshot()['head'])
-            self.assertIn('unknown/uninitialized', ctx.render('DS-00'))
+    def test_historical_acceptance_preserved(self):
+        self.tasks[1]['status'] = 'accepted'
+        self.tasks[1]['evidence'] = copy.deepcopy(self.tasks[0]['evidence'])
+        self.tasks[1]['acceptance_record'] = copy.deepcopy(self.tasks[0]['acceptance_record'])
+        self.tasks[0]['applicability'] = 'review_required'
+        self.save()
+        ctx.validate()
+        self.assertTrue(self.holds('D'))
 
-    def test_reference_failure(self):
-        r,a,t,i = ctx.sources()
-        t['DS-00']['requirements'].append('MISSING')
-        with patch.object(ctx, 'sources', return_value=(r,a,t,i)):
-            with self.assertRaisesRegex(ValueError, 'missing requirements'):
-                ctx.validate()
+    def test_active_claim(self):
+        self.tasks[1]['owner'] = None
+        self.save()
+        with self.assertRaisesRegex(ValueError,'missing active claim'):
+            ctx.validate()
+        self.assertIn('required scope',ctx.render('C'))
+
+    def test_false_acceptance(self):
+        self.tasks[1]['status'] = 'accepted'
+        self.tasks[1]['evidence'] = [{}]
+        self.save()
+        with self.assertRaisesRegex(ValueError,'invalid acceptance'):
+            ctx.validate()
+
+    def test_acceptance_blocker(self):
+        self.tasks[0]['blockers'] = ['P1']
+        self.save()
+        with self.assertRaisesRegex(ValueError,'unresolved blockers'):
+            ctx.validate()
+
+    def test_bad_approval_binding(self):
+        self.tasks[0]['acceptance_record']['reviewed_head'] = J
+        self.save()
+        with self.assertRaisesRegex(ValueError,'invalid acceptance'):
+            ctx.validate()
+
+    def test_phase_separate_from_exploration(self):
+        self.assertFalse(self.holds('C'))
+        self.assertTrue(self.holds('C','final_r1_plan'))
+        self.tasks[1]['status'] = 'accepted'
+        self.tasks[1]['evidence'] = copy.deepcopy(self.tasks[0]['evidence'])
+        self.tasks[1]['acceptance_record'] = copy.deepcopy(self.tasks[0]['acceptance_record'])
+        self.save()
+        self.assertFalse(self.holds('C','final_r1_plan'))
+
+    def test_phase_decision(self):
+        self.adr[0]['status'] = 'candidate'
+        self.save()
+        self.assertTrue(any('decision not accepted' in x for x in self.holds('C','final_r1_plan')))
+
+    def test_phase_cycle(self):
+        self.tasks[2]['phase_prerequisites']['final_r1_plan']['tasks'] = ['D']
+        self.tasks[1]['dependencies'].append('C')
+        self.save()
+        with self.assertRaisesRegex(ValueError,'phase dependency cycle'):
+            ctx.validate()
 
     def test_dependency_cycle(self):
-        r,a,t,i = ctx.sources()
-        # Isolate graph-cycle detection from live task lifecycle.
-        for item in t.values():
-            item['status'] = 'proposed'
-        t['DS-01']['dependencies'] = ['DS-02']
-        with patch.object(ctx, 'sources', return_value=(r,a,t,i)):
-            with self.assertRaisesRegex(ValueError, 'dependency cycle'):
-                ctx.validate()
+        self.tasks[0]['dependencies'] = ['D']
+        self.save()
+        with self.assertRaisesRegex(ValueError,'dependency cycle'):
+            ctx.validate()
 
-    def test_unapproved_dependency(self):
-        r,a,t,i = ctx.sources()
-        # Fixture must remain invalid after real dependencies are accepted.
-        for item in t.values():
-            item['status'] = 'proposed'
-        t['DS-02']['status'] = 'ready'
-        with patch.object(ctx, 'sources', return_value=(r,a,t,i)):
-            with self.assertRaisesRegex(ValueError, 'unaccepted dependency'):
-                ctx.validate()
+    def test_reference_failure(self):
+        self.tasks[1]['requirements'].append('MISSING')
+        self.save()
+        with self.assertRaisesRegex(ValueError,'missing requirements'):
+            ctx.validate()
+        self.assertIn('required scope',ctx.render('C'))
+
+    def test_missing_source(self):
+        self.tasks[1]['design_sources'].append({'path':'missing.md','purpose':'missing'})
+        self.save()
+        with self.assertRaisesRegex(ValueError,'missing source'):
+            ctx.render('B')
+        self.assertIn('required scope',ctx.render('C'))
 
     def test_source_escape(self):
-        with self.assertRaises(ValueError):
-            ctx.checked_path('../../etc/passwd')
+        for path in ('../../etc/passwd','/etc/passwd','C:/foo','a/../scope.md'):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                ctx.checked_path(path)
+
+    def test_bad_selector(self):
+        self.tasks[1]['design_sources'][1]['scenarios'] = ['S99']
+        self.save()
+        with self.assertRaisesRegex(ValueError,'missing scenario selector'):
+            ctx.render('B')
+
+    def test_duplicate_source(self):
+        self.tasks[1]['design_sources'].append(copy.deepcopy(self.tasks[1]['design_sources'][0]))
+        self.save()
+        with self.assertRaisesRegex(ValueError,'duplicate design source'):
+            ctx.validate()
+
+    def test_source_manifest(self):
+        packet = ctx.render('B')
+        self.assertIn('required scope',packet)
+        self.assertNotIn('S01 optional details',packet)
+        digest = hashlib.sha256((self.root/'detail.md').read_bytes()).hexdigest()
+        self.assertIn(digest,packet)
+        self.assertIn('not approval',packet)
+        self.assertIn('unknown/uninitialized',packet)
+        self.write('detail.md','S01 changed')
+        self.assertNotIn(digest,ctx.render('B'))
+
+    def test_diagnostic_invalid(self):
+        self.tasks[1]['requirements'].append('MISSING')
+        self.save()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(ctx.status(),0)
+        self.assertIn('INVALID; diagnostic only',out.getvalue())
+        self.assertIn('C\tready',out.getvalue())
+
+    def test_diagnostic_bad_json(self):
+        self.write('tasks/registry.json','[')
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(ctx.status(),1)
+        self.assertIn('Task registry unreadable',out.getvalue())
+
+    def test_duplicate_identity(self):
+        self.tasks.append(copy.deepcopy(self.tasks[0]))
+        self.save()
+        with self.assertRaisesRegex(ValueError,'duplicate task'):
+            ctx.render('C')
+
+    def test_owner_mapping(self):
+        self.req[0]['responsible_task'] = 'missing'
+        self.save()
+        with self.assertRaisesRegex(ValueError,'unassigned requirement owner'):
+            ctx.validate()
+
+    def test_bad_task(self):
+        with self.assertRaisesRegex(ValueError,'unknown task'):
+            ctx.render('BAD')
+
 
 if __name__ == '__main__':
     unittest.main()
