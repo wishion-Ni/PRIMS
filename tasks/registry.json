@@ -250,10 +250,16 @@
         "date": "2026-12-09",
         "reviewed_head": "5a6c5a93d249b522df849db91dd358adb554f86d",
         "scope": "Owner requested further exploration of DS-02.3. Public-source review and candidate T36–T45 on calibration/reference evidence, shared instruments, procedure deviations, path dependence, informative missingness, acquisition chain, log semantics, common dependencies and review coverage. No executed tests or acceptance claim."
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-09",
+        "reviewed_head": "3e1ab3fb2840768df8ecd24ced43e98f41b2fcaf",
+        "scope": "Owner approved proceeding after DS-02.3 final temporal stress review; temporal direction supported in principle, not full DS-02 or all implementation details accepted."
       }
     ],
     "blockers": [],
-    "next_action": "审阅 DS-02.3 第11节最后一轮候选反例；核心语义范围不再主动扩展，进入 DS-02.4 类型化关系，专项细节按任务落实。",
+    "next_action": "审阅 DS-02.4 类型化与限定关系、多参与者事件及受约束推理草案；随后 DS-02.5 数据集、文件、科学物理量及坐标语义。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -286,6 +292,10 @@
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
         "purpose": "DS-02.3 candidate events, scoped states, temporal semantics and experiment context."
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "DS-02.4 candidate typed/qualified relations, participant roles, scoped validation and constrained traversal."
       }
     ]
   },
@@ -349,6 +359,10 @@
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
         "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read relevant relation families, qualification/participation, constraints, authorization and inference limits for this task; candidate details."
       }
     ]
   },
@@ -415,6 +429,10 @@
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
         "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read relevant relation families, qualification/participation, constraints, authorization and inference limits for this task; candidate details."
       }
     ]
   },
@@ -476,6 +494,10 @@
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
         "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read relevant relation families, qualification/participation, constraints, authorization and inference limits for this task; candidate details."
       }
     ]
   },
@@ -532,6 +554,10 @@
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
         "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read relevant relation families, qualification/participation, constraints, authorization and inference limits for this task; candidate details."
       }
     ]
   },
@@ -595,6 +621,10 @@
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
         "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read relevant relation families, qualification/participation, constraints, authorization and inference limits for this task; candidate details."
       }
     ]
   },
@@ -655,6 +685,10 @@
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
         "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read relevant relation families, qualification/participation, constraints, authorization and inference limits for this task; candidate details."
       }
     ]
   },
@@ -721,6 +755,10 @@
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
         "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read relevant relation families, qualification/participation, constraints, authorization and inference limits for this task; candidate details."
       }
     ]
   },
@@ -779,6 +817,10 @@
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
         "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read relevant relation families, qualification/participation, constraints, authorization and inference limits for this task; candidate details."
       }
     ]
   },
@@ -844,6 +886,10 @@
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
         "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read relevant relation families, qualification/participation, constraints, authorization and inference limits for this task; candidate details."
       }
     ]
   },
@@ -906,6 +952,10 @@
           "S11"
         ],
         "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read relevant relation families, qualification/participation, constraints, authorization and inference limits for this task; candidate details."
       }
     ]
   }
