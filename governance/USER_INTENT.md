@@ -1,0 +1,21 @@
+# Public-safe intent index — candidate v0.1.1
+
+The following are public-facing requirement summaries, not verbatim user quotations. The original conversation and exact source excerpts remain in the owner's private provenance archive outside this repository. Stable I01–I06 IDs preserve traceability. Where an interpretation is disputed or insufficient, ask the owner for the minimum authorized clarification; do not invent or publish the underlying private source.
+
+## I01 — Research workflow
+Manage scientific documents and datasets through cross-classification by project, material, technique, sample and publication without duplicating storage. Track sample synthesis, location, characterization and data; preserve external instrument naming while providing normalized logical identities. Link raw data and derived results. Organize manuscripts, claims, figures, plot data and evidence for authorized collaborators and AI. Track lead and contributing roles, published and in-progress work, data ownership, public website and scholarly-profile updates. Include computational research, simulations, code, institutional migration, incremental legacy-data organization, Zotero integration, a future knowledge base and natural-language retrieval.
+
+## I02 — Instrument and storage workflows
+Record instrument assembly, complex optical paths, chamber conditions, adjustments and calibration. Support independent backups across devices without unnecessary local duplicates. Plan hardware such as optional NAS only when warranted. Core workflows must continue without institutional networking or internet access; uncached external files and remote AI may be unavailable.
+
+## I03 — Shared infrastructure and delivery
+Treat group-managed raw-data storage as an external source; respect local naming and storage rules, minimize extra occupancy, and avoid dependence on this service. Deliver a usable scientific workflow promptly rather than waiting for complete feature coverage. Minimize the owner's ongoing software coordination burden.
+
+## I04 — Development continuity
+Support multiple AI tools, sessions and projects through versioned project intent, decisions, task status and handoff. Preserve experience; avoid repeated nonblocking refinements that delay progress.
+
+## I05 — Resource and context efficiency
+Preserve scarce tool capacity for other work. Load only relevant context, without losing mandatory requirements. Correct execution and delivery efficiency take priority over token and financial optimization.
+
+## I06 — Initial phase constraints
+Design first, before production software coding. Do not require the availability of any specific coding agent or external orchestrator. Evaluate optional storage/compute resources using authorized, private inventories; do not assume access, capacity or transfer permissions.

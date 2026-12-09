@@ -1,0 +1,522 @@
+[
+  {
+    "id": "DS-00",
+    "title": "认知连续性与开发治理",
+    "status": "review",
+    "risk": "standard",
+    "dependencies": [],
+    "requirements": [
+      "REQ-DEV-001",
+      "REQ-DEV-002",
+      "REQ-DEV-003",
+      "REQ-DEV-004",
+      "REQ-DEV-005",
+      "REQ-DEV-006",
+      "REQ-DEV-007",
+      "REQ-CORE-004"
+    ],
+    "decisions": [
+      "ADR-0012",
+      "ADR-0010"
+    ],
+    "scope": [
+      "governance/",
+      "context/",
+      "tasks/",
+      "architecture/",
+      "knowledge/",
+      "scripts/",
+      "tests/"
+    ],
+    "objective": "形成可评审的设计与验收场景，不进入生产代码实现。",
+    "acceptance": [
+      "用户审阅治理基线",
+      "新会话可按任务恢复上下文",
+      "验证索引与依赖",
+      "明确资源和停止规则",
+      "确认仓库远端提交及授权"
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "公开仓库已创建；审阅公开版候选包，初始化提交并核验远端及授权"
+  },
+  {
+    "id": "DS-01",
+    "title": "项目定位与边界",
+    "status": "proposed",
+    "risk": "standard",
+    "dependencies": [
+      "DS-00"
+    ],
+    "requirements": [
+      "REQ-CORE-001",
+      "REQ-CORE-002",
+      "REQ-CORE-003",
+      "REQ-CORE-004"
+    ],
+    "decisions": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0003",
+      "ADR-0004"
+    ],
+    "scope": [
+      "architecture/",
+      "governance/",
+      "tasks/"
+    ],
+    "objective": "形成可评审的设计与验收场景，不进入生产代码实现。",
+    "acceptance": [
+      "保留关联需求和未决事项",
+      "给出可验证设计及风险",
+      "标记候选与已批准决策"
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "等待依赖验收及设计授权"
+  },
+  {
+    "id": "DS-02",
+    "title": "科研对象与关系模型",
+    "status": "proposed",
+    "risk": "standard",
+    "dependencies": [
+      "DS-00",
+      "DS-01"
+    ],
+    "requirements": [
+      "REQ-CORE-001",
+      "REQ-CORE-002",
+      "REQ-CORE-003",
+      "REQ-CORE-004",
+      "REQ-DATA-001",
+      "REQ-DATA-004",
+      "REQ-ELN-001",
+      "REQ-ELN-002",
+      "REQ-INS-001",
+      "REQ-COMP-001",
+      "REQ-PUB-001"
+    ],
+    "decisions": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0003",
+      "ADR-0004",
+      "ADR-0006",
+      "ADR-0005"
+    ],
+    "scope": [
+      "architecture/",
+      "governance/",
+      "tasks/"
+    ],
+    "objective": "形成可评审的设计与验收场景，不进入生产代码实现。",
+    "acceptance": [
+      "保留关联需求和未决事项",
+      "给出可验证设计及风险",
+      "标记候选与已批准决策"
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "等待依赖验收及设计授权"
+  },
+  {
+    "id": "DS-03",
+    "title": "文件与存储架构",
+    "status": "proposed",
+    "risk": "standard",
+    "dependencies": [
+      "DS-00",
+      "DS-01",
+      "DS-02"
+    ],
+    "requirements": [
+      "REQ-DATA-001",
+      "REQ-DATA-002",
+      "REQ-DATA-003",
+      "REQ-DATA-004",
+      "REQ-DATA-005",
+      "REQ-DATA-006"
+    ],
+    "decisions": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0003",
+      "ADR-0004"
+    ],
+    "scope": [
+      "architecture/",
+      "governance/",
+      "tasks/"
+    ],
+    "objective": "形成可评审的设计与验收场景，不进入生产代码实现。",
+    "acceptance": [
+      "保留关联需求和未决事项",
+      "给出可验证设计及风险",
+      "标记候选与已批准决策"
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "等待依赖验收及设计授权"
+  },
+  {
+    "id": "DS-04",
+    "title": "实验及样品工作流",
+    "status": "proposed",
+    "risk": "standard",
+    "dependencies": [
+      "DS-00",
+      "DS-01",
+      "DS-02"
+    ],
+    "requirements": [
+      "REQ-ELN-001",
+      "REQ-ELN-002"
+    ],
+    "decisions": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0003",
+      "ADR-0004"
+    ],
+    "scope": [
+      "architecture/",
+      "governance/",
+      "tasks/"
+    ],
+    "objective": "形成可评审的设计与验收场景，不进入生产代码实现。",
+    "acceptance": [
+      "保留关联需求和未决事项",
+      "给出可验证设计及风险",
+      "标记候选与已批准决策"
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "等待依赖验收及设计授权"
+  },
+  {
+    "id": "DS-05",
+    "title": "仪器与光路管理",
+    "status": "proposed",
+    "risk": "standard",
+    "dependencies": [
+      "DS-00",
+      "DS-01",
+      "DS-02"
+    ],
+    "requirements": [
+      "REQ-INS-001"
+    ],
+    "decisions": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0003",
+      "ADR-0004"
+    ],
+    "scope": [
+      "architecture/",
+      "governance/",
+      "tasks/"
+    ],
+    "objective": "形成可评审的设计与验收场景，不进入生产代码实现。",
+    "acceptance": [
+      "保留关联需求和未决事项",
+      "给出可验证设计及风险",
+      "标记候选与已批准决策"
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "等待依赖验收及设计授权"
+  },
+  {
+    "id": "DS-06",
+    "title": "理论计算与代码管理",
+    "status": "proposed",
+    "risk": "standard",
+    "dependencies": [
+      "DS-00",
+      "DS-01",
+      "DS-02"
+    ],
+    "requirements": [
+      "REQ-COMP-001"
+    ],
+    "decisions": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0003",
+      "ADR-0004"
+    ],
+    "scope": [
+      "architecture/",
+      "governance/",
+      "tasks/"
+    ],
+    "objective": "形成可评审的设计与验收场景，不进入生产代码实现。",
+    "acceptance": [
+      "保留关联需求和未决事项",
+      "给出可验证设计及风险",
+      "标记候选与已批准决策"
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "等待依赖验收及设计授权"
+  },
+  {
+    "id": "DS-07",
+    "title": "论文及成果管理",
+    "status": "proposed",
+    "risk": "standard",
+    "dependencies": [
+      "DS-00",
+      "DS-01",
+      "DS-02"
+    ],
+    "requirements": [
+      "REQ-PUB-001",
+      "REQ-PUB-002"
+    ],
+    "decisions": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0003",
+      "ADR-0004"
+    ],
+    "scope": [
+      "architecture/",
+      "governance/",
+      "tasks/"
+    ],
+    "objective": "形成可评审的设计与验收场景，不进入生产代码实现。",
+    "acceptance": [
+      "保留关联需求和未决事项",
+      "给出可验证设计及风险",
+      "标记候选与已批准决策"
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "等待依赖验收及设计授权"
+  },
+  {
+    "id": "DS-08",
+    "title": "文献与知识库",
+    "status": "proposed",
+    "risk": "standard",
+    "dependencies": [
+      "DS-00",
+      "DS-01",
+      "DS-02"
+    ],
+    "requirements": [
+      "REQ-LIT-001",
+      "REQ-KB-001"
+    ],
+    "decisions": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0003",
+      "ADR-0004"
+    ],
+    "scope": [
+      "architecture/",
+      "governance/",
+      "tasks/"
+    ],
+    "objective": "形成可评审的设计与验收场景，不进入生产代码实现。",
+    "acceptance": [
+      "保留关联需求和未决事项",
+      "给出可验证设计及风险",
+      "标记候选与已批准决策"
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "等待依赖验收及设计授权"
+  },
+  {
+    "id": "DS-09",
+    "title": "客户端与交互",
+    "status": "proposed",
+    "risk": "standard",
+    "dependencies": [
+      "DS-00",
+      "DS-01",
+      "DS-02"
+    ],
+    "requirements": [
+      "REQ-CORE-001",
+      "REQ-CORE-002",
+      "REQ-CORE-003",
+      "REQ-CORE-004"
+    ],
+    "decisions": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0003",
+      "ADR-0004"
+    ],
+    "scope": [
+      "architecture/",
+      "governance/",
+      "tasks/"
+    ],
+    "objective": "形成可评审的设计与验收场景，不进入生产代码实现。",
+    "acceptance": [
+      "保留关联需求和未决事项",
+      "给出可验证设计及风险",
+      "标记候选与已批准决策"
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "等待依赖验收及设计授权"
+  },
+  {
+    "id": "DS-10",
+    "title": "AI与自动化",
+    "status": "proposed",
+    "risk": "standard",
+    "dependencies": [
+      "DS-00",
+      "DS-01",
+      "DS-02"
+    ],
+    "requirements": [
+      "REQ-AI-001"
+    ],
+    "decisions": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0003",
+      "ADR-0004"
+    ],
+    "scope": [
+      "architecture/",
+      "governance/",
+      "tasks/"
+    ],
+    "objective": "形成可评审的设计与验收场景，不进入生产代码实现。",
+    "acceptance": [
+      "保留关联需求和未决事项",
+      "给出可验证设计及风险",
+      "标记候选与已批准决策"
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "等待依赖验收及设计授权"
+  },
+  {
+    "id": "DS-11",
+    "title": "安全离线与迁移",
+    "status": "proposed",
+    "risk": "standard",
+    "dependencies": [
+      "DS-00",
+      "DS-01",
+      "DS-02"
+    ],
+    "requirements": [
+      "REQ-CORE-001",
+      "REQ-CORE-002",
+      "REQ-CORE-003",
+      "REQ-CORE-004"
+    ],
+    "decisions": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0003",
+      "ADR-0004"
+    ],
+    "scope": [
+      "architecture/",
+      "governance/",
+      "tasks/"
+    ],
+    "objective": "形成可评审的设计与验收场景，不进入生产代码实现。",
+    "acceptance": [
+      "保留关联需求和未决事项",
+      "给出可验证设计及风险",
+      "标记候选与已批准决策"
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "等待依赖验收及设计授权"
+  },
+  {
+    "id": "DS-12",
+    "title": "技术选型与开发组织",
+    "status": "proposed",
+    "risk": "standard",
+    "dependencies": [
+      "DS-00",
+      "DS-01",
+      "DS-02"
+    ],
+    "requirements": [
+      "REQ-DEV-001",
+      "REQ-DEV-002",
+      "REQ-DEV-003",
+      "REQ-DEV-004",
+      "REQ-DEV-005",
+      "REQ-DEV-006",
+      "REQ-DEV-007"
+    ],
+    "decisions": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0003",
+      "ADR-0004"
+    ],
+    "scope": [
+      "architecture/",
+      "governance/",
+      "tasks/"
+    ],
+    "objective": "形成可评审的设计与验收场景，不进入生产代码实现。",
+    "acceptance": [
+      "保留关联需求和未决事项",
+      "给出可验证设计及风险",
+      "标记候选与已批准决策"
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "等待依赖验收及设计授权"
+  }
+]

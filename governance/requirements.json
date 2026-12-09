@@ -1,0 +1,236 @@
+[
+  {
+    "id": "REQ-CORE-001",
+    "title": "离线核心",
+    "source": "I02",
+    "topic": "core",
+    "acceptance_outline": "断网可新建/编辑实验和仪器记录、查询本地信息及组织论文；未缓存的远程文件和云端AI可不可用。",
+    "status": "candidate",
+    "priority": "core"
+  },
+  {
+    "id": "REQ-CORE-002",
+    "title": "对象与路径解耦",
+    "source": "I01",
+    "topic": "core",
+    "acceptance_outline": "移动路径不改变科研对象身份；按多个维度关联同一对象。",
+    "status": "candidate",
+    "priority": "core"
+  },
+  {
+    "id": "REQ-CORE-003",
+    "title": "长期迁移",
+    "source": "I01",
+    "topic": "core",
+    "acceptance_outline": "授权范围内可导出、恢复对象、关系及文件；不依赖原机构在线。",
+    "status": "candidate",
+    "priority": "core"
+  },
+  {
+    "id": "REQ-CORE-004",
+    "title": "数据权限",
+    "source": "I03",
+    "topic": "core",
+    "acceptance_outline": "个人、机构、合作数据及元数据按授权隔离；不得默认跨域复制或发送。此为设计安全约束。",
+    "status": "candidate",
+    "priority": "core"
+  },
+  {
+    "id": "REQ-DATA-001",
+    "title": "交叉归档",
+    "source": "I01",
+    "topic": "storage",
+    "acceptance_outline": "课题、文章、材料、表征及样品可检索同一数据。",
+    "status": "candidate",
+    "priority": "important"
+  },
+  {
+    "id": "REQ-DATA-002",
+    "title": "避免冗余",
+    "source": "I02",
+    "topic": "storage",
+    "acceptance_outline": "同机交叉归档不新增无意义副本；去重不删除独立科研记录。",
+    "status": "candidate",
+    "priority": "important"
+  },
+  {
+    "id": "REQ-DATA-003",
+    "title": "独立备份恢复",
+    "source": "I02",
+    "topic": "storage",
+    "acceptance_outline": "跨设备必要冗余，验证数据库与文件恢复。",
+    "status": "candidate",
+    "priority": "important"
+  },
+  {
+    "id": "REQ-DATA-004",
+    "title": "原始数据规范",
+    "source": "I01",
+    "topic": "storage",
+    "acceptance_outline": "保留仪器公有PC原名称、组织规则及来源，关联后续处理结果。",
+    "status": "candidate",
+    "priority": "core"
+  },
+  {
+    "id": "REQ-DATA-005",
+    "title": "机构共享存储非核心",
+    "source": "I03",
+    "topic": "storage",
+    "acceptance_outline": "组内公用存储为外部数据源，不额外大量复制；不可用不影响本地核心。",
+    "status": "candidate",
+    "priority": "core"
+  },
+  {
+    "id": "REQ-DATA-006",
+    "title": "历史治理",
+    "source": "I01",
+    "topic": "storage",
+    "acceptance_outline": "旧数据渐进登记；优先清查可能失去访问的数据，不强行迁移。",
+    "status": "candidate",
+    "priority": "important"
+  },
+  {
+    "id": "REQ-ELN-001",
+    "title": "样品生命周期",
+    "source": "I01",
+    "topic": "experiment",
+    "acceptance_outline": "合成条件、当前存储位置、历史状态及历次表征可查询。",
+    "status": "candidate",
+    "priority": "important"
+  },
+  {
+    "id": "REQ-ELN-002",
+    "title": "实验记录",
+    "source": "I01",
+    "topic": "experiment",
+    "acceptance_outline": "实验记录关联原始及处理数据和条件。",
+    "status": "candidate",
+    "priority": "important"
+  },
+  {
+    "id": "REQ-INS-001",
+    "title": "仪器与光路",
+    "source": "I02",
+    "topic": "instrument",
+    "acceptance_outline": "仪器搭建、光路、腔体、调整、配置、校准及附件可记录；关联实验时状态。",
+    "status": "candidate",
+    "priority": "important"
+  },
+  {
+    "id": "REQ-COMP-001",
+    "title": "计算仿真代码",
+    "source": "I01",
+    "topic": "computation",
+    "acceptance_outline": "理论计算、仿真、自编代码及其输入、输出、来源版本可组织。",
+    "status": "candidate",
+    "priority": "important"
+  },
+  {
+    "id": "REQ-PUB-001",
+    "title": "论文组件",
+    "source": "I01",
+    "topic": "publication",
+    "acceptance_outline": "核心数据、科学结论、Figure、绘图数据和证据可组织及按授权导出。",
+    "status": "candidate",
+    "priority": "important"
+  },
+  {
+    "id": "REQ-PUB-002",
+    "title": "合作与成果",
+    "source": "I01",
+    "topic": "publication",
+    "acceptance_outline": "主导/参与论文、已发表/待发表版本、数据归属、网站及Scholar更新辅助。",
+    "status": "candidate",
+    "priority": "important"
+  },
+  {
+    "id": "REQ-LIT-001",
+    "title": "文献",
+    "source": "I01",
+    "topic": "literature",
+    "acceptance_outline": "保留Zotero并支持整理及研究对象关联；不默认改动原库。",
+    "status": "candidate",
+    "priority": "important"
+  },
+  {
+    "id": "REQ-AI-001",
+    "title": "智能会话",
+    "source": "I01",
+    "topic": "intelligence",
+    "acceptance_outline": "自然语言检索授权科研文档和结果；不强制绑定模型。",
+    "status": "candidate",
+    "priority": "important"
+  },
+  {
+    "id": "REQ-KB-001",
+    "title": "科研知识库",
+    "source": "I01",
+    "topic": "knowledge",
+    "acceptance_outline": "长期探索知识库；不是初期交付阻塞项。",
+    "status": "candidate",
+    "priority": "long_term"
+  },
+  {
+    "id": "REQ-DEV-001",
+    "title": "快速交付",
+    "source": "I03",
+    "topic": "governance",
+    "acceptance_outline": "尽快交付有实际科研价值的闭环，避免全功能完成才上线。",
+    "status": "candidate",
+    "priority": "core"
+  },
+  {
+    "id": "REQ-DEV-002",
+    "title": "减少用户成本",
+    "source": "I03",
+    "topic": "governance",
+    "acceptance_outline": "降低人工协调与转发，科研优先。",
+    "status": "candidate",
+    "priority": "core"
+  },
+  {
+    "id": "REQ-DEV-003",
+    "title": "跨会话连续性",
+    "source": "I04",
+    "topic": "governance",
+    "acceptance_outline": "任意授权AI依据版本化需求、任务及决策恢复进度；不依赖长对话。",
+    "status": "candidate",
+    "priority": "core"
+  },
+  {
+    "id": "REQ-DEV-004",
+    "title": "有限迭代与经验",
+    "source": "I04",
+    "topic": "governance",
+    "acceptance_outline": "按风险审核、阻塞项分级、非阻塞事项延期、经验转为规则或测试。",
+    "status": "candidate",
+    "priority": "core"
+  },
+  {
+    "id": "REQ-DEV-005",
+    "title": "资源保留",
+    "source": "I05",
+    "topic": "governance",
+    "acceptance_outline": "跨项目保护稀缺额度；正确性和推进效率优先于经济性；不假定真实配额。",
+    "status": "candidate",
+    "priority": "core"
+  },
+  {
+    "id": "REQ-DEV-006",
+    "title": "渐进上下文",
+    "source": "I05",
+    "topic": "governance",
+    "acceptance_outline": "按需装载；保留原始诉求；不可因预算漏掉强制信息。",
+    "status": "candidate",
+    "priority": "core"
+  },
+  {
+    "id": "REQ-DEV-007",
+    "title": "先设计",
+    "source": "I06",
+    "topic": "governance",
+    "acceptance_outline": "先设计并确认实施授权；根据可用开发资源启动科研软件编码。",
+    "status": "candidate",
+    "priority": "core"
+  }
+]
