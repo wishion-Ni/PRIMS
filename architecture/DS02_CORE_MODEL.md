@@ -46,6 +46,9 @@ These scenarios trace to REQ-CORE-001..005, REQ-DATA-001/004, REQ-ELN-001/002, R
 
 ## 7. Standards and open questions
 W3C PROV-DM (https://www.w3.org/TR/prov-dm/) offers provenance Entity/Activity/Agent patterns and qualified relations; JSON Schema (https://json-schema.org/draft/2020-12/) offers structural validation; SHACL (https://www.w3.org/TR/shacl/) is a graph validation comparator; SQLite JSON and generated columns (https://www.sqlite.org/json1.html , https://www.sqlite.org/gencol.html) illustrate possible relational projections. No adoption or performance claim.
-Next topics: DS-02.2 identifiers/aliases/resolution; .3 states/time; .4 relations; .5 datasets/quantity; .6 scientific assertions; .7 proposal/admission; .8 revisions/authorization; .9 integrated counterexamples. Exact type catalog, cardinalities, serialization, API, storage, migration tooling, query budgets and performance remain untested. DS-02 is in progress; owner approval of this direction alone is not completion of DS-02.
+Next topics: DS-02.2 identifiers/aliases/resolution; .3 states/time; .4 relations; .5 datasets/quantity; .6 scientific assertions; .7 proposal/admission; .8 revisions/authorization; .9 integrated counterexamples. Exact type catalog, cardinalities, serialization, API, storage, migration tooling, query budgets and performance remain untested. Task state is authoritative in tasks/registry.json; owner approval of individual directions alone is not completion of DS-02.
 
 Evidence: desk-based comparison and logical scenario walkthroughs; no production data, code, executable tests or benchmark run. No new paid provider calls.
+
+## 8. Audit amendment locator
+Read CORE_CONTRACT_AMENDMENTS.md for Round 1 startup, recovery, authorized purge and cross-contract clarification; governance/WORKFLOW.md for current proposed remediation rules. The original detailed sections remain reference material; accepted scope and applicable reviewed amendments govern conflicts. Overall design acceptance still pending.

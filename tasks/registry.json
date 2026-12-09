@@ -366,12 +366,18 @@
         "date": "2026-12-09",
         "reviewed_head": "8df4500736c2f419749a111190e603a8b21d7825",
         "scope": "Owner agreed to Round 1 audit and requested remediation/re-review. Narrow governance helper changes and design clarification authorized; no final DS-02 acceptance or production implementation."
+      },
+      {
+        "kind": "audit_round_1_remediation_review",
+        "date": "2026-12-09",
+        "reviewed_head": "a3e56d3ac31176fdb0fd1e3913436f25eb8729dc",
+        "scope": "Round 1 A1-01..13 disposition; exact remote code/test blobs matched actual Linux isolated Python tests 28/28 pass; remote registry static cross-check 0 errors, 30 requirements/12 ADRs/13 tasks/113 design source refs; full checkout RepositorySmoke not run due container DNS. Logical application boundary corrections only; owner review and later global audits pending. See architecture/AUDIT_ROUND_01_REMEDIATION.md."
       }
     ],
     "blockers": [
-      "Global audit round 1 HOLD: owner-reviewed minimal resolution/disposition of A1-01..A1-07 before overall DS-02 design acceptance; affected scopes only."
+      "Overall DS-02 acceptance HOLD: remaining global audits and owner review; Round 1 full-checkout Python RepositorySmoke pending before integration. Round 1 logical corrections and isolated 28-case helper regression complete; product safety tests remain downstream feature gates. No block on separately authorized diagnostic/audit or unrelated work."
     ],
-    "next_action": "完成第一轮整改复审及回归证据记录；保持 review，后续全局审计未完成。",
+    "next_action": "审阅第一轮整改与复审报告，保留实际完整工作区 smoke 待验证；随后第二轮科研需求覆盖与实际使用价值审计。DS-02 保持 review，不合并。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -449,6 +455,11 @@
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
         "load": "required",
         "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/AUDIT_ROUND_01_REMEDIATION.md",
+        "load": "reference",
+        "purpose": "Round 1 correction disposition, exact regression blob evidence and remaining verification; not final acceptance."
       }
     ],
     "applicability": "current",
