@@ -18,5 +18,5 @@
     ]
   },
   "history_source": "governance/USER_INTENT.md",
-  "note": "Required design sources embedded; reference sources individually fingerprinted but read on demand, no implied complete context or permission."
+  "note": "Common required sources embedded; relevant detailed clauses required-on-use from fingerprinted references/pinned Git; full source fallback. Not all detail or authority."
 }

@@ -69,7 +69,7 @@ Outstanding specialist decisions:
 - DS-09 low-friction capture and search UX, optional quick mark, user effort tests.
 - DS-10 authorized AI/context/proposal/recall and model budget.
 - DS-11 real institutional authorization, domain partition, offline/retention and backup/restore, progressive policy/recovery and eventual sync.
-- DS-12 stack and old-code assessment, exact schemas, service boundaries, transactions/migrations, extension compatibility, resource/adapter and release benchmarks, actual tool capability and development delegation. Context builder presently includes task design_sources locators in task JSON but does not independently fingerprint those files; design docs large and should be selectively loaded by task/section, not every session. Route version-bound selected-source fingerprints and compact context improvements to DS-12/governance follow-up rather than block this design review. Existing required constraints must never be truncated.
+- DS-12 stack and greenfield bounded prototype assessment, exact schemas, service boundaries, transactions/migrations, extension compatibility, resource/adapter and release benchmarks, actual tool capability and development delegation. Context builder presently includes task design_sources locators in task JSON but does not independently fingerprint those files; design docs large and should be selectively loaded by task/section, not every session. Route version-bound selected-source fingerprints and compact context improvements to DS-12/governance follow-up rather than block this design review. Existing required constraints must never be truncated.
 - I09/I10 and K-006 are retained as owner direction/lesson; no new requirement IDs. No specific implementation permissions granted by this document.
 
 ## 6. Proposed design acceptance boundary
@@ -81,3 +81,6 @@ Overall design remains on review hold during global audits. Read CORE_CONTRACT_A
 
 ## 8. Round 2 workflow acceptance refinement
 Read RESEARCH_WORKFLOW_ACCEPTANCE.md for the owner-directed proposed corrections A2-01–11 and RV slice ledger. It operationalizes existing R1 gates 1–3/6 and the early R1+ objective; specialist design task acceptance routes are in tasks/registry.json. No extra release gate, no new core types, no requirement that R1+ or future modules be finished before R1. Overall acceptance still pending; Round 1 source-fingerprinting correction is implemented in the governance helper, full checkout smoke remains unverified.
+
+## 9. Round 3 engineering amendment
+I11 removes former ELN reuse, opens UI. SCIENTIFIC_STORAGE_ALTERNATIVES recommends orthogonal classification and hybrid typed relational core, validated attrs, qualified links/native assets; ENGINEERING_IMPLEMENTATION_CONTRACT routes A3-01..11. IMPLEMENTATION_CORE_CONTRACT compact C1 retains relevant original clauses required-on-use. No physical stack freeze or new gates; earlier context fingerprint statement in §5 corrected by Round 1. Overall design review pending.

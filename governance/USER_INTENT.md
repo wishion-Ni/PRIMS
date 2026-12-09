@@ -1,6 +1,6 @@
 # Public-safe intent index — candidate v0.1.1
 
-The following are public-facing requirement summaries, not verbatim user quotations. The original conversation and exact source excerpts should be retained in the owner's private provenance archive outside this repository (retention not independently verified). Stable I01–I10 IDs preserve traceability. Where an interpretation is disputed or insufficient, ask the owner for the minimum authorized clarification; do not invent or publish the underlying private source.
+The following are public-facing requirement summaries, not verbatim user quotations. The original conversation and exact source excerpts should be retained in the owner's private provenance archive outside this repository (retention not independently verified). Stable I01–I11 IDs preserve traceability. Where an interpretation is disputed or insufficient, ask the owner for the minimum authorized clarification; do not invent or publish the underlying private source.
 
 ## I01 — Research workflow
 Manage scientific documents and datasets through cross-classification by project, material, technique, sample and publication without duplicating storage. Track sample synthesis, location, characterization and data; preserve external instrument naming while providing normalized logical identities. Link raw data and derived results. Organize manuscripts, claims, figures, plot data and evidence for authorized collaborators and AI. Track lead and contributing roles, published and in-progress work, data ownership, public website and scholarly-profile updates. Include computational research, simulations, code, institutional migration, incremental legacy-data organization, Zotero integration, a future knowledge base and natural-language retrieval.
@@ -31,3 +31,6 @@ Avoid self-imposed permission and approval complexity that repeatedly blocks aut
 
 ## I10 — Future research and professional workflow modules
 Include reagent/consumable management, automated computational-task maintenance and personal website maintenance in the future product direction. Reuse the extensible scientific core and existing specialist systems. Detailed scope, integration and delivery order are deferred to the relevant design tasks; not a new mandatory R1 release scope.
+
+## I11 — Greenfield, open UI and scientific data structures
+Abandon former ELN software project reuse, not authorized historical research data. UI not tied to Qt; compare development convenience, actual performance, license/distribution, deployment and maintenance. Prioritize scientific classification and storage research, compare alternatives, choose flexible scientifically suitable logical model; physical implementation after bounded evidence-based prototypes. No production or new spending authorization.

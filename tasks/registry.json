@@ -217,7 +217,8 @@
       "定义核心对象、事件、关系、版本、来源、权限与时间语义，区分事实、解释和候选提案",
       "明确样品身份/谱系/状态/区域、数据集/文件、配置/标定、分析/证据及未知类型扩展边界",
       "验证连续笔记多事件解析、耗材批次、光路历史、文献回溯、失败/不完整测量、计算及论文证据的合成场景",
-      "区分 R1 必要语义与未来扩展，不强制复杂插件或图数据库；用户审阅后验收"
+      "区分 R1 必要语义与未来扩展，不强制复杂插件或图数据库；用户审阅后验收",
+      "A3-01/02：正交科研分类、混合类型化逻辑核心推荐及版本字段定义；最小实现投影，紧凑共同契约加相关必读详细条款，不减少原门槛。"
     ],
     "owner": "Project Control",
     "attempt": "DS-02-A01",
@@ -396,13 +397,19 @@
         "date": "2026-12-09",
         "reviewed_head": "2b71f700f917008a0a7fb90fde404d48769a46a3",
         "scope": "Owner requested Round 3 engineering feasibility/economy. Exact Git context-source sizes measured (73138 required bytes per DS-02..12); actual disposable Linux CPython/SQLite synthetic probe up to 500000 metadata file refs, no production/Windows/real-data evidence. 4 P1 design gaps, 7 P2 refinements, no observed P0. See architecture/AUDIT_ROUND_03_ENGINEERING.md and reproduction probe."
+      },
+      {
+        "kind": "owner_audit_round_3_remediation_direction",
+        "date": "2026-12-09",
+        "reviewed_head": "a14b398c803951a9140cd606d8accee7bfb265a6",
+        "scope": "Owner abandons former ELN software reuse (not research data), opens UI selection, requests broad scientific classification/storage comparison and remediation review. No stack freeze or production authorization."
       }
     ],
     "blockers": [
       "Overall DS-02 acceptance HOLD: remaining global audits and owner review; Round 1 full-checkout Python RepositorySmoke pending before integration. Round 1 logical corrections and isolated 28-case helper regression complete; product safety tests remain downstream feature gates. No block on separately authorized diagnostic/audit or unrelated work.",
       "Round 3 HOLD for overall design acceptance: owner-reviewed disposition of A3-01..04; no new release gate, affected scopes only."
     ],
-    "next_action": "用户审阅第三轮工程可实施性与架构经济性审计；确认后最小化整改与复审，再开展第四轮。第一轮完整检出 smoke 仍待验证。",
+    "next_action": "第三轮整改候选，复审数据分类/结构、上下文来源及原有验收依赖。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -468,8 +475,8 @@
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
-        "load": "required"
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
       },
       {
         "path": "architecture/AUDIT_ROUND_01_INTERNAL.md",
@@ -478,8 +485,8 @@
       },
       {
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
-        "load": "required",
-        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       },
       {
         "path": "architecture/AUDIT_ROUND_01_REMEDIATION.md",
@@ -493,8 +500,8 @@
       },
       {
         "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
-        "load": "required",
-        "purpose": "Round 2 consolidated workflow acceptance and delivery refinement; owner-directed candidate, not implemented or accepted."
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 consolidated workflow acceptance and delivery refinement; owner-directed candidate, not implemented or accepted."
       },
       {
         "path": "architecture/AUDIT_ROUND_02_REMEDIATION.md",
@@ -505,6 +512,21 @@
         "path": "architecture/AUDIT_ROUND_03_ENGINEERING.md",
         "load": "reference",
         "purpose": "Round 3 findings, actual synthetic metadata probe and context measurement; no stack selection or remediation yet."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
       }
     ],
     "applicability": "current",
@@ -522,6 +544,14 @@
           "AGENTS.md"
         ],
         "scope": "Only audit repair, traceability, context helper and regression tests; no production code or unrelated edits."
+      },
+      {
+        "authority": "owner Round 3 greenfield/open UI and remediation direction",
+        "paths": [
+          "AGENTS.md",
+          "context/index.json"
+        ],
+        "scope": "Narrow context routing and design audit only; no production or old ELN code."
       }
     ]
   },
@@ -565,7 +595,8 @@
       "给出可验证设计及风险",
       "标记候选与已批准决策",
       "A2-01/02：设计 R1 文件集合批量引用、共享上下文与异常预览、重复登记及缺失/迟到成员；检索到原文件、手动重定位与身份/版本校验，U03/U04 纳入既有发布门槛。",
-      "A2-05/07/08：明确可选 R0 与次设备来源导入、授权旧数据优先清查及接收者可读导出包的存储边界；不强制迁移。"
+      "A2-05/07/08：明确可选 R0 与次设备来源导入、授权旧数据优先清查及接收者可读导出包的存储边界；不强制迁移。",
+      "A3-01/03/06：数据集成员及文件版本/位置分离，批量文件 I/O、按需校验、检查点及存储增长/恢复测试。"
     ],
     "owner": null,
     "attempt": null,
@@ -612,18 +643,33 @@
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
-        "load": "required"
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
       },
       {
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
-        "load": "required",
-        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       },
       {
         "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-03); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
         "load": "required",
-        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-03); design only, six R1 gates unchanged."
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
       }
     ],
     "applicability": "current"
@@ -663,7 +709,8 @@
       "给出可验证设计及风险",
       "标记候选与已批准决策",
       "A2-01/06：共享实验/批次上下文、重复实验按新尝试登记、复用计划而非旧观测，支持例外/未知；U02/U03。",
-      "A2-10/11：复用科研问题与决策；RV-07 试剂库存/实际使用独立闭环，未来增量不阻塞 R1。"
+      "A2-10/11：复用科研问题与决策；RV-07 试剂库存/实际使用独立闭环，未来增量不阻塞 R1。",
+      "A3-01/05：最小样品、事件及试剂类型目录，显式字段与扩展属性；不要求旧代码。"
     ],
     "owner": null,
     "attempt": null,
@@ -726,18 +773,33 @@
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
-        "load": "required"
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
       },
       {
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
-        "load": "required",
-        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       },
       {
         "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-04); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
         "load": "required",
-        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-04); design only, six R1 gates unchanged."
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
       }
     ],
     "applicability": "current"
@@ -774,7 +836,8 @@
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
       "标记候选与已批准决策",
-      "A2-06：配置模板与既有版本复用，变更、未知实际状态及新实验分离，U01/U02；试剂耗材使用关联 RV-07，不增加监测义务。"
+      "A2-06：配置模板与既有版本复用，变更、未知实际状态及新实验分离，U01/U02；试剂耗材使用关联 RV-07，不增加监测义务。",
+      "A3-01/03：最小仪器/配置/标定结构与状态、来源；按需界面和资源预算，不强制实时适配。"
     ],
     "owner": null,
     "attempt": null,
@@ -829,18 +892,33 @@
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
-        "load": "required"
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
       },
       {
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
-        "load": "required",
-        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       },
       {
         "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-05); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
         "load": "required",
-        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-05); design only, six R1 gates unchanged."
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
       }
     ],
     "applicability": "current"
@@ -876,7 +954,8 @@
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
       "标记候选与已批准决策",
-      "A2-10/11：保留 R1 通用计算来源与恢复线索；独立设计 RV-08 只读任务维护和 RV-09 授权外部动作，未知结果不盲目重试，非 R1 门槛。"
+      "A2-10/11：保留 R1 通用计算来源与恢复线索；独立设计 RV-08 只读任务维护和 RV-09 授权外部动作，未知结果不盲目重试，非 R1 门槛。",
+      "A3-01/09：版本化计算尝试与数据语义，原生日志优先，实际接口及整体资源评估。"
     ],
     "owner": null,
     "attempt": null,
@@ -931,18 +1010,33 @@
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
-        "load": "required"
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
       },
       {
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
-        "load": "required",
-        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       },
       {
         "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-06); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
         "load": "required",
-        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-06); design only, six R1 gates unchanged."
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
       }
     ],
     "applicability": "current"
@@ -980,7 +1074,8 @@
       "给出可验证设计及风险",
       "标记候选与已批准决策",
       "A2-02/08：从历史图表检索到来源/版本及可访问文件；用合成资料验证接收者无需 PRIMS 可理解的授权证据包；返还反馈不覆盖原版本，U04/U06。",
-      "A2-10/11：RV-10 成果贡献及 RV-11 公开网站草稿/预览/授权发布分别跟踪，后续增量。"
+      "A2-10/11：RV-10 成果贡献及 RV-11 公开网站草稿/预览/授权发布分别跟踪，后续增量。",
+      "A3-01/06：论文证据及固定版本、选择性授权资产检查点，复用共同服务。"
     ],
     "owner": null,
     "attempt": null,
@@ -1042,18 +1137,33 @@
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
-        "load": "required"
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
       },
       {
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
-        "load": "required",
-        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       },
       {
         "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-07); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
         "load": "required",
-        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-07); design only, six R1 gates unchanged."
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
       }
     ],
     "applicability": "current"
@@ -1094,7 +1204,8 @@
       "给出可验证设计及风险",
       "标记候选与已批准决策",
       "A2-04：RV-06 早期文献发现、稳定 Zotero 匹配、归档建议与来源回溯；独立于 R1，不默认写库；RV-12 完整文献集成后续。",
-      "A2-09：选定 AI 对话只作为候选来源输入方向，具体连接器及扩大范围待确认；U08/U11。"
+      "A2-09：选定 AI 对话只作为候选来源输入方向，具体连接器及扩大范围待确认；U08/U11。",
+      "A3-05/07：可替换文献组件、许可、接口与检索；无需全系统复用。"
     ],
     "owner": null,
     "attempt": null,
@@ -1144,18 +1255,33 @@
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
-        "load": "required"
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
       },
       {
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
-        "load": "required",
-        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       },
       {
         "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-08); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
         "load": "required",
-        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-08); design only, six R1 gates unchanged."
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
       }
     ],
     "applicability": "current"
@@ -1198,7 +1324,8 @@
       "给出可验证设计及风险",
       "标记候选与已批准决策",
       "A2-01/02/03：设计批量/例外登记、普通文本筛选/关系导航及打开重定位；低摩擦原始笔记、延迟审核；以 U01–06 代表性工作流与现有方式对照，记录时间、错误、延后劳动、资源与实际结果，落实既有门槛6。",
-      "A2-04/05/06/07/09/10：R1+ 提案审核、可选 R0/次设备导入、重复实验复用、候选对话来源及简洁课题恢复视图；不强制手机 App、AI 或任务引擎。"
+      "A2-04/05/06/07/09/10：R1+ 提案审核、可选 R0/次设备导入、重复实验复用、候选对话来源及简洁课题恢复视图；不强制手机 App、AI 或任务引擎。",
+      "A3-01/03/05/07/11：开放 UI 选型，分页及可取消 IO，同源工作流、中英/公式检索、原生打开及离线部署。"
     ],
     "owner": null,
     "attempt": null,
@@ -1259,18 +1386,33 @@
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
-        "load": "required"
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
       },
       {
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
-        "load": "required",
-        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       },
       {
         "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-09); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
         "load": "required",
-        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-09); design only, six R1 gates unchanged."
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
       }
     ],
     "applicability": "current"
@@ -1311,7 +1453,8 @@
       "给出可验证设计及风险",
       "标记候选与已批准决策",
       "A2-02/04：RV-04/05 分别验证来源支持的提取/审核/登记及自然语言回溯，保留歧义、范围、离线降级；辅助功能不可用时 R1 继续，不把手动路径标作 AI 完成；RV-06 与 DS-08 协作。",
-      "A2-03/09：记录审核纠错成本、候选选定对话来源（具体集成待确认），不得自动披露/认定科学真值。"
+      "A2-03/09：记录审核纠错成本、候选选定对话来源（具体集成待确认），不得自动披露/认定科学真值。",
+      "A3-07/09/10：普通索引、手动上下文/提案回传、规则及实际授权接口；DCO、向量服务非 R1 依赖。"
     ],
     "owner": null,
     "attempt": null,
@@ -1366,18 +1509,33 @@
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
-        "load": "required"
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
       },
       {
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
-        "load": "required",
-        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       },
       {
         "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-10); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
         "load": "required",
-        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-10); design only, six R1 gates unchanged."
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
       }
     ],
     "applicability": "current"
@@ -1419,7 +1577,8 @@
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
       "标记候选与已批准决策",
-      "A2-05/07/08：可选旧数据清查、次设备导入和接收者资料包的实际授权、保留及当前访问边界；非自动迁移；实际使用安全门槛不变。"
+      "A2-05/07/08：可选旧数据清查、次设备导入和接收者资料包的实际授权、保留及当前访问边界；非自动迁移；实际使用安全门槛不变。",
+      "A3-03/06/08/11：简单域/所有者策略、迁移恢复、DB/WAL/文件/备份增长与离线安装；无复杂 IAM 前置。"
     ],
     "owner": null,
     "attempt": null,
@@ -1480,18 +1639,33 @@
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
-        "load": "required"
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
       },
       {
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
-        "load": "required",
-        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       },
       {
         "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-11); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
         "load": "required",
-        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-11); design only, six R1 gates unchanged."
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
       }
     ],
     "applicability": "current"
@@ -1542,7 +1716,8 @@
       "标记候选与已批准决策",
       "最终 R1 计划确认前检查 final_r1_plan 前置条件；技术 ADR-0007 与计划同步评审；明确合成开发任务授权及实际数据准入，不将 R2/R3 功能作为 R1 依赖。",
       "A2-01/02/03：在既有 R1 门槛1–3及6中安排大规模引用、实际检索与用户工作流对照；选择代表性样本、记录基准/可接受目标和异常/后续成本，不设未测硬阈值，不增加第7门槛。",
-      "A2-04/11：维护 RV-01..12 分期证据/交付计划，RV-13 候选；优先 R1+，不要求完整 R2/3，不把 R1+ 或 DS-08/10 的完整设计作为 R1 前置条件；延期明确原因与复查节点。"
+      "A2-04/11：维护 RV-01..12 分期证据/交付计划，RV-13 候选；优先 R1+，不要求完整 R2/3，不把 R1+ 或 DS-08/10 的完整设计作为 R1 前置条件；延期明确原因与复查节点。",
+      "A3-01..11：全新实现，科学分类与混合类型化逻辑推荐，物理方案及受控扩展实测；1–2个有界合成原型，UI/语言开放，按同源基准、许可、部署、性能、维护确定技术路线；统一资源预算与上下文，原六门槛及 final_r1_plan 不变。"
     ],
     "owner": null,
     "attempt": null,
@@ -1594,18 +1769,33 @@
       },
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
-        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
-        "load": "required"
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
       },
       {
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
-        "load": "required",
-        "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
       },
       {
         "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-12); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
         "load": "required",
-        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-12); design only, six R1 gates unchanged."
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
       }
     ],
     "applicability": "current",

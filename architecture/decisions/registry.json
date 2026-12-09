@@ -37,14 +37,14 @@
   {
     "id": "ADR-0006",
     "title": "科研对象模型",
-    "decision": "候选：统一强类型科研语义核心、稳定身份及版本化来源/关系/权限、受控属性及类型扩展、来源捕获与提案登记、逻辑数据集与原生文件分离；物理数据库和技术选型未冻结。参见 architecture/DS02_INTEGRATED_REVIEW.md。",
+    "decision": "候选：统一强类型科研语义核心、稳定身份及版本化来源/关系/权限、受控属性及类型扩展、来源捕获与提案登记、逻辑数据集与原生文件分离；物理数据库和技术选型未冻结。参见 architecture/DS02_INTEGRATED_REVIEW.md。 第三轮科学研究推荐正交分类、版本化字段及显式关系核心+校验属性+原生资产；见 SCIENTIFIC_STORAGE_ALTERNATIVES，非物理模式冻结。",
     "status": "candidate",
     "responsible_task": "DS-02"
   },
   {
     "id": "ADR-0007",
     "title": "技术选型",
-    "decision": "Python/PySide6/SQLite是候选；需评估复用与Web路径。",
+    "decision": "候选：greenfield；UI 与领域核心分离，不绑定 Qt/语言。SQLite 混合元数据优先原型；比较 Qt/PySide6、Tauri/Web、.NET 等候选的实际性能、开发、许可、部署及维护，DS-12 确认。",
     "status": "candidate",
     "responsible_task": "DS-12"
   },

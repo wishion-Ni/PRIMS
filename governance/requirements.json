@@ -244,13 +244,14 @@
     "title": "快速交付",
     "source": "I03",
     "topic": "governance",
-    "acceptance_outline": "尽快交付有实际科研价值的闭环，避免全功能完成才上线。 明确独立 R1+ 早期增量与分片验收；不把远期功能设为 R1 前置。",
+    "acceptance_outline": "尽快交付有实际科研价值的闭环，避免全功能完成才上线。 明确独立 R1+ 早期增量与分片验收；不把远期功能设为 R1 前置。 全新实现，不依赖旧 ELN 项目；有界原型后确定实施路线。",
     "status": "candidate",
     "priority": "core",
     "responsible_task": "DS-12",
     "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
     "additional_sources": [
-      "I09"
+      "I09",
+      "I11"
     ],
     "verification_phase": "all development phases"
   },
@@ -259,13 +260,14 @@
     "title": "减少用户成本",
     "source": "I03",
     "topic": "governance",
-    "acceptance_outline": "降低人工协调与转发，科研优先。 既有 R1 门槛6采用代表性工作流对照，记录主动时间、纠错、延期工作及实际成果，目标基于实测与用户确认。",
+    "acceptance_outline": "降低人工协调与转发，科研优先。 既有 R1 门槛6采用代表性工作流对照，记录主动时间、纠错、延期工作及实际成果，目标基于实测与用户确认。 整个应用前台/后台 CPU、内存、文件 IO、人工成本。",
     "status": "candidate",
     "priority": "core",
     "responsible_task": "DS-12",
     "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
     "additional_sources": [
-      "I09"
+      "I09",
+      "I11"
     ],
     "verification_phase": "all development phases"
   },
@@ -313,12 +315,15 @@
     "title": "渐进上下文",
     "source": "I05",
     "topic": "governance",
-    "acceptance_outline": "按需装载；保留原始诉求；不可因预算漏掉强制信息。",
+    "acceptance_outline": "按需装载；保留原始诉求；不可因预算漏掉强制信息。 紧凑共同契约加相关详细必读条款及指纹，完整来源回退；不截断。",
     "status": "candidate",
     "priority": "core",
     "responsible_task": "DS-12",
     "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
-    "verification_phase": "all development phases"
+    "verification_phase": "all development phases",
+    "additional_sources": [
+      "I11"
+    ]
   },
   {
     "id": "REQ-DEV-007",
@@ -337,13 +342,14 @@
     "title": "开放与可演进科研对象体系",
     "source": "I07",
     "topic": "core",
-    "acceptance_outline": "通过受控的可扩展对象/事件/关系类型、版本化属性模板及模块接口容纳未预见科研活动；核心身份、来源、权限、时间语义和可导出性不因新增模块改变。用新增耗材批次及关联实验的合成场景验证扩展，不要求重写整个核心模型；允许必要的受控迁移。",
+    "acceptance_outline": "通过受控的可扩展对象/事件/关系类型、版本化属性模板及模块接口容纳未预见科研活动；核心身份、来源、权限、时间语义和可导出性不因新增模块改变。用新增耗材批次及关联实验的合成场景验证扩展，不要求重写整个核心模型；允许必要的受控迁移。 正交分类、版本化字段、混合类型化关系核心；比较科学结构及扩展/查询/迁移，物理模式实测后决定。",
     "status": "candidate",
     "priority": "core",
     "responsible_task": "DS-02",
     "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
     "additional_sources": [
-      "I10"
+      "I10",
+      "I11"
     ],
     "verification_phase": "R1"
   },
@@ -352,12 +358,15 @@
     "title": "开源组件准入与可替换复用",
     "source": "I07",
     "topic": "governance",
-    "acceptance_outline": "选择第三方项目时记录许可证及预期集成/修改/分发义务、可扩展性、接口与数据可移植性、离线及权限兼容、维护状态、集成成本和退出方案；优先可独立调用或改造的成熟组件，不把第三方数据模型或专有服务作为核心不可替换依赖。未审查前不决定采用具体项目。",
+    "acceptance_outline": "选择第三方项目时记录许可证及预期集成/修改/分发义务、可扩展性、接口与数据可移植性、离线及权限兼容、维护状态、集成成本和退出方案；优先可独立调用或改造的成熟组件，不把第三方数据模型或专有服务作为核心不可替换依赖。未审查前不决定采用具体项目。 开放 UI/语言选择，按同源工作流、开发便利、实际性能、许可分发、部署维护比较；不依赖旧 ELN。",
     "status": "candidate",
     "priority": "core",
     "responsible_task": "DS-12",
     "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
-    "verification_phase": "all development phases"
+    "verification_phase": "all development phases",
+    "additional_sources": [
+      "I11"
+    ]
   },
   {
     "id": "REQ-AI-002",
