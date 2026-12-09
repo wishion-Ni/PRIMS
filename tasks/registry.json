@@ -292,10 +292,16 @@
         "date": "2026-12-09",
         "reviewed_head": "66cb3373ea44ac7b99e31121558a83b6304b4184",
         "scope": "Owner asked for simultaneous capture of analysis operations/details. Section 13 proposes opt-in session-scoped live provenance, native capture adapters, source/coverage/intent and safe checkpoints, Q61–Q70; no implementation or automatic release gate."
+      },
+      {
+        "kind": "owner_scenario_feedback",
+        "date": "2026-12-09",
+        "reviewed_head": "f31ebda0333da72130321a4eba4bc7857b042a7e",
+        "scope": "Owner raised CPU/memory overhead for live capture during large-data Origin work. Section 14 proposes resource-bounded native-log-first capture, adaptive degradation, bounded queues/spools, provisional benchmark targets and Q71–Q78 design cases. No measured performance or frozen budgets."
       }
     ],
     "blockers": [],
-    "next_action": "审阅 DS-02.5 第13节实时分析溯源设计，早期适配器优先级待确认；随后 DS-02.6 科研陈述、证据及结论生命周期。",
+    "next_action": "审阅 DS-02.5 第14节轻量实时溯源与资源预算/降级设计；性能目标由 DS-12 基准测试确认，随后 DS-02.6。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -406,7 +412,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read applicable data semantics §10–13 including workspaces, retrospective relevance, reproducibility and opt-in live provenance capture; Q01–Q70 candidate cases, no automatic scope expansion."
+        "purpose": "Read relevant data semantics §10–14, especially opt-in live provenance and resource-bounded adaptive capture; Q01–Q78 candidate cases; benchmark/admission details in DS-12, no automatic scope expansion."
       }
     ]
   },
@@ -613,7 +619,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read applicable data semantics §10–13 including workspaces, retrospective relevance, reproducibility and opt-in live provenance capture; Q01–Q70 candidate cases, no automatic scope expansion."
+        "purpose": "Read relevant data semantics §10–14, especially opt-in live provenance and resource-bounded adaptive capture; Q01–Q78 candidate cases; benchmark/admission details in DS-12, no automatic scope expansion."
       }
     ]
   },
@@ -684,7 +690,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read applicable data semantics §10–13 including workspaces, retrospective relevance, reproducibility and opt-in live provenance capture; Q01–Q70 candidate cases, no automatic scope expansion."
+        "purpose": "Read relevant data semantics §10–14, especially opt-in live provenance and resource-bounded adaptive capture; Q01–Q78 candidate cases; benchmark/admission details in DS-12, no automatic scope expansion."
       }
     ]
   },
@@ -822,7 +828,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read applicable data semantics §10–13 including workspaces, retrospective relevance, reproducibility and opt-in live provenance capture; Q01–Q70 candidate cases, no automatic scope expansion."
+        "purpose": "Read relevant data semantics §10–14, especially opt-in live provenance and resource-bounded adaptive capture; Q01–Q78 candidate cases; benchmark/admission details in DS-12, no automatic scope expansion."
       }
     ]
   },
@@ -888,7 +894,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read applicable data semantics §10–13 including workspaces, retrospective relevance, reproducibility and opt-in live provenance capture; Q01–Q70 candidate cases, no automatic scope expansion."
+        "purpose": "Read relevant data semantics §10–14, especially opt-in live provenance and resource-bounded adaptive capture; Q01–Q78 candidate cases; benchmark/admission details in DS-12, no automatic scope expansion."
       }
     ]
   },
@@ -961,7 +967,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read applicable data semantics §10–13 including workspaces, retrospective relevance, reproducibility and opt-in live provenance capture; Q01–Q70 candidate cases, no automatic scope expansion."
+        "purpose": "Read relevant data semantics §10–14, especially opt-in live provenance and resource-bounded adaptive capture; Q01–Q78 candidate cases; benchmark/admission details in DS-12, no automatic scope expansion."
       }
     ]
   },
@@ -1031,7 +1037,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read applicable data semantics §10–13 including workspaces, retrospective relevance, reproducibility and opt-in live provenance capture; Q01–Q70 candidate cases, no automatic scope expansion."
+        "purpose": "Read relevant data semantics §10–14, especially opt-in live provenance and resource-bounded adaptive capture; Q01–Q78 candidate cases; benchmark/admission details in DS-12, no automatic scope expansion."
       }
     ]
   }
