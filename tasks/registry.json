@@ -403,13 +403,18 @@
         "date": "2026-12-09",
         "reviewed_head": "a14b398c803951a9140cd606d8accee7bfb265a6",
         "scope": "Owner abandons former ELN software reuse (not research data), opens UI selection, requests broad scientific classification/storage comparison and remediation review. No stack freeze or production authorization."
+      },
+      {
+        "kind": "audit_round_3_remediation_review",
+        "date": "2026-12-09",
+        "reviewed_head": "a1c61e4a7b9cfc6d43f94c5c5ebee2e16f87ccb4",
+        "scope": "I11 greenfield/open UI, scientific classification and 5 model alternatives, exact executed 50k-row four-layout SQLite fixture blob matched; 25/25 remote static checks, embedded source bytes 73138->41649, required-on-use detail retained. A3-01..11 design disposition; no production schema/GUI/license or full-checkout smoke verified. See architecture/AUDIT_ROUND_03_REMEDIATION.md. Overall review HOLD."
       }
     ],
     "blockers": [
-      "Overall DS-02 acceptance HOLD: remaining global audits and owner review; Round 1 full-checkout Python RepositorySmoke pending before integration. Round 1 logical corrections and isolated 28-case helper regression complete; product safety tests remain downstream feature gates. No block on separately authorized diagnostic/audit or unrelated work.",
-      "Round 3 HOLD for overall design acceptance: owner-reviewed disposition of A3-01..04; no new release gate, affected scopes only."
+      "Overall DS-02 acceptance HOLD: remaining global audits and owner review; Round 1 full-checkout Python RepositorySmoke pending before integration. Round 1 logical corrections and isolated 28-case helper regression complete; product safety tests remain downstream feature gates. No block on separately authorized diagnostic/audit or unrelated work."
     ],
-    "next_action": "第三轮整改候选，复审数据分类/结构、上下文来源及原有验收依赖。",
+    "next_action": "用户审阅第三轮整改与复审；进入第四轮异常、对抗风险及长期运行审计。DS-02 保持 review，完整工作区 smoke 和最终设计验收未完成。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -527,6 +532,11 @@
         "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
         "load": "reference",
         "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/AUDIT_ROUND_03_REMEDIATION.md",
+        "load": "reference",
+        "purpose": "Round 3 remediation, exact fixture evidence, static checks/context reduction and remaining prototype/smoke; not final acceptance."
       }
     ],
     "applicability": "current",
