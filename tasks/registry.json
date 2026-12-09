@@ -232,10 +232,16 @@
         "date": "2026-12-09",
         "reviewed_head": "ed66fec515374a339206bdb18dc7026f4f269f1e",
         "scope": "Owner approved proceeding after identity stress-test exploration; record support for DS-02.2 direction, not a frozen implementation or acceptance of all candidate details."
+      },
+      {
+        "kind": "owner_scenario_feedback",
+        "date": "2026-12-09",
+        "reviewed_head": "da9516e4b42206c87b80f95c6eae166dafb6b6ff",
+        "scope": "Owner asked about usage-dependent optical intensity and storage-dependent sample properties. Section 9 proposes continuous evolution, multiple aging clocks, evidence and criterion-specific lifetime; T16–T25 design cases, not executed tests."
       }
     ],
     "blockers": [],
-    "next_action": "审阅 DS-02.3 事件、状态及双时态草案；随后 DS-02.4 类型化关系、参与者角色与约束。",
+    "next_action": "审阅 DS-02.3 连续状态演化、仪器漂移与样品稳定性补充设计；随后 DS-02.4 类型化关系。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -392,7 +398,7 @@
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read applicable sections on event/state/time, context pinning and corrections; candidate details."
+        "purpose": "Read relevant event/state/time sections including §9 drift, aging, usage/exposure, stability criteria and low-friction capture; candidate details."
       }
     ]
   },
@@ -453,7 +459,7 @@
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read applicable sections on event/state/time, context pinning and corrections; candidate details."
+        "purpose": "Read relevant event/state/time sections including §9 drift, aging, usage/exposure, stability criteria and low-friction capture; candidate details."
       }
     ]
   },
@@ -694,7 +700,7 @@
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read applicable sections on event/state/time, context pinning and corrections; candidate details."
+        "purpose": "Read relevant event/state/time sections including §9 drift, aging, usage/exposure, stability criteria and low-friction capture; candidate details."
       }
     ]
   },
@@ -752,7 +758,7 @@
       },
       {
         "path": "architecture/DS02_TEMPORAL_MODEL.md",
-        "purpose": "Read applicable sections on event/state/time, context pinning and corrections; candidate details."
+        "purpose": "Read relevant event/state/time sections including §9 drift, aging, usage/exposure, stability criteria and low-friction capture; candidate details."
       }
     ]
   },
