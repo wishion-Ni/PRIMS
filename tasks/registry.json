@@ -378,13 +378,19 @@
         "date": "2026-12-09",
         "reviewed_head": "97ee4c6a58458de531623a5feda5c2d0484be4dd",
         "scope": "Owner requested Round 2; desk audit of I01–I10, 30 requirements, 13 tasks, accepted scope, core contracts and staged delivery. 4 P1 design/acceptance gaps, 7 P2 scoped refinements, 12 proposed user-journey walkthroughs; no executed product/usability tests, no observed P0. Optional AI conversation channel requires confirmation. See architecture/AUDIT_ROUND_02_RESEARCH_VALUE.md."
+      },
+      {
+        "kind": "owner_audit_round_2_remediation_direction",
+        "date": "2026-12-09",
+        "reviewed_head": "8d5b3816b02e6039883a7bbdc3a9e5812623c401",
+        "scope": "Owner approved correcting Round 2 findings and re-audit; preserve existing gates/scope, optional AI conversation channel remains candidate for specific integration; no production authorization."
       }
     ],
     "blockers": [
       "Overall DS-02 acceptance HOLD: remaining global audits and owner review; Round 1 full-checkout Python RepositorySmoke pending before integration. Round 1 logical corrections and isolated 28-case helper regression complete; product safety tests remain downstream feature gates. No block on separately authorized diagnostic/audit or unrelated work.",
       "Round 2 HOLD for overall design acceptance: owner-reviewed disposition of A2-01..04; no new product gate, affected scopes only."
     ],
-    "next_action": "用户审阅第二轮科研需求覆盖与实际使用价值审计；确认后集中整改及复审，再开展第三轮。第一轮完整工作区 smoke 仍待验证。",
+    "next_action": "复审第二轮集中整改，核验任务路由、需求追踪、独立 R1+ 与原有六门槛不变；整体仍待后续全局审计。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -472,6 +478,11 @@
         "path": "architecture/AUDIT_ROUND_02_RESEARCH_VALUE.md",
         "load": "reference",
         "purpose": "Round 2 research demand and daily value findings; owner disposition pending, audit-only, no requirement expansion."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "required",
+        "purpose": "Round 2 consolidated workflow acceptance and delivery refinement; owner-directed candidate, not implemented or accepted."
       }
     ],
     "applicability": "current",
@@ -530,7 +541,9 @@
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "A2-01/02：设计 R1 文件集合批量引用、共享上下文与异常预览、重复登记及缺失/迟到成员；检索到原文件、手动重定位与身份/版本校验，U03/U04 纳入既有发布门槛。",
+      "A2-05/07/08：明确可选 R0 与次设备来源导入、授权旧数据优先清查及接收者可读导出包的存储边界；不强制迁移。"
     ],
     "owner": null,
     "attempt": null,
@@ -584,6 +597,11 @@
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
         "load": "required",
         "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "required",
+        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-03); design only, six R1 gates unchanged."
       }
     ],
     "applicability": "current"
@@ -621,7 +639,9 @@
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "A2-01/06：共享实验/批次上下文、重复实验按新尝试登记、复用计划而非旧观测，支持例外/未知；U02/U03。",
+      "A2-10/11：复用科研问题与决策；RV-07 试剂库存/实际使用独立闭环，未来增量不阻塞 R1。"
     ],
     "owner": null,
     "attempt": null,
@@ -691,6 +711,11 @@
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
         "load": "required",
         "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "required",
+        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-04); design only, six R1 gates unchanged."
       }
     ],
     "applicability": "current"
@@ -726,7 +751,8 @@
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "A2-06：配置模板与既有版本复用，变更、未知实际状态及新实验分离，U01/U02；试剂耗材使用关联 RV-07，不增加监测义务。"
     ],
     "owner": null,
     "attempt": null,
@@ -788,6 +814,11 @@
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
         "load": "required",
         "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "required",
+        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-05); design only, six R1 gates unchanged."
       }
     ],
     "applicability": "current"
@@ -822,7 +853,8 @@
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "A2-10/11：保留 R1 通用计算来源与恢复线索；独立设计 RV-08 只读任务维护和 RV-09 授权外部动作，未知结果不盲目重试，非 R1 门槛。"
     ],
     "owner": null,
     "attempt": null,
@@ -884,6 +916,11 @@
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
         "load": "required",
         "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "required",
+        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-06); design only, six R1 gates unchanged."
       }
     ],
     "applicability": "current"
@@ -919,7 +956,9 @@
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "A2-02/08：从历史图表检索到来源/版本及可访问文件；用合成资料验证接收者无需 PRIMS 可理解的授权证据包；返还反馈不覆盖原版本，U04/U06。",
+      "A2-10/11：RV-10 成果贡献及 RV-11 公开网站草稿/预览/授权发布分别跟踪，后续增量。"
     ],
     "owner": null,
     "attempt": null,
@@ -988,6 +1027,11 @@
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
         "load": "required",
         "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "required",
+        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-07); design only, six R1 gates unchanged."
       }
     ],
     "applicability": "current"
@@ -1026,7 +1070,9 @@
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "A2-04：RV-06 早期文献发现、稳定 Zotero 匹配、归档建议与来源回溯；独立于 R1，不默认写库；RV-12 完整文献集成后续。",
+      "A2-09：选定 AI 对话只作为候选来源输入方向，具体连接器及扩大范围待确认；U08/U11。"
     ],
     "owner": null,
     "attempt": null,
@@ -1083,6 +1129,11 @@
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
         "load": "required",
         "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "required",
+        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-08); design only, six R1 gates unchanged."
       }
     ],
     "applicability": "current"
@@ -1123,7 +1174,9 @@
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "A2-01/02/03：设计批量/例外登记、普通文本筛选/关系导航及打开重定位；低摩擦原始笔记、延迟审核；以 U01–06 代表性工作流与现有方式对照，记录时间、错误、延后劳动、资源与实际结果，落实既有门槛6。",
+      "A2-04/05/06/07/09/10：R1+ 提案审核、可选 R0/次设备导入、重复实验复用、候选对话来源及简洁课题恢复视图；不强制手机 App、AI 或任务引擎。"
     ],
     "owner": null,
     "attempt": null,
@@ -1191,6 +1244,11 @@
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
         "load": "required",
         "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "required",
+        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-09); design only, six R1 gates unchanged."
       }
     ],
     "applicability": "current"
@@ -1229,7 +1287,9 @@
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "A2-02/04：RV-04/05 分别验证来源支持的提取/审核/登记及自然语言回溯，保留歧义、范围、离线降级；辅助功能不可用时 R1 继续，不把手动路径标作 AI 完成；RV-06 与 DS-08 协作。",
+      "A2-03/09：记录审核纠错成本、候选选定对话来源（具体集成待确认），不得自动披露/认定科学真值。"
     ],
     "owner": null,
     "attempt": null,
@@ -1291,6 +1351,11 @@
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
         "load": "required",
         "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "required",
+        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-10); design only, six R1 gates unchanged."
       }
     ],
     "applicability": "current"
@@ -1331,7 +1396,8 @@
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "A2-05/07/08：可选旧数据清查、次设备导入和接收者资料包的实际授权、保留及当前访问边界；非自动迁移；实际使用安全门槛不变。"
     ],
     "owner": null,
     "attempt": null,
@@ -1399,6 +1465,11 @@
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
         "load": "required",
         "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "required",
+        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-11); design only, six R1 gates unchanged."
       }
     ],
     "applicability": "current"
@@ -1447,7 +1518,9 @@
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
       "标记候选与已批准决策",
-      "最终 R1 计划确认前检查 final_r1_plan 前置条件；技术 ADR-0007 与计划同步评审；明确合成开发任务授权及实际数据准入，不将 R2/R3 功能作为 R1 依赖。"
+      "最终 R1 计划确认前检查 final_r1_plan 前置条件；技术 ADR-0007 与计划同步评审；明确合成开发任务授权及实际数据准入，不将 R2/R3 功能作为 R1 依赖。",
+      "A2-01/02/03：在既有 R1 门槛1–3及6中安排大规模引用、实际检索与用户工作流对照；选择代表性样本、记录基准/可接受目标和异常/后续成本，不设未测硬阈值，不增加第7门槛。",
+      "A2-04/11：维护 RV-01..12 分期证据/交付计划，RV-13 候选；优先 R1+，不要求完整 R2/3，不把 R1+ 或 DS-08/10 的完整设计作为 R1 前置条件；延期明确原因与复查节点。"
     ],
     "owner": null,
     "attempt": null,
@@ -1506,6 +1579,11 @@
         "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
         "load": "required",
         "purpose": "Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "required",
+        "purpose": "Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-12); design only, six R1 gates unchanged."
       }
     ],
     "applicability": "current",

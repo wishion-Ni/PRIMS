@@ -78,3 +78,6 @@ Evidence: actual Git document and registry inspection, contiguous prior scenario
 
 ## 7. Round 1 audit amendment
 Overall design remains on review hold during global audits. Read CORE_CONTRACT_AMENDMENTS.md and governance/WORKFLOW.md Round 1 remediation as the proposed clarifications for startup, recovery, purge and coordination. The original audit baseline is preserved in AUDIT_ROUND_01_INTERNAL.md; do not treat this amendment or a structural check as final DS-02 acceptance. No extra R1 modules or new formal requirement IDs.
+
+## 8. Round 2 workflow acceptance refinement
+Read RESEARCH_WORKFLOW_ACCEPTANCE.md for the owner-directed proposed corrections A2-01–11 and RV slice ledger. It operationalizes existing R1 gates 1–3/6 and the early R1+ objective; specialist design task acceptance routes are in tasks/registry.json. No extra release gate, no new core types, no requirement that R1+ or future modules be finished before R1. Overall acceptance still pending; Round 1 source-fingerprinting correction is implemented in the governance helper, full checkout smoke remains unverified.
