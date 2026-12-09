@@ -208,9 +208,16 @@
     "owner": "Project Control",
     "attempt": "DS-02-A01",
     "baseline": "b94b53ec0818a75dc8620f2b50a08f2cfb342c72",
-    "evidence": [],
+    "evidence": [
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-09",
+        "reviewed_head": "b3cbe2f65f23e720efa51d8db0a08b3b13ddaddc",
+        "scope": "DS-02.1 hybrid typed semantic core and versioned domain extension direction supported; full DS-02 and ADR-0006 not accepted yet."
+      }
+    ],
     "blockers": [],
-    "next_action": "读取 DS-01 范围与相关 S01–S08、S10–S12 场景，提出逻辑模型及反例测试；暂不编码。",
+    "next_action": "审阅 DS-02.2 科研身份及实体匹配草案；随后进入 DS-02.3 事件、状态与时间模型。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -231,6 +238,14 @@
           "S12"
         ],
         "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      },
+      {
+        "path": "architecture/DS02_CORE_MODEL.md",
+        "purpose": "DS-02.1 supported direction; full model remains under review."
+      },
+      {
+        "path": "architecture/DS02_IDENTITY.md",
+        "purpose": "DS-02.2 candidate identity and resolution contract."
       }
     ]
   },
