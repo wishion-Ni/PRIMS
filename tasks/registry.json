@@ -268,10 +268,16 @@
         "date": "2026-12-09",
         "reviewed_head": "ae535b62530a5716ca7d43471265adcbc888cd87",
         "scope": "Owner approved proceeding after DS-02.4 stress review; relation direction supported in principle, not all candidate details or whole DS-02 accepted."
+      },
+      {
+        "kind": "owner_scenario_feedback",
+        "date": "2026-12-09",
+        "reviewed_head": "72064660a88d142a0e8e63ef9d119934ec4ed881",
+        "scope": "Owner described heterogeneous proprietary formats, exploratory cross-tool processing, intermediate/temporary files, mixed Origin projects and preliminary PPTs. Section 10 candidate workspace, composite artifact, progressive provenance and checkpoint/retention contracts; Q25–Q38 design cases only."
       }
     ],
     "blockers": [],
-    "next_action": "审阅 DS-02.5 数据集、文件、坐标、科学物理量及数据选择草案；后续 DS-02.6 科研陈述、证据与不确定性。",
+    "next_action": "审阅 DS-02.5 第10节探索性分析工作区、复合工程文件、渐进式溯源及检查点设计；再进行有边界的集中复盘。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -382,7 +388,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant dataset, artifact, quantity, coordinate, selection and uncertainty contracts and Q01–Q24; candidate details, no scope expansion."
+        "purpose": "Read relevant data semantics including §10 exploratory workspaces, composite artifacts/subobject locators, progressive provenance, checkpoint and retention boundaries; Q01–Q38 candidate cases, no automatic scope expansion."
       }
     ]
   },
@@ -589,7 +595,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant dataset, artifact, quantity, coordinate, selection and uncertainty contracts and Q01–Q24; candidate details, no scope expansion."
+        "purpose": "Read relevant data semantics including §10 exploratory workspaces, composite artifacts/subobject locators, progressive provenance, checkpoint and retention boundaries; Q01–Q38 candidate cases, no automatic scope expansion."
       }
     ]
   },
@@ -660,7 +666,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant dataset, artifact, quantity, coordinate, selection and uncertainty contracts and Q01–Q24; candidate details, no scope expansion."
+        "purpose": "Read relevant data semantics including §10 exploratory workspaces, composite artifacts/subobject locators, progressive provenance, checkpoint and retention boundaries; Q01–Q38 candidate cases, no automatic scope expansion."
       }
     ]
   },
@@ -798,7 +804,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant dataset, artifact, quantity, coordinate, selection and uncertainty contracts and Q01–Q24; candidate details, no scope expansion."
+        "purpose": "Read relevant data semantics including §10 exploratory workspaces, composite artifacts/subobject locators, progressive provenance, checkpoint and retention boundaries; Q01–Q38 candidate cases, no automatic scope expansion."
       }
     ]
   },
@@ -864,7 +870,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant dataset, artifact, quantity, coordinate, selection and uncertainty contracts and Q01–Q24; candidate details, no scope expansion."
+        "purpose": "Read relevant data semantics including §10 exploratory workspaces, composite artifacts/subobject locators, progressive provenance, checkpoint and retention boundaries; Q01–Q38 candidate cases, no automatic scope expansion."
       }
     ]
   },
@@ -937,7 +943,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant dataset, artifact, quantity, coordinate, selection and uncertainty contracts and Q01–Q24; candidate details, no scope expansion."
+        "purpose": "Read relevant data semantics including §10 exploratory workspaces, composite artifacts/subobject locators, progressive provenance, checkpoint and retention boundaries; Q01–Q38 candidate cases, no automatic scope expansion."
       }
     ]
   },
@@ -1007,7 +1013,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant dataset, artifact, quantity, coordinate, selection and uncertainty contracts and Q01–Q24; candidate details, no scope expansion."
+        "purpose": "Read relevant data semantics including §10 exploratory workspaces, composite artifacts/subobject locators, progressive provenance, checkpoint and retention boundaries; Q01–Q38 candidate cases, no automatic scope expansion."
       }
     ]
   }
