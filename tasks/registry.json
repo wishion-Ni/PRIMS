@@ -226,10 +226,16 @@
         "date": "2026-12-09",
         "reviewed_head": "31e340a4f9efe74da9b8e4bb517468c4062e80c6",
         "scope": "Owner supports spatial identity/remounting refinement and requested further exploration. Section 7 contains candidate I21–I28; no full DS-02 acceptance or executable validation."
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-09",
+        "reviewed_head": "ed66fec515374a339206bdb18dc7026f4f269f1e",
+        "scope": "Owner approved proceeding after identity stress-test exploration; record support for DS-02.2 direction, not a frozen implementation or acceptance of all candidate details."
       }
     ],
     "blockers": [],
-    "next_action": "进入 DS-02.3 事件、状态及时间模型，吸收身份文档第6–7节；其余细节按 DS-02.4–.9 及专项任务验证。",
+    "next_action": "审阅 DS-02.3 事件、状态及双时态草案；随后 DS-02.4 类型化关系、参与者角色与约束。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -258,6 +264,10 @@
       {
         "path": "architecture/DS02_IDENTITY.md",
         "purpose": "DS-02.2 candidate identity and resolution contract."
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "DS-02.3 candidate events, scoped states, temporal semantics and experiment context."
       }
     ]
   },
@@ -379,6 +389,10 @@
       {
         "path": "architecture/DS02_IDENTITY.md",
         "purpose": "Read applicable sections 6–7: spatial observations, remounting and additional scientific identity/measurement stress tests."
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "Read applicable sections on event/state/time, context pinning and corrections; candidate details."
       }
     ]
   },
@@ -436,6 +450,10 @@
       {
         "path": "architecture/DS02_IDENTITY.md",
         "purpose": "Read relevant section 7 candidate cases for this domain; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "Read applicable sections on event/state/time, context pinning and corrections; candidate details."
       }
     ]
   },
@@ -488,6 +506,10 @@
           "S07"
         ],
         "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "Read applicable sections on event/state/time, context pinning and corrections; candidate details."
       }
     ]
   },
@@ -547,6 +569,10 @@
       {
         "path": "architecture/DS02_IDENTITY.md",
         "purpose": "Read relevant section 7 candidate cases for this domain; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "Read applicable sections on event/state/time, context pinning and corrections; candidate details."
       }
     ]
   },
@@ -665,6 +691,10 @@
       {
         "path": "architecture/DS02_IDENTITY.md",
         "purpose": "Read applicable sections 6–7: spatial observations, remounting and additional scientific identity/measurement stress tests."
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "Read applicable sections on event/state/time, context pinning and corrections; candidate details."
       }
     ]
   },
@@ -719,6 +749,10 @@
           "S12"
         ],
         "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "Read applicable sections on event/state/time, context pinning and corrections; candidate details."
       }
     ]
   },
@@ -780,6 +814,10 @@
       {
         "path": "architecture/DS02_IDENTITY.md",
         "purpose": "Read relevant section 7 candidate cases for this domain; no automatic scope expansion."
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "Read applicable sections on event/state/time, context pinning and corrections; candidate details."
       }
     ]
   },

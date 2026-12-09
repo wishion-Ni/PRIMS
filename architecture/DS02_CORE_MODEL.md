@@ -1,6 +1,6 @@
 # DS-02.1 — Typed semantic core and domain extension (A01 proposal)
 
-Status: owner supports the DS-02.1 architecture direction on 2026-12-09; detailed DS-02 design and ADR-0006 remain pending full review. Not production implementation. Reviewed main baseline: 9f0aeebe095ad61b0b0b38829946499616b76d84. Scope: logical architecture only, under DS-02-A01. No engine, schema migration, plugin runtime or third-party package selection. DS-02.2 identity proposal is in DS02_IDENTITY.md; DS-02.3–.9 remain open. Examples are synthetic and public-safe.
+Status: owner supports the DS-02.1 architecture direction on 2026-12-09; detailed DS-02 design and ADR-0006 remain pending full review. Not production implementation. Reviewed main baseline: 9f0aeebe095ad61b0b0b38829946499616b76d84. Scope: logical architecture only, under DS-02-A01. No engine, schema migration, plugin runtime or third-party package selection. DS-02.2 identity direction supported in principle (DS02_IDENTITY.md); DS-02.3 temporal model proposed (DS02_TEMPORAL_MODEL.md); DS-02.4–.9 remain open. Examples are synthetic and public-safe.
 
 ## 1. Alternatives and recommendation
 A. Dedicated relational tables per scientific domain: strong relational constraints and efficient known queries, but repeated migrations/adapters for unexpected categories and cross-domain relations.
