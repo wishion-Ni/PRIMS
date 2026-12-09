@@ -274,10 +274,16 @@
         "date": "2026-12-09",
         "reviewed_head": "72064660a88d142a0e8e63ef9d119934ec4ed881",
         "scope": "Owner described heterogeneous proprietary formats, exploratory cross-tool processing, intermediate/temporary files, mixed Origin projects and preliminary PPTs. Section 10 candidate workspace, composite artifact, progressive provenance and checkpoint/retention contracts; Q25–Q38 design cases only."
+      },
+      {
+        "kind": "owner_scenario_feedback",
+        "date": "2026-12-09",
+        "reviewed_head": "01501562d18c726eedeb2e8481f48028d887b82e",
+        "scope": "Owner noted previously low-priority analysis can become important after new results. Section 11 proposes revisable purpose-specific relevance, discoverability floor, retrospective promotion, recovery/lineage limitations and post-hoc distinction; Q39–Q46 design cases only."
       }
     ],
     "blockers": [],
-    "next_action": "审阅 DS-02.5 第10节探索性分析工作区、复合工程文件、渐进式溯源及检查点设计；再进行有边界的集中复盘。",
+    "next_action": "审阅 DS-02.5 第10–11节探索性工作区与科研价值回溯机制；随后进行有边界的集中复盘。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -388,7 +394,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant data semantics including §10 exploratory workspaces, composite artifacts/subobject locators, progressive provenance, checkpoint and retention boundaries; Q01–Q38 candidate cases, no automatic scope expansion."
+        "purpose": "Read applicable data semantics including §10–11 exploratory workspaces, composite artifacts, deferred curation, retrospective relevance, checkpoint/retention/recovery and Q01–Q46; candidate details, no automatic scope expansion."
       }
     ]
   },
@@ -595,7 +601,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant data semantics including §10 exploratory workspaces, composite artifacts/subobject locators, progressive provenance, checkpoint and retention boundaries; Q01–Q38 candidate cases, no automatic scope expansion."
+        "purpose": "Read applicable data semantics including §10–11 exploratory workspaces, composite artifacts, deferred curation, retrospective relevance, checkpoint/retention/recovery and Q01–Q46; candidate details, no automatic scope expansion."
       }
     ]
   },
@@ -666,7 +672,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant data semantics including §10 exploratory workspaces, composite artifacts/subobject locators, progressive provenance, checkpoint and retention boundaries; Q01–Q38 candidate cases, no automatic scope expansion."
+        "purpose": "Read applicable data semantics including §10–11 exploratory workspaces, composite artifacts, deferred curation, retrospective relevance, checkpoint/retention/recovery and Q01–Q46; candidate details, no automatic scope expansion."
       }
     ]
   },
@@ -804,7 +810,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant data semantics including §10 exploratory workspaces, composite artifacts/subobject locators, progressive provenance, checkpoint and retention boundaries; Q01–Q38 candidate cases, no automatic scope expansion."
+        "purpose": "Read applicable data semantics including §10–11 exploratory workspaces, composite artifacts, deferred curation, retrospective relevance, checkpoint/retention/recovery and Q01–Q46; candidate details, no automatic scope expansion."
       }
     ]
   },
@@ -870,7 +876,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant data semantics including §10 exploratory workspaces, composite artifacts/subobject locators, progressive provenance, checkpoint and retention boundaries; Q01–Q38 candidate cases, no automatic scope expansion."
+        "purpose": "Read applicable data semantics including §10–11 exploratory workspaces, composite artifacts, deferred curation, retrospective relevance, checkpoint/retention/recovery and Q01–Q46; candidate details, no automatic scope expansion."
       }
     ]
   },
@@ -943,7 +949,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant data semantics including §10 exploratory workspaces, composite artifacts/subobject locators, progressive provenance, checkpoint and retention boundaries; Q01–Q38 candidate cases, no automatic scope expansion."
+        "purpose": "Read applicable data semantics including §10–11 exploratory workspaces, composite artifacts, deferred curation, retrospective relevance, checkpoint/retention/recovery and Q01–Q46; candidate details, no automatic scope expansion."
       }
     ]
   },
@@ -1013,7 +1019,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant data semantics including §10 exploratory workspaces, composite artifacts/subobject locators, progressive provenance, checkpoint and retention boundaries; Q01–Q38 candidate cases, no automatic scope expansion."
+        "purpose": "Read applicable data semantics including §10–11 exploratory workspaces, composite artifacts, deferred curation, retrospective relevance, checkpoint/retention/recovery and Q01–Q46; candidate details, no automatic scope expansion."
       }
     ]
   }
