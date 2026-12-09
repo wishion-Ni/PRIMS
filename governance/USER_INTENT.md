@@ -1,6 +1,6 @@
 # Public-safe intent index — candidate v0.1.1
 
-The following are public-facing requirement summaries, not verbatim user quotations. The original conversation and exact source excerpts should be retained in the owner's private provenance archive outside this repository (retention not independently verified). Stable I01–I08 IDs preserve traceability. Where an interpretation is disputed or insufficient, ask the owner for the minimum authorized clarification; do not invent or publish the underlying private source.
+The following are public-facing requirement summaries, not verbatim user quotations. The original conversation and exact source excerpts should be retained in the owner's private provenance archive outside this repository (retention not independently verified). Stable I01–I10 IDs preserve traceability. Where an interpretation is disputed or insufficient, ask the owner for the minimum authorized clarification; do not invent or publish the underlying private source.
 
 ## I01 — Research workflow
 Manage scientific documents and datasets through cross-classification by project, material, technique, sample and publication without duplicating storage. Track sample synthesis, location, characterization and data; preserve external instrument naming while providing normalized logical identities. Link raw data and derived results. Organize manuscripts, claims, figures, plot data and evidence for authorized collaborators and AI. Track lead and contributing roles, published and in-progress work, data ownership, public website and scholarly-profile updates. Include computational research, simulations, code, institutional migration, incremental legacy-data organization, Zotero integration, a future knowledge base and natural-language retrieval.
@@ -25,3 +25,9 @@ Prefer sufficiently open and adaptable existing projects when reusing scientific
 
 ## I08 — Continuous scientific capture and recall
 Allow the researcher to describe scientific work in ordinary language over time. A single note may describe acquisition of consumables, links to later experiments, optical components and configuration validity, or discovery and reading of literature. Capture original input, derive and link candidate structured records, handle ambiguity and correction, and support later natural-language retrieval. For literature, propose organization in the existing Zotero library with appropriate authorization. Examples are genericized, not actual research records. Automatic classification must not erase the source or invent missing information.
+
+## I09 — Progressive security and development efficiency
+Avoid self-imposed permission and approval complexity that repeatedly blocks authorized development. Prefer broad scoped developer access to isolated development workspaces and synthetic fixtures, simple owner-controlled authorized local use initially, and progressive tightening as actual workflows mature. Preserve core data integrity and real institutional/third-party rights; development permissions do not grant external disclosure, production access or spending. Exact profiles and host permissions require later implementation review.
+
+## I10 — Future research and professional workflow modules
+Include reagent/consumable management, automated computational-task maintenance and personal website maintenance in the future product direction. Reuse the extensible scientific core and existing specialist systems. Detailed scope, integration and delivery order are deferred to the relevant design tasks; not a new mandatory R1 release scope.

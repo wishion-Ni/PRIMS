@@ -322,10 +322,16 @@
         "date": "2026-12-09",
         "reviewed_head": "cc8f588c7781f8a50c04dff30923fe11bcaf9316",
         "scope": "Owner explicitly agreed to DS-02.7 proposal; direction supported, proceed to DS-02.8. Whole DS-02 and ADR-0006 remain pending."
+      },
+      {
+        "kind": "owner_direction_review_and_followup",
+        "date": "2026-12-09",
+        "reviewed_head": "2c7e5c7f7d125e4a50c931c5fabd12fcac49fe02",
+        "scope": "Owner confirmed future reagent, computation-task and website maintenance modules and requested broad initial development/owner permissions, progressive tightening. I09/I10, K-006 and §10 V33–V38 preserve direction; actual authority and existing release gates unchanged; no blanket execution grant."
       }
     ],
     "blockers": [],
-    "next_action": "审阅 DS-02.8 统一版本、权限隔离与跨模块一致性契约；随后 DS-02.9 核心模型综合设计验证及验收准备。",
+    "next_action": "审阅 DS-02.8 第10节渐进权限与未来模块方向；随后 DS-02.9 综合设计验证及验收准备。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -377,7 +383,7 @@
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
       }
     ]
   },
@@ -452,7 +458,7 @@
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
       }
     ]
   },
@@ -538,7 +544,7 @@
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
       }
     ]
   },
@@ -615,7 +621,7 @@
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
       }
     ]
   },
@@ -691,7 +697,7 @@
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
       }
     ]
   },
@@ -774,7 +780,7 @@
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
       }
     ]
   },
@@ -850,7 +856,7 @@
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
       }
     ]
   },
@@ -936,7 +942,7 @@
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
       }
     ]
   },
@@ -1014,7 +1020,7 @@
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
       }
     ]
   },
@@ -1099,7 +1105,7 @@
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
       }
     ]
   },
@@ -1181,7 +1187,7 @@
       },
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
-        "purpose": "Read task-relevant shared revision, scoped authorization, transaction/projection, portability/recovery and V01–V32 contracts; DS-03/11/12 refine implementation, candidate scope only."
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
       }
     ]
   }
