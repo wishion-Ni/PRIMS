@@ -384,13 +384,18 @@
         "date": "2026-12-09",
         "reviewed_head": "8d5b3816b02e6039883a7bbdc3a9e5812623c401",
         "scope": "Owner approved correcting Round 2 findings and re-audit; preserve existing gates/scope, optional AI conversation channel remains candidate for specific integration; no production authorization."
+      },
+      {
+        "kind": "audit_round_2_remediation_review",
+        "date": "2026-12-09",
+        "reviewed_head": "d4804315d59f6a48b16189ab9e07db7c29393195",
+        "scope": "Round 2 A2-01..11 design/acceptance dispositions and 23/23 static remote comparisons; 8 desk counterexamples, two compatible clarifications. 30 req/13 tasks/13 RV slices planned or candidate. No executable product/usability test. Overall review hold, Round 1 smoke and owner disposition pending; see architecture/AUDIT_ROUND_02_REMEDIATION.md."
       }
     ],
     "blockers": [
-      "Overall DS-02 acceptance HOLD: remaining global audits and owner review; Round 1 full-checkout Python RepositorySmoke pending before integration. Round 1 logical corrections and isolated 28-case helper regression complete; product safety tests remain downstream feature gates. No block on separately authorized diagnostic/audit or unrelated work.",
-      "Round 2 HOLD for overall design acceptance: owner-reviewed disposition of A2-01..04; no new product gate, affected scopes only."
+      "Overall DS-02 acceptance HOLD: remaining global audits and owner review; Round 1 full-checkout Python RepositorySmoke pending before integration. Round 1 logical corrections and isolated 28-case helper regression complete; product safety tests remain downstream feature gates. No block on separately authorized diagnostic/audit or unrelated work."
     ],
-    "next_action": "复审第二轮集中整改，核验任务路由、需求追踪、独立 R1+ 与原有六门槛不变；整体仍待后续全局审计。",
+    "next_action": "用户审阅第二轮整改及复审（有条件设计通过）；继续第三轮工程可实施性与架构经济性审计。DS-02 仍 review，第一轮完整检出 smoke 未执行。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -483,6 +488,11 @@
         "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
         "load": "required",
         "purpose": "Round 2 consolidated workflow acceptance and delivery refinement; owner-directed candidate, not implemented or accepted."
+      },
+      {
+        "path": "architecture/AUDIT_ROUND_02_REMEDIATION.md",
+        "load": "reference",
+        "purpose": "Round 2 remediation, static evidence and remaining usability/feature tests; not final acceptance."
       }
     ],
     "applicability": "current",
