@@ -220,10 +220,16 @@
         "date": "2026-12-09",
         "reviewed_head": "8bcfe2030d0f2168db2c0923ccfd80429028ebd0",
         "scope": "Identity direction supported in principle; uncertain particle correspondence across specimen remounting requires refinement. Added spatial observation/identity contract and eight counterexamples. Await review; no full DS-02.2 acceptance."
+      },
+      {
+        "kind": "owner_direction_review_and_followup",
+        "date": "2026-12-09",
+        "reviewed_head": "31e340a4f9efe74da9b8e4bb517468c4062e80c6",
+        "scope": "Owner supports spatial identity/remounting refinement and requested further exploration. Section 7 contains candidate I21–I28; no full DS-02 acceptance or executable validation."
       }
     ],
     "blockers": [],
-    "next_action": "审阅 DS-02.2 空间观测与颗粒身份补充方案；继续 DS-02.3 事件、状态及装载时间模型。",
+    "next_action": "进入 DS-02.3 事件、状态及时间模型，吸收身份文档第6–7节；其余细节按 DS-02.4–.9 及专项任务验证。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -372,7 +378,7 @@
       },
       {
         "path": "architecture/DS02_IDENTITY.md",
-        "purpose": "Read section 6: unresolved spatial observations, remounting and low-friction correspondence; candidate details."
+        "purpose": "Read applicable sections 6–7: spatial observations, remounting and additional scientific identity/measurement stress tests."
       }
     ]
   },
@@ -426,6 +432,10 @@
           "S03"
         ],
         "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      },
+      {
+        "path": "architecture/DS02_IDENTITY.md",
+        "purpose": "Read relevant section 7 candidate cases for this domain; no automatic scope expansion."
       }
     ]
   },
@@ -533,6 +543,10 @@
           "S10"
         ],
         "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      },
+      {
+        "path": "architecture/DS02_IDENTITY.md",
+        "purpose": "Read relevant section 7 candidate cases for this domain; no automatic scope expansion."
       }
     ]
   },
@@ -650,7 +664,7 @@
       },
       {
         "path": "architecture/DS02_IDENTITY.md",
-        "purpose": "Read section 6: unresolved spatial observations, remounting and low-friction correspondence; candidate details."
+        "purpose": "Read applicable sections 6–7: spatial observations, remounting and additional scientific identity/measurement stress tests."
       }
     ]
   },
@@ -762,6 +776,10 @@
           "S12"
         ],
         "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+      },
+      {
+        "path": "architecture/DS02_IDENTITY.md",
+        "purpose": "Read relevant section 7 candidate cases for this domain; no automatic scope expansion."
       }
     ]
   },
