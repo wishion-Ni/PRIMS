@@ -340,10 +340,18 @@
         "date": "2026-12-09",
         "reviewed_head": "32c7967f59df047807949624f737205e07a7a9e0",
         "scope": "DS-02.9 consolidates kernel, C01–C12 cross-contract rules and W01–W08 paper walkthroughs; 303 prior IDs checked; logical acceptance recommended pending owner review. No executable tests."
+      },
+      {
+        "kind": "global_audit_round_1",
+        "date": "2026-12-09",
+        "reviewed_head": "e76e2fb3fffe05e83bd7c67ad6533c84114f60fe",
+        "scope": "Internal consistency/liveness review; exact repository inventory, governance/core contract review, 8 mirrored/static mutation checks. 7 P1 and 6 P2 findings, no observed P0 incident. Audit report architecture/AUDIT_ROUND_01_INTERNAL.md. Python tests not run; no remediation or acceptance."
       }
     ],
-    "blockers": [],
-    "next_action": "用户审阅 DS-02.9 综合设计与 ADR-0006 逻辑范围；确认后办理 DS-02 设计验收、PR 集成并按依赖进入 DS-03；不授权生产编码。",
+    "blockers": [
+      "Global audit round 1 HOLD: owner-reviewed minimal resolution/disposition of A1-01..A1-07 before overall DS-02 design acceptance; affected scopes only."
+    ],
+    "next_action": "用户审阅全局审计第一轮结果（A1-01–A1-13），确认后统一最小整改/后续审计安排；DS-02 保持 review，暂不验收或合并。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -400,6 +408,10 @@
       {
         "path": "architecture/DS02_INTEGRATED_REVIEW.md",
         "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
+      },
+      {
+        "path": "architecture/AUDIT_ROUND_01_INTERNAL.md",
+        "purpose": "Round 1 findings and closure criteria; frozen baseline audit, not accepted amended policy. Resolve P1 at appropriate boundary before DS-02 acceptance; no production implementation."
       }
     ]
   },
