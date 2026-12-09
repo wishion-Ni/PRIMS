@@ -55,7 +55,7 @@ class ContextTest(unittest.TestCase):
             self.write(path,json.dumps(value))
 
     def holds(self, key, phase=None):
-        _, a, t, _ = ctx.validate(key)
+        _, a, t, _ = ctx.validate(key, phase)
         return ctx.prerequisites(key,t,a,phase)
 
     def test_registry_and_growth(self):
@@ -129,7 +129,7 @@ class ContextTest(unittest.TestCase):
         self.tasks[2]['phase_prerequisites']['final_r1_plan']['tasks'] = ['D']
         self.tasks[1]['dependencies'].append('C')
         self.save()
-        with self.assertRaisesRegex(ValueError,'phase dependency cycle'):
+        with self.assertRaisesRegex(ValueError,'phase dependency check'):
             ctx.validate()
 
     def test_dependency_cycle(self):
@@ -153,7 +153,7 @@ class ContextTest(unittest.TestCase):
         self.assertIn('required scope',ctx.render('C'))
 
     def test_source_escape(self):
-        for path in ('../../etc/passwd','/etc/passwd','C:/foo','a/../scope.md'):
+        for path in ('../../etc/passwd','/etc/passwd','C:/foo','a/../scope.md','C:\\foo'):
             with self.subTest(path=path), self.assertRaises(ValueError):
                 ctx.checked_path(path)
 
@@ -208,9 +208,62 @@ class ContextTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'unassigned requirement owner'):
             ctx.validate()
 
+    def test_historical_acceptance_with_new_hold(self):
+        self.tasks[0]['applicability'] = 'review_required'
+        self.tasks[0]['blockers'] = ['new P1 after historical acceptance']
+        self.save()
+        ctx.validate()
+        self.assertTrue(self.holds('B'))
+        self.assertIn('required scope',ctx.render('C'))
+
+    def test_phase_target_malformed(self):
+        self.tasks[1]['status'] = 'accepted'
+        self.tasks[1]['evidence'] = [{}]
+        self.save()
+        self.assertFalse(self.holds('C'))
+        self.assertIn('phase validation failed',ctx.render('C'))
+        with self.assertRaisesRegex(ValueError,'invalid acceptance'):
+            self.holds('C','final_r1_plan')
+
+    def test_phase_to_phase_cycle(self):
+        self.tasks[1]['phase_prerequisites'] = {'later':{'tasks':['C'],'decisions':['D1']}}
+        self.save()
+        self.assertFalse(self.holds('C'))
+        with self.assertRaisesRegex(ValueError,'dependency cycle'):
+            self.holds('C','final_r1_plan')
+
+    def test_inherited_required_source(self):
+        self.write('inherited.md','upstream required constraint')
+        self.tasks[0]['design_sources'].append({'path':'inherited.md','purpose':'core','load':'required'})
+        self.save()
+        self.assertIn('upstream required constraint',ctx.render('B'))
+        self.assertNotIn('upstream required constraint',ctx.render('C'))
+
+    def test_unrelated_reference_does_not_block(self):
+        self.tasks[0]['design_sources'].append({'path':'missing.md','purpose':'not required by B','load':'reference'})
+        self.save()
+        self.assertIn('required scope',ctx.render('B'))
+        with self.assertRaisesRegex(ValueError,'missing source'):
+            ctx.validate()
+
+    def test_git_metadata_excluded(self):
+        self.write('.git/config','not a context source')
+        with self.assertRaisesRegex(ValueError,'unsafe'):
+            ctx.checked_path('.git/config')
+
     def test_bad_task(self):
         with self.assertRaisesRegex(ValueError,'unknown task'):
             ctx.render('BAD')
+
+
+class RepositorySmoke(unittest.TestCase):
+    def test_actual_repository(self):
+        req, adr, tasks, _ = ctx.validate()
+        self.assertTrue(req and adr and tasks)
+        for key in tasks:
+            packet = ctx.render(key)
+            self.assertIn('Source fingerprints', packet)
+            self.assertIn('not approval', packet)
 
 
 if __name__ == '__main__':
