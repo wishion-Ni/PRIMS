@@ -280,10 +280,16 @@
         "date": "2026-12-09",
         "reviewed_head": "01501562d18c726eedeb2e8481f48028d887b82e",
         "scope": "Owner noted previously low-priority analysis can become important after new results. Section 11 proposes revisable purpose-specific relevance, discoverability floor, retrospective promotion, recovery/lineage limitations and post-hoc distinction; Q39–Q46 design cases only."
+      },
+      {
+        "kind": "design_stress_review",
+        "date": "2026-12-09",
+        "reviewed_head": "7339677c3d680f907939111e588f6df94591775a",
+        "scope": "Owner requested broad follow-up. Section 12 Q47–Q60 covers long-term interpretability, conversion/parse/alignment losses, coordinate density, hidden execution, reproducibility distinctions, consistent checkpoints, preview/digitization, external data, versioning, interpretation keys, retrieval survivorship and action separation. Candidate desk review only."
       }
     ],
     "blockers": [],
-    "next_action": "审阅 DS-02.5 第10–11节探索性工作区与科研价值回溯机制；随后进行有边界的集中复盘。",
+    "next_action": "审阅 DS-02.5 第12节有边界的集中复盘；进入 DS-02.6 科研陈述、证据、不确定性及结论生命周期，专项细节按后续任务落实。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -323,7 +329,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "DS-02.5 candidate dataset/artifact/variable/quantity/frame/selection/analysis and uncertainty contracts."
+        "purpose": "Read applicable data semantics, §10–12 exploratory workspaces, retrospective relevance, format/readability/conversion, consistent checkpoints, reproducibility and Q01–Q60; candidate details, no scope expansion."
       }
     ]
   },
@@ -394,7 +400,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read applicable data semantics including §10–11 exploratory workspaces, composite artifacts, deferred curation, retrospective relevance, checkpoint/retention/recovery and Q01–Q46; candidate details, no automatic scope expansion."
+        "purpose": "Read applicable data semantics, §10–12 exploratory workspaces, retrospective relevance, format/readability/conversion, consistent checkpoints, reproducibility and Q01–Q60; candidate details, no scope expansion."
       }
     ]
   },
@@ -468,7 +474,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant dataset, artifact, quantity, coordinate, selection and uncertainty contracts and Q01–Q24; candidate details, no scope expansion."
+        "purpose": "Read applicable data semantics, §10–12 exploratory workspaces, retrospective relevance, format/readability/conversion, consistent checkpoints, reproducibility and Q01–Q60; candidate details, no scope expansion."
       }
     ]
   },
@@ -537,7 +543,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read relevant dataset, artifact, quantity, coordinate, selection and uncertainty contracts and Q01–Q24; candidate details, no scope expansion."
+        "purpose": "Read applicable data semantics, §10–12 exploratory workspaces, retrospective relevance, format/readability/conversion, consistent checkpoints, reproducibility and Q01–Q60; candidate details, no scope expansion."
       }
     ]
   },
@@ -601,7 +607,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read applicable data semantics including §10–11 exploratory workspaces, composite artifacts, deferred curation, retrospective relevance, checkpoint/retention/recovery and Q01–Q46; candidate details, no automatic scope expansion."
+        "purpose": "Read applicable data semantics, §10–12 exploratory workspaces, retrospective relevance, format/readability/conversion, consistent checkpoints, reproducibility and Q01–Q60; candidate details, no scope expansion."
       }
     ]
   },
@@ -672,7 +678,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read applicable data semantics including §10–11 exploratory workspaces, composite artifacts, deferred curation, retrospective relevance, checkpoint/retention/recovery and Q01–Q46; candidate details, no automatic scope expansion."
+        "purpose": "Read applicable data semantics, §10–12 exploratory workspaces, retrospective relevance, format/readability/conversion, consistent checkpoints, reproducibility and Q01–Q60; candidate details, no scope expansion."
       }
     ]
   },
@@ -810,7 +816,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read applicable data semantics including §10–11 exploratory workspaces, composite artifacts, deferred curation, retrospective relevance, checkpoint/retention/recovery and Q01–Q46; candidate details, no automatic scope expansion."
+        "purpose": "Read applicable data semantics, §10–12 exploratory workspaces, retrospective relevance, format/readability/conversion, consistent checkpoints, reproducibility and Q01–Q60; candidate details, no scope expansion."
       }
     ]
   },
@@ -876,7 +882,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read applicable data semantics including §10–11 exploratory workspaces, composite artifacts, deferred curation, retrospective relevance, checkpoint/retention/recovery and Q01–Q46; candidate details, no automatic scope expansion."
+        "purpose": "Read applicable data semantics, §10–12 exploratory workspaces, retrospective relevance, format/readability/conversion, consistent checkpoints, reproducibility and Q01–Q60; candidate details, no scope expansion."
       }
     ]
   },
@@ -949,7 +955,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read applicable data semantics including §10–11 exploratory workspaces, composite artifacts, deferred curation, retrospective relevance, checkpoint/retention/recovery and Q01–Q46; candidate details, no automatic scope expansion."
+        "purpose": "Read applicable data semantics, §10–12 exploratory workspaces, retrospective relevance, format/readability/conversion, consistent checkpoints, reproducibility and Q01–Q60; candidate details, no scope expansion."
       }
     ]
   },
@@ -1019,7 +1025,7 @@
       },
       {
         "path": "architecture/DS02_DATA_SEMANTICS.md",
-        "purpose": "Read applicable data semantics including §10–11 exploratory workspaces, composite artifacts, deferred curation, retrospective relevance, checkpoint/retention/recovery and Q01–Q46; candidate details, no automatic scope expansion."
+        "purpose": "Read applicable data semantics, §10–12 exploratory workspaces, retrospective relevance, format/readability/conversion, consistent checkpoints, reproducibility and Q01–Q60; candidate details, no scope expansion."
       }
     ]
   }
