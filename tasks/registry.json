@@ -116,7 +116,11 @@
       "REQ-KB-001",
       "REQ-DEV-001",
       "REQ-DEV-002",
-      "REQ-DEV-007"
+      "REQ-DEV-007",
+      "REQ-CORE-005",
+      "REQ-DEV-008",
+      "REQ-AI-002",
+      "REQ-LIT-002"
     ],
     "decisions": [
       "ADR-0001",
@@ -127,21 +131,23 @@
     "scope": [
       "architecture/",
       "governance/",
-      "tasks/"
+      "tasks/",
+      "tests/test_context.py"
     ],
     "objective": "明确系统使命、功能边界、分阶段科研交付目标及可验证的发布门槛；不冻结技术栈或进入生产代码实施。",
     "acceptance": [
       "覆盖关联科研诉求并明确延期边界，延期不等于删除需求",
       "给出首个可用科研闭环、后续版本目标及可检验发布门槛",
       "区分已确定原则、待批准决策、未决事项和设计任务分工",
-      "用户确认设计范围及阶段目标后方可验收"
+      "用户确认设计范围及阶段目标后方可验收",
+      "明确开源组件准入、开放扩展及自然语言流式归档的分阶段目标，保留原始输入和安全门槛"
     ],
     "owner": "Project Control",
     "attempt": "DS-01-A01",
     "baseline": "b47feda8628c580c6b7834ee537022c2b6d10fa1",
     "evidence": [],
     "blockers": [],
-    "next_action": "在 task/DS-01 分支准备项目定位、版本范围与验收草案，提交用户审阅；不启动 DS-02 或软件编码。"
+    "next_action": "DS-01 A01 补充需求及范围草案已提交 PR #1；等待用户审阅，包括开源组件准入、可演进性及流式记录。"
   },
   {
     "id": "DS-02",
@@ -163,7 +169,10 @@
       "REQ-ELN-002",
       "REQ-INS-001",
       "REQ-COMP-001",
-      "REQ-PUB-001"
+      "REQ-PUB-001",
+      "REQ-CORE-005",
+      "REQ-AI-002",
+      "REQ-LIT-002"
     ],
     "decisions": [
       "ADR-0001",
@@ -207,7 +216,8 @@
       "REQ-DATA-003",
       "REQ-DATA-004",
       "REQ-DATA-005",
-      "REQ-DATA-006"
+      "REQ-DATA-006",
+      "REQ-CORE-005"
     ],
     "decisions": [
       "ADR-0001",
@@ -245,7 +255,10 @@
     ],
     "requirements": [
       "REQ-ELN-001",
-      "REQ-ELN-002"
+      "REQ-ELN-002",
+      "REQ-CORE-005",
+      "REQ-DEV-008",
+      "REQ-AI-002"
     ],
     "decisions": [
       "ADR-0001",
@@ -282,7 +295,9 @@
       "DS-02"
     ],
     "requirements": [
-      "REQ-INS-001"
+      "REQ-INS-001",
+      "REQ-CORE-005",
+      "REQ-AI-002"
     ],
     "decisions": [
       "ADR-0001",
@@ -319,7 +334,8 @@
       "DS-02"
     ],
     "requirements": [
-      "REQ-COMP-001"
+      "REQ-COMP-001",
+      "REQ-CORE-005"
     ],
     "decisions": [
       "ADR-0001",
@@ -357,7 +373,8 @@
     ],
     "requirements": [
       "REQ-PUB-001",
-      "REQ-PUB-002"
+      "REQ-PUB-002",
+      "REQ-CORE-005"
     ],
     "decisions": [
       "ADR-0001",
@@ -395,7 +412,11 @@
     ],
     "requirements": [
       "REQ-LIT-001",
-      "REQ-KB-001"
+      "REQ-KB-001",
+      "REQ-CORE-005",
+      "REQ-DEV-008",
+      "REQ-AI-002",
+      "REQ-LIT-002"
     ],
     "decisions": [
       "ADR-0001",
@@ -435,7 +456,10 @@
       "REQ-CORE-001",
       "REQ-CORE-002",
       "REQ-CORE-003",
-      "REQ-CORE-004"
+      "REQ-CORE-004",
+      "REQ-CORE-005",
+      "REQ-AI-002",
+      "REQ-LIT-002"
     ],
     "decisions": [
       "ADR-0001",
@@ -472,7 +496,10 @@
       "DS-02"
     ],
     "requirements": [
-      "REQ-AI-001"
+      "REQ-AI-001",
+      "REQ-CORE-005",
+      "REQ-AI-002",
+      "REQ-LIT-002"
     ],
     "decisions": [
       "ADR-0001",
@@ -512,7 +539,9 @@
       "REQ-CORE-001",
       "REQ-CORE-002",
       "REQ-CORE-003",
-      "REQ-CORE-004"
+      "REQ-CORE-004",
+      "REQ-CORE-005",
+      "REQ-AI-002"
     ],
     "decisions": [
       "ADR-0001",
@@ -555,7 +584,10 @@
       "REQ-DEV-004",
       "REQ-DEV-005",
       "REQ-DEV-006",
-      "REQ-DEV-007"
+      "REQ-DEV-007",
+      "REQ-CORE-005",
+      "REQ-DEV-008",
+      "REQ-AI-002"
     ],
     "decisions": [
       "ADR-0001",
