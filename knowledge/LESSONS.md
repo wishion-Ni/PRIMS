@@ -7,3 +7,6 @@ No implementation trials have occurred in PRIMS yet. Initial design precautions 
 - K-004: Repeated small revisions can delay usable delivery. Apply P0/P1 blocking criteria and move nonblocking work to backlog. Scope: all development.
 
 For new verified lessons use: ID; observation; evidence/commit; root cause; rule; applicability; enforcement/test; status. Do not label conjecture as proven. Add only reusable lessons, not repetitive task summaries.
+
+## Verified environment experience
+- K-005: Windows may resolve `python` to a Microsoft Store alias even when the repository is ready. Observation: owner-reported setup and validation at 7e3aec9d1a64ef1a16e293647310ec182624c388. Rule: if bare Python is unavailable, use installed uv-managed Python; `uv python install 3.12` (network required for initial download), then `uv run --offline --no-project --python 3.12 python scripts/context.py validate` and `uv run --offline --no-project --python 3.12 python -m unittest discover -s tests -v`. No global PATH change is required for these uv commands. Evidence: 9/9 tests passed on Windows, working tree clean. Scope: developer onboarding. Status: owner-reported verified; not a production runtime decision.
