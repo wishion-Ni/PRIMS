@@ -163,7 +163,7 @@
   {
     "id": "DS-02",
     "title": "科研对象与关系模型",
-    "status": "in_progress",
+    "status": "review",
     "risk": "standard",
     "dependencies": [
       "DS-00",
@@ -328,10 +328,22 @@
         "date": "2026-12-09",
         "reviewed_head": "2c7e5c7f7d125e4a50c931c5fabd12fcac49fe02",
         "scope": "Owner confirmed future reagent, computation-task and website maintenance modules and requested broad initial development/owner permissions, progressive tightening. I09/I10, K-006 and §10 V33–V38 preserve direction; actual authority and existing release gates unchanged; no blanket execution grant."
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-09",
+        "reviewed_head": "32c7967f59df047807949624f737205e07a7a9e0",
+        "scope": "Owner positively reviewed updated DS-02.8 design; interpreted as direction support and continuation, not full DS-02 acceptance."
+      },
+      {
+        "kind": "integrated_design_review",
+        "date": "2026-12-09",
+        "reviewed_head": "32c7967f59df047807949624f737205e07a7a9e0",
+        "scope": "DS-02.9 consolidates kernel, C01–C12 cross-contract rules and W01–W08 paper walkthroughs; 303 prior IDs checked; logical acceptance recommended pending owner review. No executable tests."
       }
     ],
     "blockers": [],
-    "next_action": "审阅 DS-02.8 第10节渐进权限与未来模块方向；随后 DS-02.9 综合设计验证及验收准备。",
+    "next_action": "用户审阅 DS-02.9 综合设计与 ADR-0006 逻辑范围；确认后办理 DS-02 设计验收、PR 集成并按依赖进入 DS-03；不授权生产编码。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -384,6 +396,10 @@
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
         "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
       }
     ]
   },
@@ -459,6 +475,10 @@
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
         "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
       }
     ]
   },
@@ -545,6 +565,10 @@
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
         "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
       }
     ]
   },
@@ -622,6 +646,10 @@
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
         "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
       }
     ]
   },
@@ -698,6 +726,10 @@
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
         "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
       }
     ]
   },
@@ -781,6 +813,10 @@
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
         "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
       }
     ]
   },
@@ -857,6 +893,10 @@
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
         "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
       }
     ]
   },
@@ -943,6 +983,10 @@
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
         "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
       }
     ]
   },
@@ -1021,6 +1065,10 @@
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
         "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
       }
     ]
   },
@@ -1106,6 +1154,10 @@
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
         "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
       }
     ]
   },
@@ -1188,6 +1240,10 @@
       {
         "path": "architecture/DS02_VERSION_AUTHORITY.md",
         "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged."
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance."
       }
     ]
   }
