@@ -775,10 +775,24 @@
         "reviewed_head": "2ca0edbe8eef49ef2d329eddedab7a81e1d5c777",
         "scope": "DS-03.4 unified intake and scoped effects, grouped metadata-first preview, safe native access, external reconciliation, versioned path templates, bounded verified copy/reorganization plan, independent catalog and 20 RI desk criteria. No executed tests.",
         "source": "architecture/DS03_INTAKE_RECONCILIATION.md"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "5520a1c16093fd409795c9e48af4ba0f68192bb3",
+        "decision": "Owner authorizes progression from DS-03.4 to DS-11.1 authority and domain/store boundary design.",
+        "scope": "Progression only; no formal task/ADR acceptance, real data effects or production implementation."
+      },
+      {
+        "kind": "design_candidate",
+        "date": "2026-12-10",
+        "reviewed_head": "650c043d83730e16c950fd69d72c7b4f5a24e659",
+        "scope": "DS-11.1 authorization domains, compatible compartmented local stores candidate, action-scoped authority, current/offline rights, derived projections, three trust contexts, practical threat boundary, scoped recovery/purge and AU01–20 desk criteria. No executed tests.",
+        "source": "architecture/DS11_AUTHORITY_DOMAINS.md"
       }
     ],
     "blockers": [],
-    "next_action": "Review DS-03.4 and consolidate DS-03 candidate; coordinate DS-11.1–3 and joint critical review before scoped ADR/integration acceptance.",
+    "next_action": "Use DS-11.1 authority/domain proposal in joint review after DS-11.2/3; keep candidate until exact review and integration.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -884,6 +898,11 @@
       {
         "path": "architecture/DS03_INTAKE_RECONCILIATION.md",
         "purpose": "DS-03.4 candidate daily intake, native access, external reconciliation, historical reorganization and RI01–20; apply to joint DS-11 and DS-09/12 later routes.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS11_AUTHORITY_DOMAINS.md",
+        "purpose": "DS-11.1 candidate authority/domain/store boundaries, practical threat model and AU01–20; apply before DS-11.2/3 and joint DS-03 review.",
         "load": "reference"
       }
     ],
@@ -1937,10 +1956,24 @@
         "reviewed_head": "2ca0edbe8eef49ef2d329eddedab7a81e1d5c777",
         "scope": "DS-03.4 unified intake and scoped effects, grouped metadata-first preview, safe native access, external reconciliation, versioned path templates, bounded verified copy/reorganization plan, independent catalog and 20 RI desk criteria. No executed tests.",
         "source": "architecture/DS03_INTAKE_RECONCILIATION.md"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "5520a1c16093fd409795c9e48af4ba0f68192bb3",
+        "decision": "Owner authorizes progression from DS-03.4 to DS-11.1 authority and domain/store boundary design.",
+        "scope": "Progression only; no formal task/ADR acceptance, real data effects or production implementation."
+      },
+      {
+        "kind": "design_candidate",
+        "date": "2026-12-10",
+        "reviewed_head": "650c043d83730e16c950fd69d72c7b4f5a24e659",
+        "scope": "DS-11.1 authorization domains, compatible compartmented local stores candidate, action-scoped authority, current/offline rights, derived projections, three trust contexts, practical threat boundary, scoped recovery/purge and AU01–20 desk criteria. No executed tests.",
+        "source": "architecture/DS11_AUTHORITY_DOMAINS.md"
       }
     ],
     "blockers": [],
-    "next_action": "Proceed after owner direction with DS-11.1 actual authority and domain/store boundaries using DS-03.1–4; then DS-11.2/3 and joint critical review.",
+    "next_action": "Review DS-11.1 candidate; then DS-11.2 local store, initialization/repair, primary writer and offline handoff; DS-11.3 backup/restore/migration.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -2060,6 +2093,11 @@
       {
         "path": "architecture/DS03_INTAKE_RECONCILIATION.md",
         "purpose": "DS-03.4 candidate daily intake, native access, external reconciliation, historical reorganization and RI01–20; apply to joint DS-11 and DS-09/12 later routes.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS11_AUTHORITY_DOMAINS.md",
+        "purpose": "DS-11.1 candidate authority/domain/store boundaries, practical threat model and AU01–20; apply before DS-11.2/3 and joint DS-03 review.",
         "load": "reference"
       }
     ],
