@@ -929,10 +929,41 @@
         "scope": "Seven-file repairs and coordinator desk re-review of original synthetic counterexamples, 38 targeted text locators verified; no independent critical review or executed behavior tests.",
         "record": "architecture/DS03_DS11_AUDIT_R2_REREVIEW.md",
         "record_head": "647951b0b6b14237c263072147fbb139bf139465"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "c7e2ab95197a8b9fdc0d9f58cc40b09daa7fd9c1",
+        "decision": "Owner authorizes joint round 3 authority/security and distributed boundary audit after round 2 design closure.",
+        "scope": "Audit progression only; no acceptance, automatic remediation, network activation, real data or integration approval."
+      },
+      {
+        "kind": "design_audit",
+        "date": "2026-12-10",
+        "reviewed_head": "c7e2ab95197a8b9fdc0d9f58cc40b09daa7fd9c1",
+        "verdict": "REVISION_REQUIRED",
+        "findings": {
+          "P0": 0,
+          "P1": 11,
+          "P2": 3
+        },
+        "scope": "Eight local/common P1 and three future network activation-contract P1; no new mandatory R1 network feature. Coordinator desk review, not independent review or executed security tests.",
+        "source": "architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+        "record_head": "e3b979216ea1382f49d6b3b9837591c6c41186b7"
       }
     ],
-    "blockers": [],
-    "next_action": "Proceed to joint round 3 authority/security and distributed boundaries audit after owner direction; remaining review, independent critical review, exact checkout smoke and scoped ADR/owner integration approval required.",
+    "blockers": [
+      "Round 3 security audit SA01 (P1): unresolved design disposition; local/common contract; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+      "Round 3 security audit SA02 (P1): unresolved design disposition; local/common contract; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+      "Round 3 security audit SA03 (P1): unresolved design disposition; local/common contract; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+      "Round 3 security audit SA04 (P1): unresolved design disposition; local/common contract; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+      "Round 3 security audit SA05 (P1): unresolved design disposition; local/common contract; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+      "Round 3 security audit SA06 (P1): unresolved design disposition; local/common contract; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+      "Round 3 security audit SA07 (P1): unresolved design disposition; local/common contract; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+      "Round 3 security audit SA08 (P1): unresolved design disposition; local/common contract; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+      "Round 3 security audit SA10 (P1): unresolved design disposition; future activation contract, not new R1 implementation gate; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md"
+    ],
+    "next_action": "Obtain owner direction for SA01–14 targeted remediation and future activation boundary dispositions; re-review exact revised candidate before round 4. Independent critical review, full checkout smoke and owner/ADR integration approval remain required.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -1078,6 +1109,11 @@
       {
         "path": "architecture/DS03_DS11_AUDIT_R2_REREVIEW.md",
         "purpose": "Round 2 durability remediation and exact revised design re-review; FO01–12 closed at design level only, preserved for round 3 and overall independent review.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+        "purpose": "Pinned joint round 3 security review; SA01–11 P1 and SA12–14 P2; distinguish local/common security and future activation conditions; targeted repair and exact-head re-review.",
         "load": "reference"
       }
     ],
@@ -2285,10 +2321,43 @@
         "scope": "Seven-file repairs and coordinator desk re-review of original synthetic counterexamples, 38 targeted text locators verified; no independent critical review or executed behavior tests.",
         "record": "architecture/DS03_DS11_AUDIT_R2_REREVIEW.md",
         "record_head": "647951b0b6b14237c263072147fbb139bf139465"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "c7e2ab95197a8b9fdc0d9f58cc40b09daa7fd9c1",
+        "decision": "Owner authorizes joint round 3 authority/security and distributed boundary audit after round 2 design closure.",
+        "scope": "Audit progression only; no acceptance, automatic remediation, network activation, real data or integration approval."
+      },
+      {
+        "kind": "design_audit",
+        "date": "2026-12-10",
+        "reviewed_head": "c7e2ab95197a8b9fdc0d9f58cc40b09daa7fd9c1",
+        "verdict": "REVISION_REQUIRED",
+        "findings": {
+          "P0": 0,
+          "P1": 11,
+          "P2": 3
+        },
+        "scope": "Eight local/common P1 and three future network activation-contract P1; no new mandatory R1 network feature. Coordinator desk review, not independent review or executed security tests.",
+        "source": "architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+        "record_head": "e3b979216ea1382f49d6b3b9837591c6c41186b7"
       }
     ],
-    "blockers": [],
-    "next_action": "Proceed to joint round 3 authority/security and distributed boundaries audit after owner direction; remaining review, independent critical review, exact checkout smoke and scoped ADR/owner integration approval required.",
+    "blockers": [
+      "Round 3 security audit SA01 (P1): unresolved design disposition; local/common contract; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+      "Round 3 security audit SA02 (P1): unresolved design disposition; local/common contract; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+      "Round 3 security audit SA03 (P1): unresolved design disposition; local/common contract; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+      "Round 3 security audit SA04 (P1): unresolved design disposition; local/common contract; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+      "Round 3 security audit SA05 (P1): unresolved design disposition; local/common contract; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+      "Round 3 security audit SA06 (P1): unresolved design disposition; local/common contract; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+      "Round 3 security audit SA07 (P1): unresolved design disposition; local/common contract; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+      "Round 3 security audit SA08 (P1): unresolved design disposition; local/common contract; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+      "Round 3 security audit SA09 (P1): unresolved design disposition; future activation contract, not new R1 implementation gate; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+      "Round 3 security audit SA10 (P1): unresolved design disposition; future activation contract, not new R1 implementation gate; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+      "Round 3 security audit SA11 (P1): unresolved design disposition; future activation contract, not new R1 implementation gate; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R3_SECURITY.md"
+    ],
+    "next_action": "Obtain owner direction for SA01–14 targeted remediation and future activation boundary dispositions; re-review exact revised candidate before round 4. Independent critical review, full checkout smoke and owner/ADR integration approval remain required.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -2448,6 +2517,11 @@
       {
         "path": "architecture/DS03_DS11_AUDIT_R2_REREVIEW.md",
         "purpose": "Round 2 durability remediation and exact revised design re-review; FO01–12 closed at design level only, preserved for round 3 and overall independent review.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_DS11_AUDIT_R3_SECURITY.md",
+        "purpose": "Pinned joint round 3 security review; SA01–11 P1 and SA12–14 P2; distinguish local/common security and future activation conditions; targeted repair and exact-head re-review.",
         "load": "reference"
       }
     ],
