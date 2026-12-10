@@ -84,7 +84,14 @@
       }
     ],
     "blockers": [],
-    "next_action": "已验收初始治理基线；实际跨会话接管时验证并补充证据，未完成事项不扩大为新治理开发。"
+    "next_action": "已验收初始治理基线；实际跨会话接管时验证并补充证据，未完成事项不扩大为新治理开发。",
+    "applicability": "current",
+    "acceptance_record": {
+      "reviewed_head": "b47feda8628c580c6b7834ee537022c2b6d10fa1",
+      "integrated_head": "b47feda8628c580c6b7834ee537022c2b6d10fa1",
+      "approval_kind": "owner_design_acceptance",
+      "note": "Historical evidence already recorded; owner acceptance of baseline, not later changes."
+    }
   },
   {
     "id": "DS-01",
@@ -158,12 +165,19 @@
       }
     ],
     "blockers": [],
-    "next_action": "结构设计与交付方向已获用户认可；进入 DS-02，专项细节及技术 ADR 按任务评审。"
+    "next_action": "结构设计与交付方向已获用户认可；进入 DS-02，专项细节及技术 ADR 按任务评审。",
+    "applicability": "current",
+    "acceptance_record": {
+      "reviewed_head": "b94b53ec0818a75dc8620f2b50a08f2cfb342c72",
+      "integrated_head": "9f0aeebe095ad61b0b0b38829946499616b76d84",
+      "approval_kind": "owner_scope_acceptance",
+      "note": "Historical scope acceptance integrated in main; detailed ADRs remain candidates."
+    }
   },
   {
     "id": "DS-02",
     "title": "科研对象与关系模型",
-    "status": "in_progress",
+    "status": "review",
     "risk": "standard",
     "dependencies": [
       "DS-00",
@@ -203,18 +217,264 @@
       "定义核心对象、事件、关系、版本、来源、权限与时间语义，区分事实、解释和候选提案",
       "明确样品身份/谱系/状态/区域、数据集/文件、配置/标定、分析/证据及未知类型扩展边界",
       "验证连续笔记多事件解析、耗材批次、光路历史、文献回溯、失败/不完整测量、计算及论文证据的合成场景",
-      "区分 R1 必要语义与未来扩展，不强制复杂插件或图数据库；用户审阅后验收"
+      "区分 R1 必要语义与未来扩展，不强制复杂插件或图数据库；用户审阅后验收",
+      "A3-01/02：正交科研分类、混合类型化逻辑核心推荐及版本字段定义；最小实现投影，紧凑共同契约加相关必读详细条款，不减少原门槛。",
+      "A4-05：物理模式、科研定义与数据版本独立，迁移/回溯保持科研语义及固定引用；A4-01..11 共用异常契约及六门槛不变。"
     ],
     "owner": "Project Control",
     "attempt": "DS-02-A01",
     "baseline": "b94b53ec0818a75dc8620f2b50a08f2cfb342c72",
-    "evidence": [],
-    "blockers": [],
-    "next_action": "读取 DS-01 范围与相关 S01–S08、S10–S12 场景，提出逻辑模型及反例测试；暂不编码。",
+    "evidence": [
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-09",
+        "reviewed_head": "b3cbe2f65f23e720efa51d8db0a08b3b13ddaddc",
+        "scope": "DS-02.1 hybrid typed semantic core and versioned domain extension direction supported; full DS-02 and ADR-0006 not accepted yet."
+      },
+      {
+        "kind": "owner_scenario_feedback",
+        "date": "2026-12-09",
+        "reviewed_head": "8bcfe2030d0f2168db2c0923ccfd80429028ebd0",
+        "scope": "Identity direction supported in principle; uncertain particle correspondence across specimen remounting requires refinement. Added spatial observation/identity contract and eight counterexamples. Await review; no full DS-02.2 acceptance."
+      },
+      {
+        "kind": "owner_direction_review_and_followup",
+        "date": "2026-12-09",
+        "reviewed_head": "31e340a4f9efe74da9b8e4bb517468c4062e80c6",
+        "scope": "Owner supports spatial identity/remounting refinement and requested further exploration. Section 7 contains candidate I21–I28; no full DS-02 acceptance or executable validation."
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-09",
+        "reviewed_head": "ed66fec515374a339206bdb18dc7026f4f269f1e",
+        "scope": "Owner approved proceeding after identity stress-test exploration; record support for DS-02.2 direction, not a frozen implementation or acceptance of all candidate details."
+      },
+      {
+        "kind": "owner_scenario_feedback",
+        "date": "2026-12-09",
+        "reviewed_head": "da9516e4b42206c87b80f95c6eae166dafb6b6ff",
+        "scope": "Owner asked about usage-dependent optical intensity and storage-dependent sample properties. Section 9 proposes continuous evolution, multiple aging clocks, evidence and criterion-specific lifetime; T16–T25 design cases, not executed tests."
+      },
+      {
+        "kind": "owner_scenario_feedback",
+        "date": "2026-12-09",
+        "reviewed_head": "04b7dbddd4312c063f9b4187c625aa003174a00b",
+        "scope": "Owner clarified sparse/unavailable measurements and qualitative experience, plus unplanned equipment faults, repair and replacements. Section 10 records candidate concern/incident contracts and T26–T35 counterexamples. No additional measurement obligation or production implementation."
+      },
+      {
+        "kind": "design_stress_review",
+        "date": "2026-12-09",
+        "reviewed_head": "5a6c5a93d249b522df849db91dd358adb554f86d",
+        "scope": "Owner requested further exploration of DS-02.3. Public-source review and candidate T36–T45 on calibration/reference evidence, shared instruments, procedure deviations, path dependence, informative missingness, acquisition chain, log semantics, common dependencies and review coverage. No executed tests or acceptance claim."
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-09",
+        "reviewed_head": "3e1ab3fb2840768df8ecd24ced43e98f41b2fcaf",
+        "scope": "Owner approved proceeding after DS-02.3 final temporal stress review; temporal direction supported in principle, not full DS-02 or all implementation details accepted."
+      },
+      {
+        "kind": "design_stress_review",
+        "date": "2026-12-09",
+        "reviewed_head": "0a04c431e9d0feb4d3561c25aceeacc410a756ff",
+        "scope": "Owner requested bounded follow-up. Public-source review and L23–L34 candidate cases: joint argument, shared evidence ancestry, vocabulary mappings, attribution, polarity and quantification, conflict, frozen cohorts, derived relation dependencies, source updates, query coverage, annotation burden, alternate scenarios. No full acceptance or executed tests."
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-09",
+        "reviewed_head": "ae535b62530a5716ca7d43471265adcbc888cd87",
+        "scope": "Owner approved proceeding after DS-02.4 stress review; relation direction supported in principle, not all candidate details or whole DS-02 accepted."
+      },
+      {
+        "kind": "owner_scenario_feedback",
+        "date": "2026-12-09",
+        "reviewed_head": "72064660a88d142a0e8e63ef9d119934ec4ed881",
+        "scope": "Owner described heterogeneous proprietary formats, exploratory cross-tool processing, intermediate/temporary files, mixed Origin projects and preliminary PPTs. Section 10 candidate workspace, composite artifact, progressive provenance and checkpoint/retention contracts; Q25–Q38 design cases only."
+      },
+      {
+        "kind": "owner_scenario_feedback",
+        "date": "2026-12-09",
+        "reviewed_head": "01501562d18c726eedeb2e8481f48028d887b82e",
+        "scope": "Owner noted previously low-priority analysis can become important after new results. Section 11 proposes revisable purpose-specific relevance, discoverability floor, retrospective promotion, recovery/lineage limitations and post-hoc distinction; Q39–Q46 design cases only."
+      },
+      {
+        "kind": "design_stress_review",
+        "date": "2026-12-09",
+        "reviewed_head": "7339677c3d680f907939111e588f6df94591775a",
+        "scope": "Owner requested broad follow-up. Section 12 Q47–Q60 covers long-term interpretability, conversion/parse/alignment losses, coordinate density, hidden execution, reproducibility distinctions, consistent checkpoints, preview/digitization, external data, versioning, interpretation keys, retrieval survivorship and action separation. Candidate desk review only."
+      },
+      {
+        "kind": "owner_scenario_feedback",
+        "date": "2026-12-09",
+        "reviewed_head": "66cb3373ea44ac7b99e31121558a83b6304b4184",
+        "scope": "Owner asked for simultaneous capture of analysis operations/details. Section 13 proposes opt-in session-scoped live provenance, native capture adapters, source/coverage/intent and safe checkpoints, Q61–Q70; no implementation or automatic release gate."
+      },
+      {
+        "kind": "owner_scenario_feedback",
+        "date": "2026-12-09",
+        "reviewed_head": "f31ebda0333da72130321a4eba4bc7857b042a7e",
+        "scope": "Owner raised CPU/memory overhead for live capture during large-data Origin work. Section 14 proposes resource-bounded native-log-first capture, adaptive degradation, bounded queues/spools, provisional benchmark targets and Q71–Q78 design cases. No measured performance or frozen budgets."
+      },
+      {
+        "kind": "design_stress_review",
+        "date": "2026-12-09",
+        "reviewed_head": "4d462f9a3c7d70778c23fdde0fe1164112caadd7",
+        "scope": "Owner requested whole-section review after resource-bounded capture. Section 15 Q79–Q90 resolves integrated volatility/handoff/session/source/side effects/availability/recovery/durability/backlog/effort cases, adds three design walkthroughs and scope stop rule. No full acceptance or executed validation."
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-09",
+        "reviewed_head": "5aad1f4e7e697553fcaac7c9960c667d495d268c",
+        "scope": "Owner approved proceeding after DS-02.5 integrated review. Data-semantics direction supported in principle, not all candidate details or full DS-02 accepted."
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-09",
+        "reviewed_head": "6f828b6c109d7ecbb85dbc2571275dd75662d269",
+        "scope": "Owner replied affirmatively to DS-02.6; interpreted as support for direction and continuation to DS-02.7, not whole DS-02 acceptance."
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-09",
+        "reviewed_head": "cc8f588c7781f8a50c04dff30923fe11bcaf9316",
+        "scope": "Owner explicitly agreed to DS-02.7 proposal; direction supported, proceed to DS-02.8. Whole DS-02 and ADR-0006 remain pending."
+      },
+      {
+        "kind": "owner_direction_review_and_followup",
+        "date": "2026-12-09",
+        "reviewed_head": "2c7e5c7f7d125e4a50c931c5fabd12fcac49fe02",
+        "scope": "Owner confirmed future reagent, computation-task and website maintenance modules and requested broad initial development/owner permissions, progressive tightening. I09/I10, K-006 and §10 V33–V38 preserve direction; actual authority and existing release gates unchanged; no blanket execution grant."
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-09",
+        "reviewed_head": "32c7967f59df047807949624f737205e07a7a9e0",
+        "scope": "Owner positively reviewed updated DS-02.8 design; interpreted as direction support and continuation, not full DS-02 acceptance."
+      },
+      {
+        "kind": "integrated_design_review",
+        "date": "2026-12-09",
+        "reviewed_head": "32c7967f59df047807949624f737205e07a7a9e0",
+        "scope": "DS-02.9 consolidates kernel, C01–C12 cross-contract rules and W01–W08 paper walkthroughs; 303 prior IDs checked; logical acceptance recommended pending owner review. No executable tests."
+      },
+      {
+        "kind": "global_audit_round_1",
+        "date": "2026-12-09",
+        "reviewed_head": "e76e2fb3fffe05e83bd7c67ad6533c84114f60fe",
+        "scope": "Internal consistency/liveness review; exact repository inventory, governance/core contract review, 8 mirrored/static mutation checks. 7 P1 and 6 P2 findings, no observed P0 incident. Audit report architecture/AUDIT_ROUND_01_INTERNAL.md. Python tests not run; no remediation or acceptance."
+      },
+      {
+        "kind": "owner_audit_remediation_direction",
+        "date": "2026-12-09",
+        "reviewed_head": "8df4500736c2f419749a111190e603a8b21d7825",
+        "scope": "Owner agreed to Round 1 audit and requested remediation/re-review. Narrow governance helper changes and design clarification authorized; no final DS-02 acceptance or production implementation."
+      },
+      {
+        "kind": "audit_round_1_remediation_review",
+        "date": "2026-12-09",
+        "reviewed_head": "a3e56d3ac31176fdb0fd1e3913436f25eb8729dc",
+        "scope": "Round 1 A1-01..13 disposition; exact remote code/test blobs matched actual Linux isolated Python tests 28/28 pass; remote registry static cross-check 0 errors, 30 requirements/12 ADRs/13 tasks/113 design source refs; full checkout RepositorySmoke not run due container DNS. Logical application boundary corrections only; owner review and later global audits pending. See architecture/AUDIT_ROUND_01_REMEDIATION.md."
+      },
+      {
+        "kind": "global_audit_round_2",
+        "date": "2026-12-09",
+        "reviewed_head": "97ee4c6a58458de531623a5feda5c2d0484be4dd",
+        "scope": "Owner requested Round 2; desk audit of I01–I10, 30 requirements, 13 tasks, accepted scope, core contracts and staged delivery. 4 P1 design/acceptance gaps, 7 P2 scoped refinements, 12 proposed user-journey walkthroughs; no executed product/usability tests, no observed P0. Optional AI conversation channel requires confirmation. See architecture/AUDIT_ROUND_02_RESEARCH_VALUE.md."
+      },
+      {
+        "kind": "owner_audit_round_2_remediation_direction",
+        "date": "2026-12-09",
+        "reviewed_head": "8d5b3816b02e6039883a7bbdc3a9e5812623c401",
+        "scope": "Owner approved correcting Round 2 findings and re-audit; preserve existing gates/scope, optional AI conversation channel remains candidate for specific integration; no production authorization."
+      },
+      {
+        "kind": "audit_round_2_remediation_review",
+        "date": "2026-12-09",
+        "reviewed_head": "d4804315d59f6a48b16189ab9e07db7c29393195",
+        "scope": "Round 2 A2-01..11 design/acceptance dispositions and 23/23 static remote comparisons; 8 desk counterexamples, two compatible clarifications. 30 req/13 tasks/13 RV slices planned or candidate. No executable product/usability test. Overall review hold, Round 1 smoke and owner disposition pending; see architecture/AUDIT_ROUND_02_REMEDIATION.md."
+      },
+      {
+        "kind": "global_audit_round_3",
+        "date": "2026-12-09",
+        "reviewed_head": "2b71f700f917008a0a7fb90fde404d48769a46a3",
+        "scope": "Owner requested Round 3 engineering feasibility/economy. Exact Git context-source sizes measured (73138 required bytes per DS-02..12); actual disposable Linux CPython/SQLite synthetic probe up to 500000 metadata file refs, no production/Windows/real-data evidence. 4 P1 design gaps, 7 P2 refinements, no observed P0. See architecture/AUDIT_ROUND_03_ENGINEERING.md and reproduction probe."
+      },
+      {
+        "kind": "owner_audit_round_3_remediation_direction",
+        "date": "2026-12-09",
+        "reviewed_head": "a14b398c803951a9140cd606d8accee7bfb265a6",
+        "scope": "Owner abandons former ELN software reuse (not research data), opens UI selection, requests broad scientific classification/storage comparison and remediation review. No stack freeze or production authorization."
+      },
+      {
+        "kind": "audit_round_3_remediation_review",
+        "date": "2026-12-09",
+        "reviewed_head": "a1c61e4a7b9cfc6d43f94c5c5ebee2e16f87ccb4",
+        "scope": "I11 greenfield/open UI, scientific classification and 5 model alternatives, exact executed 50k-row four-layout SQLite fixture blob matched; 25/25 remote static checks, embedded source bytes 73138->41649, required-on-use detail retained. A3-01..11 design disposition; no production schema/GUI/license or full-checkout smoke verified. See architecture/AUDIT_ROUND_03_REMEDIATION.md. Overall review HOLD."
+      },
+      {
+        "kind": "global_audit_round_4",
+        "date": "2026-12-09",
+        "reviewed_head": "b42af1d99b76a6aa6c3c2804243f380722bfa91f",
+        "scope": "Owner requested fourth global audit. Reviewed failure/adversarial/long-term contracts and executed seven disposable Linux Python/SQLite mechanism observations; 6 P1 design gaps, 5 P2 scoped refinements, no observed real P0. No product tests or independent security assessment. See architecture/AUDIT_ROUND_04_RESILIENCE.md."
+      },
+      {
+        "kind": "owner_audit_round_4_remediation_direction",
+        "date": "2026-12-10",
+        "reviewed_head": "b337b0db5101ace0ba38e9be55b2c902e8eff681",
+        "scope": "Owner supported Round 4 and requested execution. Design correction/re-review; no final integration, production implementation, actual data or permissions changes."
+      },
+      {
+        "kind": "audit_round_4_remediation_review",
+        "date": "2026-12-10",
+        "reviewed_head": "f2cdbcf5d588ba1499df42c4f84cf8505078a67a",
+        "scope": "A4-01..11 design dispositions and cross-round desk review, 8/8 executed isolated Python mechanism checks exact blob 3703f1450c48aadf0aa0ff479a16fc0eb2f00f11, 27/27 remote static checks, 30 requirements/12 ADRs/13 tasks, 174 source refs at reviewed candidate. Full checkout smoke still blocked by container DNS; no product or independent security test. See architecture/AUDIT_ROUND_04_REMEDIATION.md. Overall review remains HOLD."
+      },
+      {
+        "kind": "overall_architecture_review",
+        "date": "2026-12-10",
+        "reviewed_head": "ad7fa4ee77d8733e081a4a3803dcc6ba66681386",
+        "scope": "Owner authorized overall review; 18/18 actual remote static checks, 11 indexed intents/30 req/12 ADR/13 tasks, 175 design-source refs and 41 scenario selector occurrences valid, all 46 original finding IDs in remediation reports. Bounded logical recommendation PASS for ADR-0006 only, complete checkout smoke unavailable (DNS/archive access), owner exact-head approval and integration pending. See architecture/DS02_ACCEPTANCE_BASELINE.md."
+      },
+      {
+        "kind": "windows_owner_reported_validation",
+        "date": "2026-12-10",
+        "reviewed_head": "d7270d63672f3621e3be786cfbd51815940a3066",
+        "source": "Owner-provided terminal transcript; not independently rerun on owner device",
+        "results": {
+          "validate": "PASS; 30 requirements, 12 decisions, 13 tasks; exit 0",
+          "unittest": "29/29 passed, including actual RepositorySmoke and all task packet rendering; 3.616 s; exit 0",
+          "status": "clean exact HEAD; expected DS-02 and downstream dependency holds; exit 0"
+        },
+        "environment": "Windows, PowerShell, uv --offline --no-project --python 3.12",
+        "limitations": [
+          "Remote freshness not checked by local helper; remote refs separately verified.",
+          "No actual product, physical disconnection, independent security or scientific validation claimed.",
+          "Explicit DS-12 final_r1_plan check not separately executed in transcript."
+        ]
+      },
+      {
+        "kind": "owner_approval_to_integrate",
+        "date": "2026-12-10",
+        "reviewed_head": "d7270d63672f3621e3be786cfbd51815940a3066",
+        "decision": "Owner explicitly approves DS-02 logical design and ADR-0006 logical scope, exact candidate integration and progression to DS-03/DS-11 minimal coordinated design.",
+        "scope": "Hybrid typed semantic core and reviewed amendments only; no physical schema, stack, other ADR, production implementation, actual data operations or spend approval.",
+        "allowed_bookkeeping": [
+          "tasks/registry.json",
+          "architecture/decisions/registry.json",
+          "public-safe acceptance/status references if required"
+        ],
+        "blocker_disposition": "Windows structural smoke passed; owner approval received. Integration and historical acceptance record remain pending; explicit phase check to be verified separately."
+      }
+    ],
+    "blockers": [
+      "Integration pending: verify exact owner-approved reviewed content in main, then record historical acceptance and ADR-0006 scope."
+    ],
+    "next_action": "Owner approved exact candidate; controlled integration and acceptance bookkeeping pending.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -230,7 +490,160 @@
           "S10",
           "S12"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_CORE_MODEL.md",
+        "purpose": "DS-02.1 supported direction; full model remains under review.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_IDENTITY.md",
+        "purpose": "DS-02.2 candidate identity and resolution contract.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "DS-02.3 candidate events, scoped states, temporal semantics and experiment context.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/AUDIT_ROUND_01_INTERNAL.md",
+        "purpose": "Round 1 findings and closure criteria; frozen baseline audit, not accepted amended policy. Resolve P1 at appropriate boundary before DS-02 acceptance; no production implementation.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/AUDIT_ROUND_01_REMEDIATION.md",
+        "load": "reference",
+        "purpose": "Round 1 correction disposition, exact regression blob evidence and remaining verification; not final acceptance."
+      },
+      {
+        "path": "architecture/AUDIT_ROUND_02_RESEARCH_VALUE.md",
+        "load": "reference",
+        "purpose": "Round 2 research demand and daily value findings; owner disposition pending, audit-only, no requirement expansion."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 consolidated workflow acceptance and delivery refinement; owner-directed candidate, not implemented or accepted."
+      },
+      {
+        "path": "architecture/AUDIT_ROUND_02_REMEDIATION.md",
+        "load": "reference",
+        "purpose": "Round 2 remediation, static evidence and remaining usability/feature tests; not final acceptance."
+      },
+      {
+        "path": "architecture/AUDIT_ROUND_03_ENGINEERING.md",
+        "load": "reference",
+        "purpose": "Round 3 findings, actual synthetic metadata probe and context measurement; no stack selection or remediation yet."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/AUDIT_ROUND_03_REMEDIATION.md",
+        "load": "reference",
+        "purpose": "Round 3 remediation, exact fixture evidence, static checks/context reduction and remaining prototype/smoke; not final acceptance."
+      },
+      {
+        "path": "architecture/AUDIT_ROUND_04_RESILIENCE.md",
+        "load": "reference",
+        "purpose": "Round 4 fault, adversarial and lifecycle audit; actual narrow synthetic mechanism observations; owner disposition pending."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-02); design only; no new release gate."
+      },
+      {
+        "path": "architecture/AUDIT_ROUND_04_REMEDIATION.md",
+        "load": "reference",
+        "purpose": "Round 4 corrective disposition, exact isolated test/static evidence and cross-round review; overall acceptance still pending."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
+      }
+    ],
+    "applicability": "current",
+    "scope_amendments": [
+      {
+        "authority": "owner-approved round 1 remediation and earlier I09/I10",
+        "paths": [
+          "knowledge/BACKLOG.md",
+          "knowledge/LESSONS.md",
+          "scripts/context.py",
+          "tests/test_context.py",
+          "context/index.json",
+          "context/BOOTSTRAP.md",
+          "README.md",
+          "AGENTS.md"
+        ],
+        "scope": "Only audit repair, traceability, context helper and regression tests; no production code or unrelated edits."
+      },
+      {
+        "authority": "owner Round 3 greenfield/open UI and remediation direction",
+        "paths": [
+          "AGENTS.md",
+          "context/index.json"
+        ],
+        "scope": "Narrow context routing and design audit only; no production or old ELN code."
+      },
+      {
+        "authority": "owner overall architecture review direction",
+        "paths": [
+          "README.md"
+        ],
+        "scope": "Narrow editorial provenance clarification only; no production or unrelated changes."
       }
     ]
   },
@@ -251,13 +664,17 @@
       "REQ-DATA-004",
       "REQ-DATA-005",
       "REQ-DATA-006",
-      "REQ-CORE-005"
+      "REQ-CORE-005",
+      "REQ-CORE-002"
     ],
     "decisions": [
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0005",
+      "ADR-0006",
+      "ADR-0011"
     ],
     "scope": [
       "architecture/",
@@ -268,7 +685,11 @@
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "A2-01/02：设计 R1 文件集合批量引用、共享上下文与异常预览、重复登记及缺失/迟到成员；检索到原文件、手动重定位与身份/版本校验，U03/U04 纳入既有发布门槛。",
+      "A2-05/07/08：明确可选 R0 与次设备来源导入、授权旧数据优先清查及接收者可读导出包的存储边界；不强制迁移。",
+      "A3-01/03/06：数据集成员及文件版本/位置分离，批量文件 I/O、按需校验、检查点及存储增长/恢复测试。",
+      "A4-01/02/03/04/05/07/09/11：分阶段文件保存与回执、备份成员/完整性、授权恢复、实际使用目标复核、安全导入、语义迁移与可读性、异常状态。"
     ],
     "owner": null,
     "attempt": null,
@@ -279,7 +700,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -289,9 +711,71 @@
           "S07",
           "S11"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-03); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-03); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
-    ]
+    ],
+    "applicability": "current"
   },
   {
     "id": "DS-04",
@@ -314,7 +798,8 @@
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0006"
     ],
     "scope": [
       "architecture/",
@@ -325,7 +810,11 @@
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "A2-01/06：共享实验/批次上下文、重复实验按新尝试登记、复用计划而非旧观测，支持例外/未知；U02/U03。",
+      "A2-10/11：复用科研问题与决策；RV-07 试剂库存/实际使用独立闭环，未来增量不阻塞 R1。",
+      "A3-01/05：最小样品、事件及试剂类型目录，显式字段与扩展属性；不要求旧代码。",
+      "A4-05/08：样品身份、数量/单位/状态迁移及固定关系，批量误关联预览/补偿和受影响科研证据复查。"
     ],
     "owner": null,
     "attempt": null,
@@ -336,7 +825,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -347,9 +837,86 @@
           "S06",
           "S08"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_IDENTITY.md",
+        "purpose": "Read applicable sections 6–7: spatial observations, remounting and additional scientific identity/measurement stress tests.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-04); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-04); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
-    ]
+    ],
+    "applicability": "current"
   },
   {
     "id": "DS-05",
@@ -370,7 +937,8 @@
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0006"
     ],
     "scope": [
       "architecture/",
@@ -381,7 +949,10 @@
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "A2-06：配置模板与既有版本复用，变更、未知实际状态及新实验分离，U01/U02；试剂耗材使用关联 RV-07，不增加监测义务。",
+      "A3-01/03：最小仪器/配置/标定结构与状态、来源；按需界面和资源预算，不强制实时适配。",
+      "A4-05：配置、标定及测量语义定义演进；保持实际使用与固定历史版本，不静默重解释。"
     ],
     "owner": null,
     "attempt": null,
@@ -392,7 +963,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -400,9 +972,81 @@
           "S01",
           "S03"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_IDENTITY.md",
+        "purpose": "Read relevant section 7 candidate cases for this domain; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-05); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-05); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
-    ]
+    ],
+    "applicability": "current"
   },
   {
     "id": "DS-06",
@@ -422,7 +1066,8 @@
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0006"
     ],
     "scope": [
       "architecture/",
@@ -433,7 +1078,10 @@
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "A2-10/11：保留 R1 通用计算来源与恢复线索；独立设计 RV-08 只读任务维护和 RV-09 授权外部动作，未知结果不盲目重试，非 R1 门槛。",
+      "A3-01/09：版本化计算尝试与数据语义，原生日志优先，实际接口及整体资源评估。",
+      "A4-04/05/09：计算输入及外部效果不可信边界、独立未知结果协调；历史计算语义与软件依赖、可重用性，自动化激活时验证。"
     ],
     "owner": null,
     "attempt": null,
@@ -444,7 +1092,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -452,9 +1101,81 @@
           "S05",
           "S07"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-06); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-06); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
-    ]
+    ],
+    "applicability": "current"
   },
   {
     "id": "DS-07",
@@ -475,7 +1196,8 @@
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0006"
     ],
     "scope": [
       "architecture/",
@@ -486,7 +1208,11 @@
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "A2-02/08：从历史图表检索到来源/版本及可访问文件；用合成资料验证接收者无需 PRIMS 可理解的授权证据包；返还反馈不覆盖原版本，U04/U06。",
+      "A2-10/11：RV-10 成果贡献及 RV-11 公开网站草稿/预览/授权发布分别跟踪，后续增量。",
+      "A3-01/06：论文证据及固定版本、选择性授权资产检查点，复用共同服务。",
+      "A4-05/08/09：科研证据与固定版本、影响复查、资料包科学可解释性；错误关联局部修正。"
     ],
     "owner": null,
     "attempt": null,
@@ -497,7 +1223,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -507,9 +1234,86 @@
           "S08",
           "S10"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_IDENTITY.md",
+        "purpose": "Read relevant section 7 candidate cases for this domain; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-07); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-07); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
-    ]
+    ],
+    "applicability": "current"
   },
   {
     "id": "DS-08",
@@ -533,7 +1337,8 @@
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0006"
     ],
     "scope": [
       "architecture/",
@@ -544,7 +1349,11 @@
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "A2-04：RV-06 早期文献发现、稳定 Zotero 匹配、归档建议与来源回溯；独立于 R1，不默认写库；RV-12 完整文献集成后续。",
+      "A2-09：选定 AI 对话只作为候选来源输入方向，具体连接器及扩大范围待确认；U08/U11。",
+      "A3-05/07：可替换文献组件、许可、接口与检索；无需全系统复用。",
+      "A4-04/09：文献及外部文档不可信输入、非执行性读取、版本及来源可解释性，实际适配器启用验证。"
     ],
     "owner": null,
     "attempt": null,
@@ -555,7 +1364,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -563,9 +1373,76 @@
           "S08",
           "S12"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-08); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-08); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
-    ]
+    ],
+    "applicability": "current"
   },
   {
     "id": "DS-09",
@@ -590,7 +1467,9 @@
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0009",
+      "ADR-0006"
     ],
     "scope": [
       "architecture/",
@@ -601,7 +1480,11 @@
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "A2-01/02/03：设计批量/例外登记、普通文本筛选/关系导航及打开重定位；低摩擦原始笔记、延迟审核；以 U01–06 代表性工作流与现有方式对照，记录时间、错误、延后劳动、资源与实际结果，落实既有门槛6。",
+      "A2-04/05/06/07/09/10：R1+ 提案审核、可选 R0/次设备导入、重复实验复用、候选对话来源及简洁课题恢复视图；不强制手机 App、AI 或任务引擎。",
+      "A3-01/03/05/07/11：开放 UI 选型，分页及可取消 IO，同源工作流、中英/公式检索、原生打开及离线部署。",
+      "A4-03/04/06/08/11：原生打开边界、惰性安全展示、常规授权操作低摩擦、重要批量变更预览、局部异常及独立诊断。"
     ],
     "owner": null,
     "attempt": null,
@@ -612,7 +1495,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -621,9 +1505,86 @@
           "S09",
           "S12"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_IDENTITY.md",
+        "purpose": "Read applicable sections 6–7: spatial observations, remounting and additional scientific identity/measurement stress tests.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-09); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-09); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
-    ]
+    ],
+    "applicability": "current"
   },
   {
     "id": "DS-10",
@@ -645,7 +1606,10 @@
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0010",
+      "ADR-0006",
+      "ADR-0009"
     ],
     "scope": [
       "architecture/",
@@ -656,7 +1620,11 @@
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "A2-02/04：RV-04/05 分别验证来源支持的提取/审核/登记及自然语言回溯，保留歧义、范围、离线降级；辅助功能不可用时 R1 继续，不把手动路径标作 AI 完成；RV-06 与 DS-08 协作。",
+      "A2-03/09：记录审核纠错成本、候选选定对话来源（具体集成待确认），不得自动披露/认定科学真值。",
+      "A3-07/09/10：普通索引、手动上下文/提案回传、规则及实际授权接口；DCO、向量服务非 R1 依赖。",
+      "A4-02/04/06/11：当前授权与恢复后外部效果协调，AI 数据/提案与独立执行授权，外部能力最小化、人工降级。"
     ],
     "owner": null,
     "attempt": null,
@@ -667,7 +1635,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -675,9 +1644,81 @@
           "S09",
           "S12"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-10); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-10); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
-    ]
+    ],
+    "applicability": "current"
   },
   {
     "id": "DS-11",
@@ -701,7 +1742,10 @@
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0008",
+      "ADR-0011",
+      "ADR-0006"
     ],
     "scope": [
       "architecture/",
@@ -712,7 +1756,10 @@
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "A2-05/07/08：可选旧数据清查、次设备导入和接收者资料包的实际授权、保留及当前访问边界；非自动迁移；实际使用安全门槛不变。",
+      "A3-03/06/08/11：简单域/所有者策略、迁移恢复、DB/WAL/文件/备份增长与离线安装；无复杂 IAM 前置。",
+      "A4-01/02/03/04/05/06/07/10/11：授权恢复、实际威胁边界、隔离/路径与输入、备份完成及恢复证据、升级安全、低摩擦修复及局部降级。"
     ],
     "owner": null,
     "attempt": null,
@@ -723,7 +1770,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -732,9 +1780,86 @@
           "S11",
           "S12"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_IDENTITY.md",
+        "purpose": "Read relevant section 7 candidate cases for this domain; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_TEMPORAL_MODEL.md",
+        "purpose": "Read task-relevant temporal contract sections, including §9–11 sparse evolution, incidents and T36–T45 routed stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-11); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-11); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
-    ]
+    ],
+    "applicability": "current"
   },
   {
     "id": "DS-12",
@@ -762,18 +1887,29 @@
       "ADR-0001",
       "ADR-0002",
       "ADR-0003",
-      "ADR-0004"
+      "ADR-0004",
+      "ADR-0007",
+      "ADR-0006",
+      "ADR-0005",
+      "ADR-0008",
+      "ADR-0009",
+      "ADR-0011"
     ],
     "scope": [
       "architecture/",
       "governance/",
       "tasks/"
     ],
-    "objective": "形成可评审的设计与验收场景，不进入生产代码实现。",
+    "objective": "先开展获准的技术探索及合成原型；最终 R1 实施计划需消费已认可的必要专项契约，明确技术选择、测试与实施入口，不等待全部远期功能。",
     "acceptance": [
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
-      "标记候选与已批准决策"
+      "标记候选与已批准决策",
+      "最终 R1 计划确认前检查 final_r1_plan 前置条件；技术 ADR-0007 与计划同步评审；明确合成开发任务授权及实际数据准入，不将 R2/R3 功能作为 R1 依赖。",
+      "A2-01/02/03：在既有 R1 门槛1–3及6中安排大规模引用、实际检索与用户工作流对照；选择代表性样本、记录基准/可接受目标和异常/后续成本，不设未测硬阈值，不增加第7门槛。",
+      "A2-04/11：维护 RV-01..12 分期证据/交付计划，RV-13 候选；优先 R1+，不要求完整 R2/3，不把 R1+ 或 DS-08/10 的完整设计作为 R1 前置条件；延期明确原因与复查节点。",
+      "A3-01..11：全新实现，科学分类与混合类型化逻辑推荐，物理方案及受控扩展实测；1–2个有界合成原型，UI/语言开放，按同源基准、许可、部署、性能、维护确定技术路线；统一资源预算与上下文，原六门槛及 final_r1_plan 不变。",
+      "A4-01..11：选用最小可测的事务/文件/备份/当前授权/路径/输入/迁移及隔离机制；F01–12 代表性故障测试按既有六门槛或对应功能激活，平台与实际保障明确，不增加企业权限/分布式服务。"
     ],
     "owner": null,
     "attempt": null,
@@ -784,7 +1920,8 @@
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
-        "purpose": "Accepted scope; load mission, release target and task-relevant constraints."
+        "purpose": "Accepted scope; load mission, release target and task-relevant constraints.",
+        "load": "required"
       },
       {
         "path": "architecture/SCIENTIFIC_WORKFLOW_STRESS_TEST.md",
@@ -794,8 +1931,99 @@
           "S07",
           "S11"
         ],
-        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope."
+        "purpose": "Read specified candidate scenario rows on demand; not automatic expansion of scope.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_RELATION_MODEL.md",
+        "purpose": "Read task-relevant relation families, qualification/participation, constraints, authorization/inference and §10 L23–L34 stress cases; candidate details, no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_DATA_SEMANTICS.md",
+        "purpose": "Read relevant DS-02.5 contracts, §10–15 workspaces, retrospective relevance, reproducibility, bounded live capture and integration review; Q01–Q90 candidate cases; no automatic scope expansion. §15 consolidates R1 and adapter admission boundaries.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_ASSERTION_EVIDENCE.md",
+        "purpose": "Read applicable DS-02.6 assertion, evidence, prediction, assessment, claim lifecycle and E01–E28 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "purpose": "Read applicable DS-02.7 source capture, field grounding, proposal, clarification, scoped authorization, transactional admission and P01–P30 candidate contracts; no automatic scope expansion.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "purpose": "Read relevant revision/authority contracts and §10 progressive security, scoped development/owner use and confirmed future modules; V01–V38 candidate cases, existing R1 gates unchanged.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS02_INTEGRATED_REVIEW.md",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Start with §1–5 consolidated core, C01–C12/W01–W08 and task-specific routes; consult original detailed contracts by relevant case, not full corpus. Pending owner acceptance.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/CORE_CONTRACT_AMENDMENTS.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 1 contract closure; apply current reviewed amendment over earlier ambiguous wording, subject to integration."
+      },
+      {
+        "path": "architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant clauses before affected action/review; compact locator and task acceptance route. Round 2 owner-directed proposed workflow criteria and phased delivery; apply task-relevant A2 clauses and RV slices (DS-12); design only, six R1 gates unchanged."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Compact common invariants and required-on-use detailed locator; not all task detail."
+      },
+      {
+        "path": "architecture/ENGINEERING_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A3 clauses; greenfield and open UI, bounded workload/discovery."
+      },
+      {
+        "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
+        "load": "reference",
+        "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-12); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
-    ]
+    ],
+    "applicability": "current",
+    "phase_prerequisites": {
+      "final_r1_plan": {
+        "tasks": [
+          "DS-03",
+          "DS-04",
+          "DS-05",
+          "DS-07",
+          "DS-09",
+          "DS-11"
+        ],
+        "decisions": [
+          "ADR-0001",
+          "ADR-0002",
+          "ADR-0003",
+          "ADR-0004",
+          "ADR-0005",
+          "ADR-0006",
+          "ADR-0008",
+          "ADR-0009",
+          "ADR-0011"
+        ],
+        "note": "Minimal R1 contract acceptance only. ADR-0007 decided with DS-12 plan; no self-dependency. Advanced R2/R3 design and implementation not prerequisites."
+      }
+    }
   }
 ]
