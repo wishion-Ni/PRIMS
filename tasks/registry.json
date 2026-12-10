@@ -722,10 +722,17 @@
         "scope": "Lead file identity/version/location, reference/managed/cache, batch registration, native access and portable manifest design; coordinate shared R1 storage/recovery interface with DS-11.",
         "coordination": "One serialized coordinator for both claims; DS-03 owns file semantics and manifest contract; DS-11 owns authority/recovery/store boundary. No parallel competing edits to shared contract, no added dependency edges.",
         "limitations": "Design and public-source research only; no production code, actual data, provider expenditure, hardware or full sync selection; individual ADR review required."
+      },
+      {
+        "kind": "storage_alternatives_desk_research",
+        "date": "2026-12-10",
+        "reviewed_head": "273378c699666f3add2735ea4fa78c0b0d9bc642",
+        "scope": "DS-03.1: 11 grouped source rows, five qualitative operating-policy alternatives (S4 orthogonal mechanism), 12 synthetic desk cases ST01–12. Reference-first hybrid recommended for further design; no measured performance, product tests, actual data or ADR acceptance.",
+        "source": "architecture/DS03_STORAGE_ALTERNATIVES.md"
       }
     ],
     "blockers": [],
-    "next_action": "Survey mature data storage/reference/manifest models; compare alternatives and propose R1 shared file contract with DS-11.",
+    "next_action": "Review DS-03.1 direction, then DS-03.2 identity/revision/location/compound manifest design; coordinate DS-11.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -802,6 +809,11 @@
         "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
         "load": "reference",
         "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
+      },
+      {
+        "path": "architecture/DS03_STORAGE_ALTERNATIVES.md",
+        "purpose": "Candidate DS-03.1 storage alternatives, hard constraints, shared R1 boundary and ST01–12 desk cases; read relevant clauses before detailed identity/lifecycle/authority/recovery design. Not an accepted ADR.",
+        "load": "reference"
       }
     ],
     "applicability": "current"
@@ -1801,10 +1813,17 @@
         "scope": "Lead minimum R1 authority, offline store/writer, backup/restore/migration and current-rights boundary; coordinate shared R1 storage/recovery interface with DS-03.",
         "coordination": "One serialized coordinator for both claims; DS-03 owns file semantics and manifest contract; DS-11 owns authority/recovery/store boundary. No parallel competing edits to shared contract, no added dependency edges.",
         "limitations": "Design and public-source research only; no production code, actual data, provider expenditure, hardware or full sync selection; individual ADR review required."
+      },
+      {
+        "kind": "storage_alternatives_desk_research",
+        "date": "2026-12-10",
+        "reviewed_head": "273378c699666f3add2735ea4fa78c0b0d9bc642",
+        "scope": "DS-03.1: 11 grouped source rows, five qualitative operating-policy alternatives (S4 orthogonal mechanism), 12 synthetic desk cases ST01–12. Reference-first hybrid recommended for further design; no measured performance, product tests, actual data or ADR acceptance.",
+        "source": "architecture/DS03_STORAGE_ALTERNATIVES.md"
       }
     ],
     "blockers": [],
-    "next_action": "Survey local-first authority, single-writer, snapshot/restore and migration models; propose minimum R1 shared security/recovery contract with DS-03.",
+    "next_action": "Carry DS-03.1 hard constraints and ST cases into DS-11.1 authority/store boundary and joint recovery design; no ADR acceptance.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -1895,6 +1914,11 @@
         "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
         "load": "reference",
         "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
+      },
+      {
+        "path": "architecture/DS03_STORAGE_ALTERNATIVES.md",
+        "purpose": "Candidate DS-03.1 storage alternatives, hard constraints, shared R1 boundary and ST01–12 desk cases; read relevant clauses before detailed identity/lifecycle/authority/recovery design. Not an accepted ADR.",
+        "load": "reference"
       }
     ],
     "applicability": "current"
