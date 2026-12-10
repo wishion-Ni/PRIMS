@@ -670,7 +670,7 @@
   {
     "id": "DS-03",
     "title": "文件与存储架构",
-    "status": "proposed",
+    "status": "in_progress",
     "risk": "standard",
     "dependencies": [
       "DS-00",
@@ -711,12 +711,21 @@
       "A3-01/03/06：数据集成员及文件版本/位置分离，批量文件 I/O、按需校验、检查点及存储增长/恢复测试。",
       "A4-01/02/03/04/05/07/09/11：分阶段文件保存与回执、备份成员/完整性、授权恢复、实际使用目标复核、安全导入、语义迁移与可读性、异常状态。"
     ],
-    "owner": null,
-    "attempt": null,
-    "baseline": null,
-    "evidence": [],
+    "owner": "Project Control",
+    "attempt": "DS-03-A01",
+    "baseline": "2656e7fec81d7022098de097f63ba63d59335e4e",
+    "evidence": [
+      {
+        "kind": "owner_authorized_design_claim",
+        "date": "2026-12-10",
+        "reviewed_head": "2656e7fec81d7022098de097f63ba63d59335e4e",
+        "scope": "Lead file identity/version/location, reference/managed/cache, batch registration, native access and portable manifest design; coordinate shared R1 storage/recovery interface with DS-11.",
+        "coordination": "One serialized coordinator for both claims; DS-03 owns file semantics and manifest contract; DS-11 owns authority/recovery/store boundary. No parallel competing edits to shared contract, no added dependency edges.",
+        "limitations": "Design and public-source research only; no production code, actual data, provider expenditure, hardware or full sync selection; individual ADR review required."
+      }
+    ],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权",
+    "next_action": "Survey mature data storage/reference/manifest models; compare alternatives and propose R1 shared file contract with DS-11.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -1743,7 +1752,7 @@
   {
     "id": "DS-11",
     "title": "安全离线与迁移",
-    "status": "proposed",
+    "status": "in_progress",
     "risk": "standard",
     "dependencies": [
       "DS-00",
@@ -1781,12 +1790,21 @@
       "A3-03/06/08/11：简单域/所有者策略、迁移恢复、DB/WAL/文件/备份增长与离线安装；无复杂 IAM 前置。",
       "A4-01/02/03/04/05/06/07/10/11：授权恢复、实际威胁边界、隔离/路径与输入、备份完成及恢复证据、升级安全、低摩擦修复及局部降级。"
     ],
-    "owner": null,
-    "attempt": null,
-    "baseline": null,
-    "evidence": [],
+    "owner": "Project Control",
+    "attempt": "DS-11-A01",
+    "baseline": "2656e7fec81d7022098de097f63ba63d59335e4e",
+    "evidence": [
+      {
+        "kind": "owner_authorized_design_claim",
+        "date": "2026-12-10",
+        "reviewed_head": "2656e7fec81d7022098de097f63ba63d59335e4e",
+        "scope": "Lead minimum R1 authority, offline store/writer, backup/restore/migration and current-rights boundary; coordinate shared R1 storage/recovery interface with DS-03.",
+        "coordination": "One serialized coordinator for both claims; DS-03 owns file semantics and manifest contract; DS-11 owns authority/recovery/store boundary. No parallel competing edits to shared contract, no added dependency edges.",
+        "limitations": "Design and public-source research only; no production code, actual data, provider expenditure, hardware or full sync selection; individual ADR review required."
+      }
+    ],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权",
+    "next_action": "Survey local-first authority, single-writer, snapshot/restore and migration models; propose minimum R1 shared security/recovery contract with DS-03.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
