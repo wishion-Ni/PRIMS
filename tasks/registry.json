@@ -840,18 +840,43 @@
         "scope": "Round 1 scientific semantics and data model; coordinator desk review, not independent reviewer or executed tests.",
         "source": "architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
         "record_head": "c51d0d453c7dbdb07a722d81323ba73dcc8ddefb"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "8d3fdde7d678bd48962bf82f1f83716d17f78aa1",
+        "decision": "Owner supports SM01–10 findings and authorizes targeted design repair and re-review.",
+        "scope": "No formal acceptance, new R1 requirement, implementation or integration authority."
+      },
+      {
+        "kind": "design_audit_remediation",
+        "date": "2026-12-10",
+        "reviewed_head": "20b70324895aded08f7545b7369517897f29a578",
+        "verdict": "PASS_ROUND_1_DESIGN_ONLY",
+        "resolved": [
+          "SM01",
+          "SM02",
+          "SM03",
+          "SM04",
+          "SM05",
+          "SM06",
+          "SM07",
+          "SM08",
+          "SM09",
+          "SM10"
+        ],
+        "findings": {
+          "P0": 0,
+          "P1": 0,
+          "P2": 0
+        },
+        "scope": "Seven-file scoped design repairs and coordinator desk re-review of original synthetic counterexamples; independent critical review and actual tests not performed.",
+        "record": "architecture/DS03_DS11_AUDIT_R1_REREVIEW.md",
+        "record_head": "dc8de8f2898a893b57748b13f5b61c581d99cd7a"
       }
     ],
-    "blockers": [
-      "Round 1 semantic audit SM01 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
-      "Round 1 semantic audit SM02 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
-      "Round 1 semantic audit SM03 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
-      "Round 1 semantic audit SM04 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
-      "Round 1 semantic audit SM05 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
-      "Round 1 semantic audit SM06 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
-      "Round 1 semantic audit SM07 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md"
-    ],
-    "next_action": "Obtain owner direction for SM01–10 targeted remediation; re-review exact revised candidate and resolve P1 blockers before proceeding to round 2. Independent critical review and checkout smoke remain required before integration.",
+    "blockers": [],
+    "next_action": "Proceed to joint round 2 file operations, transaction durability and interruption/recovery audit after owner direction; remaining rounds, independent review, exact checkout smoke and scoped ADR/owner integration approval required.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -982,6 +1007,11 @@
       {
         "path": "architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
         "purpose": "Pinned joint round 1 audit, open SM01–07 blockers and SM08–10 improvements; use for authorized targeted remediation and exact revised-head re-review.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_DS11_AUDIT_R1_REREVIEW.md",
+        "purpose": "Round 1 semantic remediation and exact revised design re-review; SM01–10 closed at design level only, preserved for round 2 and overall independent review.",
         "load": "reference"
       }
     ],
@@ -2100,16 +2130,43 @@
         "scope": "Round 1 scientific semantics and data model; coordinator desk review, not independent reviewer or executed tests.",
         "source": "architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
         "record_head": "c51d0d453c7dbdb07a722d81323ba73dcc8ddefb"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "8d3fdde7d678bd48962bf82f1f83716d17f78aa1",
+        "decision": "Owner supports SM01–10 findings and authorizes targeted design repair and re-review.",
+        "scope": "No formal acceptance, new R1 requirement, implementation or integration authority."
+      },
+      {
+        "kind": "design_audit_remediation",
+        "date": "2026-12-10",
+        "reviewed_head": "20b70324895aded08f7545b7369517897f29a578",
+        "verdict": "PASS_ROUND_1_DESIGN_ONLY",
+        "resolved": [
+          "SM01",
+          "SM02",
+          "SM03",
+          "SM04",
+          "SM05",
+          "SM06",
+          "SM07",
+          "SM08",
+          "SM09",
+          "SM10"
+        ],
+        "findings": {
+          "P0": 0,
+          "P1": 0,
+          "P2": 0
+        },
+        "scope": "Seven-file scoped design repairs and coordinator desk re-review of original synthetic counterexamples; independent critical review and actual tests not performed.",
+        "record": "architecture/DS03_DS11_AUDIT_R1_REREVIEW.md",
+        "record_head": "dc8de8f2898a893b57748b13f5b61c581d99cd7a"
       }
     ],
-    "blockers": [
-      "Round 1 semantic audit SM02 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
-      "Round 1 semantic audit SM03 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
-      "Round 1 semantic audit SM05 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
-      "Round 1 semantic audit SM06 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
-      "Round 1 semantic audit SM07 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md"
-    ],
-    "next_action": "Obtain owner direction for SM01–10 targeted remediation; re-review exact revised candidate and resolve P1 blockers before proceeding to round 2. Independent critical review and checkout smoke remain required before integration.",
+    "blockers": [],
+    "next_action": "Proceed to joint round 2 file operations, transaction durability and interruption/recovery audit after owner direction; remaining rounds, independent review, exact checkout smoke and scoped ADR/owner integration approval required.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -2254,6 +2311,11 @@
       {
         "path": "architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
         "purpose": "Pinned joint round 1 audit, open SM01–07 blockers and SM08–10 improvements; use for authorized targeted remediation and exact revised-head re-review.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_DS11_AUDIT_R1_REREVIEW.md",
+        "purpose": "Round 1 semantic remediation and exact revised design re-review; SM01–10 closed at design level only, preserved for round 2 and overall independent review.",
         "load": "reference"
       }
     ],
