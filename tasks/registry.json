@@ -1017,16 +1017,42 @@
         "scope": "Explicit product direction change; candidate narrow RV-04/REQ-AI-002 phase amendment and delivery interpretation; no provider, cost, actual disclosure, production implementation, calendar guarantee or integration approval.",
         "record": "architecture/DS03_DS11_R1_AI_DELIVERY_AMENDMENT.md",
         "record_head": "cf049b365923a47847cd0a49c611dd535e858aa0"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-11",
+        "reviewed_head": "0586c0dc4e6aed94eac87bcf543476f23e882c2b",
+        "decision": "Owner requests completion of fourth-round repairs, incorporating engineering feasibility and operation review under I12.",
+        "scope": "Candidate design remediation and bounded re-review only; no production implementation, provider, cost, real data, calendar guarantee or integration approval."
+      },
+      {
+        "kind": "design_audit_remediation",
+        "date": "2026-12-11",
+        "reviewed_head": "659dd81ab4a9413f7f86ea6186243a6d45471879",
+        "verdict": "PASS_ROUND_4_DESIGN_ONLY",
+        "resolved": [
+          "EC01",
+          "EC02",
+          "EC03",
+          "EC04",
+          "EC05",
+          "EC06",
+          "EC07",
+          "EC08",
+          "EC09"
+        ],
+        "findings": {
+          "P0": 0,
+          "P1": 0,
+          "P2": 0
+        },
+        "scope": "EC01–09 closed at specification level. I12 candidate phase consistency, OP01–16 implementation evidence routing, static remote record/graph and clause checks; no product runtime, Python checkout smoke or independent review.",
+        "record": "architecture/DS03_DS11_AUDIT_R4_REREVIEW.md",
+        "record_head": "08d43d79ded72892a16a9b7947b7307aae60fc56"
       }
     ],
-    "blockers": [
-      "Round 4 delivery audit EC01 (P1): unresolved minimal R1 implementation-plan clarification; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R4_DELIVERY.md",
-      "Round 4 delivery audit EC02 (P1): unresolved minimal R1 implementation-plan clarification; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R4_DELIVERY.md",
-      "Round 4 delivery audit EC03 (P1): unresolved minimal R1 implementation-plan clarification; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R4_DELIVERY.md",
-      "Round 4 delivery audit EC04 (P1): unresolved minimal R1 implementation-plan clarification; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R4_DELIVERY.md",
-      "Round 4 delivery audit EC05 (P1): unresolved minimal R1 implementation-plan clarification; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R4_DELIVERY.md"
-    ],
-    "next_action": "Repair EC01–09 against owner-directed R1 assisted capture and one-week target; harmonize proposed phase allocation and minimal DS-10/ADR-0010 input with DS-09/12, without silently changing accepted scope or dependencies; exact-head re-review and scoped integration review remain required.",
+    "blockers": [],
+    "next_action": "Bounded overall independent critical review, exact complete-checkout governance smoke, scoped historical DS-01/02 compatibility and I12/ADR owner approval, then verified integration. No further open-ended audit. Remaining minimum specialist claims and separately authorized DS-12 early synthetic exploration may overlap; do not infer implementation or real-use approval.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -1198,6 +1224,11 @@
         "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
         "load": "reference",
         "purpose": "EC01–09 repair and code-facing minimum projection; OP01–16 practical feasibility and representative evidence routing."
+      },
+      {
+        "path": "architecture/DS03_DS11_AUDIT_R4_REREVIEW.md",
+        "purpose": "Round 4 exact revised design re-review and EC01–09 closure; I12 scope compatibility and OP01–16 implementation evidence routing; input to bounded overall independent review.",
+        "load": "reference"
       }
     ],
     "applicability": "current"
@@ -2503,15 +2534,42 @@
         "scope": "Explicit product direction change; candidate narrow RV-04/REQ-AI-002 phase amendment and delivery interpretation; no provider, cost, actual disclosure, production implementation, calendar guarantee or integration approval.",
         "record": "architecture/DS03_DS11_R1_AI_DELIVERY_AMENDMENT.md",
         "record_head": "cf049b365923a47847cd0a49c611dd535e858aa0"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-11",
+        "reviewed_head": "0586c0dc4e6aed94eac87bcf543476f23e882c2b",
+        "decision": "Owner requests completion of fourth-round repairs, incorporating engineering feasibility and operation review under I12.",
+        "scope": "Candidate design remediation and bounded re-review only; no production implementation, provider, cost, real data, calendar guarantee or integration approval."
+      },
+      {
+        "kind": "design_audit_remediation",
+        "date": "2026-12-11",
+        "reviewed_head": "659dd81ab4a9413f7f86ea6186243a6d45471879",
+        "verdict": "PASS_ROUND_4_DESIGN_ONLY",
+        "resolved": [
+          "EC01",
+          "EC02",
+          "EC03",
+          "EC04",
+          "EC05",
+          "EC06",
+          "EC07",
+          "EC08",
+          "EC09"
+        ],
+        "findings": {
+          "P0": 0,
+          "P1": 0,
+          "P2": 0
+        },
+        "scope": "EC01–09 closed at specification level. I12 candidate phase consistency, OP01–16 implementation evidence routing, static remote record/graph and clause checks; no product runtime, Python checkout smoke or independent review.",
+        "record": "architecture/DS03_DS11_AUDIT_R4_REREVIEW.md",
+        "record_head": "08d43d79ded72892a16a9b7947b7307aae60fc56"
       }
     ],
-    "blockers": [
-      "Round 4 delivery audit EC01 (P1): unresolved minimal R1 implementation-plan clarification; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R4_DELIVERY.md",
-      "Round 4 delivery audit EC03 (P1): unresolved minimal R1 implementation-plan clarification; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R4_DELIVERY.md",
-      "Round 4 delivery audit EC04 (P1): unresolved minimal R1 implementation-plan clarification; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R4_DELIVERY.md",
-      "Round 4 delivery audit EC05 (P1): unresolved minimal R1 implementation-plan clarification; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R4_DELIVERY.md"
-    ],
-    "next_action": "Repair EC01–09 against owner-directed R1 assisted capture and one-week target; harmonize proposed phase allocation and minimal DS-10/ADR-0010 input with DS-09/12, without silently changing accepted scope or dependencies; exact-head re-review and scoped integration review remain required.",
+    "blockers": [],
+    "next_action": "Bounded overall independent critical review, exact complete-checkout governance smoke, scoped historical DS-01/02 compatibility and I12/ADR owner approval, then verified integration. No further open-ended audit. Remaining minimum specialist claims and separately authorized DS-12 early synthetic exploration may overlap; do not infer implementation or real-use approval.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -2697,6 +2755,11 @@
         "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
         "load": "reference",
         "purpose": "EC01–09 repair and code-facing minimum projection; OP01–16 practical feasibility and representative evidence routing."
+      },
+      {
+        "path": "architecture/DS03_DS11_AUDIT_R4_REREVIEW.md",
+        "purpose": "Round 4 exact revised design re-review and EC01–09 closure; I12 scope compatibility and OP01–16 implementation evidence routing; input to bounded overall independent review.",
+        "load": "reference"
       }
     ],
     "applicability": "current"
