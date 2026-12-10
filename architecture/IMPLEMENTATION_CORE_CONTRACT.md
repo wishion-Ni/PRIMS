@@ -26,3 +26,5 @@ This is a common contract, not replacement of detailed clauses. For each affecte
 | Overall | DS02_INTEGRATED_REVIEW C01–12/W01–08 and all applicable original detailed contracts/audit amendments, scope/ADR/requirements; full review |
 
 Round 4 required-on-use: RESILIENCE_IMPLEMENTATION_CONTRACT A4-01..11 for actual save/backup/restore, current authority, file use, untrusted inputs, scientific migration, development/owner/external isolation and scoped failure handling. Retained bytes require verified completion; historical grants not current; staging itself needs authority; validate actual target at use, no untrusted execution, semantic checks beyond DB integrity. No new gate or approval-heavy framework. Relevant detailed clauses mandatory before affected action; full review before integration.
+
+Overall integration locator: DS02_ACCEPTANCE_BASELINE.md identifies proposed ADR-0006 scope, document precedence, original gate routes and phased specialist/technical work. Current registry/accepted Git and actual authority govern; read relevant detail, not historical reports as new requirements. Overall approval/integration and full checkout smoke pending.

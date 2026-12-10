@@ -13,7 +13,7 @@ Personal Research Information Management System（暂定名）。DS-00 初始开
 
 只需 Python 3.10+ 标准库；不联网、不调用模型、不安装依赖、不修改仓库。无 Python 时手动读取对应任务、需求及决策即可。
 
-权威来源：已接受的 `governance/requirements.json`、`architecture/decisions/registry.json`、`tasks/registry.json` 和对应版本的 Git/PR/CI 证据。`USER_INTENT.md` 保存公开版诉求索引；原始诉求保存在仓库之外的私有来源档案，派生摘要不能覆盖它。所有公开提交遵循 `governance/PUBLICATION_POLICY.md`。治理基线已接受；技术需求及其他候选决策须按其自身状态判断。任务状态不代表软件已实现。
+权威来源：已接受的 `governance/requirements.json`、`architecture/decisions/registry.json`、`tasks/registry.json` 和对应版本的 Git/PR/CI 证据。`USER_INTENT.md` 保存公开版诉求索引；原始诉求应保存在仓库之外的私有来源档案（完整保留情况尚未独立核实），派生摘要不能覆盖原始诉求。所有公开提交遵循 `governance/PUBLICATION_POLICY.md`。治理基线已接受；技术需求及其他候选决策须按其自身状态判断。任务状态不代表软件已实现。
 
 ## 首次部署（历史步骤；现有仓库请 clone，不要重新初始化）
 

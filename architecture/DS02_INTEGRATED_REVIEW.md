@@ -69,7 +69,7 @@ Outstanding specialist decisions:
 - DS-09 low-friction capture and search UX, optional quick mark, user effort tests.
 - DS-10 authorized AI/context/proposal/recall and model budget.
 - DS-11 real institutional authorization, domain partition, offline/retention and backup/restore, progressive policy/recovery and eventual sync.
-- DS-12 stack and greenfield bounded prototype assessment, exact schemas, service boundaries, transactions/migrations, extension compatibility, resource/adapter and release benchmarks, actual tool capability and development delegation. Context builder presently includes task design_sources locators in task JSON but does not independently fingerprint those files; design docs large and should be selectively loaded by task/section, not every session. Route version-bound selected-source fingerprints and compact context improvements to DS-12/governance follow-up rather than block this design review. Existing required constraints must never be truncated.
+- DS-12 stack and greenfield bounded prototype assessment, exact schemas, service boundaries, transactions/migrations, extension compatibility, resource/adapter and release benchmarks, actual tool capability and development delegation. Historical note superseded by Round 1/3: scripts/context.py now fingerprints selected and referenced design sources; common context is compacted with mandatory-on-use detailed clauses. Actual full-checkout smoke remains unverified. Select relevant sections without truncating required constraints.
 - I09/I10 and K-006 are retained as owner direction/lesson; no new requirement IDs. No specific implementation permissions granted by this document.
 
 ## 6. Proposed design acceptance boundary
@@ -87,3 +87,6 @@ I11 removes former ELN reuse, opens UI. SCIENTIFIC_STORAGE_ALTERNATIVES recommen
 
 ## 10. Round 4 resilience amendment
 RESILIENCE_IMPLEMENTATION_CONTRACT.md makes A4-01..11 explicit within the original six release gates; read relevant detailed clauses alongside core authority and Round 1–3 amendments. No production implementation, new gates or permission tightening. Overall design disposition still pending; actual fault and target-platform tests remain downstream.
+
+## 11. Overall architecture acceptance candidate
+Read DS02_ACCEPTANCE_BASELINE.md for the bounded overall logical disposition, current source precedence, exact original gates, downstream route and remaining smoke/owner integration conditions. This locator does not grant execution or accept other ADRs. Prior audit reports remain historical evidence.

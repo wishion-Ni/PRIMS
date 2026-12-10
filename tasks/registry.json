@@ -428,12 +428,18 @@
         "date": "2026-12-10",
         "reviewed_head": "f2cdbcf5d588ba1499df42c4f84cf8505078a67a",
         "scope": "A4-01..11 design dispositions and cross-round desk review, 8/8 executed isolated Python mechanism checks exact blob 3703f1450c48aadf0aa0ff479a16fc0eb2f00f11, 27/27 remote static checks, 30 requirements/12 ADRs/13 tasks, 174 source refs at reviewed candidate. Full checkout smoke still blocked by container DNS; no product or independent security test. See architecture/AUDIT_ROUND_04_REMEDIATION.md. Overall review remains HOLD."
+      },
+      {
+        "kind": "overall_architecture_review",
+        "date": "2026-12-10",
+        "reviewed_head": "ad7fa4ee77d8733e081a4a3803dcc6ba66681386",
+        "scope": "Owner authorized overall review; 18/18 actual remote static checks, 11 indexed intents/30 req/12 ADR/13 tasks, 175 design-source refs and 41 scenario selector occurrences valid, all 46 original finding IDs in remediation reports. Bounded logical recommendation PASS for ADR-0006 only, complete checkout smoke unavailable (DNS/archive access), owner exact-head approval and integration pending. See architecture/DS02_ACCEPTANCE_BASELINE.md."
       }
     ],
     "blockers": [
-      "Overall DS-02 acceptance HOLD: four rounds of design remediation conditionally reviewed; bounded overall architecture integration review, actual complete-checkout Python RepositorySmoke and owner final acceptance/integration disposition pending. Product safety/usability/engineering tests remain downstream feature/release gates, not design acceptance prerequisites. No block on authorized diagnostic/audit or unrelated work."
+      "Overall DS-02 integration HOLD: bounded logical architecture review recommends PASS; actual clean full-checkout Python validation/RepositorySmoke and owner approval of exact final candidate/ADR-0006 logical scope, followed by verified integration and acceptance record, remain required. No product gate or new design audit prerequisite; separately authorized diagnosis/unrelated work not held."
     ],
-    "next_action": "四轮集中整改及有边界复审完成。进行一次总体 DS-02 架构验收审查，补齐真实完整工作区治理工具 smoke，提交用户最终设计验收决定；不自动合并或开始生产实现。",
+    "next_action": "总体逻辑架构推荐通过；对最终草稿 HEAD 进行实际完整检出 validate/unittest/status/context smoke，并由用户确认 ADR-0006 逻辑范围及精确提交后完成受控集成。未授权生产代码或实际数据；后续专项按原依赖启动。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -571,6 +577,11 @@
         "path": "architecture/AUDIT_ROUND_04_REMEDIATION.md",
         "load": "reference",
         "purpose": "Round 4 corrective disposition, exact isolated test/static evidence and cross-round review; overall acceptance still pending."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
     ],
     "applicability": "current",
@@ -596,6 +607,13 @@
           "context/index.json"
         ],
         "scope": "Narrow context routing and design audit only; no production or old ELN code."
+      },
+      {
+        "authority": "owner overall architecture review direction",
+        "paths": [
+          "README.md"
+        ],
+        "scope": "Narrow editorial provenance clarification only; no production or unrelated changes."
       }
     ]
   },
@@ -720,6 +738,11 @@
         "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
         "load": "reference",
         "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-03); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
     ],
     "applicability": "current"
@@ -856,6 +879,11 @@
         "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
         "load": "reference",
         "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-04); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
     ],
     "applicability": "current"
@@ -981,6 +1009,11 @@
         "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
         "load": "reference",
         "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-05); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
     ],
     "applicability": "current"
@@ -1105,6 +1138,11 @@
         "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
         "load": "reference",
         "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-06); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
     ],
     "applicability": "current"
@@ -1238,6 +1276,11 @@
         "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
         "load": "reference",
         "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-07); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
     ],
     "applicability": "current"
@@ -1362,6 +1405,11 @@
         "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
         "load": "reference",
         "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-08); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
     ],
     "applicability": "current"
@@ -1499,6 +1547,11 @@
         "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
         "load": "reference",
         "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-09); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
     ],
     "applicability": "current"
@@ -1628,6 +1681,11 @@
         "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
         "load": "reference",
         "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-10); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
     ],
     "applicability": "current"
@@ -1764,6 +1822,11 @@
         "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
         "load": "reference",
         "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-11); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
     ],
     "applicability": "current"
@@ -1900,6 +1963,11 @@
         "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
         "load": "reference",
         "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-12); design only; no new release gate."
+      },
+      {
+        "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
+        "load": "reference",
+        "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
       }
     ],
     "applicability": "current",
