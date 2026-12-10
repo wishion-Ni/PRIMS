@@ -1193,6 +1193,11 @@
         "path": "architecture/DS03_DS11_R1_AI_DELIVERY_AMENDMENT.md",
         "purpose": "Owner-directed R1 assisted-capture scope and one-week target; EC01–09 remediation must incorporate, harmonize affected scope/requirements/phase inputs with explicit review.",
         "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
+        "load": "reference",
+        "purpose": "EC01–09 repair and code-facing minimum projection; OP01–16 practical feasibility and representative evidence routing."
       }
     ],
     "applicability": "current"
@@ -1902,7 +1907,7 @@
       "给出可验证设计及风险",
       "标记候选与已批准决策",
       "A2-01/02/03：设计批量/例外登记、普通文本筛选/关系导航及打开重定位；低摩擦原始笔记、延迟审核；以 U01–06 代表性工作流与现有方式对照，记录时间、错误、延后劳动、资源与实际结果，落实既有门槛6。",
-      "A2-04/05/06/07/09/10：R1+ 提案审核、可选 R0/次设备导入、重复实验复用、候选对话来源及简洁课题恢复视图；不强制手机 App、AI 或任务引擎。",
+      "A2-04/05/06/07/09/10：R1 窄范围 AI 提案审核、可选 R0/次设备导入、重复实验复用、候选对话来源及简洁课题恢复视图；不强制手机 App、广泛 AI 回溯或任务引擎。",
       "A3-01/03/05/07/11：开放 UI 选型，分页及可取消 IO，同源工作流、中英/公式检索、原生打开及离线部署。",
       "A4-03/04/06/08/11：原生打开边界、惰性安全展示、常规授权操作低摩擦、重要批量变更预览、局部异常及独立诊断。"
     ],
@@ -2002,6 +2007,11 @@
         "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
         "load": "reference",
         "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
+      },
+      {
+        "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
+        "load": "reference",
+        "purpose": "I12 candidate minimum R1 interface, practical engineering risk and acceptance locator; use after scoped review."
       }
     ],
     "applicability": "current"
@@ -2041,10 +2051,11 @@
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
       "标记候选与已批准决策",
-      "A2-02/04：RV-04/05 分别验证来源支持的提取/审核/登记及自然语言回溯，保留歧义、范围、离线降级；辅助功能不可用时 R1 继续，不把手动路径标作 AI 完成；RV-06 与 DS-08 协作。",
+      "A2-02/04：RV-04/05 分别验证来源支持的提取/审核/登记及自然语言回溯，保留歧义、范围、离线降级；辅助不可用时离线核心继续，但 RV-04 未通过不得宣称 AI-first R1 完成，不把手动路径标作 AI 完成；RV-06 与 DS-08 协作。",
       "A2-03/09：记录审核纠错成本、候选选定对话来源（具体集成待确认），不得自动披露/认定科学真值。",
       "A3-07/09/10：普通索引、手动上下文/提案回传、规则及实际授权接口；DCO、向量服务非 R1 依赖。",
-      "A4-02/04/06/11：当前授权与恢复后外部效果协调，AI 数据/提案与独立执行授权，外部能力最小化、人工降级。"
+      "A4-02/04/06/11：当前授权与恢复后外部效果协调，AI 数据/提案与独立执行授权，外部能力最小化、人工降级。",
+      "I12 候选：本任务首个设计验收仅限 R1 RV-04 的实际授权单一 AI 路线、结构化提案、校验、审核/登记及离线降级，评审 ADR-0010 最小边界；RV-05/06 和其他高级能力保留后续，非本次验收前置。"
     ],
     "owner": null,
     "attempt": null,
@@ -2136,6 +2147,11 @@
         "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
         "load": "reference",
         "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
+      },
+      {
+        "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
+        "load": "reference",
+        "purpose": "I12 candidate minimum R1 interface, practical engineering risk and acceptance locator; use after scoped review."
       }
     ],
     "applicability": "current"
@@ -2676,6 +2692,11 @@
         "path": "architecture/DS03_DS11_R1_AI_DELIVERY_AMENDMENT.md",
         "purpose": "Owner-directed R1 assisted-capture scope and one-week target; EC01–09 remediation must incorporate, harmonize affected scope/requirements/phase inputs with explicit review.",
         "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
+        "load": "reference",
+        "purpose": "EC01–09 repair and code-facing minimum projection; OP01–16 practical feasibility and representative evidence routing."
       }
     ],
     "applicability": "current"
@@ -2726,9 +2747,10 @@
       "标记候选与已批准决策",
       "最终 R1 计划确认前检查 final_r1_plan 前置条件；技术 ADR-0007 与计划同步评审；明确合成开发任务授权及实际数据准入，不将 R2/R3 功能作为 R1 依赖。",
       "A2-01/02/03：在既有 R1 门槛1–3及6中安排大规模引用、实际检索与用户工作流对照；选择代表性样本、记录基准/可接受目标和异常/后续成本，不设未测硬阈值，不增加第7门槛。",
-      "A2-04/11：维护 RV-01..12 分期证据/交付计划，RV-13 候选；优先 R1+，不要求完整 R2/3，不把 R1+ 或 DS-08/10 的完整设计作为 R1 前置条件；延期明确原因与复查节点。",
+      "A2-04/11：维护 RV-01..12 分期证据/交付计划，RV-13 候选；R1 含 RV-04，优先后续 RV-05/06，不要求完整 R2/3，不把 R1+ 或 DS-08/10 的完整设计作为 R1 前置条件；延期明确原因与复查节点。",
       "A3-01..11：全新实现，科学分类与混合类型化逻辑推荐，物理方案及受控扩展实测；1–2个有界合成原型，UI/语言开放，按同源基准、许可、部署、性能、维护确定技术路线；统一资源预算与上下文，原六门槛及 final_r1_plan 不变。",
-      "A4-01..11：选用最小可测的事务/文件/备份/当前授权/路径/输入/迁移及隔离机制；F01–12 代表性故障测试按既有六门槛或对应功能激活，平台与实际保障明确，不增加企业权限/分布式服务。"
+      "A4-01..11：选用最小可测的事务/文件/备份/当前授权/路径/输入/迁移及隔离机制；F01–12 代表性故障测试按既有六门槛或对应功能激活，平台与实际保障明确，不增加企业权限/分布式服务。",
+      "I12 候选：七日目标，前24–48小时授权合成纵向原型实测后重新估算；实际 AI 路线/授权/成本、Windows 安装、独立恢复及现有六门槛证据不可省略。"
     ],
     "owner": null,
     "attempt": null,
@@ -2817,6 +2839,11 @@
         "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
         "load": "reference",
         "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
+      },
+      {
+        "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
+        "load": "reference",
+        "purpose": "I12 candidate minimum R1 interface, practical engineering risk and acceptance locator; use after scoped review."
       }
     ],
     "applicability": "current",
@@ -2828,7 +2855,8 @@
           "DS-05",
           "DS-07",
           "DS-09",
-          "DS-11"
+          "DS-11",
+          "DS-10"
         ],
         "decisions": [
           "ADR-0001",
@@ -2839,9 +2867,10 @@
           "ADR-0006",
           "ADR-0008",
           "ADR-0009",
-          "ADR-0011"
+          "ADR-0011",
+          "ADR-0010"
         ],
-        "note": "Minimal R1 contract acceptance only. ADR-0007 decided with DS-12 plan; no self-dependency. Advanced R2/R3 design and implementation not prerequisites."
+        "note": "I12 candidate: minimal R1 contract acceptance only, including DS-10 narrow RV-04 design and ADR-0010 minimum boundary; ADR-0007 decided with DS-12 plan; no self-dependency. Advanced DS-10/DS-08 and R2/R3 not prerequisites. Early synthetic exploration separately authorized, not subject to final plan phase."
       }
     }
   }
