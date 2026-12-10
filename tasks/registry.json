@@ -819,10 +819,39 @@
         "reviewed_head": "b40f2123c25b625b05faa4fd184dfabca1eb0c32",
         "scope": "DS-11.2A realm/node/capability, enrollment/provisioning, communication and typed sync effects (18 RN desk cases); DS-11.3 consistent backup generations, coverage, current-authority restore, recovery kit, semantic migration, retention/purge and staged capability (24 BR desk cases). No executed tests.",
         "source": "architecture/DS11_BACKUP_RECOVERY_MIGRATION.md"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "9414d582b69dba1928f54fb3d5a578003a9e88c3",
+        "decision": "Owner authorizes proceeding to joint thematic audit after DS-11.2A/3 candidate.",
+        "scope": "Audit progression only; no acceptance or automatic remediation/integration approval."
+      },
+      {
+        "kind": "design_audit",
+        "date": "2026-12-10",
+        "reviewed_head": "9414d582b69dba1928f54fb3d5a578003a9e88c3",
+        "verdict": "REVISION_REQUIRED",
+        "findings": {
+          "P0": 0,
+          "P1": 7,
+          "P2": 3
+        },
+        "scope": "Round 1 scientific semantics and data model; coordinator desk review, not independent reviewer or executed tests.",
+        "source": "architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
+        "record_head": "c51d0d453c7dbdb07a722d81323ba73dcc8ddefb"
       }
     ],
-    "blockers": [],
-    "next_action": "Owner review of DS-11.2A/3 and joint independent critical audit of exact DS-03/11 candidate and applicable detailed sources; resolve findings, checkout smoke and separately scoped ADR/owner integration approval before acceptance.",
+    "blockers": [
+      "Round 1 semantic audit SM01 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
+      "Round 1 semantic audit SM02 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
+      "Round 1 semantic audit SM03 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
+      "Round 1 semantic audit SM04 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
+      "Round 1 semantic audit SM05 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
+      "Round 1 semantic audit SM06 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
+      "Round 1 semantic audit SM07 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md"
+    ],
+    "next_action": "Obtain owner direction for SM01–10 targeted remediation; re-review exact revised candidate and resolve P1 blockers before proceeding to round 2. Independent critical review and checkout smoke remain required before integration.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -948,6 +977,11 @@
       {
         "path": "architecture/DS11_BACKUP_RECOVERY_MIGRATION.md",
         "purpose": "DS-11.3 candidate consistent backup, independent custody/recovery, current rights, migration and purge; BR01–24, joint critical audit input.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
+        "purpose": "Pinned joint round 1 audit, open SM01–07 blockers and SM08–10 improvements; use for authorized targeted remediation and exact revised-head re-review.",
         "load": "reference"
       }
     ],
@@ -2045,10 +2079,37 @@
         "reviewed_head": "b40f2123c25b625b05faa4fd184dfabca1eb0c32",
         "scope": "DS-11.2A realm/node/capability, enrollment/provisioning, communication and typed sync effects (18 RN desk cases); DS-11.3 consistent backup generations, coverage, current-authority restore, recovery kit, semantic migration, retention/purge and staged capability (24 BR desk cases). No executed tests.",
         "source": "architecture/DS11_BACKUP_RECOVERY_MIGRATION.md"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "9414d582b69dba1928f54fb3d5a578003a9e88c3",
+        "decision": "Owner authorizes proceeding to joint thematic audit after DS-11.2A/3 candidate.",
+        "scope": "Audit progression only; no acceptance or automatic remediation/integration approval."
+      },
+      {
+        "kind": "design_audit",
+        "date": "2026-12-10",
+        "reviewed_head": "9414d582b69dba1928f54fb3d5a578003a9e88c3",
+        "verdict": "REVISION_REQUIRED",
+        "findings": {
+          "P0": 0,
+          "P1": 7,
+          "P2": 3
+        },
+        "scope": "Round 1 scientific semantics and data model; coordinator desk review, not independent reviewer or executed tests.",
+        "source": "architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
+        "record_head": "c51d0d453c7dbdb07a722d81323ba73dcc8ddefb"
       }
     ],
-    "blockers": [],
-    "next_action": "Owner review of DS-11.2A/3 and joint independent critical audit of exact DS-03/11 candidate and applicable detailed sources; resolve findings, checkout smoke and separately scoped ADR/owner integration approval before acceptance.",
+    "blockers": [
+      "Round 1 semantic audit SM02 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
+      "Round 1 semantic audit SM03 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
+      "Round 1 semantic audit SM05 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
+      "Round 1 semantic audit SM06 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
+      "Round 1 semantic audit SM07 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md"
+    ],
+    "next_action": "Obtain owner direction for SM01–10 targeted remediation; re-review exact revised candidate and resolve P1 blockers before proceeding to round 2. Independent critical review and checkout smoke remain required before integration.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -2188,6 +2249,11 @@
       {
         "path": "architecture/DS11_BACKUP_RECOVERY_MIGRATION.md",
         "purpose": "DS-11.3 candidate consistent backup, independent custody/recovery, current rights, migration and purge; BR01–24, joint critical audit input.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_DS11_AUDIT_R1_SEMANTICS.md",
+        "purpose": "Pinned joint round 1 audit, open SM01–07 blockers and SM08–10 improvements; use for authorized targeted remediation and exact revised-head re-review.",
         "load": "reference"
       }
     ],
