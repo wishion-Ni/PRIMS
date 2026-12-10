@@ -1049,10 +1049,33 @@
         "scope": "EC01–09 closed at specification level. I12 candidate phase consistency, OP01–16 implementation evidence routing, static remote record/graph and clause checks; no product runtime, Python checkout smoke or independent review.",
         "record": "architecture/DS03_DS11_AUDIT_R4_REREVIEW.md",
         "record_head": "08d43d79ded72892a16a9b7947b7307aae60fc56"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-11",
+        "reviewed_head": "89c6c6d4f68d9d70ec49cb90ba02704eb033232a",
+        "decision": "Owner authorizes system-wide completeness review after four rounds and prepares conversation handoff.",
+        "scope": "Review and handoff only; no merge, new production implementation, real data, provider or cost authority."
+      },
+      {
+        "kind": "design_audit",
+        "date": "2026-12-11",
+        "reviewed_head": "89c6c6d4f68d9d70ec49cb90ba02704eb033232a",
+        "verdict": "CORE_DESIGN_RETAIN_HOLD_INTEGRATION",
+        "findings": {
+          "P0": 0,
+          "P1": 1,
+          "P2": 2
+        },
+        "scope": "45 prior findings remain closed. GI01 source routing; GI02–03 clarifications. IH01 mandatory independent review, exact checkout smoke and scope/ADR approval remain, not new architecture defects. Remote static review only; git ls-remote DNS failure.",
+        "record": "architecture/DS03_DS11_OVERALL_REVIEW_HANDOFF.md",
+        "record_head": "05a6ee34e7bd5a2e0c362c6014f71f30928de08f"
       }
     ],
-    "blockers": [],
-    "next_action": "Bounded overall independent critical review, exact complete-checkout governance smoke, scoped historical DS-01/02 compatibility and I12/ADR owner approval, then verified integration. No further open-ended audit. Remaining minimum specialist claims and separately authorized DS-12 early synthetic exploration may overlap; do not infer implementation or real-use approval.",
+    "blockers": [
+      "Overall review GI01 (P1): unresolved phase-specific source routing; close before affected formal acceptance; see architecture/DS03_DS11_OVERALL_REVIEW_HANDOFF.md"
+    ],
+    "next_action": "Next session: verify refs/claims and read overall review; obtain/execute scoped GI01–03 repairs and exact-head review; IH01 independent critical review, complete checkout governance smoke, I12 compatibility and ADR/owner approval then verified integration. No repeat broad audit; separately authorized minimum specialist and DS-12 early exploration may overlap.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -1229,6 +1252,11 @@
         "path": "architecture/DS03_DS11_AUDIT_R4_REREVIEW.md",
         "purpose": "Round 4 exact revised design re-review and EC01–09 closure; I12 scope compatibility and OP01–16 implementation evidence routing; input to bounded overall independent review.",
         "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_DS11_OVERALL_REVIEW_HANDOFF.md",
+        "load": "reference",
+        "purpose": "Exact overall review and next-session closeout; GI01–03, IH01 integration hold; source locator, not independent acceptance."
       }
     ],
     "applicability": "current"
@@ -2566,10 +2594,33 @@
         "scope": "EC01–09 closed at specification level. I12 candidate phase consistency, OP01–16 implementation evidence routing, static remote record/graph and clause checks; no product runtime, Python checkout smoke or independent review.",
         "record": "architecture/DS03_DS11_AUDIT_R4_REREVIEW.md",
         "record_head": "08d43d79ded72892a16a9b7947b7307aae60fc56"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-11",
+        "reviewed_head": "89c6c6d4f68d9d70ec49cb90ba02704eb033232a",
+        "decision": "Owner authorizes system-wide completeness review after four rounds and prepares conversation handoff.",
+        "scope": "Review and handoff only; no merge, new production implementation, real data, provider or cost authority."
+      },
+      {
+        "kind": "design_audit",
+        "date": "2026-12-11",
+        "reviewed_head": "89c6c6d4f68d9d70ec49cb90ba02704eb033232a",
+        "verdict": "CORE_DESIGN_RETAIN_HOLD_INTEGRATION",
+        "findings": {
+          "P0": 0,
+          "P1": 1,
+          "P2": 2
+        },
+        "scope": "45 prior findings remain closed. GI01 source routing; GI02–03 clarifications. IH01 mandatory independent review, exact checkout smoke and scope/ADR approval remain, not new architecture defects. Remote static review only; git ls-remote DNS failure.",
+        "record": "architecture/DS03_DS11_OVERALL_REVIEW_HANDOFF.md",
+        "record_head": "05a6ee34e7bd5a2e0c362c6014f71f30928de08f"
       }
     ],
-    "blockers": [],
-    "next_action": "Bounded overall independent critical review, exact complete-checkout governance smoke, scoped historical DS-01/02 compatibility and I12/ADR owner approval, then verified integration. No further open-ended audit. Remaining minimum specialist claims and separately authorized DS-12 early synthetic exploration may overlap; do not infer implementation or real-use approval.",
+    "blockers": [
+      "Overall review GI01 (P1): unresolved phase-specific source routing; close before affected formal acceptance; see architecture/DS03_DS11_OVERALL_REVIEW_HANDOFF.md"
+    ],
+    "next_action": "Next session: verify refs/claims and read overall review; obtain/execute scoped GI01–03 repairs and exact-head review; IH01 independent critical review, complete checkout governance smoke, I12 compatibility and ADR/owner approval then verified integration. No repeat broad audit; separately authorized minimum specialist and DS-12 early exploration may overlap.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -2760,6 +2811,11 @@
         "path": "architecture/DS03_DS11_AUDIT_R4_REREVIEW.md",
         "purpose": "Round 4 exact revised design re-review and EC01–09 closure; I12 scope compatibility and OP01–16 implementation evidence routing; input to bounded overall independent review.",
         "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_DS11_OVERALL_REVIEW_HANDOFF.md",
+        "load": "reference",
+        "purpose": "Exact overall review and next-session closeout; GI01–03, IH01 integration hold; source locator, not independent acceptance."
       }
     ],
     "applicability": "current"
