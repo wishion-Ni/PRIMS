@@ -789,10 +789,24 @@
         "reviewed_head": "650c043d83730e16c950fd69d72c7b4f5a24e659",
         "scope": "DS-11.1 authorization domains, compatible compartmented local stores candidate, action-scoped authority, current/offline rights, derived projections, three trust contexts, practical threat boundary, scoped recovery/purge and AU01–20 desk criteria. No executed tests.",
         "source": "architecture/DS11_AUTHORITY_DOMAINS.md"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "a45326367227bdbcd34cac0e2e5ac8e3419d6317",
+        "decision": "Owner supports current DS-11.1 direction and authorizes progression to DS-11.2 local store, primary writer and multi-device handoff design.",
+        "scope": "Direction and progression only; no formal task/ADR acceptance, real data effects or production implementation."
+      },
+      {
+        "kind": "design_candidate",
+        "date": "2026-12-10",
+        "reviewed_head": "ad86f6b95e667891a118948ddf3369b89980fdc7",
+        "scope": "DS-11.2 local-first portable store, separate store/instance/generation identity, recoverable setup and repair, local writer exclusion, secondary capture, normal handoff and disaster replacement, LW01–20 desk criteria; no executed tests.",
+        "source": "architecture/DS11_LOCAL_STORE_WRITER.md"
       }
     ],
     "blockers": [],
-    "next_action": "Use DS-11.1 authority/domain proposal in joint review after DS-11.2/3; keep candidate until exact review and integration.",
+    "next_action": "Use DS-11.1/2 candidates in joint review after DS-11.3; keep candidate until exact review and integration.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -903,6 +917,11 @@
       {
         "path": "architecture/DS11_AUTHORITY_DOMAINS.md",
         "purpose": "DS-11.1 candidate authority/domain/store boundaries, practical threat model and AU01–20; apply before DS-11.2/3 and joint DS-03 review.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS11_LOCAL_STORE_WRITER.md",
+        "purpose": "DS-11.2 candidate portable local store, bootstrap/repair, single writer, secondary capture/handoff, disaster replacement and LW01–20; use in DS-11.3 and joint review.",
         "load": "reference"
       }
     ],
@@ -1970,10 +1989,24 @@
         "reviewed_head": "650c043d83730e16c950fd69d72c7b4f5a24e659",
         "scope": "DS-11.1 authorization domains, compatible compartmented local stores candidate, action-scoped authority, current/offline rights, derived projections, three trust contexts, practical threat boundary, scoped recovery/purge and AU01–20 desk criteria. No executed tests.",
         "source": "architecture/DS11_AUTHORITY_DOMAINS.md"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "a45326367227bdbcd34cac0e2e5ac8e3419d6317",
+        "decision": "Owner supports current DS-11.1 direction and authorizes progression to DS-11.2 local store, primary writer and multi-device handoff design.",
+        "scope": "Direction and progression only; no formal task/ADR acceptance, real data effects or production implementation."
+      },
+      {
+        "kind": "design_candidate",
+        "date": "2026-12-10",
+        "reviewed_head": "ad86f6b95e667891a118948ddf3369b89980fdc7",
+        "scope": "DS-11.2 local-first portable store, separate store/instance/generation identity, recoverable setup and repair, local writer exclusion, secondary capture, normal handoff and disaster replacement, LW01–20 desk criteria; no executed tests.",
+        "source": "architecture/DS11_LOCAL_STORE_WRITER.md"
       }
     ],
     "blockers": [],
-    "next_action": "Review DS-11.1 candidate; then DS-11.2 local store, initialization/repair, primary writer and offline handoff; DS-11.3 backup/restore/migration.",
+    "next_action": "Review DS-11.2 candidate; then DS-11.3 consistent backup, current-authority restore, migration and purge; joint critical review.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -2098,6 +2131,11 @@
       {
         "path": "architecture/DS11_AUTHORITY_DOMAINS.md",
         "purpose": "DS-11.1 candidate authority/domain/store boundaries, practical threat model and AU01–20; apply before DS-11.2/3 and joint DS-03 review.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS11_LOCAL_STORE_WRITER.md",
+        "purpose": "DS-11.2 candidate portable local store, bootstrap/repair, single writer, secondary capture/handoff, disaster replacement and LW01–20; use in DS-11.3 and joint review.",
         "load": "reference"
       }
     ],
