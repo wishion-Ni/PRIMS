@@ -434,12 +434,42 @@
         "date": "2026-12-10",
         "reviewed_head": "ad7fa4ee77d8733e081a4a3803dcc6ba66681386",
         "scope": "Owner authorized overall review; 18/18 actual remote static checks, 11 indexed intents/30 req/12 ADR/13 tasks, 175 design-source refs and 41 scenario selector occurrences valid, all 46 original finding IDs in remediation reports. Bounded logical recommendation PASS for ADR-0006 only, complete checkout smoke unavailable (DNS/archive access), owner exact-head approval and integration pending. See architecture/DS02_ACCEPTANCE_BASELINE.md."
+      },
+      {
+        "kind": "windows_owner_reported_validation",
+        "date": "2026-12-10",
+        "reviewed_head": "d7270d63672f3621e3be786cfbd51815940a3066",
+        "source": "Owner-provided terminal transcript; not independently rerun on owner device",
+        "results": {
+          "validate": "PASS; 30 requirements, 12 decisions, 13 tasks; exit 0",
+          "unittest": "29/29 passed, including actual RepositorySmoke and all task packet rendering; 3.616 s; exit 0",
+          "status": "clean exact HEAD; expected DS-02 and downstream dependency holds; exit 0"
+        },
+        "environment": "Windows, PowerShell, uv --offline --no-project --python 3.12",
+        "limitations": [
+          "Remote freshness not checked by local helper; remote refs separately verified.",
+          "No actual product, physical disconnection, independent security or scientific validation claimed.",
+          "Explicit DS-12 final_r1_plan check not separately executed in transcript."
+        ]
+      },
+      {
+        "kind": "owner_approval_to_integrate",
+        "date": "2026-12-10",
+        "reviewed_head": "d7270d63672f3621e3be786cfbd51815940a3066",
+        "decision": "Owner explicitly approves DS-02 logical design and ADR-0006 logical scope, exact candidate integration and progression to DS-03/DS-11 minimal coordinated design.",
+        "scope": "Hybrid typed semantic core and reviewed amendments only; no physical schema, stack, other ADR, production implementation, actual data operations or spend approval.",
+        "allowed_bookkeeping": [
+          "tasks/registry.json",
+          "architecture/decisions/registry.json",
+          "public-safe acceptance/status references if required"
+        ],
+        "blocker_disposition": "Windows structural smoke passed; owner approval received. Integration and historical acceptance record remain pending; explicit phase check to be verified separately."
       }
     ],
     "blockers": [
-      "Overall DS-02 integration HOLD: bounded logical architecture review recommends PASS; actual clean full-checkout Python validation/RepositorySmoke and owner approval of exact final candidate/ADR-0006 logical scope, followed by verified integration and acceptance record, remain required. No product gate or new design audit prerequisite; separately authorized diagnosis/unrelated work not held."
+      "Integration pending: verify exact owner-approved reviewed content in main, then record historical acceptance and ADR-0006 scope."
     ],
-    "next_action": "总体逻辑架构推荐通过；对最终草稿 HEAD 进行实际完整检出 validate/unittest/status/context smoke，并由用户确认 ADR-0006 逻辑范围及精确提交后完成受控集成。未授权生产代码或实际数据；后续专项按原依赖启动。",
+    "next_action": "Owner approved exact candidate; controlled integration and acceptance bookkeeping pending.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
