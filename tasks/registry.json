@@ -177,7 +177,7 @@
   {
     "id": "DS-02",
     "title": "科研对象与关系模型",
-    "status": "review",
+    "status": "accepted",
     "risk": "standard",
     "dependencies": [
       "DS-00",
@@ -464,12 +464,26 @@
           "public-safe acceptance/status references if required"
         ],
         "blocker_disposition": "Windows structural smoke passed; owner approval received. Integration and historical acceptance record remain pending; explicit phase check to be verified separately."
+      },
+      {
+        "kind": "owner_design_acceptance",
+        "date": "2026-12-10",
+        "reviewed_head": "d7270d63672f3621e3be786cfbd51815940a3066",
+        "decision": "Owner explicitly accepted DS-02 and ADR-0006 logical scope and authorized integration and next design stage.",
+        "integrated_head": "3c6f4ed252e45421677324131167515a6b8a2520",
+        "scope": "Exact reviewed logical contracts and four audit amendments; physical technologies and actual-use/production gates excluded."
+      },
+      {
+        "kind": "verified_git_integration",
+        "date": "2026-12-10",
+        "reviewed_head": "d7270d63672f3621e3be786cfbd51815940a3066",
+        "integrated_head": "3c6f4ed252e45421677324131167515a6b8a2520",
+        "pull_request": 2,
+        "scope": "GitHub PR merged, main matched merge commit; compare from approved candidate showed only approval/evidence registry changes; compare from approved integration head showed zero file differences."
       }
     ],
-    "blockers": [
-      "Integration pending: verify exact owner-approved reviewed content in main, then record historical acceptance and ADR-0006 scope."
-    ],
-    "next_action": "Owner approved exact candidate; controlled integration and acceptance bookkeeping pending.",
+    "blockers": [],
+    "next_action": "Accepted logical baseline; DS-03/DS-11 minimal coordinated design next under scoped owner authorization and claims. Other technical decisions and product gates remain open.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -645,7 +659,13 @@
         ],
         "scope": "Narrow editorial provenance clarification only; no production or unrelated changes."
       }
-    ]
+    ],
+    "acceptance_record": {
+      "reviewed_head": "d7270d63672f3621e3be786cfbd51815940a3066",
+      "integrated_head": "3c6f4ed252e45421677324131167515a6b8a2520",
+      "approval_kind": "owner_design_acceptance",
+      "note": "Exact reviewed logical scope, owner-reported Windows 29/29 smoke; not production readiness. Historical evidence retained."
+    }
   },
   {
     "id": "DS-03",
