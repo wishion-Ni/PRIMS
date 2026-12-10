@@ -1008,6 +1008,15 @@
         "scope": "Minimal R1 implementation projection, concrete workflow, recovery, cross-specialist sequencing and representative evidence; coordinator desk audit, no independent review, runtime tests or measured effort.",
         "source": "architecture/DS03_DS11_AUDIT_R4_DELIVERY.md",
         "record_head": "233a5806a484c8b2f28f2e4f4cdfa88675b8e4a4"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "b83447a44f00f7762385e967a7196b970fc620a9",
+        "decision": "Owner requests AI-assisted continuous natural-language normalization from R1 first real use, and approximately one-week delivery target.",
+        "scope": "Explicit product direction change; candidate narrow RV-04/REQ-AI-002 phase amendment and delivery interpretation; no provider, cost, actual disclosure, production implementation, calendar guarantee or integration approval.",
+        "record": "architecture/DS03_DS11_R1_AI_DELIVERY_AMENDMENT.md",
+        "record_head": "cf049b365923a47847cd0a49c611dd535e858aa0"
       }
     ],
     "blockers": [
@@ -1017,7 +1026,7 @@
       "Round 4 delivery audit EC04 (P1): unresolved minimal R1 implementation-plan clarification; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R4_DELIVERY.md",
       "Round 4 delivery audit EC05 (P1): unresolved minimal R1 implementation-plan clarification; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R4_DELIVERY.md"
     ],
-    "next_action": "Obtain owner direction for EC01–09 bounded remediation, concise R1 implementation locator and exact-head re-review; then overall scoped review, independent critical review, full checkout smoke and separately scoped ADR/owner integration approval. No additional broad speculative audit.",
+    "next_action": "Repair EC01–09 against owner-directed R1 assisted capture and one-week target; harmonize proposed phase allocation and minimal DS-10/ADR-0010 input with DS-09/12, without silently changing accepted scope or dependencies; exact-head re-review and scoped integration review remain required.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -1178,6 +1187,11 @@
       {
         "path": "architecture/DS03_DS11_AUDIT_R4_DELIVERY.md",
         "purpose": "Round 4 delivery/scope audit EC01–09; minimal projection, concrete R1 operation boundary, sequencing and evidence route; targeted remediation and overall scoped review.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_DS11_R1_AI_DELIVERY_AMENDMENT.md",
+        "purpose": "Owner-directed R1 assisted-capture scope and one-week target; EC01–09 remediation must incorporate, harmonize affected scope/requirements/phase inputs with explicit review.",
         "load": "reference"
       }
     ],
@@ -2464,6 +2478,15 @@
         "scope": "Minimal R1 implementation projection, concrete workflow, recovery, cross-specialist sequencing and representative evidence; coordinator desk audit, no independent review, runtime tests or measured effort.",
         "source": "architecture/DS03_DS11_AUDIT_R4_DELIVERY.md",
         "record_head": "233a5806a484c8b2f28f2e4f4cdfa88675b8e4a4"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "b83447a44f00f7762385e967a7196b970fc620a9",
+        "decision": "Owner requests AI-assisted continuous natural-language normalization from R1 first real use, and approximately one-week delivery target.",
+        "scope": "Explicit product direction change; candidate narrow RV-04/REQ-AI-002 phase amendment and delivery interpretation; no provider, cost, actual disclosure, production implementation, calendar guarantee or integration approval.",
+        "record": "architecture/DS03_DS11_R1_AI_DELIVERY_AMENDMENT.md",
+        "record_head": "cf049b365923a47847cd0a49c611dd535e858aa0"
       }
     ],
     "blockers": [
@@ -2472,7 +2495,7 @@
       "Round 4 delivery audit EC04 (P1): unresolved minimal R1 implementation-plan clarification; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R4_DELIVERY.md",
       "Round 4 delivery audit EC05 (P1): unresolved minimal R1 implementation-plan clarification; formal affected acceptance held; see architecture/DS03_DS11_AUDIT_R4_DELIVERY.md"
     ],
-    "next_action": "Obtain owner direction for EC01–09 bounded remediation, concise R1 implementation locator and exact-head re-review; then overall scoped review, independent critical review, full checkout smoke and separately scoped ADR/owner integration approval. No additional broad speculative audit.",
+    "next_action": "Repair EC01–09 against owner-directed R1 assisted capture and one-week target; harmonize proposed phase allocation and minimal DS-10/ADR-0010 input with DS-09/12, without silently changing accepted scope or dependencies; exact-head re-review and scoped integration review remain required.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -2647,6 +2670,11 @@
       {
         "path": "architecture/DS03_DS11_AUDIT_R4_DELIVERY.md",
         "purpose": "Round 4 delivery/scope audit EC01–09; minimal projection, concrete R1 operation boundary, sequencing and evidence route; targeted remediation and overall scoped review.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_DS11_R1_AI_DELIVERY_AMENDMENT.md",
+        "purpose": "Owner-directed R1 assisted-capture scope and one-week target; EC01–09 remediation must incorporate, harmonize affected scope/requirements/phase inputs with explicit review.",
         "load": "reference"
       }
     ],
