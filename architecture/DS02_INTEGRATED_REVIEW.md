@@ -84,3 +84,6 @@ Read RESEARCH_WORKFLOW_ACCEPTANCE.md for the owner-directed proposed corrections
 
 ## 9. Round 3 engineering amendment
 I11 removes former ELN reuse, opens UI. SCIENTIFIC_STORAGE_ALTERNATIVES recommends orthogonal classification and hybrid typed relational core, validated attrs, qualified links/native assets; ENGINEERING_IMPLEMENTATION_CONTRACT routes A3-01..11. IMPLEMENTATION_CORE_CONTRACT compact C1 retains relevant original clauses required-on-use. No physical stack freeze or new gates; earlier context fingerprint statement in §5 corrected by Round 1. Overall design review pending.
+
+## 10. Round 4 resilience amendment
+RESILIENCE_IMPLEMENTATION_CONTRACT.md makes A4-01..11 explicit within the original six release gates; read relevant detailed clauses alongside core authority and Round 1–3 amendments. No production implementation, new gates or permission tightening. Overall design disposition still pending; actual fault and target-platform tests remain downstream.

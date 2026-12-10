@@ -218,7 +218,8 @@
       "明确样品身份/谱系/状态/区域、数据集/文件、配置/标定、分析/证据及未知类型扩展边界",
       "验证连续笔记多事件解析、耗材批次、光路历史、文献回溯、失败/不完整测量、计算及论文证据的合成场景",
       "区分 R1 必要语义与未来扩展，不强制复杂插件或图数据库；用户审阅后验收",
-      "A3-01/02：正交科研分类、混合类型化逻辑核心推荐及版本字段定义；最小实现投影，紧凑共同契约加相关必读详细条款，不减少原门槛。"
+      "A3-01/02：正交科研分类、混合类型化逻辑核心推荐及版本字段定义；最小实现投影，紧凑共同契约加相关必读详细条款，不减少原门槛。",
+      "A4-05：物理模式、科研定义与数据版本独立，迁移/回溯保持科研语义及固定引用；A4-01..11 共用异常契约及六门槛不变。"
     ],
     "owner": "Project Control",
     "attempt": "DS-02-A01",
@@ -415,13 +416,19 @@
         "date": "2026-12-09",
         "reviewed_head": "b42af1d99b76a6aa6c3c2804243f380722bfa91f",
         "scope": "Owner requested fourth global audit. Reviewed failure/adversarial/long-term contracts and executed seven disposable Linux Python/SQLite mechanism observations; 6 P1 design gaps, 5 P2 scoped refinements, no observed real P0. No product tests or independent security assessment. See architecture/AUDIT_ROUND_04_RESILIENCE.md."
+      },
+      {
+        "kind": "owner_audit_round_4_remediation_direction",
+        "date": "2026-12-10",
+        "reviewed_head": "b337b0db5101ace0ba38e9be55b2c902e8eff681",
+        "scope": "Owner supported Round 4 and requested execution. Design correction/re-review; no final integration, production implementation, actual data or permissions changes."
       }
     ],
     "blockers": [
       "Overall DS-02 acceptance HOLD: remaining global audits and owner review; Round 1 full-checkout Python RepositorySmoke pending before integration. Round 1 logical corrections and isolated 28-case helper regression complete; product safety tests remain downstream feature gates. No block on separately authorized diagnostic/audit or unrelated work.",
       "Round 4 HOLD for overall design acceptance: owner-reviewed disposition of A4-01..06; no new release gate, affected scopes only."
     ],
-    "next_action": "用户审阅第四轮异常、对抗风险及长期运行审计；确认后集中整改和复审，再总体 DS-02 审查。完整检出 smoke 仍待验证。",
+    "next_action": "第四轮整改候选，复审原有规则、路线及负面测试证据；准备总体架构验收。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -549,6 +556,11 @@
         "path": "architecture/AUDIT_ROUND_04_RESILIENCE.md",
         "load": "reference",
         "purpose": "Round 4 fault, adversarial and lifecycle audit; actual narrow synthetic mechanism observations; owner disposition pending."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-02); design only; no new release gate."
       }
     ],
     "applicability": "current",
@@ -618,7 +630,8 @@
       "标记候选与已批准决策",
       "A2-01/02：设计 R1 文件集合批量引用、共享上下文与异常预览、重复登记及缺失/迟到成员；检索到原文件、手动重定位与身份/版本校验，U03/U04 纳入既有发布门槛。",
       "A2-05/07/08：明确可选 R0 与次设备来源导入、授权旧数据优先清查及接收者可读导出包的存储边界；不强制迁移。",
-      "A3-01/03/06：数据集成员及文件版本/位置分离，批量文件 I/O、按需校验、检查点及存储增长/恢复测试。"
+      "A3-01/03/06：数据集成员及文件版本/位置分离，批量文件 I/O、按需校验、检查点及存储增长/恢复测试。",
+      "A4-01/02/03/04/05/07/09/11：分阶段文件保存与回执、备份成员/完整性、授权恢复、实际使用目标复核、安全导入、语义迁移与可读性、异常状态。"
     ],
     "owner": null,
     "attempt": null,
@@ -692,6 +705,11 @@
         "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
         "load": "reference",
         "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-03); design only; no new release gate."
       }
     ],
     "applicability": "current"
@@ -732,7 +750,8 @@
       "标记候选与已批准决策",
       "A2-01/06：共享实验/批次上下文、重复实验按新尝试登记、复用计划而非旧观测，支持例外/未知；U02/U03。",
       "A2-10/11：复用科研问题与决策；RV-07 试剂库存/实际使用独立闭环，未来增量不阻塞 R1。",
-      "A3-01/05：最小样品、事件及试剂类型目录，显式字段与扩展属性；不要求旧代码。"
+      "A3-01/05：最小样品、事件及试剂类型目录，显式字段与扩展属性；不要求旧代码。",
+      "A4-05/08：样品身份、数量/单位/状态迁移及固定关系，批量误关联预览/补偿和受影响科研证据复查。"
     ],
     "owner": null,
     "attempt": null,
@@ -822,6 +841,11 @@
         "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
         "load": "reference",
         "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-04); design only; no new release gate."
       }
     ],
     "applicability": "current"
@@ -859,7 +883,8 @@
       "给出可验证设计及风险",
       "标记候选与已批准决策",
       "A2-06：配置模板与既有版本复用，变更、未知实际状态及新实验分离，U01/U02；试剂耗材使用关联 RV-07，不增加监测义务。",
-      "A3-01/03：最小仪器/配置/标定结构与状态、来源；按需界面和资源预算，不强制实时适配。"
+      "A3-01/03：最小仪器/配置/标定结构与状态、来源；按需界面和资源预算，不强制实时适配。",
+      "A4-05：配置、标定及测量语义定义演进；保持实际使用与固定历史版本，不静默重解释。"
     ],
     "owner": null,
     "attempt": null,
@@ -941,6 +966,11 @@
         "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
         "load": "reference",
         "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-05); design only; no new release gate."
       }
     ],
     "applicability": "current"
@@ -977,7 +1007,8 @@
       "给出可验证设计及风险",
       "标记候选与已批准决策",
       "A2-10/11：保留 R1 通用计算来源与恢复线索；独立设计 RV-08 只读任务维护和 RV-09 授权外部动作，未知结果不盲目重试，非 R1 门槛。",
-      "A3-01/09：版本化计算尝试与数据语义，原生日志优先，实际接口及整体资源评估。"
+      "A3-01/09：版本化计算尝试与数据语义，原生日志优先，实际接口及整体资源评估。",
+      "A4-04/05/09：计算输入及外部效果不可信边界、独立未知结果协调；历史计算语义与软件依赖、可重用性，自动化激活时验证。"
     ],
     "owner": null,
     "attempt": null,
@@ -1059,6 +1090,11 @@
         "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
         "load": "reference",
         "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-06); design only; no new release gate."
       }
     ],
     "applicability": "current"
@@ -1097,7 +1133,8 @@
       "标记候选与已批准决策",
       "A2-02/08：从历史图表检索到来源/版本及可访问文件；用合成资料验证接收者无需 PRIMS 可理解的授权证据包；返还反馈不覆盖原版本，U04/U06。",
       "A2-10/11：RV-10 成果贡献及 RV-11 公开网站草稿/预览/授权发布分别跟踪，后续增量。",
-      "A3-01/06：论文证据及固定版本、选择性授权资产检查点，复用共同服务。"
+      "A3-01/06：论文证据及固定版本、选择性授权资产检查点，复用共同服务。",
+      "A4-05/08/09：科研证据与固定版本、影响复查、资料包科学可解释性；错误关联局部修正。"
     ],
     "owner": null,
     "attempt": null,
@@ -1186,6 +1223,11 @@
         "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
         "load": "reference",
         "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-07); design only; no new release gate."
       }
     ],
     "applicability": "current"
@@ -1227,7 +1269,8 @@
       "标记候选与已批准决策",
       "A2-04：RV-06 早期文献发现、稳定 Zotero 匹配、归档建议与来源回溯；独立于 R1，不默认写库；RV-12 完整文献集成后续。",
       "A2-09：选定 AI 对话只作为候选来源输入方向，具体连接器及扩大范围待确认；U08/U11。",
-      "A3-05/07：可替换文献组件、许可、接口与检索；无需全系统复用。"
+      "A3-05/07：可替换文献组件、许可、接口与检索；无需全系统复用。",
+      "A4-04/09：文献及外部文档不可信输入、非执行性读取、版本及来源可解释性，实际适配器启用验证。"
     ],
     "owner": null,
     "attempt": null,
@@ -1304,6 +1347,11 @@
         "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
         "load": "reference",
         "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-08); design only; no new release gate."
       }
     ],
     "applicability": "current"
@@ -1347,7 +1395,8 @@
       "标记候选与已批准决策",
       "A2-01/02/03：设计批量/例外登记、普通文本筛选/关系导航及打开重定位；低摩擦原始笔记、延迟审核；以 U01–06 代表性工作流与现有方式对照，记录时间、错误、延后劳动、资源与实际结果，落实既有门槛6。",
       "A2-04/05/06/07/09/10：R1+ 提案审核、可选 R0/次设备导入、重复实验复用、候选对话来源及简洁课题恢复视图；不强制手机 App、AI 或任务引擎。",
-      "A3-01/03/05/07/11：开放 UI 选型，分页及可取消 IO，同源工作流、中英/公式检索、原生打开及离线部署。"
+      "A3-01/03/05/07/11：开放 UI 选型，分页及可取消 IO，同源工作流、中英/公式检索、原生打开及离线部署。",
+      "A4-03/04/06/08/11：原生打开边界、惰性安全展示、常规授权操作低摩擦、重要批量变更预览、局部异常及独立诊断。"
     ],
     "owner": null,
     "attempt": null,
@@ -1435,6 +1484,11 @@
         "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
         "load": "reference",
         "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-09); design only; no new release gate."
       }
     ],
     "applicability": "current"
@@ -1476,7 +1530,8 @@
       "标记候选与已批准决策",
       "A2-02/04：RV-04/05 分别验证来源支持的提取/审核/登记及自然语言回溯，保留歧义、范围、离线降级；辅助功能不可用时 R1 继续，不把手动路径标作 AI 完成；RV-06 与 DS-08 协作。",
       "A2-03/09：记录审核纠错成本、候选选定对话来源（具体集成待确认），不得自动披露/认定科学真值。",
-      "A3-07/09/10：普通索引、手动上下文/提案回传、规则及实际授权接口；DCO、向量服务非 R1 依赖。"
+      "A3-07/09/10：普通索引、手动上下文/提案回传、规则及实际授权接口；DCO、向量服务非 R1 依赖。",
+      "A4-02/04/06/11：当前授权与恢复后外部效果协调，AI 数据/提案与独立执行授权，外部能力最小化、人工降级。"
     ],
     "owner": null,
     "attempt": null,
@@ -1558,6 +1613,11 @@
         "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
         "load": "reference",
         "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-10); design only; no new release gate."
       }
     ],
     "applicability": "current"
@@ -1600,7 +1660,8 @@
       "给出可验证设计及风险",
       "标记候选与已批准决策",
       "A2-05/07/08：可选旧数据清查、次设备导入和接收者资料包的实际授权、保留及当前访问边界；非自动迁移；实际使用安全门槛不变。",
-      "A3-03/06/08/11：简单域/所有者策略、迁移恢复、DB/WAL/文件/备份增长与离线安装；无复杂 IAM 前置。"
+      "A3-03/06/08/11：简单域/所有者策略、迁移恢复、DB/WAL/文件/备份增长与离线安装；无复杂 IAM 前置。",
+      "A4-01/02/03/04/05/06/07/10/11：授权恢复、实际威胁边界、隔离/路径与输入、备份完成及恢复证据、升级安全、低摩擦修复及局部降级。"
     ],
     "owner": null,
     "attempt": null,
@@ -1688,6 +1749,11 @@
         "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
         "load": "reference",
         "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-11); design only; no new release gate."
       }
     ],
     "applicability": "current"
@@ -1739,7 +1805,8 @@
       "最终 R1 计划确认前检查 final_r1_plan 前置条件；技术 ADR-0007 与计划同步评审；明确合成开发任务授权及实际数据准入，不将 R2/R3 功能作为 R1 依赖。",
       "A2-01/02/03：在既有 R1 门槛1–3及6中安排大规模引用、实际检索与用户工作流对照；选择代表性样本、记录基准/可接受目标和异常/后续成本，不设未测硬阈值，不增加第7门槛。",
       "A2-04/11：维护 RV-01..12 分期证据/交付计划，RV-13 候选；优先 R1+，不要求完整 R2/3，不把 R1+ 或 DS-08/10 的完整设计作为 R1 前置条件；延期明确原因与复查节点。",
-      "A3-01..11：全新实现，科学分类与混合类型化逻辑推荐，物理方案及受控扩展实测；1–2个有界合成原型，UI/语言开放，按同源基准、许可、部署、性能、维护确定技术路线；统一资源预算与上下文，原六门槛及 final_r1_plan 不变。"
+      "A3-01..11：全新实现，科学分类与混合类型化逻辑推荐，物理方案及受控扩展实测；1–2个有界合成原型，UI/语言开放，按同源基准、许可、部署、性能、维护确定技术路线；统一资源预算与上下文，原六门槛及 final_r1_plan 不变。",
+      "A4-01..11：选用最小可测的事务/文件/备份/当前授权/路径/输入/迁移及隔离机制；F01–12 代表性故障测试按既有六门槛或对应功能激活，平台与实际保障明确，不增加企业权限/分布式服务。"
     ],
     "owner": null,
     "attempt": null,
@@ -1818,6 +1885,11 @@
         "path": "architecture/SCIENTIFIC_STORAGE_ALTERNATIVES.md",
         "load": "reference",
         "purpose": "Required-on-use for scientific classification/schema/storage decisions; source research and actual narrow layout probe."
+      },
+      {
+        "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-12); design only; no new release gate."
       }
     ],
     "applicability": "current",
