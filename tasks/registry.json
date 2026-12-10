@@ -729,10 +729,26 @@
         "reviewed_head": "273378c699666f3add2735ea4fa78c0b0d9bc642",
         "scope": "DS-03.1: 11 grouped source rows, five qualitative operating-policy alternatives (S4 orthogonal mechanism), 12 synthetic desk cases ST01–12. Reference-first hybrid recommended for further design; no measured performance, product tests, actual data or ADR acceptance.",
         "source": "architecture/DS03_STORAGE_ALTERNATIVES.md"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "a61e81ffaf4ffb4478d7829ffc24f41a11512646",
+        "decision": "Owner supports reference-first hybrid and FL01–08 human-centred design refinements: ordinary directories, assisted intake, shallow software coupling, historical reorganization, external changes, independent access, multi-granularity, lifecycle and efficiency.",
+        "scope": "Direction support only; no full DS-03/11 or ADR acceptance, no real data operations or production authorization.",
+        "record": "architecture/DS03_HUMAN_FILE_LIFECYCLE.md",
+        "record_head": "6360f6e143f851ae016c34ad929ec9d2700f6db9"
+      },
+      {
+        "kind": "design_candidate",
+        "date": "2026-12-10",
+        "reviewed_head": "627a643d382547c84c5f94ceb92eb6e466fb97e3",
+        "scope": "DS-03.2 logical identity/revision/root/location/replica/compound manifest and orthogonal states; 16 FI desk cases, no execution, pending owner review.",
+        "source": "architecture/DS03_FILE_IDENTITY.md"
       }
     ],
     "blockers": [],
-    "next_action": "Review DS-03.1 direction, then DS-03.2 identity/revision/location/compound manifest design; coordinate DS-11.",
+    "next_action": "Review DS-03.2 candidate and refine on material cases; then DS-03.3 mode transitions/checkpoints/retention and migration effects.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -813,6 +829,16 @@
       {
         "path": "architecture/DS03_STORAGE_ALTERNATIVES.md",
         "purpose": "Candidate DS-03.1 storage alternatives, hard constraints, shared R1 boundary and ST01–12 desk cases; read relevant clauses before detailed identity/lifecycle/authority/recovery design. Not an accepted ADR.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_HUMAN_FILE_LIFECYCLE.md",
+        "purpose": "Owner-supported FL01–08 direction and FL-T01–14 candidate cases; read relevant clauses for intake, reorganization, software-neutral workflow and independent recovery.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_FILE_IDENTITY.md",
+        "purpose": "DS-03.2 candidate logical file/revision/locator/replica/manifest model and FI01–16 cases; review before lifecycle, reconciliation and recovery design.",
         "load": "reference"
       }
     ],
@@ -1820,10 +1846,26 @@
         "reviewed_head": "273378c699666f3add2735ea4fa78c0b0d9bc642",
         "scope": "DS-03.1: 11 grouped source rows, five qualitative operating-policy alternatives (S4 orthogonal mechanism), 12 synthetic desk cases ST01–12. Reference-first hybrid recommended for further design; no measured performance, product tests, actual data or ADR acceptance.",
         "source": "architecture/DS03_STORAGE_ALTERNATIVES.md"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "a61e81ffaf4ffb4478d7829ffc24f41a11512646",
+        "decision": "Owner supports reference-first hybrid and FL01–08 human-centred design refinements: ordinary directories, assisted intake, shallow software coupling, historical reorganization, external changes, independent access, multi-granularity, lifecycle and efficiency.",
+        "scope": "Direction support only; no full DS-03/11 or ADR acceptance, no real data operations or production authorization.",
+        "record": "architecture/DS03_HUMAN_FILE_LIFECYCLE.md",
+        "record_head": "6360f6e143f851ae016c34ad929ec9d2700f6db9"
+      },
+      {
+        "kind": "design_candidate",
+        "date": "2026-12-10",
+        "reviewed_head": "627a643d382547c84c5f94ceb92eb6e466fb97e3",
+        "scope": "DS-03.2 logical identity/revision/root/location/replica/compound manifest and orthogonal states; 16 FI desk cases, no execution, pending owner review.",
+        "source": "architecture/DS03_FILE_IDENTITY.md"
       }
     ],
     "blockers": [],
-    "next_action": "Carry DS-03.1 hard constraints and ST cases into DS-11.1 authority/store boundary and joint recovery design; no ADR acceptance.",
+    "next_action": "Use FL and FI contracts in DS-11.1 current-rights/store boundary; coordinate with DS-03.3 and shared recovery.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -1918,6 +1960,16 @@
       {
         "path": "architecture/DS03_STORAGE_ALTERNATIVES.md",
         "purpose": "Candidate DS-03.1 storage alternatives, hard constraints, shared R1 boundary and ST01–12 desk cases; read relevant clauses before detailed identity/lifecycle/authority/recovery design. Not an accepted ADR.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_HUMAN_FILE_LIFECYCLE.md",
+        "purpose": "Owner-supported FL01–08 direction and FL-T01–14 candidate cases; read relevant clauses for intake, reorganization, software-neutral workflow and independent recovery.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_FILE_IDENTITY.md",
+        "purpose": "DS-03.2 candidate logical file/revision/locator/replica/manifest model and FI01–16 cases; review before lifecycle, reconciliation and recovery design.",
         "load": "reference"
       }
     ],
