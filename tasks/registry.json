@@ -745,10 +745,26 @@
         "reviewed_head": "627a643d382547c84c5f94ceb92eb6e466fb97e3",
         "scope": "DS-03.2 logical identity/revision/root/location/replica/compound manifest and orthogonal states; 16 FI desk cases, no execution, pending owner review.",
         "source": "architecture/DS03_FILE_IDENTITY.md"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "d8531cea0b4d5f0c1bcce30da8af581c0794d07e",
+        "decision": "Owner supports evidence-bounded observation, selective semantic checkpoints, laptop-first operation with later optional higher-density NAS-backed capture, scientific/operational history separation and project consolidation preserving original and potentially valuable intermediate results.",
+        "scope": "Direction support, not formal acceptance of DS-03/11 or ADR; no authorization for real data effects, purchases or implementation.",
+        "record": "architecture/DS03_ADAPTIVE_FILE_EVIDENCE.md",
+        "record_head": "8dcabca6db399c88f4ce7918c0594907d801c72e"
+      },
+      {
+        "kind": "design_candidate",
+        "date": "2026-12-10",
+        "reviewed_head": "1e3b9b560cf9c63491ce843752b2d400bc2dc016",
+        "scope": "DS-03.3 independent custody axes, capture and retention policies, stage/verify/admit/reconcile, optional backend growth, holds/dependency closure, four consolidation effects, reactivation and 18 PV desk cases; no executed tests.",
+        "source": "architecture/DS03_PRESERVATION_LIFECYCLE.md"
       }
     ],
     "blockers": [],
-    "next_action": "Review DS-03.2 candidate and refine on material cases; then DS-03.3 mode transitions/checkpoints/retention and migration effects.",
+    "next_action": "Review DS-03.3 candidate and resolve material cases; then DS-03.4 intake, native access, batch reconciliation and reorganization plan.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -839,6 +855,16 @@
       {
         "path": "architecture/DS03_FILE_IDENTITY.md",
         "purpose": "DS-03.2 candidate logical file/revision/locator/replica/manifest model and FI01–16 cases; review before lifecycle, reconciliation and recovery design.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_ADAPTIVE_FILE_EVIDENCE.md",
+        "purpose": "Owner-supported evidence categories, resource-bounded observation and adaptive capture; FI17–28 desk criteria.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_PRESERVATION_LIFECYCLE.md",
+        "purpose": "DS-03.3 candidate preservation/custody, capture and retention, safe transfer/reconciliation, archive/holds and PV01–18; shared input for DS-03.4 and DS-11.",
         "load": "reference"
       }
     ],
@@ -1862,10 +1888,26 @@
         "reviewed_head": "627a643d382547c84c5f94ceb92eb6e466fb97e3",
         "scope": "DS-03.2 logical identity/revision/root/location/replica/compound manifest and orthogonal states; 16 FI desk cases, no execution, pending owner review.",
         "source": "architecture/DS03_FILE_IDENTITY.md"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "d8531cea0b4d5f0c1bcce30da8af581c0794d07e",
+        "decision": "Owner supports evidence-bounded observation, selective semantic checkpoints, laptop-first operation with later optional higher-density NAS-backed capture, scientific/operational history separation and project consolidation preserving original and potentially valuable intermediate results.",
+        "scope": "Direction support, not formal acceptance of DS-03/11 or ADR; no authorization for real data effects, purchases or implementation.",
+        "record": "architecture/DS03_ADAPTIVE_FILE_EVIDENCE.md",
+        "record_head": "8dcabca6db399c88f4ce7918c0594907d801c72e"
+      },
+      {
+        "kind": "design_candidate",
+        "date": "2026-12-10",
+        "reviewed_head": "1e3b9b560cf9c63491ce843752b2d400bc2dc016",
+        "scope": "DS-03.3 independent custody axes, capture and retention policies, stage/verify/admit/reconcile, optional backend growth, holds/dependency closure, four consolidation effects, reactivation and 18 PV desk cases; no executed tests.",
+        "source": "architecture/DS03_PRESERVATION_LIFECYCLE.md"
       }
     ],
     "blockers": [],
-    "next_action": "Use FL and FI contracts in DS-11.1 current-rights/store boundary; coordinate with DS-03.3 and shared recovery.",
+    "next_action": "Use DS-03.1–3 shared contracts to design DS-11.1 current authority and domain/store boundaries; later DS-11.2/3 single-writer and independent recovery.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -1970,6 +2012,16 @@
       {
         "path": "architecture/DS03_FILE_IDENTITY.md",
         "purpose": "DS-03.2 candidate logical file/revision/locator/replica/manifest model and FI01–16 cases; review before lifecycle, reconciliation and recovery design.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_ADAPTIVE_FILE_EVIDENCE.md",
+        "purpose": "Owner-supported evidence categories, resource-bounded observation and adaptive capture; FI17–28 desk criteria.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_PRESERVATION_LIFECYCLE.md",
+        "purpose": "DS-03.3 candidate preservation/custody, capture and retention, safe transfer/reconciliation, archive/holds and PV01–18; shared input for DS-03.4 and DS-11.",
         "load": "reference"
       }
     ],
