@@ -761,10 +761,24 @@
         "reviewed_head": "1e3b9b560cf9c63491ce843752b2d400bc2dc016",
         "scope": "DS-03.3 independent custody axes, capture and retention policies, stage/verify/admit/reconcile, optional backend growth, holds/dependency closure, four consolidation effects, reactivation and 18 PV desk cases; no executed tests.",
         "source": "architecture/DS03_PRESERVATION_LIFECYCLE.md"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "a21a97ecb481b07fed0fb7615154c47a41e2a9ca",
+        "decision": "Owner authorizes progression from DS-03.3 candidate to DS-03.4 detailed intake, native access, reconciliation and reorganization design.",
+        "scope": "Progression/direction approval only; no task/ADR acceptance, real data effects or production implementation."
+      },
+      {
+        "kind": "design_candidate",
+        "date": "2026-12-10",
+        "reviewed_head": "2ca0edbe8eef49ef2d329eddedab7a81e1d5c777",
+        "scope": "DS-03.4 unified intake and scoped effects, grouped metadata-first preview, safe native access, external reconciliation, versioned path templates, bounded verified copy/reorganization plan, independent catalog and 20 RI desk criteria. No executed tests.",
+        "source": "architecture/DS03_INTAKE_RECONCILIATION.md"
       }
     ],
     "blockers": [],
-    "next_action": "Review DS-03.3 candidate and resolve material cases; then DS-03.4 intake, native access, batch reconciliation and reorganization plan.",
+    "next_action": "Review DS-03.4 and consolidate DS-03 candidate; coordinate DS-11.1–3 and joint critical review before scoped ADR/integration acceptance.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -865,6 +879,11 @@
       {
         "path": "architecture/DS03_PRESERVATION_LIFECYCLE.md",
         "purpose": "DS-03.3 candidate preservation/custody, capture and retention, safe transfer/reconciliation, archive/holds and PV01–18; shared input for DS-03.4 and DS-11.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_INTAKE_RECONCILIATION.md",
+        "purpose": "DS-03.4 candidate daily intake, native access, external reconciliation, historical reorganization and RI01–20; apply to joint DS-11 and DS-09/12 later routes.",
         "load": "reference"
       }
     ],
@@ -1904,10 +1923,24 @@
         "reviewed_head": "1e3b9b560cf9c63491ce843752b2d400bc2dc016",
         "scope": "DS-03.3 independent custody axes, capture and retention policies, stage/verify/admit/reconcile, optional backend growth, holds/dependency closure, four consolidation effects, reactivation and 18 PV desk cases; no executed tests.",
         "source": "architecture/DS03_PRESERVATION_LIFECYCLE.md"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "a21a97ecb481b07fed0fb7615154c47a41e2a9ca",
+        "decision": "Owner authorizes progression from DS-03.3 candidate to DS-03.4 detailed intake, native access, reconciliation and reorganization design.",
+        "scope": "Progression/direction approval only; no task/ADR acceptance, real data effects or production implementation."
+      },
+      {
+        "kind": "design_candidate",
+        "date": "2026-12-10",
+        "reviewed_head": "2ca0edbe8eef49ef2d329eddedab7a81e1d5c777",
+        "scope": "DS-03.4 unified intake and scoped effects, grouped metadata-first preview, safe native access, external reconciliation, versioned path templates, bounded verified copy/reorganization plan, independent catalog and 20 RI desk criteria. No executed tests.",
+        "source": "architecture/DS03_INTAKE_RECONCILIATION.md"
       }
     ],
     "blockers": [],
-    "next_action": "Use DS-03.1–3 shared contracts to design DS-11.1 current authority and domain/store boundaries; later DS-11.2/3 single-writer and independent recovery.",
+    "next_action": "Proceed after owner direction with DS-11.1 actual authority and domain/store boundaries using DS-03.1–4; then DS-11.2/3 and joint critical review.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -2022,6 +2055,11 @@
       {
         "path": "architecture/DS03_PRESERVATION_LIFECYCLE.md",
         "purpose": "DS-03.3 candidate preservation/custody, capture and retention, safe transfer/reconciliation, archive/holds and PV01–18; shared input for DS-03.4 and DS-11.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_INTAKE_RECONCILIATION.md",
+        "purpose": "DS-03.4 candidate daily intake, native access, external reconciliation, historical reorganization and RI01–20; apply to joint DS-11 and DS-09/12 later routes.",
         "load": "reference"
       }
     ],
