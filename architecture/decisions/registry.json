@@ -38,8 +38,14 @@
     "id": "ADR-0006",
     "title": "科研对象模型",
     "decision": "候选：统一强类型科研语义核心、稳定身份及版本化来源/关系/权限、受控属性及类型扩展、来源捕获与提案登记、逻辑数据集与原生文件分离；物理数据库和技术选型未冻结。参见 architecture/DS02_INTEGRATED_REVIEW.md。 第三轮科学研究推荐正交分类、版本化字段及显式关系核心+校验属性+原生资产；见 SCIENTIFIC_STORAGE_ALTERNATIVES，非物理模式冻结。",
-    "status": "candidate",
-    "responsible_task": "DS-02"
+    "status": "accepted",
+    "responsible_task": "DS-02",
+    "acceptance": {
+      "date": "2026-12-10",
+      "baseline": "d7270d63672f3621e3be786cfbd51815940a3066",
+      "integrated_head": "3c6f4ed252e45421677324131167515a6b8a2520",
+      "scope": "DS-02 logical semantic architecture and reviewed audit amendments only; no physical database/schema, storage/sync, UI, runtime, licensing, production implementation, actual data use or other ADR acceptance."
+    }
   },
   {
     "id": "ADR-0007",
