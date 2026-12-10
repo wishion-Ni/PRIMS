@@ -373,12 +373,15 @@
     "title": "自然语言科研事件与流式归档",
     "source": "I08",
     "topic": "intelligence",
-    "acceptance_outline": "接受连续自然语言、临时笔记及授权附件；先保存原始输入及捕获时间，再提取多个对象/事件、时间范围和关系，匹配既有记录并生成可审核的写入提案；未知实体/时间和歧义显式标记，保留来源与纠错历史，不编造、不静默合并或覆写。无AI时仍可离线捕获、手工整理及检索；最早可用智能增量验证耗材批次跨实验关联、光路组件和配置有效期、文献发现与后续检索。 R1 手动捕获/检索与 R1+ 提案登记、来源支持回溯分开记录满足证据（RV-01/04/05）；不可用时明确未完成而非虚假通过。 不可信提案、源范围及当前版本检查，外部操作独立授权与手动降级。",
+    "acceptance_outline": "接受连续自然语言、临时笔记及授权附件；先保存原始输入及捕获时间，再提取多个对象/事件、时间范围和关系，匹配既有记录并生成可审核的写入提案；未知实体/时间和歧义显式标记，保留来源与纠错历史，不编造、不静默合并或覆写。无AI时仍可离线捕获、手工整理及检索；最早可用智能增量验证耗材批次跨实验关联、光路组件和配置有效期、文献发现与后续检索。 I12 候选阶段修订：R1 同时验证原始捕获/离线降级（RV-01）和实际授权 AI 提案、审核、登记（RV-04）；广泛自然语言回溯 RV-05 保留 R1+。实际 AI 路径不可用不阻止本地核心，但不能宣称 AI-first R1 完成；模拟输出仅验证确定性接口。 不可信提案、源范围及当前版本检查，外部操作独立授权与手动降级。",
     "status": "candidate",
     "priority": "core",
     "responsible_task": "DS-10",
     "scope_status": "owner_supported_direction; implementation detail and satisfaction not accepted",
-    "verification_phase": "R1 manual; R1+ assisted"
+    "verification_phase": "R1 durable capture and narrow assisted admission; R1+ broader recall",
+    "additional_sources": [
+      "I12"
+    ]
   },
   {
     "id": "REQ-LIT-002",
