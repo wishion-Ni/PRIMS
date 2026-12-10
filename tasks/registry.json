@@ -422,13 +422,18 @@
         "date": "2026-12-10",
         "reviewed_head": "b337b0db5101ace0ba38e9be55b2c902e8eff681",
         "scope": "Owner supported Round 4 and requested execution. Design correction/re-review; no final integration, production implementation, actual data or permissions changes."
+      },
+      {
+        "kind": "audit_round_4_remediation_review",
+        "date": "2026-12-10",
+        "reviewed_head": "f2cdbcf5d588ba1499df42c4f84cf8505078a67a",
+        "scope": "A4-01..11 design dispositions and cross-round desk review, 8/8 executed isolated Python mechanism checks exact blob 3703f1450c48aadf0aa0ff479a16fc0eb2f00f11, 27/27 remote static checks, 30 requirements/12 ADRs/13 tasks, 174 source refs at reviewed candidate. Full checkout smoke still blocked by container DNS; no product or independent security test. See architecture/AUDIT_ROUND_04_REMEDIATION.md. Overall review remains HOLD."
       }
     ],
     "blockers": [
-      "Overall DS-02 acceptance HOLD: remaining global audits and owner review; Round 1 full-checkout Python RepositorySmoke pending before integration. Round 1 logical corrections and isolated 28-case helper regression complete; product safety tests remain downstream feature gates. No block on separately authorized diagnostic/audit or unrelated work.",
-      "Round 4 HOLD for overall design acceptance: owner-reviewed disposition of A4-01..06; no new release gate, affected scopes only."
+      "Overall DS-02 acceptance HOLD: four rounds of design remediation conditionally reviewed; bounded overall architecture integration review, actual complete-checkout Python RepositorySmoke and owner final acceptance/integration disposition pending. Product safety/usability/engineering tests remain downstream feature/release gates, not design acceptance prerequisites. No block on authorized diagnostic/audit or unrelated work."
     ],
-    "next_action": "第四轮整改候选，复审原有规则、路线及负面测试证据；准备总体架构验收。",
+    "next_action": "四轮集中整改及有边界复审完成。进行一次总体 DS-02 架构验收审查，补齐真实完整工作区治理工具 smoke，提交用户最终设计验收决定；不自动合并或开始生产实现。",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -561,6 +566,11 @@
         "path": "architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md",
         "load": "reference",
         "purpose": "Required-on-use relevant A4 clauses and F01–12 fault routes (DS-02); design only; no new release gate."
+      },
+      {
+        "path": "architecture/AUDIT_ROUND_04_REMEDIATION.md",
+        "load": "reference",
+        "purpose": "Round 4 corrective disposition, exact isolated test/static evidence and cross-round review; overall acceptance still pending."
       }
     ],
     "applicability": "current",
