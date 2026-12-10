@@ -873,10 +873,40 @@
         "scope": "Seven-file scoped design repairs and coordinator desk re-review of original synthetic counterexamples; independent critical review and actual tests not performed.",
         "record": "architecture/DS03_DS11_AUDIT_R1_REREVIEW.md",
         "record_head": "dc8de8f2898a893b57748b13f5b61c581d99cd7a"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "bb3a01ed0f7283c3520de941bcb391267f456b4e",
+        "decision": "Owner authorizes joint round 2 file effects, durability and recovery audit after round 1 design closure.",
+        "scope": "Audit progression only; no acceptance, automatic remediation or integration approval."
+      },
+      {
+        "kind": "design_audit",
+        "date": "2026-12-10",
+        "reviewed_head": "bb3a01ed0f7283c3520de941bcb391267f456b4e",
+        "verdict": "REVISION_REQUIRED",
+        "findings": {
+          "P0": 0,
+          "P1": 10,
+          "P2": 2
+        },
+        "scope": "Round 2 file effects, durability and recovery; coordinator desk review, not independent review or executed crash tests.",
+        "source": "architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+        "record_head": "3f2741fdaf55cc9acfc347d6b0a05d3e34824b29"
       }
     ],
-    "blockers": [],
-    "next_action": "Proceed to joint round 2 file operations, transaction durability and interruption/recovery audit after owner direction; remaining rounds, independent review, exact checkout smoke and scoped ADR/owner integration approval required.",
+    "blockers": [
+      "Round 2 durability audit FO01 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+      "Round 2 durability audit FO02 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+      "Round 2 durability audit FO03 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+      "Round 2 durability audit FO04 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+      "Round 2 durability audit FO05 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+      "Round 2 durability audit FO06 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+      "Round 2 durability audit FO07 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+      "Round 2 durability audit FO10 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R2_DURABILITY.md"
+    ],
+    "next_action": "Obtain owner direction for FO01–12 targeted remediation; re-review exact revised candidate and resolve P1 blockers before round 3. Independent critical review and checkout smoke remain required before integration.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -1012,6 +1042,11 @@
       {
         "path": "architecture/DS03_DS11_AUDIT_R1_REREVIEW.md",
         "purpose": "Round 1 semantic remediation and exact revised design re-review; SM01–10 closed at design level only, preserved for round 2 and overall independent review.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+        "purpose": "Pinned joint round 2 durability audit; FO01–10 blockers and FO11–12 improvements; use for targeted remediation and revised-head re-review.",
         "load": "reference"
       }
     ],
@@ -2163,10 +2198,42 @@
         "scope": "Seven-file scoped design repairs and coordinator desk re-review of original synthetic counterexamples; independent critical review and actual tests not performed.",
         "record": "architecture/DS03_DS11_AUDIT_R1_REREVIEW.md",
         "record_head": "dc8de8f2898a893b57748b13f5b61c581d99cd7a"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "bb3a01ed0f7283c3520de941bcb391267f456b4e",
+        "decision": "Owner authorizes joint round 2 file effects, durability and recovery audit after round 1 design closure.",
+        "scope": "Audit progression only; no acceptance, automatic remediation or integration approval."
+      },
+      {
+        "kind": "design_audit",
+        "date": "2026-12-10",
+        "reviewed_head": "bb3a01ed0f7283c3520de941bcb391267f456b4e",
+        "verdict": "REVISION_REQUIRED",
+        "findings": {
+          "P0": 0,
+          "P1": 10,
+          "P2": 2
+        },
+        "scope": "Round 2 file effects, durability and recovery; coordinator desk review, not independent review or executed crash tests.",
+        "source": "architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+        "record_head": "3f2741fdaf55cc9acfc347d6b0a05d3e34824b29"
       }
     ],
-    "blockers": [],
-    "next_action": "Proceed to joint round 2 file operations, transaction durability and interruption/recovery audit after owner direction; remaining rounds, independent review, exact checkout smoke and scoped ADR/owner integration approval required.",
+    "blockers": [
+      "Round 2 durability audit FO01 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+      "Round 2 durability audit FO02 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+      "Round 2 durability audit FO03 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+      "Round 2 durability audit FO04 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+      "Round 2 durability audit FO05 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+      "Round 2 durability audit FO06 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+      "Round 2 durability audit FO07 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+      "Round 2 durability audit FO08 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+      "Round 2 durability audit FO09 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+      "Round 2 durability audit FO10 (P1): unresolved; formal acceptance/integration held; see architecture/DS03_DS11_AUDIT_R2_DURABILITY.md"
+    ],
+    "next_action": "Obtain owner direction for FO01–12 targeted remediation; re-review exact revised candidate and resolve P1 blockers before round 3. Independent critical review and checkout smoke remain required before integration.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -2316,6 +2383,11 @@
       {
         "path": "architecture/DS03_DS11_AUDIT_R1_REREVIEW.md",
         "purpose": "Round 1 semantic remediation and exact revised design re-review; SM01–10 closed at design level only, preserved for round 2 and overall independent review.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS03_DS11_AUDIT_R2_DURABILITY.md",
+        "purpose": "Pinned joint round 2 durability audit; FO01–10 blockers and FO11–12 improvements; use for targeted remediation and revised-head re-review.",
         "load": "reference"
       }
     ],
