@@ -803,10 +803,26 @@
         "reviewed_head": "ad86f6b95e667891a118948ddf3369b89980fdc7",
         "scope": "DS-11.2 local-first portable store, separate store/instance/generation identity, recoverable setup and repair, local writer exclusion, secondary capture, normal handoff and disaster replacement, LW01–20 desk criteria; no executed tests.",
         "source": "architecture/DS11_LOCAL_STORE_WRITER.md"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "d3451926a841c4e0e7569e99b42abb1ed3e4ecf8",
+        "decision": "Owner supports realm-scoped device identity and enrollment, role-driven deployment, LAN/direct-first optional communication, selected synchronization and storage/backup coordination; authorizes DS-11.2A and DS-11.3 candidate design.",
+        "scope": "Direction and progression only, no mandatory network/NAS R1 expansion, formal acceptance, implementation, real data effects or hardware/service purchase.",
+        "record": "architecture/DS11_REALM_NODE_COMMUNICATION.md",
+        "record_head": "81dfdac454134562e87eaa12c312a3ad191ffbe9"
+      },
+      {
+        "kind": "design_candidate",
+        "date": "2026-12-10",
+        "reviewed_head": "b40f2123c25b625b05faa4fd184dfabca1eb0c32",
+        "scope": "DS-11.2A realm/node/capability, enrollment/provisioning, communication and typed sync effects (18 RN desk cases); DS-11.3 consistent backup generations, coverage, current-authority restore, recovery kit, semantic migration, retention/purge and staged capability (24 BR desk cases). No executed tests.",
+        "source": "architecture/DS11_BACKUP_RECOVERY_MIGRATION.md"
       }
     ],
     "blockers": [],
-    "next_action": "Use DS-11.1/2 candidates in joint review after DS-11.3; keep candidate until exact review and integration.",
+    "next_action": "Owner review of DS-11.2A/3 and joint independent critical audit of exact DS-03/11 candidate and applicable detailed sources; resolve findings, checkout smoke and separately scoped ADR/owner integration approval before acceptance.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -922,6 +938,16 @@
       {
         "path": "architecture/DS11_LOCAL_STORE_WRITER.md",
         "purpose": "DS-11.2 candidate portable local store, bootstrap/repair, single writer, secondary capture/handoff, disaster replacement and LW01–20; use in DS-11.3 and joint review.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS11_REALM_NODE_COMMUNICATION.md",
+        "purpose": "Owner-supported future realm, enrollment, role provisioning, optional communication and synchronization boundary; RN01–18; R1 remains standalone.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS11_BACKUP_RECOVERY_MIGRATION.md",
+        "purpose": "DS-11.3 candidate consistent backup, independent custody/recovery, current rights, migration and purge; BR01–24, joint critical audit input.",
         "load": "reference"
       }
     ],
@@ -2003,10 +2029,26 @@
         "reviewed_head": "ad86f6b95e667891a118948ddf3369b89980fdc7",
         "scope": "DS-11.2 local-first portable store, separate store/instance/generation identity, recoverable setup and repair, local writer exclusion, secondary capture, normal handoff and disaster replacement, LW01–20 desk criteria; no executed tests.",
         "source": "architecture/DS11_LOCAL_STORE_WRITER.md"
+      },
+      {
+        "kind": "owner_direction_review",
+        "date": "2026-12-10",
+        "reviewed_head": "d3451926a841c4e0e7569e99b42abb1ed3e4ecf8",
+        "decision": "Owner supports realm-scoped device identity and enrollment, role-driven deployment, LAN/direct-first optional communication, selected synchronization and storage/backup coordination; authorizes DS-11.2A and DS-11.3 candidate design.",
+        "scope": "Direction and progression only, no mandatory network/NAS R1 expansion, formal acceptance, implementation, real data effects or hardware/service purchase.",
+        "record": "architecture/DS11_REALM_NODE_COMMUNICATION.md",
+        "record_head": "81dfdac454134562e87eaa12c312a3ad191ffbe9"
+      },
+      {
+        "kind": "design_candidate",
+        "date": "2026-12-10",
+        "reviewed_head": "b40f2123c25b625b05faa4fd184dfabca1eb0c32",
+        "scope": "DS-11.2A realm/node/capability, enrollment/provisioning, communication and typed sync effects (18 RN desk cases); DS-11.3 consistent backup generations, coverage, current-authority restore, recovery kit, semantic migration, retention/purge and staged capability (24 BR desk cases). No executed tests.",
+        "source": "architecture/DS11_BACKUP_RECOVERY_MIGRATION.md"
       }
     ],
     "blockers": [],
-    "next_action": "Review DS-11.2 candidate; then DS-11.3 consistent backup, current-authority restore, migration and purge; joint critical review.",
+    "next_action": "Owner review of DS-11.2A/3 and joint independent critical audit of exact DS-03/11 candidate and applicable detailed sources; resolve findings, checkout smoke and separately scoped ADR/owner integration approval before acceptance.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -2136,6 +2178,16 @@
       {
         "path": "architecture/DS11_LOCAL_STORE_WRITER.md",
         "purpose": "DS-11.2 candidate portable local store, bootstrap/repair, single writer, secondary capture/handoff, disaster replacement and LW01–20; use in DS-11.3 and joint review.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS11_REALM_NODE_COMMUNICATION.md",
+        "purpose": "Owner-supported future realm, enrollment, role provisioning, optional communication and synchronization boundary; RN01–18; R1 remains standalone.",
+        "load": "reference"
+      },
+      {
+        "path": "architecture/DS11_BACKUP_RECOVERY_MIGRATION.md",
+        "purpose": "DS-11.3 candidate consistent backup, independent custody/recovery, current rights, migration and purge; BR01–24, joint critical audit input.",
         "load": "reference"
       }
     ],
