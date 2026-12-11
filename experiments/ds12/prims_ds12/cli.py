@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
+import os
 import sys
 import uuid
 from pathlib import Path
 
-from . import fixture_model, native, recovery, service
+from . import diagnostics, fixture_model, native, recovery, service
 from .store import PrimsError, Store, ensure_fresh_owned_dir
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_scenario.json"
@@ -44,8 +46,9 @@ def run(args) -> dict:
         return ui_tk.run(Path(args.store), args.actor, args.domain, args.close_after_ms)
     with Store.open(Path(args.store)) as s:
         dom = (lambda: service.domain_by_label(s, args.domain))
-        if cmd == "status":
-            return {"identity": s.identity(), "counts": service.counts(s)}
+        if cmd == "status":  # diagnostics location is reported locally only, never logged
+            return {"identity": s.identity(), "counts": service.counts(s),
+                    "diagnostics": diagnostics.status()}
         if cmd == "capture":
             text = _read_text(args.text_file) if args.text_file else args.text
             return service.capture_source(s, args.actor, dom(), text, args.captured_at)
@@ -159,6 +162,13 @@ def demo(runtime: Path) -> dict:
 
 def build_parser():
     p = argparse.ArgumentParser(prog="prims_ds12", description="DS-12-A01 synthetic vertical slice")
+    p.add_argument("--log-dir", help="existing parent + log directory outside Git for this run's "
+                                     "diagnostic JSON Lines (default: $PRIMS_DS12_LOG_DIR; demo: "
+                                     "<runtime>/logs; otherwise no file sink)")
+    p.add_argument("--log-level", choices=sorted(diagnostics.LEVELS),
+                   help="INFO (default, or $PRIMS_DS12_LOG_LEVEL) or DEBUG")
+    p.add_argument("--log-stderr", action="store_true",
+                   help="also mirror sanitized WARNING+ diagnostic events to stderr")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     def cmd(name, store=True, actor=True, domain=False):
@@ -243,9 +253,26 @@ def main(argv=None) -> int:
     except AttributeError:
         pass
     args = build_parser().parse_args(argv)
+    log_dir = args.log_dir or os.environ.get("PRIMS_DS12_LOG_DIR") or (
+        str(Path(args.runtime) / "logs") if args.cmd == "demo" else None)
+    level = args.log_level or os.environ.get("PRIMS_DS12_LOG_LEVEL", "INFO").upper()
+    diagnostics.configure("cli", log_dir, level if level in diagnostics.LEVELS else "INFO",
+                          stderr=args.log_stderr)
+    code = 0
     try:
-        _out(run(args))
-        return 0
+        with diagnostics.operation("cli", "cli_command", command=args.cmd):
+            result = run(args)
+        _out(result)
     except PrimsError as exc:
         _out(exc.as_dict())
-        return 3
+        code = 3
+    except Exception as exc:  # noqa: BLE001 - sanitized; no traceback, message or arguments
+        _out({"outcome": "unknown", "code": "unexpected_exception", "exc_class": type(exc).__name__,
+              "diagnostic_corr": getattr(exc, "_prims_diag_corr", None),
+              "message": "unexpected failure; the operation may or may not have taken effect. "
+                         "Reconcile with 'status' and receipts before retrying."})
+        code = 4
+    finally:
+        diagnostics.event(logging.INFO, "cli", "cli.exit", exit_code=code)
+        diagnostics.shutdown()
+    return code

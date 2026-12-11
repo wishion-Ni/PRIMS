@@ -1,6 +1,6 @@
 # DS-12-A01 — first checkpoint evidence (implementer record, not review or acceptance)
 
-Status: the CLI vertical slice and the optional minimal Tk screen work, and their automated tests pass on one Windows host. The Tk screen was added after the first checkpoint, and both live on the same branch. A targeted hardening pass followed (see "Targeted hardening" below). This is an implementer claim; independent review has not run. DS-12 remains `proposed`, `final_r1_plan` stays HELD, and nothing here is self-accepted.
+Status: the CLI vertical slice and the optional minimal Tk screen work, and their automated tests pass on one Windows host. The Tk screen was added after the first checkpoint, and both live on the same branch. A targeted hardening pass followed, committed as `d826b0199675689cfa4bcde24e0079cd13e794dc`. A diagnostic logging foundation came after it (see "Targeted hardening" and "Observability supplement" below). This is an implementer claim; independent review has not run. DS-12 remains `proposed`, `final_r1_plan` stays HELD, and nothing here is self-accepted.
 
 ## Identity and authority
 - Task/attempt: DS-12 / DS-12-A01, package B (Claude Core). Branch: `task/DS-12-A01-exploration`.
@@ -43,6 +43,11 @@ Windows 11 host, uv-managed CPython 3.12.16, bundled SQLite 3.54.1, `-X utf8 -B`
 | `demo --runtime <external>` after hardening | 0 | demo_complete |
 | per-command CLI sequence after hardening (init, capture, request, fixture-respond as stranger then as requester, review as stranger then as requester, admit before approval, approve, admit, fixture-respond again, status), separate processes | 3 for each deliberate denial or hold, 0 otherwise | stranger `denied/not_found_or_denied`; admit before approval `held/no_matching_approval`; re-respond `held/request_not_sendable`; `review` without `--actor` exits 2 (argparse) |
 | governance `validate` / `check DS-12` / `check DS-12 --phase final_r1_plan` / governance unittest, after hardening | 0 / 0 / 1 / 0 | unchanged; final R1 plan still HELD; 29/29 |
+| prototype suite after the diagnostics supplement, `PRIMS_DS12_RUNTIME` set, `-v` | 0 | 123/123 pass, 0 skipped (103 previous + 18 `test_diagnostics` + 2 Tk diagnostics) |
+| same, `PRIMS_DS12_RUNTIME` unset (system temp fallback) | 0 | 123/123 pass |
+| `--log-level DEBUG demo --runtime <external>` | 0 | demo_complete; 115 events in one per-run file (73 DEBUG, 51 INFO, 1 WARNING) |
+| `--log-dir <external>/logs ui <demo store> --close-after-ms 1500` (real Tk window) | 0 | ui_closed; `ui.started` / `ui.closed` events correlated to the CLI command |
+| governance `validate` / `check DS-12` / `check DS-12 --phase final_r1_plan` / governance unittest, after the supplement | 0 / 0 / 1 / 0 | unchanged; final R1 plan still HELD; 29/29 |
 
 ## Batch B acceptance mapping (test module :: test)
 | Requirement | Evidence |
@@ -143,7 +148,75 @@ These are live:
 
 The screen's System tab calls `counts`, a diagnostic without an actor (see the limitations).
 
-**Not done in this checkpoint.** The owner's observability supplement (`development/DS12_OBSERVABILITY_SUPPLEMENT.md` @ `926efe7`) was read but not implemented, because the hardening brief bounded this checkpoint. It remains open for a separately directed step.
+The hardening checkpoint was committed as `d826b01` and pushed. The observability supplement was implemented next, on owner direction (below).
+
+## Observability supplement (owner direction; `development/DS12_OBSERVABILITY_SUPPLEMENT.md`)
+Source: coordination commit `926efe7a10d3128bd10649400ad8a4f4fa60d88a`, file SHA-256 `24df709b0aa44daca59b9235d4c1ac1d8fedb2df87cf03cf6a046a10b6909329`. The text is unchanged at the later coordination tip `c59e811`, which only adds a Control-01 handoff record. The claim and allowlist were unchanged. Implementation baseline: `d826b01`.
+
+**What was built.** `prims_ds12/diagnostics.py` uses standard-library `logging` only.
+- **Logger.** One non-propagating `prims_ds12.diag` logger. It carries a permanent `NullHandler`, so it never falls back to `logging.lastResort` on stderr.
+- **Events.** One JSON Lines event per line, with schema `prims.ds12.diag/1`. The envelope is `schema`, `ts` (UTC, milliseconds, `Z`), `level` and `run`, the per-process run ID.
+- **Lifecycle.** `configure()` and `shutdown()` are explicit. Reconfiguring first removes the previous handlers, so handlers are never duplicated. INFO is the default, and DEBUG is explicit (`--log-level`, `PRIMS_DS12_LOG_LEVEL`).
+- **Correlation.** `operation()` / `@instrumented` scopes carry an opaque `corr` and `parent` (`op-<uuid4 hex>`), an elapsed time from `perf_counter` (monotonic), outcome, code, transaction state, commit count and `commit_seq`.
+- **Outcomes.** `committed`, `rolled_back`, `replayed`, `held`, `rejected`, `denied`, `conflict`, `unsupported`, `unavailable`, `locked`, `unknown`, `ok`, `started`, `degraded`. Expected typed outcomes are WARNING; unexpected exceptions are ERROR.
+- **Transaction hooks.** `Store.begin/commit/rollback` report transaction state. `committed` is emitted only after `COMMIT` returned. A failed COMMIT is `unknown` (ERROR), and an unexpected exception reports `rolled_back` only when the rollback was observed, otherwise `unknown`. Never `committed`.
+- **Instrumented.** Startup and close of CLI, Tk and diagnostics; store genesis/open/close and lock acquire/release; capture and correction; manual create/revise; candidate, query and note search, with item counts and the truncation flag; request and context building; response ingress and `proposal.validated` (rejected/held/group counts); review, approve, edit, reject; admission, with DEBUG stage markers `after_objects`/`after_relations`/`before_receipt`; native bind, reference and verify; backup, verify and restore inspection; sink failure.
+- **Field allowlist.** Every field has a declared kind (enumeration, code-like constant, opaque ID, int, number, bool, class name, package-relative frame). Values of the wrong shape become `<redacted>`, unknown fields are dropped, and both are counted.
+- **Never recorded.** Actor, domain, object, source and request identifiers; note text; query terms; responses; paths; exception messages; SQL bindings. Exceptions are recorded as class name plus up to 8 `prims_ds12/<file>.py:<function>:<line>` frames.
+- **Sink.** Per-run file `ds12-<UTC>-<pid>-<run>.jsonl`, created exclusively. It rotates through `RotatingFileHandler` at 5 MiB with 3 retained files, and only this run's own oldest rotation is discarded. There is no shared multi-process append and no cleanup of other runs.
+  - A log directory inside any Git checkout is refused (`sink: refused`, nothing created).
+  - A missing parent gives `sink: unavailable`.
+  - Neither case affects the operation, and both produce one sanitized stderr notice.
+  - A write failure mid-run counts the dropped events, prints one stderr notice and never re-raises. The business operation is neither retried nor rolled back.
+- **CLI.**
+  - Global `--log-dir` (or `PRIMS_DS12_LOG_DIR`; `demo` defaults to `<runtime>/logs`), plus `--log-level` and `--log-stderr`, which mirrors WARNING+ events as JSON to stderr.
+  - stdout stays a single JSON document; `status` additionally returns the local diagnostics status.
+  - Unexpected exceptions now print sanitized JSON to stdout (`outcome: unknown`, `code: unexpected_exception`, class name, correlation reference) with exit code 4. There is no traceback or raw message on stderr.
+- **Tk.** Every routed call is a `ui_<action>` operation, parent of the service operation. `report_callback_exception` is replaced: it records a sanitized event and shows "Unexpected error (Class, ref …): outcome unknown". The System tab shows the diagnostics status. There is no diagnostics GUI.
+
+**Representative sanitized events.** These were taken from the DEBUG demo run; IDs are synthetic, per-run and opaque:
+```
+{"commit_seq":11,"commits":1,"component":"service","corr":"op-38299c1c85324400b26d563f90503a41","count_created":1,"count_relations":2,"elapsed_ms":2.27,"event":"admission.finish","level":"INFO","op":"admission","outcome":"committed","parent":"op-3547c79e37e74b39bfb089cf5481d998","result":"admitted","run":"run-9fe36badc7b64358a36f2acf1e508daf","schema":"prims.ds12.diag/1","ts":"2026-12-11T03:01:15.580Z","txn":"committed"}
+{"component":"service","corr":"op-889c191f690e44bdb4fca87cdf765652","count_created":1,"count_relations":2,"elapsed_ms":0.379,"event":"admission.finish","level":"INFO","op":"admission","outcome":"replayed","parent":"op-3547c79e37e74b39bfb089cf5481d998","result":"admitted","run":"run-9fe36badc7b64358a36f2acf1e508daf","schema":"prims.ds12.diag/1","ts":"2026-12-11T03:01:15.581Z","txn":"rolled_back"}
+{"code":"request_not_current_instance","component":"service","corr":"op-246f53149a4e40b08316b7e081db5e71","elapsed_ms":0.278,"event":"ingest_response.finish","level":"WARNING","op":"ingest_response","outcome":"held","parent":"op-3547c79e37e74b39bfb089cf5481d998","persisted":false,"result":"held","run":"run-9fe36badc7b64358a36f2acf1e508daf","schema":"prims.ds12.diag/1","ts":"2026-12-11T03:01:15.696Z","txn":"none"}
+```
+On a replay, `txn: rolled_back` is the read-only lookup transaction that was opened and closed without commit. The receipt itself came from the earlier commit (`commit_seq` 11).
+
+**Tests (`tests/test_diagnostics.py`, 18; plus 2 in `test_ui_tk.py`).**
+- **Schema.** Envelope and allowlist on a full admission flow, with strict UTF-8 decoding.
+- **Hostile values.** CJK, emoji, a lone surrogate, a path, free text, a bool-as-int, a bad ID and a non-package frame all become `<redacted>` (8 redacted, 1 dropped).
+- **Levels.** INFO excludes DEBUG.
+- **Expected rejection.** WARNING, `rejected`, with counts; the held row shows `txn: committed`; there is no ERROR.
+- **Holds.** Held unmatched response.
+- **Rollback.** Fault injection before the receipt: `rolled_back`, ERROR, class name and package frames, no `store.txn.committed` for that correlation, and `commit_log` unchanged.
+- **Replay.** Committed, then replayed.
+- **Correlation.** CLI scope → admission → store transaction, with `commit_seq` reconciled against the `commit_log` row kind `admission`.
+- **Native and recovery.** Mismatch reported as held/WARNING; restore reports `inspection_ready` with `semantic_match`.
+- **Handlers.** No duplicates and no propagation after three configurations.
+- **Rotation.** 4 KiB limit with 2 backups gives exactly 3 files, each line valid JSON.
+- **Unavailable destination.** The operation still commits once, and the stderr notice contains no path.
+- **Inside-repository directory.** Refused, and not created.
+- **Mid-run sink failure.** Two captures commit exactly once each, the status is degraded with a dropped count, and there is a single notice.
+- **Separation.** No `.jsonl` in the store directory, and no diagnostic tables or `commit_log` kinds.
+- **Redaction canaries.** Note text, token-like strings, `password=`, query, provider-like payload, exception message, private directory, actor, domain label and ID, source and request IDs: absent from the log and stderr, across capture, query, candidates, search, invalid ingress, native bind/reference and an injected unexpected exception.
+- **CLI.** stdout is a single JSON document with and without DEBUG plus `--log-stderr`, and the stderr mirror contains only JSON events. An unexpected `FileNotFoundError` gives exit 4, sanitized stdout, no traceback and no path; the ERROR event carries a `prims_ds12/cli.py` frame and the same correlation.
+- **Tk.** `ui_save` → capture → transaction correlation with no note text in the log. A callback exception raised through Tk's real callback wrapper is sanitized, nothing is printed to stderr, and the status line has no message text.
+
+**Diagnostics limitations (exploration).**
+- **Not transaction authority.** Diagnostics are not audit. Reconcile through `commit_log` and receipts.
+- **Unconfigured means no file sink.** Without `--log-dir` / `PRIMS_DS12_LOG_DIR` (and outside `demo`) there is no file sink. `status` reports `sink: none`; there is no stderr notice.
+- **Code fields are checked by shape.** Code-like fields (`code`, `result`, `role`, `availability`) are validated by shape, not by an enumerated registry. Current callers pass only source constants. A future caller passing a short lowercase user string into such a field would not be caught.
+- **No actor attribution.** No actor or entity pseudonymization is implemented, so diagnostics cannot attribute operations to actors. That needs an approved pseudonymization and access policy.
+- **Not addressed:**
+  - Log-file access control (files inherit the directory ACL).
+  - Retention across runs (left to the owner).
+  - A support bundle.
+  - Crash-safe flushing (no `fsync`).
+  - Measured overhead.
+  - Concurrent multi-process logging to one file (by design, one file per process).
+- **Rotation loses the oldest lines.** Bounded rotation discards this run's oldest lines beyond 3 rotations, by design.
+- **Fewer debugging details.** Suppressing exception messages and tracebacks also removes them for developers. The correlation ID, class and frames are the only debugging handles.
+- **Tk evidence is limited.** The Tk evidence is a hidden-root harness plus one real window launch, not usability evidence.
 
 ## Limitations (measured or known; do not read as R1 evidence)
 - **Fixture only.** No actual AI, provider route, entitlement, cost or disclosure was exercised. Fixture output is not RV-04 or gate-1 assisted evidence.

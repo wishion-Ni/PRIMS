@@ -9,13 +9,14 @@ Work runs synchronously on the Tk thread (acceptable at fixture scale only).
 from __future__ import annotations
 
 import json
+import logging
 import tkinter as tk
 import uuid
 from datetime import datetime
 from pathlib import Path
 from tkinter import ttk
 
-from . import fixture_model, recovery, service
+from . import diagnostics, fixture_model, recovery, service
 from .store import PrimsError, Store
 
 
@@ -43,21 +44,33 @@ class App:
         self.op_ids = {}  # (proposal_id, revision, group_key) -> operation id reused on retry
         self.records = {}
         self.last_result = None
+        root.report_callback_exception = self.on_callback_exception  # no raw traceback to stderr
         self._build()
         self.refresh_sources()
         self.refresh_system()
 
     # ------------------------------------------------------------ plumbing
     def call(self, label, fn, *args, **kwargs):
-        """Run one service call; show typed outcome; never raise into Tk."""
+        """Run one service call; show typed outcome. Typed failures never raise into Tk;
+        unexpected ones reach on_callback_exception."""
         try:
-            res = fn(*args, **kwargs)
+            with diagnostics.operation("ui", f"ui_{label.lower()}"):
+                res = fn(*args, **kwargs)
         except PrimsError as exc:
             self.last_result = exc.as_dict()
             self.set_status(f"{label}: {exc.outcome} ({exc.code}) — {exc.message}", error=True)
             return None
         self.last_result = res
         return res
+
+    def on_callback_exception(self, exc_type, exc, tb):
+        """Tk callback failure: sanitized diagnostic event plus an honest status line."""
+        ref = getattr(exc, "_prims_diag_corr", None)
+        diagnostics.event(logging.ERROR, "ui", "ui.callback_exception", outcome="unknown",
+                          code="unexpected_exception", parent=ref, **diagnostics.exception_fields(exc))
+        self.last_result = {"outcome": "unknown", "code": "unexpected_exception"}
+        self.set_status(f"Unexpected error ({type(exc).__name__}, ref {(ref or 'none')[-8:]}): outcome "
+                        "unknown. Check Records/System before retrying.", error=True)
 
     def set_status(self, msg: str, error: bool = False):
         self.status_var.set(msg)
@@ -367,7 +380,8 @@ class App:
 
     # ------------------------------------------------------------ System
     def refresh_system(self):
-        body = {"identity": self.store.identity(), "counts": service.counts(self.store)}
+        body = {"identity": self.store.identity(), "counts": service.counts(self.store),
+                "diagnostics": diagnostics.status()}
         self._set_text(self.system_text, json.dumps(body, ensure_ascii=False, indent=1))
 
     def backup(self):
@@ -414,5 +428,7 @@ def run(store_path: Path, actor: str, domain_label: str, close_after_ms: int | N
     root.protocol("WM_DELETE_WINDOW", app.close)
     if close_after_ms:
         root.after(close_after_ms, app.close)
+    diagnostics.event(logging.INFO, "ui", "ui.started", role=store.meta.get("role"))
     root.mainloop()
+    diagnostics.event(logging.INFO, "ui", "ui.closed")
     return {"outcome": "ui_closed"}

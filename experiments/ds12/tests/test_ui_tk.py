@@ -71,6 +71,58 @@ class TkScreenTests(SliceTest):
         self.assertEqual(self.app.objects.get_children(), ())
         self.assertEqual(self.counts(), before)
 
+    def _diag_on(self):
+        import contextlib, io, logging
+        from prims_ds12 import diagnostics
+        self.diag_dir = self.run_dir / "ui-logs"
+        diagnostics.configure("ui", self.diag_dir, "DEBUG")
+
+        def off():
+            diagnostics.shutdown(emit=False)
+            logging.getLogger(diagnostics.LOGGER_NAME).setLevel(logging.INFO)
+        self.addCleanup(off)
+        return diagnostics
+
+    def _diag_events(self, diagnostics):
+        import json
+        diagnostics.shutdown(emit=False)
+        text = "".join(p.read_text(encoding="utf-8") for p in sorted(self.diag_dir.iterdir()))
+        return text, [json.loads(line) for line in text.splitlines()]
+
+    def test_ui_actions_correlate_with_service_and_store(self):
+        diagnostics = self._diag_on()
+        self.note("测量了一次 CANARY-UI-NOTE")
+        self.app.save_note()
+        text, evs = self._diag_events(diagnostics)
+        (ui,) = [e for e in evs if e["event"] == "ui_save.finish"]
+        (cap,) = [e for e in evs if e["event"] == "capture.finish"]
+        self.assertEqual(cap["parent"], ui["corr"])
+        self.assertEqual((ui["outcome"], cap["outcome"]), ("committed", "committed"))
+        self.assertTrue([e for e in evs if e["event"] == "store.txn.committed" and e["corr"] == cap["corr"]])
+        self.assertNotIn("CANARY-UI-NOTE", text)
+
+    def test_callback_exception_is_sanitized_and_reported(self):
+        import contextlib, io
+        from unittest import mock
+        from tkinter import ttk
+        diagnostics = self._diag_on()
+        err = io.StringIO()
+        with mock.patch.object(service, "query", side_effect=RuntimeError("CANARY-TK C:\\secret\\path")):
+            button = ttk.Button(self.tk, command=self.app.run_query)
+            with contextlib.redirect_stderr(err):
+                button.invoke()  # through Tk's callback wrapper -> report_callback_exception
+        self.assertIn("Unexpected error (RuntimeError", self.app.status_var.get())
+        self.assertNotIn("CANARY", self.app.status_var.get())
+        self.assertEqual(err.getvalue(), "")  # no raw traceback printed
+        text, evs = self._diag_events(diagnostics)
+        (cb,) = [e for e in evs if e["event"] == "ui.callback_exception"]
+        (ui,) = [e for e in evs if e["event"] == "ui_query.finish"]
+        self.assertEqual((cb["level"], cb["outcome"], cb["exc_class"]), ("ERROR", "unknown", "RuntimeError"))
+        self.assertEqual(cb["parent"], ui["corr"])
+        self.assertEqual((ui["outcome"], ui["code"]), ("unknown", "unexpected_exception"))
+        self.assertNotIn("CANARY", text)
+        self.assertNotIn("secret", text)
+
     def test_blank_capture_time_recorded_unknown(self):
         self.note("测量了一次")
         self.app.captured_var.set("")

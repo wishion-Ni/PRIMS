@@ -37,6 +37,13 @@ commands from `experiments/ds12/`:
 <python> -X utf8 -B -m prims_ds12 ui <existing store> --actor <actor> --domain <domain label>
 ```
 
+Diagnostics (optional, exploration): add global options before the command, for example
+`<python> -X utf8 -B -m prims_ds12 --log-dir <existing external dir>/logs --log-level DEBUG status <store>`.
+`PRIMS_DS12_LOG_DIR` and `PRIMS_DS12_LOG_LEVEL` are environment equivalents, and `demo` defaults to
+`<runtime>/logs`. Each process writes its own rotating JSON Lines file (5 MiB × 3). A directory inside
+a Git checkout is refused. stdout remains one JSON document. Generated logs never belong in the
+repository.
+
 Tests create a fresh directory per test under `$PRIMS_DS12_RUNTIME`, or under the system temp directory
 when that variable is unset. Store, backup and restore targets must not already exist. Targets inside
 any Git checkout are refused. The prototype never deletes generated directories, so remove synthetic
@@ -89,6 +96,12 @@ runs manually when they are no longer needed.
   a new directory and assigns a new StoreInstanceID and a distinct lineage whose parent is the original
   lineage, cutoff included. The copy is set to role `restore_inspection`, which refuses ordinary writes
   and admission (no promotion). Pending requests and historical approvals are suspended.
+- **Diagnostics (not authority).** `diagnostics.py` emits allowlisted, shape-checked JSON Lines
+  events: codes, counts, opaque per-run correlation IDs, outcome, transaction state and elapsed time.
+  Events come from CLI, Tk, service, store, native and recovery operations. They never carry notes,
+  terms, responses, paths, identifiers or exception messages. A diagnostic sink failure degrades
+  with one stderr notice and never changes a business outcome. The `commit_log` and receipts remain
+  the record of what happened.
 - **Tk screen (optional).** It shows only service results and runs no SQL itself. A note shows as
   saved only after the commit, and a failed save keeps the draft. Approval sends exactly the digest
   on screen. Each shown group keeps one operation ID, so retrying returns the stored receipt. A

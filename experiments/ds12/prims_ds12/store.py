@@ -14,7 +14,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import CATALOG_VERSION, SCHEMA_VERSION
+from . import CATALOG_VERSION, SCHEMA_VERSION, diagnostics
 from .schema import DDL
 
 DB_NAME = "store.sqlite"
@@ -92,6 +92,7 @@ class _WriterLock:
             raise PrimsError("locked", "writer_active",
                              "another process/handle holds the store writer lock; no write performed")
         self.fd = fd
+        diagnostics.event(diagnostics.logging.DEBUG, "store", "store.lock_acquired")
 
     def release(self):
         if self.fd is None:
@@ -107,6 +108,7 @@ class _WriterLock:
         finally:
             os.close(self.fd)
             self.fd = None
+            diagnostics.event(diagnostics.logging.DEBUG, "store", "store.lock_released")
 
 
 def _connect(db_path: Path) -> sqlite3.Connection:
@@ -127,9 +129,11 @@ class Store:
         self._lock = lock
         self.meta = self._load_meta()
         self.fault_hook = None  # test-only failure injection: callable(stage)
+        self._txn_seq = None
 
     # ---- lifecycle -------------------------------------------------------
     @classmethod
+    @diagnostics.instrumented("store", "store_genesis")
     def genesis(cls, root: Path, owner: str, domain_label: str) -> "Store":
         root = ensure_fresh_owned_dir(Path(root), "store root")
         lock = _WriterLock(root / LOCK_NAME)
@@ -164,13 +168,16 @@ class Store:
                  json.dumps(["capture", "query", "propose", "review", "admit", "native", "backup"]), seq),
             )
             conn.execute("COMMIT")
+            diagnostics.txn("committed", seq)
             _write_descriptor(root, meta)
         except BaseException:
             lock.release()
             raise
+        diagnostics.note(role=ROLE_PRIMARY, store_schema=SCHEMA_VERSION)
         return cls(root, conn, lock)
 
     @classmethod
+    @diagnostics.instrumented("store", "store_open")
     def open(cls, root: Path) -> "Store":
         root = Path(root)
         db_path = root / DB_NAME
@@ -190,6 +197,7 @@ class Store:
         except BaseException:
             lock.release()
             raise
+        diagnostics.note(role=store.meta.get("role"), store_schema=SCHEMA_VERSION)
         return store
 
     def close(self):
@@ -197,6 +205,7 @@ class Store:
             self.conn.close()
         finally:
             self._lock.release()
+            diagnostics.event(diagnostics.logging.INFO, "store", "store.closed")
 
     def __enter__(self):
         return self
@@ -237,21 +246,31 @@ class Store:
     # ---- transactions ----------------------------------------------------
     def begin(self):
         self.conn.execute("BEGIN IMMEDIATE")
+        self._txn_seq = None
+        diagnostics.txn("begin")
 
     def commit(self):
-        self.conn.execute("COMMIT")
+        try:
+            self.conn.execute("COMMIT")
+        except BaseException:
+            diagnostics.txn("commit_failed")  # state uncertain until reconciled with the store
+            raise
+        diagnostics.txn("committed", self._txn_seq)  # only after COMMIT returned
 
     def rollback(self):
         if self.conn.in_transaction:
             self.conn.execute("ROLLBACK")
+            diagnostics.txn("rolled_back")
 
     def log(self, kind: str, ref: str) -> int:
-        return self.conn.execute(
+        self._txn_seq = self.conn.execute(
             "INSERT INTO commit_log(lineage_id, kind, ref, recorded_utc) VALUES (?,?,?,?)",
             (self.meta["lineage_id"], kind, ref, utc_now()),
         ).lastrowid
+        return self._txn_seq
 
     def fault(self, stage: str):
+        diagnostics.stage(stage)
         if self.fault_hook is not None:
             self.fault_hook(stage)
 

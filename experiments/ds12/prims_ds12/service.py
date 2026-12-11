@@ -13,6 +13,7 @@ import re
 from datetime import datetime, timezone
 
 from . import CATALOG_VERSION, PROPOSAL_SCHEMA
+from . import diagnostics
 from .canonical import StrictJSONError, canonical_bytes, digest, is_utf8_text, sha256_text, strict_loads
 from .proposal import BindingContext, validate
 from .schema import CATALOG
@@ -74,6 +75,7 @@ def domain_by_label(store: Store, label: str) -> str:
     return row["domain_id"]
 
 
+@diagnostics.instrumented("service", "add_domain")
 def add_domain(store: Store, owner: str, label: str, grantees: list[str] | None = None) -> str:
     store.require_writable()
     store.begin()
@@ -94,6 +96,7 @@ def add_domain(store: Store, owner: str, label: str, grantees: list[str] | None 
     return domain_id
 
 
+@diagnostics.instrumented("service", "revoke_grants")
 def revoke_grants(store: Store, actor: str, domain_id: str):
     store.require_writable()
     store.begin()
@@ -126,6 +129,7 @@ def _parse_capture_time(literal: str | None):
     return m.group(1), dt.astimezone(timezone.utc).isoformat()
 
 
+@diagnostics.instrumented("service", "capture")
 def capture_source(store: Store, actor: str, domain_id: str, text: str,
                    captured_literal: str | None = None, channel: str = "cli") -> dict:
     """Durably save raw natural-language input before any enrichment."""
@@ -157,6 +161,7 @@ def capture_source(store: Store, actor: str, domain_id: str, text: str,
             "captured_utc": utc, "commit_seq": seq}
 
 
+@diagnostics.instrumented("service", "correct_source")
 def correct_source(store: Store, actor: str, source_id: str, new_text: str) -> dict:
     """Source correction creates a new revision; prior revision is retained."""
     store.require_writable()
@@ -191,6 +196,7 @@ def current_source(store: Store, source_id: str):
 
 
 # ---------------------------------------------------------------- manual structured entry
+@diagnostics.instrumented("service", "create_object")
 def create_object_manual(store: Store, actor: str, domain_id: str, otype: str, label: str,
                          attributes: dict | None = None, aliases: list[str] | None = None,
                          source_id: str | None = None) -> dict:
@@ -230,6 +236,7 @@ def create_object_manual(store: Store, actor: str, domain_id: str, otype: str, l
     return {"outcome": "saved", "object_id": oid, "revision": 1}
 
 
+@diagnostics.instrumented("service", "revise_object")
 def revise_object(store: Store, actor: str, object_id: str, expected_revision: int,
                   label: str | None = None, attributes: dict | None = None) -> dict:
     """Explicit correction: new revision on expected base; history retained."""
@@ -269,6 +276,7 @@ def _like_escape(term: str) -> str:
     return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
+@diagnostics.instrumented("service", "candidates")
 def list_candidates(store: Store, actor: str, domain_id: str, term: str,
                     types: list[str] | None = None, limit: int = 20) -> dict:
     """Bounded scoped substring lookup on label/alias (works for 2-char CJK).
@@ -315,6 +323,7 @@ def list_candidates(store: Store, actor: str, domain_id: str, term: str,
 
 
 # ---------------------------------------------------------------- proposal request / response
+@diagnostics.instrumented("service", "request_proposal")
 def request_proposal(store: Store, actor: str, source_id: str, candidate_terms: list[str],
                      transport: str = "fixture") -> dict:
     """Persist a request attempt with bounded authorized context before transport."""
@@ -354,6 +363,7 @@ def _authorized_request(store: Store, actor: str, request_id) -> dict:
     return req
 
 
+@diagnostics.instrumented("service", "build_context")
 def build_context(store: Store, actor: str, request_id: str) -> dict:
     """Bounded context handed to a transport. Untrusted downstream; no store handle.
     Only for a pending request issued by this store instance/lineage, for its requester."""
@@ -412,6 +422,7 @@ def _hold_response(store: Store, claimed_request_id, reason: str, raw: bytes,
             "admitted": False}
 
 
+@diagnostics.instrumented("service", "ingest_response")
 def ingest_response(store: Store, actor: str, request_id: str, raw: bytes | str) -> dict:
     """Accept a transport response for an exact request issued by this store instance,
     delivered on behalf of the requesting actor with a current 'propose' grant.
@@ -451,6 +462,7 @@ def ingest_response(store: Store, actor: str, request_id: str, raw: bytes | str)
                          held_id=held["held_id"])
     ctx = binding_context(store, req)
     report, _base = validate(payload, ctx)
+    _note_validation(report, payload)
     if not report.ok:
         held = _hold_response(store, request_id, f"{report.outcome()}:invalid_proposal", raw_b,
                               consume_request=True)
@@ -472,6 +484,14 @@ def ingest_response(store: Store, actor: str, request_id: str, raw: bytes | str)
     return {"outcome": "proposal_ready", "proposal_id": proposal_id, "revision": 1,
             "review": review(store, actor, proposal_id)}
 
+
+def _note_validation(report, payload):
+    groups = payload.get("groups") if isinstance(payload, dict) else None
+    diagnostics.event(
+        diagnostics.logging.INFO if report.ok else diagnostics.logging.WARNING, "service",
+        "proposal.validated", outcome="ok" if report.ok else report.outcome(),
+        count_rejected=len(report.rejected), count_held=len(report.held),
+        count_groups=len(groups) if isinstance(groups, list) else None)
 
 def binding_context(store: Store, req: dict) -> BindingContext:
     src = store.conn.execute("SELECT * FROM source_capture WHERE source_id=? AND revision=?",
@@ -526,6 +546,7 @@ def group_digest(proposal_id: str, revision: int, payload: dict, group: dict) ->
     })
 
 
+@diagnostics.instrumented("service", "review")
 def review(store: Store, actor: str, proposal_id: str) -> dict:
     """Review view (contains source quotes) only for an actor with a current 'review' grant."""
     try:
@@ -558,6 +579,7 @@ def review(store: Store, actor: str, proposal_id: str) -> dict:
             "groups": groups, "unresolved": payload["unresolved"]}
 
 
+@diagnostics.instrumented("service", "approve_group")
 def approve_group(store: Store, actor: str, proposal_id: str, revision: int, group_key: str,
                   shown_digest: str) -> dict:
     """Bind approval to the exact displayed group digest, proposal revision and instance."""
@@ -591,6 +613,7 @@ def approve_group(store: Store, actor: str, proposal_id: str, revision: int, gro
     return {"outcome": "approved", "approval_id": approval_id, "digest": current}
 
 
+@diagnostics.instrumented("service", "edit_group")
 def edit_group(store: Store, actor: str, proposal_id: str, revision: int, group_key: str,
                new_group: dict) -> dict:
     """Reviewer edit -> new proposal revision, revalidated; prior approvals no longer match."""
@@ -630,6 +653,7 @@ def edit_group(store: Store, actor: str, proposal_id: str, revision: int, group_
             "review": review(store, actor, proposal_id)}
 
 
+@diagnostics.instrumented("service", "reject_group")
 def reject_group(store: Store, actor: str, proposal_id: str, group_key: str) -> dict:
     store.require_writable()
     check_id(group_key, "group key")
@@ -651,6 +675,7 @@ def reject_group(store: Store, actor: str, proposal_id: str, group_key: str) -> 
 
 
 # ---------------------------------------------------------------- admission
+@diagnostics.instrumented("service", "admission")
 def admit_group(store: Store, actor: str, operation_id: str, proposal_id: str, revision: int,
                 group_key: str, approved_digest: str, issuer: str = "cli") -> dict:
     """Atomically admit one approved group with a qualified idempotent receipt."""
@@ -773,6 +798,7 @@ def admit_group(store: Store, actor: str, operation_id: str, proposal_id: str, r
 
 
 # ---------------------------------------------------------------- query
+@diagnostics.instrumented("service", "query")
 def query(store: Store, actor: str, domain_id: str, term: str | None = None,
           otype: str | None = None, limit: int = 20, offset: int = 0) -> dict:
     require_grant(store, actor, domain_id, "query")
@@ -819,6 +845,7 @@ def query(store: Store, actor: str, domain_id: str, term: str | None = None,
                                        "scope": "requested domain only"}}
 
 
+@diagnostics.instrumented("service", "search_sources")
 def search_sources(store: Store, actor: str, domain_id: str, term: str, limit: int = 20) -> dict:
     """Raw-only retrieval over the latest revision of captured notes (no AI needed)."""
     require_grant(store, actor, domain_id, "query")
@@ -838,6 +865,7 @@ def search_sources(store: Store, actor: str, domain_id: str, term: str, limit: i
                          "truncated": len(rows) > limit}}
 
 
+@diagnostics.instrumented("service", "recent_sources")
 def recent_sources(store: Store, actor: str, domain_id: str, limit: int = 50, offset: int = 0) -> dict:
     """Paged list of latest source revisions, newest first (Research Stream view)."""
     require_grant(store, actor, domain_id, "query")
@@ -852,6 +880,7 @@ def recent_sources(store: Store, actor: str, domain_id: str, limit: int = 50, of
             "coverage": {"limit": limit, "offset": offset, "more": len(rows) > limit}}
 
 
+@diagnostics.instrumented("service", "source_status")
 def source_status(store: Store, actor: str, source_id: str) -> dict:
     """Durable disposition of a source: requests, proposals and group outcomes."""
     src = current_source(store, source_id)
@@ -872,6 +901,7 @@ def source_status(store: Store, actor: str, source_id: str) -> dict:
     return {"source_id": source_id, "current_revision": src["revision"], "requests": out}
 
 
+@diagnostics.instrumented("service", "source_view")
 def source_view(store: Store, actor: str, source_id: str) -> dict:
     src = current_source(store, source_id)
     require_grant(store, actor, src["domain_id"], "query")

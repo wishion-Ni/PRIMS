@@ -13,6 +13,7 @@ import os
 import sqlite3
 from pathlib import Path
 
+from . import diagnostics
 from .canonical import canonical_bytes, digest
 from .store import (DB_NAME, ROLE_RESTORE_INSPECTION, PrimsError, Store, ensure_fresh_owned_dir,
                     new_id, utc_now, write_descriptor)
@@ -81,6 +82,7 @@ def semantic_checks(conn: sqlite3.Connection) -> list[str]:
     return problems
 
 
+@diagnostics.instrumented("recovery", "backup")
 def backup(store: Store, actor: str, dest: Path) -> dict:
     """Engine-consistent snapshot into a new owned directory, verified before the marker."""
     domains = [r[0] for r in store.conn.execute("SELECT domain_id FROM domain")]
@@ -141,6 +143,7 @@ def backup(store: Store, actor: str, dest: Path) -> dict:
             "external_references_not_backed_up": len(external)}
 
 
+@diagnostics.instrumented("recovery", "verify_backup")
 def verify_backup(backup_dir: Path) -> dict:
     backup_dir = Path(backup_dir)
     try:
@@ -157,6 +160,7 @@ def verify_backup(backup_dir: Path) -> dict:
     return manifest
 
 
+@diagnostics.instrumented("recovery", "restore_inspect")
 def restore_inspect(backup_dir: Path, restore_dir: Path) -> dict:
     """Restore into a separate new directory as an isolated, non-writable inspection
     store with a new StoreInstanceID and a distinct recovery lineage."""
@@ -192,6 +196,8 @@ def restore_inspect(backup_dir: Path, restore_dir: Path) -> dict:
         conn.execute("INSERT INTO commit_log(lineage_id, kind, ref, recorded_utc) VALUES (?,?,?,?)",
                      (new_lineage, "restore_inspection_staged", manifest["generation_id"], utc_now()))
         conn.execute("COMMIT")
+        diagnostics.txn("committed")
+        diagnostics.note(count_suspended=suspended_requests + suspended_approvals)
         meta = {r[0]: r[1] for r in conn.execute("SELECT key, value FROM store_meta")}
     finally:
         conn.close()

@@ -16,6 +16,7 @@ import os
 import stat
 from pathlib import Path, PurePath
 
+from . import diagnostics
 from .store import PrimsError, Store, new_id, utc_now
 
 MAX_PATH_CHARS = 259
@@ -115,6 +116,7 @@ def _hash(path: Path) -> tuple[int, str]:
     return size, "sha256:" + h.hexdigest()
 
 
+@diagnostics.instrumented("native", "bind_root")
 def bind_root(store: Store, actor: str, domain_id: str, path: str) -> dict:
     from .service import require_grant
     store.require_writable()
@@ -141,6 +143,7 @@ def _root(store: Store, root_id: str):
     return row
 
 
+@diagnostics.instrumented("native", "reference_file")
 def reference_file(store: Store, actor: str, root_id: str, rel_path: str,
                    object_id: str | None = None) -> dict:
     """Register a native file by reference: observe size/digest, never copy."""
@@ -172,6 +175,7 @@ def reference_file(store: Store, actor: str, root_id: str, rel_path: str,
             "copied": False, "original_name": target.name}
 
 
+@diagnostics.instrumented("native", "verify_reference")
 def verify_reference(store: Store, actor: str, ref_id: str) -> dict:
     """Revalidate at use: present+match, mismatch, missing or unsupported. Read-only."""
     from .service import check_id, require_grant
