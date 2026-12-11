@@ -229,3 +229,53 @@ def get_operation(store: Store, *, domain_id: str, actor_id: str, kind: str, ope
     if receipt_text is not None:
         out["receipt"] = canonical.loads_canonical(receipt_text.encode("utf-8"), _RECEIPT_LIMITS)
     return out
+
+
+SYSTEM_TXN_KINDS = ("request", "dispatch", "ingest")
+
+
+def run_system_transaction(store: Store, txn_kind: str, *, actor_id: str, domain_id: str, capability: str,
+                           body: Callable[[sqlite3.Connection, int, datetime], Any]) -> Any:
+    """Kernel primitive for WP02 non-operation transactions (SC §8.3 T-REQ/T-DISPATCH/T-INGEST).
+
+    One ``BEGIN IMMEDIATE`` transaction with identity recheck, in-transaction
+    ``authorize(capability)`` and a ``commit_log`` row without an operation;
+    ``body(conn, seq, now)`` writes the request-path rows. WP01 provides the
+    transaction boundary only; the request/dispatch/ingest procedures are WP02's.
+    """
+    if txn_kind not in SYSTEM_TXN_KINDS:
+        raise AssertionError("not a system transaction kind")
+    store.require_writable()
+    conn = store.conn
+    now = store.now()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+    except sqlite3.OperationalError:
+        raise PrimsError("STORE_LOCKED", "the store database is busy") from None
+    committed = False
+    try:
+        meta = conn.execute("SELECT store_instance_id, current_lineage_id FROM store_meta").fetchone()
+        if meta != (store.identity.store_instance_id, store.identity.lineage_id):
+            raise PrimsError("STORE_WRITER_IDENTITY_CHANGED", "the store identity changed while open")
+        authority = auth.authorize(conn, actor_id, domain_id, capability, now=now)
+        conn.execute("INSERT INTO commit_log(lineage_id, txn_kind, operation_pk, actor_id, policy_revision, "
+                     "committed_utc) VALUES (?,?,NULL,?,?,?)", (store.identity.lineage_id, txn_kind, actor_id,
+                                                                authority.policy_revision, fmt_utc(now)))
+        seq = conn.execute("SELECT max(seq) FROM commit_log").fetchone()[0]
+        result = body(conn, seq, now)
+        try:
+            conn.execute("COMMIT")
+            committed = True
+        except sqlite3.Error:
+            rolled_back = not conn.in_transaction
+            raise PrimsError("OP_FAILED_NO_EFFECT" if rolled_back else "OP_UNKNOWN_OUTCOME",
+                             "the commit did not complete", reconciliation_required=not rolled_back) from None
+        return result
+    except sqlite3.IntegrityError as exc:
+        raise _constraint_error(exc) from None
+    finally:
+        if not committed and conn.in_transaction:
+            try:
+                conn.execute("ROLLBACK")
+            except sqlite3.Error:
+                pass
