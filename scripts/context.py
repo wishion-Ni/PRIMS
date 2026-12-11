@@ -13,6 +13,7 @@ STATES = {'proposed','ready','in_progress','review','revision','accepted','block
 CLAIMED = {'in_progress','review','revision'}
 APPLICABILITY = {'current','review_required','superseded'}
 ERRORS = (ValueError, KeyError, OSError, TypeError, AttributeError)
+_UNSET = object()
 
 
 def checked_path(name):
@@ -239,9 +240,11 @@ def git_bytes(*args, stdin=None):
         return None
 
 
-def committed_tree():
-    """Map HEAD blob paths to OIDs, or None when Git evidence is unavailable."""
-    raw = git_bytes('ls-tree', '-r', '-z', 'HEAD')
+def committed_tree(revision):
+    """Map blob paths at one exact revision to OIDs; None when unavailable."""
+    if not sha(revision):
+        return None
+    raw = git_bytes('ls-tree', '-r', '-z', revision)
     if raw is None:
         return None
     entries = {}
@@ -255,15 +258,30 @@ def committed_tree():
         except (ValueError, UnicodeDecodeError):
             continue
         if kind == b'blob':
-            entries[name] = oid.decode('ascii', 'replace')
+            try:
+                oid_text = oid.decode('ascii')
+            except UnicodeDecodeError:
+                return None
+            if not sha(oid_text):
+                return None
+            entries[name] = oid_text
     return entries
 
 
 def committed_blobs(oids):
-    """Return {oid: bytes} from one binary `git cat-file --batch` call, or None."""
+    """Return {oid: bytes} from one binary `git cat-file --batch` call, or None.
+
+    Each record's header must name the requested object as a blob, its declared
+    size must fit, and its terminating newline must be present. A clearly
+    reported `missing` record is left out so that one source can be marked
+    unavailable without discarding the others.
+    """
     if not oids:
         return {}
-    payload = b''.join(oid.encode('ascii') + b'\n' for oid in oids)
+    try:
+        payload = b''.join(oid.encode('ascii') + b'\n' for oid in oids)
+    except (UnicodeEncodeError, AttributeError):
+        return None
     raw = git_bytes('cat-file', '--batch', stdin=payload)
     if raw is None:
         return None
@@ -275,16 +293,22 @@ def committed_blobs(oids):
             return None
         header = raw[pos:end].split(b' ')
         pos = end + 1
-        if len(header) != 3:
+        expected = oid.encode('ascii')
+        if len(header) == 2 and header[0] == expected and header[1] == b'missing':
             continue
+        if len(header) != 3 or header[0] != expected or header[1] != b'blob':
+            return None
         try:
             size = int(header[2])
         except ValueError:
             return None
-        if pos + size > len(raw):
+        if size < 0:
             return None
-        blobs[oid] = raw[pos:pos + size]
-        pos += size + 1
+        end = pos + size
+        if end >= len(raw) or raw[end:end + 1] != b'\n':
+            return None
+        blobs[oid] = raw[pos:end]
+        pos = end + 1
     return blobs
 
 
@@ -313,25 +337,34 @@ def byte_relation(committed, checkout):
     return 'content_modified'
 
 
-def committed_evidence(names, data):
+def resolve_revision():
+    """Resolve HEAD once to an immutable commit id, or None when unavailable."""
+    raw = git_bytes('rev-parse', '--verify', 'HEAD')
+    if raw is None:
+        return None
+    try:
+        candidate = raw.decode('ascii').strip()
+    except UnicodeDecodeError:
+        return None
+    return candidate if sha(candidate) else None
+
+
+def committed_evidence(names, data, revision=_UNSET):
     """Labeled pinned-commit evidence for packet sources; diagnostic, not authority.
 
     Existing working-tree SHA-256 values are preserved elsewhere and repeated
-    here only as explicitly labeled checkout evidence. Missing, untracked,
-    modified or unavailable source states are reported instead of raising or
-    inventing a committed digest.
+    here only as explicitly labeled checkout evidence. One exact revision is
+    used for the tree and every blob; HEAD is re-resolved afterwards so callers
+    can detect revision drift instead of silently mixing revisions. Missing,
+    untracked, modified or unavailable source states are reported instead of
+    raising or inventing a committed digest.
     """
     names = list(dict.fromkeys(names))
-    revision = None
-    raw_revision = git_bytes('rev-parse', '--verify', 'HEAD')
-    if raw_revision is not None:
-        try:
-            candidate = raw_revision.decode('ascii').strip()
-        except UnicodeDecodeError:
-            candidate = ''
-        if sha(candidate):
-            revision = candidate
-    tree = committed_tree() if revision is not None else None
+    if revision is _UNSET:
+        revision = resolve_revision()
+    elif not sha(revision):
+        revision = None
+    tree = committed_tree(revision) if revision is not None else None
     sources = {}
     tracked = []
     for name in names:
@@ -379,16 +412,24 @@ def committed_evidence(names, data):
             item['git_state'] = 'missing'
         else:
             item['representation'] = byte_relation(committed, work)
+    observed = resolve_revision() if revision is not None else None
+    if revision is None or tree is None:
+        state = 'unavailable'
+    elif observed != revision:
+        state = 'unstable'
+    else:
+        state = 'available'
     return {
         'pinned_revision': revision,
         'revision_ref': 'HEAD',
-        'git_evidence': 'available' if revision is not None and tree is not None else 'unavailable',
+        'observed_revision': observed,
+        'git_evidence': state,
         'sources': sources,
     }
 
 
-def snapshot():
-    head = git('rev-parse', 'HEAD')
+def snapshot(revision=_UNSET):
+    head = git('rev-parse', 'HEAD') if revision is _UNSET else revision
     if not head:
         return {'head': None, 'branch': None, 'working_tree': 'unknown/uninitialized', 'remote_freshness': 'not_checked'}
     status = git('status', '--porcelain')
@@ -397,6 +438,7 @@ def snapshot():
 
 def render(task_id):
     req, adr, tasks, idx = validate(task_id)
+    revision = resolve_revision()
     task = tasks[task_id]
     selected = list(idx['mandatory_sources'])
     for topic in sorted({req[r]['topic'] for r in task['requirements']}):
@@ -424,11 +466,17 @@ def render(task_id):
             raise ValueError(f'registry changed during context build: {name}')
     if json.loads(data['context/index.json']) != idx:
         raise ValueError('context index changed during build')
+    snap = snapshot(revision)
+    if revision is not None and snap.get('head') != revision:
+        raise ValueError(f'snapshot revision mismatch during context build: {snap.get("head")} != {revision}')
     def dump(obj):
         return json.dumps(obj, ensure_ascii=False, indent=2, sort_keys=True)
     manifest = [{**e, 'sha256': digests[e['path']], 'included': e['path'] in selected} for e in entries]
     # Committed evidence is additive; the working-tree digests above keep their existing meaning.
-    evidence = committed_evidence(names, data)
+    evidence = committed_evidence(names, data, revision)
+    if evidence.get('git_evidence') == 'unstable':
+        raise ValueError('Git revision changed or could not be confirmed during context build: '
+                         f'{evidence.get("pinned_revision")} -> {evidence.get("observed_revision")}')
     phase_holds = {}
     for ph in task.get('phase_prerequisites', {}):
         try:
@@ -438,7 +486,7 @@ def render(task_id):
             phase_holds[ph] = [f'phase validation failed: {exc}']
     parts = [f'# PRIMS task context: {task_id}',
         'Generated view, not approval. Structural checks scoped to this task and ordinary dependencies; remote freshness not checked. Do not start/integrate held work. Read-only review/repair may continue under separate scope. Retrieve non-included relevant references and verify their SHA-256 before relying on them; without access, context is incomplete for that operation.',
-        '## Snapshot\n' + dump(snapshot()), '## Source fingerprints\n' + dump(digests),
+        '## Snapshot\n' + dump(snap), '## Source fingerprints\n' + dump(digests),
         '## Committed source evidence\n' + dump(evidence),
         '## Current prerequisite holds\n' + dump(prerequisites(task_id, tasks, adr)),
         '## Phase prerequisite holds\n' + dump(phase_holds),

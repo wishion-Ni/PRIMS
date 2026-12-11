@@ -221,6 +221,7 @@ class ContextTest(unittest.TestCase):
         fingerprints = json.loads(packet_section(packet,'Source fingerprints'))
         evidence = json.loads(packet_section(packet,'Committed source evidence'))
         self.assertIsNone(evidence['pinned_revision'])
+        self.assertIsNone(evidence['observed_revision'])
         self.assertEqual(evidence['revision_ref'],'HEAD')
         self.assertEqual(evidence['git_evidence'],'unavailable')
         self.assertTrue(evidence['sources'])
@@ -231,6 +232,37 @@ class ContextTest(unittest.TestCase):
             self.assertIsNone(item['committed_sha256'])
             self.assertEqual(item['checkout_sha256'],fingerprints[name])
 
+    def test_snapshot_mismatch_fails_closed(self):
+        mismatched = {'head':J,'branch':'other','working_tree':'clean','remote_freshness':'not_checked'}
+        with (patch.object(ctx,'resolve_revision',return_value=H),
+              patch.object(ctx,'snapshot',return_value=mismatched)):
+            with self.assertRaisesRegex(ValueError,'snapshot revision mismatch'):
+                ctx.render('B')
+
+    def test_revision_drift_fails_closed(self):
+        snap = {'head':H,'branch':'other','working_tree':'clean','remote_freshness':'not_checked'}
+        unstable = {'pinned_revision':H,'observed_revision':J,'git_evidence':'unstable','sources':{}}
+        with (patch.object(ctx,'resolve_revision',return_value=H),
+              patch.object(ctx,'snapshot',return_value=snap),
+              patch.object(ctx,'committed_evidence',return_value=unstable)):
+            with self.assertRaisesRegex(ValueError,'revision changed or could not be confirmed'):
+                ctx.render('B')
+
+    def test_render_binds_one_revision_to_snapshot_and_evidence(self):
+        seen = {}
+        def fake_snapshot(revision):
+            seen['snapshot'] = revision
+            return {'head':revision,'branch':'x','working_tree':'clean','remote_freshness':'not_checked'}
+        def fake_evidence(names,data,revision):
+            seen['evidence'] = revision
+            return {'pinned_revision':revision,'observed_revision':revision,
+                    'git_evidence':'available','sources':{}}
+        with (patch.object(ctx,'resolve_revision',return_value=H) as resolver,
+              patch.object(ctx,'snapshot',side_effect=fake_snapshot),
+              patch.object(ctx,'committed_evidence',side_effect=fake_evidence)):
+            ctx.render('B')
+        self.assertEqual(seen, {'snapshot':H,'evidence':H})
+        self.assertEqual(resolver.call_count,1)
 
     def test_diagnostic_invalid(self):
         self.tasks[1]['requirements'].append('MISSING')
@@ -311,19 +343,27 @@ class ContextTest(unittest.TestCase):
 class FakeGit:
     """Deterministic binary Git double; no repository or configuration is touched."""
 
-    def __init__(self, blobs, head='c' * 40, tree=True, cat_fail=(), tree_oid=None):
+    def __init__(self, blobs, head='c' * 40, heads=None, tree=True, cat_fail=(), tree_oid=None):
         self.blobs = dict(blobs)
         self.head = head
+        self.heads = None if heads is None else list(heads)
         self.tree = tree
         self.cat_fail = set(cat_fail)
+        self.calls = []
+        self.rev_parse_calls = 0
         self.oids = {name: git_blob_oid(raw) for name, raw in self.blobs.items()}
         self.tree_oids = dict(self.oids)
         self.tree_oids.update(tree_oid or {})
 
     def __call__(self, *args, **kwargs):
+        self.calls.append(args)
         if args[:3] == ('rev-parse', '--verify', 'HEAD'):
-            return None if self.head is None else (self.head + '\n').encode('ascii')
-        if args[:4] == ('ls-tree', '-r', '-z', 'HEAD'):
+            value = self.head
+            if self.heads is not None:
+                value = self.heads[min(self.rev_parse_calls, len(self.heads) - 1)]
+                self.rev_parse_calls += 1
+            return None if value is None else (value + '\n').encode('ascii')
+        if args[:3] == ('ls-tree', '-r', '-z') and len(args) == 4:
             if not self.tree:
                 return None
             return b''.join(b'100644 blob ' + self.tree_oids[name].encode('ascii') + b'\t' +
@@ -431,6 +471,65 @@ class CommittedEvidenceTest(unittest.TestCase):
         self.assertFalse(item['blob_oid_verified'])
         self.assertIsNone(item['committed_sha256'])
 
+    def test_head_change_between_git_calls_uses_pinned_revision(self):
+        pinned, moved, raw = 'a' * 40, 'b' * 40, b'alpha\n'
+        fake = FakeGit({'a.md': raw}, heads=[pinned, moved])
+        with patch.object(ctx, 'git_bytes', side_effect=fake):
+            result = ctx.committed_evidence(['a.md'], {'a.md': raw})
+        self.assertEqual(result['pinned_revision'], pinned)
+        self.assertEqual(result['observed_revision'], moved)
+        self.assertEqual(result['git_evidence'], 'unstable')
+        item = result['sources']['a.md']
+        self.assertTrue(item['blob_oid_verified'])
+        self.assertEqual(item['committed_sha256'], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(item['representation'], 'identical')
+        self.assertIn(('ls-tree', '-r', '-z', pinned), fake.calls)
+        self.assertNotIn(('ls-tree', '-r', '-z', 'HEAD'), fake.calls)
+
+    def test_committed_tree_rejects_symbolic_revision(self):
+        with patch.object(ctx, 'git_bytes', return_value=b'') as fake:
+            self.assertIsNone(ctx.committed_tree('HEAD'))
+        fake.assert_not_called()
+
+
+class BatchParserTest(unittest.TestCase):
+    oid = 'a' * 40
+
+    def parse(self, raw, oids=None):
+        with patch.object(ctx, 'git_bytes', return_value=raw):
+            return ctx.committed_blobs(oids or [self.oid])
+
+    def test_valid_record(self):
+        raw = self.oid.encode('ascii') + b' blob 3\nabc\n'
+        self.assertEqual(self.parse(raw), {self.oid: b'abc'})
+
+    def test_multiple_records_and_termination(self):
+        second = 'b' * 40
+        raw = (self.oid.encode('ascii') + b' blob 3\nabc\n' +
+               second.encode('ascii') + b' blob 0\n\n')
+        self.assertEqual(self.parse(raw, [self.oid, second]),
+                         {self.oid: b'abc', second: b''})
+
+    def test_header_identity_mismatch(self):
+        raw = ('b' * 40).encode('ascii') + b' blob 3\nabc\n'
+        self.assertIsNone(self.parse(raw))
+
+    def test_wrong_object_type(self):
+        raw = self.oid.encode('ascii') + b' tree 3\nabc\n'
+        self.assertIsNone(self.parse(raw))
+
+    def test_size_mismatch(self):
+        raw = self.oid.encode('ascii') + b' blob 9\nabc\n'
+        self.assertIsNone(self.parse(raw))
+
+    def test_missing_record_termination(self):
+        raw = self.oid.encode('ascii') + b' blob 3\nabc'
+        self.assertIsNone(self.parse(raw))
+
+    def test_missing_object_is_omitted(self):
+        raw = self.oid.encode('ascii') + b' missing\n'
+        self.assertEqual(self.parse(raw), {})
+
 
 class PinnedCandidateTest(unittest.TestCase):
     projection = 'architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md'
@@ -474,11 +573,14 @@ class PinnedCandidateTest(unittest.TestCase):
 
     def test_actual_repository_byte_evidence_is_consistent(self):
         packet = ctx.render('DS-12')
+        snapshot = json.loads(packet_section(packet, 'Snapshot'))
         fingerprints = json.loads(packet_section(packet, 'Source fingerprints'))
         evidence = json.loads(packet_section(packet, 'Committed source evidence'))
         self.assertEqual(evidence['git_evidence'], 'available')
         revision = ctx.git_bytes('rev-parse', '--verify', 'HEAD').decode('ascii').strip()
         self.assertEqual(evidence['pinned_revision'], revision)
+        self.assertEqual(evidence['observed_revision'], revision)
+        self.assertEqual(snapshot['head'], revision)
         source = evidence['sources']['architecture/decisions/registry.json']
         self.assertEqual(source['git_state'], 'tracked')
         self.assertTrue(source['blob_oid_verified'])
