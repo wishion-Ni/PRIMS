@@ -136,7 +136,7 @@ This task constructed and verified an integration candidate. It did not independ
 ## 7. Holds, obligations and stop state
 
 - `final_r1_plan` remains HOLD: seven task holds and nine ADR holds. No task status, applicability, acceptance record, owner/attempt, dependency, phase prerequisite, blocker, decision status or approved scope was altered.
-- DS-00/01/02 historical acceptance records are preserved exactly; ADR-0006/0012 historical acceptance is unchanged.
+- DS-00/01/02 acceptance decisions, statuses and acceptance records are unchanged; ADR-0006/0012 historical acceptance is unchanged. The only edit to `architecture/DS02_ACCEPTANCE_BASELINE.md` is the explicitly required A-F01 historical ADR-0006 locator correction; its decision, scope, dates and counts are untouched.
 - DS-03 and DS-11 retain their existing blockers; IH01 and the coordination record remain owned by Project Control.
 - There is no production V1 validator, no executable Domain validation implementation and no admitted production fixture. Static vectors are separate from executable validation.
 - DS-12 obligations remain: physical schema/store version/migration, per-field evidence storage/indexing/UI, diagnostics retention/registry, restore/promotion authority, independent backup target, Windows installation, provider entitlement/route, genuine authorized AI, and the six real-use gates. No DS-12 product implementation was started.
