@@ -1,18 +1,19 @@
 # DS-09 R1 minimum contract — Research Stream, capture identity, review and V1 group lifecycle
 
-Status: **proposed V1 candidate design contract (DS-09-A01)**, not accepted architecture, not an implementation, not task acceptance and not an ADR disposition. Public-synthetic only. Revised from the D-R02 finding set; the Intelligence lane remains at `e10b77564872836d3c60ae0797212bde783985f3`.
+Status: **proposed V1 candidate design contract (DS-09-A01)**, not accepted architecture, not an implementation, not task acceptance and not an ADR disposition. Public-synthetic only. Revised from the D-R02 finding set and the CD-01–CD-05 bounded amendment; starting HEAD `f9bcdacb9608a8203ec1af73f16e4631a36f6f2c`.
 
 | Basis | Exact value |
 |---|---|
-| Starting contract HEAD | `e10b77564872836d3c60ae0797212bde783985f3` |
-| Core reviewed input | `4262fbb04acf0da7c8768c295f2994da189e8fce` (prototype at 123/123 tests) |
-| Domain reviewed input | `ac5f559f72284de0795e22d54517e5c6dfccd858` (DS-04/05/07 contracts) |
+| Starting contract HEAD | `f9bcdacb9608a8203ec1af73f16e4631a36f6f2c` |
+| Core reviewed input | `f3524f21ebe8b430a2fefb89333d6d7532d647f5` (DS-12-A01 B-F02 final; 123-test checkpoint plus 33 B-F02 tests reported by the implementer) |
+| Domain reviewed input | `d3ae1a9c2935f83f7b291711691cc24c0680ba88` (C-F01 DS-04/05/07 closure; predecessor `ac5f559`) |
+| Engineering candidate | `a61ec439f12e57ae707fdfbfd3a00b7ebcdbe8cd` (context-helper evidence binding) |
 | IH01 repair | `35355a2bc2b7f811e3b7887ff0df8f748e264859` (compatibility matrix and revised projection) |
 | Coordination | `c59e811068694ba61d91e1cb442d040a43986aa8` |
 | Claim | `development/ACTIVE_CLAIMS.json` at `7caf97293e1a2c52d05f0b074c105878eaef0d28`, Package D, DS-09-A01 / DS-10-A01, state `reserved_authorized` |
 | Authorized paths | `architecture/DS09_R1_MINIMUM_CONTRACT.md`, `architecture/DS10_R1_MINIMUM_CONTRACT.md` only |
 
-The exact authorization claim and the two paths above were rechecked before editing. No other repository file, registry, ADR, branch or system setting was changed. C-F01 is not present in any inspected ref; its dependency is recorded in §12 rather than invented.
+The authorization claim and both paths were rechecked before editing. C-F01 was read at `d3ae1a9` as a **static contract closure**: its three Domain documents state that no executable tests were run. C-F01 provides normative typed-profile coverage, not runtime evidence. The revised I12 projection at `35355a2` remains unmerged relative to the Domain branch baseline projection; that dependency is recorded, not claimed as integrated.
 
 ## 0. V1 decisions and status
 
@@ -42,6 +43,11 @@ V1 decisions carried into this contract:
 12. Distinguish denied, held-persisted, held-non-persisted, request-consumed, proposal-committed and scientific-admission-committed outcomes.
 13. Keep diagnostics separate from authoritative transaction evidence.
 14. Do not silently freeze a physical schema or migrate exploration stores.
+15. Content equality is not identity: stable group terminal/idempotency govern; equal content may produce only a bounded authorized duplicate-review candidate.
+16. Every new proposal revision invalidates all previously unconsumed approvals; a rejected group is locked until explicit reopening; admitted groups remain terminal.
+17. C-F01 typed semantic mapping (actual-use binding, `TypeRef`/`Qty`/`TimeExpr`/`SrcRef`/`RoleBinding`) is in DS-10 §2.7–§2.8, static coverage only.
+
+The normative e10b775-to-V1 disposition matrix is DS-10 §11.1; no old DS-09 requirement is silently dropped by the shorter V1 contract.
 
 ## 1. Scope and non-goals
 
@@ -61,7 +67,7 @@ Out of scope: production UI, mobile capture, a vector/embedding database, a broa
 - **I-S08 — Scope before ranking.** Authorized domain scope is applied before candidate matching, counts, labels or ranking. Denied/hidden scope contributes nothing.
 - **I-S09 — Candidate is evidence, not identity.** No name, hash, score, context or last-used value auto-merges or silently binds a mention.
 - **I-S10 — Stable group identity.** A logical group has an immutable local `group_id` and an immutable model-facing `group_key`; review and approval are revision-scoped, but admission is terminal across all revisions of that `group_id`.
-- **I-S11 — Approval binds exact content.** Approval binds proposal revision, stable group, group digest, context digest, source/catalog, base revisions, approver, store instance/lineage and canonical profile. Editing creates a new proposal revision and invalidates the affected approval; it never reopens a group.
+- **I-S11 — Approval binds exact content.** Approval binds proposal revision, stable group, group digest, context digest, source/catalog, base revisions, approver, store instance/lineage and canonical profile. **Every new proposal revision invalidates all previously unconsumed approvals for that proposal**, including groups whose content did not change. Admitted groups remain terminal and historical receipts remain intact. There is no automatic approval transfer, re-signing or revision rebinding.
 - **I-S12 — Request/attempt/operation separation.** A model request, transport attempt, proposal, approval and admission operation are distinct identities. An admission operation is never keyed by a proposal or attempt ID.
 - **I-S13 — Unknown stays unknown.** A dispatched transport or commit outcome with no decisive evidence is visible as unknown. It is never automatically resent, classified as failed, or matched to a later source by text/content.
 - **I-S14 — Fail closed.** Envelope structure, duplicate group identity, request/source/catalog/instance/lineage mismatch and global authority failures reject or hold the whole response. Only proven-independent group faults may block a group.
@@ -274,17 +280,19 @@ The proposal revision contains a group snapshot. A revision may edit the content
 
 ### 6.2 Revision-scoped review and approval
 
-Review and approval are scoped to `(proposal_id, proposal_revision, group_id, group_digest)`. A new proposal revision invalidates prior approvals for the changed groups. Approval binds the exact context digest, source/catalog and base revisions, not merely the group text. Rejection and deferral are recorded at the revision in which they occurred and are historical.
+Review and approval are scoped to `(proposal_id, proposal_revision, group_id, group_digest)`. **Any new proposal revision invalidates every previously unconsumed approval for that proposal**, not only approvals for changed groups. Previously admitted groups remain terminal; their historical receipts are unchanged. There is no automatic approval transfer, re-signing or revision rebinding. Approval binds the exact context digest, source/catalog and base revisions, not merely the group text. Rejection and deferral are recorded at the revision in which they occurred and are historical.
 
 ### 6.3 Terminal admission, rejection and reopening
 
 - `group_admission(group_id)` is terminal `admitted` across every revision of that logical group. It records the proposal revision, admission operation, receipt, approver and commit sequence.
 - A second admission operation for an admitted `group_id`, even with a new operation ID, returns `ADM_GROUP_ALREADY_ADMITTED` and performs no write. There is no bypass via a re-key, a new proposal revision or a new operation ID.
-- A new proposal/request group whose canonical operations digest (order-sensitive, excluding local IDs, `group_key` and presentation summary) matches an admitted group's stored content digest is a duplicate terminal admission, even if it presents a new `group_id`, `group_key`, proposal or operation ID; reject with `ADM_GROUP_ALREADY_ADMITTED`. A changed payload is a correction/new group and requires separate review, not re-admission. This is exact-content duplicate detection, not full semantic identity resolution; C-F01 and identity review cover broader equivalence.
-- Historical rejection rows are retained by `group_id`, proposal revision, actor and reason. Rejection does **not** automatically reopen on edit or revision increment.
-- `reopen_group(group_id)` is the only reopening path, and only for a rejected (`not admitted`) group, by an authorized reviewer, creating a fresh review generation with no automatic approval. Deferred groups are not terminal and may be revised or decided without `reopen_group`. An admitted group cannot be reopened; use a deterministic correction/compensating change instead.
+- Content equality is **not** scientific identity and never blocks admission across distinct groups, proposals or requests. A `group_content_digest` or equivalent content match may produce a scoped, authorized duplicate-review candidate/warning, but it must not create identity, merge records, prohibit legitimate repeated measurements or reject a group solely for equal content. Cross-domain content matching is not performed; duplicate review is bounded to the authorized scope.
+- Historical rejection rows are retained by `group_id`, proposal revision, actor and reason. A rejected group is **locked**: it cannot be edited or approved until an authorized reviewer explicitly calls `reopen_group(group_id)`. Rejection does **not** automatically reopen on edit or revision increment.
+- `reopen_group(group_id)` is the only reopening path and only for a rejected, non-admitted group. It creates a fresh review generation with no automatic approval; the historical rejection remains. Deferred groups are not terminal and may be revised or decided without `reopen_group`. An admitted group cannot be reopened; use a deterministic correction/compensating change instead.
 - Editing another group after a sibling is admitted leaves the admitted group terminal and cannot re-admit it.
 - Re-keying or replacing a `group_id` binding is `GROUP_IDENTITY_MISMATCH`; duplicate `group_key`/`group_id` is an envelope rejection.
+
+State transitions: `valid|blocked → pending_review → approved|rejected|deferred`; `rejected → (explicit reopen) → fresh pending_review`; `approved → admitted` (terminal); `deferred → pending_review` by ordinary revision/decision. `rejected → approved` and `rejected → edited` are forbidden until reopen; `admitted → any non-terminal state` is forbidden. A new proposal revision may change an open group's content and invalidates all unconsumed approvals, but it never changes a terminal admission or an explicit rejection.
 
 ### 6.4 Approval record
 
@@ -301,7 +309,7 @@ Review and approval are scoped to `(proposal_id, proposal_revision, group_id, gr
 | `approved_by`, `approved_at` | Asserted approver and time |
 | `store_instance_id`, `lineage_id` | Recovery lineage |
 | `digest_profile` | `prims.canonical/python-sorted-json/1` |
-| `status` | `active`, `suspended` only; admission is terminal in `group_admission`, not here |
+| `status` | `active`, `invalidated` (superseded by a new proposal revision) or `suspended` (restore/lineage); admission terminal is in `group_admission`, not here |
 
 The approving actor and the requesting actor are separate roles. The admission actor may differ only if it holds current admission authority and the approval remains valid. Admission conservatively rechecks the approver's current review authority and the approval's active status.
 
@@ -315,17 +323,27 @@ reject_group(group_id, proposal_revision, reason) -> DecisionAck | ContractError
 reopen_group(group_id, reason) -> ReopenAck | ContractError
 ```
 
-`decide_group` with `approve` fails `REV_STALE_GROUP` if the current revision/group digest differs. `edit_group` may edit only an open, non-admitted group and must preserve the group set/keys; a new revision never changes `group_admission`. `reopen_group` never admits and never bypasses review.
+`decide_group` with `approve` fails `REV_STALE_GROUP` if the current revision/group digest differs; on a rejected group it fails `GROUP_REJECTED_LOCKED` until explicit reopening. `edit_group` may edit only an open, non-admitted, non-rejected group and must preserve the group set/keys; a new revision never changes `group_admission`. `reopen_group` never admits, never bypasses review and never applies to an admitted group. Every successful new revision invalidates all previously unconsumed approvals for the proposal, regardless of which groups changed.
 
-### 6.6 Required lifecycle test
+### 6.6 Required lifecycle tests
 
 1. Revision 1 contains `g1`, `g2` and `g3`; approve/admit `g1`; it becomes terminal.
-2. Edit `g2` into revision 2; `g1` remains terminal and frozen.
+2. Edit `g2` into revision 2; `g1` remains terminal and frozen. Approve `g3` before the edit, then verify the edit invalidates **all** previously unconsumed approvals, including `g3` whose content did not change; re-review is required for both `g2` and `g3`.
 3. Attempt a new admission operation for `g1` → `ADM_GROUP_ALREADY_ADMITTED`; no write.
 4. Approve/admit `g2` in revision 2 → independent receipt.
 5. Attempt to re-key `g1` in a later revision → `GROUP_IDENTITY_MISMATCH`.
-6. Separately, reject `g3`; edit it into a later revision and verify it stays rejected (no automatic reopening); call `reopen_group` and verify a fresh review cycle with the historical rejection retained.
-7. Also verify that a new operation ID cannot admit `g1` again and that a new operation ID is accepted for the first admission of `g2`.
+6. Separately, reject `g3`; verify `edit_group`/`decide_group` are locked (`GROUP_REJECTED_LOCKED`), an edit cannot reopen it, and `reopen_group` creates a fresh review generation with the historical rejection retained.
+7. Same source and distinct group with identical content: both are reviewable; content equality only yields a duplicate-review candidate and never blocks admission.
+8. Different sources containing identical text, and independent repeated experiments: distinct source/group/record identities; no merge, dedup or false terminal admission.
+9. Duplicate-review attempt across a denied/other domain: no ID, count, label or existence disclosure.
+
+### 6.7 Duplicate review, not identity
+
+Content equality is a bounded review aid only. A duplicate-review candidate must be computed within the requester's authorized domain/context, return no hidden existence or cross-domain count, and never mutate identity or block admission by itself. The following are explicitly distinct: same-source/group replay (idempotency), same-source/distinct-group equal content (candidate), different-source identical text (candidate; distinct records), independent repeated experiments (candidate; distinct attempts/observations), and cross-domain equal content (no comparison outside authority). A duplicate-review candidate is a warning/candidate, not an `ADM_` rejection.
+
+### 6.8 Review UX obligations
+
+Show what will change and what remains unresolved; show source quotes on demand; keep the original note visible; do not convert unknown to blank/zero; do not require per-field confirmation by default; require no inbox-zero; do not re-present an identical rejected suggestion without new evidence or request; mark edits as invalidating approvals; surface blocked/terminal/rejected/reopened states rather than coercing them into approval.
 
 ## 7. Identity, authority, stale and unknown outcomes
 
@@ -386,6 +404,10 @@ Current prototype actors are **asserted strings, not authenticated identities**.
 
 `counts`, `identity`, `status`, `domain_by_label` and restore inspection are unauthenticated diagnostics/operations in the prototype and must be owner-only or actor-bound in a product implementation.
 
+### 7.5 User-visible state rules
+
+Never show a spinner as progress after an unknown outcome. Show the original note and the last known attempt/operation identity, not a generic error. "Failed" requires positive failure evidence; otherwise label the state unknown. Show held-persisted vs held-non-persisted, request-consumed, proposal-committed and admission-committed distinctly. A held response from another lineage or a cancelled run offers only discard or fresh-capture; no automatic resend, shadow retry or silent provider switch. Blocked/rejected/terminal groups are shown as such, not as approval-ready.
+
 ## 8. Recovery and delayed responses
 
 ### 8.1 Lineage binding
@@ -442,7 +464,7 @@ get_held(domain_id, request_id) -> HeldView
 dispose_held(HeldDecision) -> DispositionAck
 ```
 
-DS-12 fixtures: valid two-group proposal with mixed blocked group; capture operation replay; context digest change; group admission + sibling edit; re-key rejection; terminal re-admission conflict; late response after restore; inspection non-persisted hold; canonical vectors from DS-10.
+DS-12 fixtures: valid two-group proposal with mixed blocked group; capture operation replay; context digest change; group admission + sibling edit with all-approval invalidation; re-key rejection; terminal re-admission conflict; rejected-group lock/reopen; duplicate-review candidate cases; C-F01 complete group (DS-10 §2.8); late response after restore; inspection non-persisted hold; canonical vectors from DS-10.
 
 Limits are owned by DS-10 §3.3; capture text 20,000 scalar values, candidate page 20/50, stream page 50/200.
 
@@ -457,10 +479,11 @@ Limits are owned by DS-10 §3.3; capture text 20,000 scalar values, candidate pa
 | N-S05 | Draft after forced close | never labeled saved; no fabricated source |
 | N-S06 | Hidden/denied candidate | no ID/label/count leak; generic scope result |
 | N-S07 | Two-character CJK term | escaped substring or declared unsupported; no exhaustive claim |
-| N-S08 | Approve group, then edit it | new revision; old approval stale; no admission |
+| N-S08 | Approve group, then edit any group | new revision; **all** unconsumed approvals invalid; no admission on old approval |
 | N-S09 | Admit group A, edit group B | A remains terminal; B reviewable; A cannot be re-admitted |
-| N-S10 | Re-key admitted group with identical payload | `ADM_GROUP_ALREADY_ADMITTED`; no new group identity or duplicate records |
-| N-S11 | Reject group, edit, then admit | rejection historical; no automatic reopen; explicit reopen required |
+| N-S10a | Re-key admitted group inside its proposal | `GROUP_IDENTITY_MISMATCH`; no new group identity |
+| N-S10b | New proposal/distinct group with identical content | allowed as a distinct group; duplicate-review candidate only; no content-based rejection |
+| N-S11 | Reject group, edit or approve it, then reopen | `GROUP_REJECTED_LOCKED` until explicit `reopen_group`; historical rejection retained |
 | N-S12 | New operation ID for admitted group | `ADM_GROUP_ALREADY_ADMITTED`; no write |
 | N-S13 | Foreign-lineage late response | held before parse; non-persisted on inspection; no resend |
 | N-S14 | Source/catalog mismatch | envelope held; no group-level workaround |
@@ -468,6 +491,11 @@ Limits are owned by DS-10 §3.3; capture text 20,000 scalar values, candidate pa
 | N-S16 | Proposal commits but actor lacks review grant | `proposal_committed`, `review_available:false`; not denied |
 | N-S17 | Revoked authority after committed receipt | historical receipt preserved/read-only; no new admission |
 | N-S18 | Restore without current independent authority | denied; no protected read/copy |
+| N-S19 | Same source, same group replay | same group terminal/idempotent receipt; no duplicate |
+| N-S20 | Same source, distinct group, identical content | both groups independently reviewable; duplicate-review candidate only |
+| N-S21 | Different sources contain identical text | distinct sources/records; no identity or dedup |
+| N-S22 | Independent repeated experiments with identical notes/results | distinct attempts/observations; candidate only |
+| N-S23 | Cross-domain identical content | no comparison outside authority; no count/ID existence disclosure |
 
 ## 11. Traceability
 
@@ -486,19 +514,21 @@ Limits are owned by DS-10 §3.3; capture text 20,000 scalar values, candidate pa
 | DS02_VERSION_AUTHORITY V08/V10/V23/V26/V30 | §7, §8 |
 | GI03 | §8.5 |
 
-## 12. C-F01 dependency and unresolved issues
+## 12. C-F01 coverage and unresolved issues
 
-**C-F01 locator unavailable.** No file, commit or branch artifact named C-F01 exists in the inspected refs (`4262fbb`, `ac5f559`, `35355a2`, `c59e811`) or remote branch list. The dependency is recorded, not invented: V1’s catalog-type mapping, `TimeExpr`/`Qty`/role/qualifier profiles and the claim that two operations suffice for the Domain workflow require the Domain closure/verification artifact C-F01 and independent review. Until it exists, no full Domain coverage claim is made.
+**C-F01 read at `d3ae1a9`** (DS-04/05/07 closure). It is static typed-contract coverage, not executable evidence: the Domain documents state that no tests were run. C-F01 fixes the authoritative actual-use `ConfigurationUseBinding` (DS-04), the derived inverse views and configuration/calibration definition/validity ownership (DS-05), and the separate `AnalysisInputBinding` (DS-07). V1's typed mapping and complete C-F01 group are in DS-10 §2.7–§2.8; approval/identity/group rules remain DS-09 responsibilities.
 
-Counterexamples that may require an additional operation (recorded for C-F01, not implemented):
+The revised I12 projection at `35355a2` remains unmerged relative to the Domain branch baseline projection; this is an unresolved cross-lane integration dependency, not a V1 execution authority.
+
+Counterexamples that may require an additional operation (recorded, not implemented):
 
 - Correcting an existing record/field with expected base: V1 has no AI `revise_field`; corrections remain manual/service operations.
 - Resolving a mention to an existing record or a merged identity: V1 keeps `unresolved`; no AI `resolve_mention`.
 - Source-only facts attached to an existing record with no new object: V1 may require a relation/source link; no separate `attach_source` operation.
-- N-ary events with more than two participant roles: V1 represents one relation per role; this must be validated against Domain Event/RoleBinding semantics.
-- Full dataset/analysis/figure chain: outside this narrow contract.
+- True n-ary events where multiple participant roles cannot be represented by one binary relation per role: C-F01 role/participant semantics must be checked; no new operation is introduced before that exact counterexample is established.
+- Dataset/analysis/figure chain: DS-07 and later scope; not this narrow group.
 
-Other unresolved issues: exact catalog mapping and type-version strategy; `TimeExpr`/`Qty` serialization; approval authority after reviewer revocation; historical-receipt read authority; group reopen policy; schema migration; restore/promotion; diagnostics actor attribution; provider/RV-04 evidence.
+Other unresolved issues: exact interval algebra for overlap/validity; `TimeExpr`/`Qty` serialization under the canonical profile; approval authority after reviewer revocation; historical-receipt read authority; reopen policy; schema migration; restore/promotion; diagnostics actor attribution; provider/RV-04 evidence.
 
 ## 13. ADR-0009 disposition recommendation (candidate)
 
