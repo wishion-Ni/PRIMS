@@ -3133,7 +3133,7 @@
   {
     "id": "DS-12",
     "title": "技术选型与开发组织",
-    "status": "proposed",
+    "status": "accepted",
     "risk": "standard",
     "dependencies": [
       "DS-00",
@@ -3186,9 +3186,31 @@
     "owner": null,
     "attempt": null,
     "baseline": null,
-    "evidence": [],
+    "evidence": [
+      {
+        "kind": "owner_engineering_plan_acceptance",
+        "date": "2026-12-12",
+        "reviewed_head": "402cc5b933bae3e9b18356e88a51f3c4ee0f94e8",
+        "integrated_head": "402cc5b933bae3e9b18356e88a51f3c4ee0f94e8",
+        "decision": "Owner approved the exact DS-12-P02 R1 engineering plan, ADR-0007 core technology and conditional UI decision, PIN-01/02/03 mappings, PIN-04 no-edge decision, lost-restore-authority policy, R02 implementation obligations and UI-CAP-01; authorized registration and phased synthetic implementation dispatch.",
+        "scope": "Limited engineering plan acceptance at 402cc5b. Core technology approved: CPython 3.12; SQLite STRICT/WAL/FULL with foreign keys and serialized writer; UI-independent modular monolith; native-file references and managed-byte boundary; standard-library provider-neutral HTTPS and manual bridge; per-user offline Windows folder install. PySide6 remains conditional on O-2 plus S-UI1; Tk remains debug/validation/fallback. No formal Qt activation or completed installation.",
+        "remaining_obligations": [
+          "R02 PASS WITH SPECIFIC IMPLEMENTATION-TIME OBLIGATIONS remain mandatory.",
+          "UI-CAP-01 remains mandatory.",
+          "I-1/I-2 interfaces, schema/migrations and shared service signatures remain WP01-owned.",
+          "Six complete-R1 release gates remain unpassed.",
+          "Provider activation, real data, independent backup target, clean Windows environment and owner real-use approval remain separate authorizations."
+        ],
+        "exclusions": [
+          "No product implementation or release approval.",
+          "No provider selection, entitlement, cost, disclosure or actual AI call.",
+          "No real research data or actual-use approval.",
+          "No dependency installation beyond the previously approved bounded PySide6 spike scope."
+        ]
+      }
+    ],
     "blockers": [],
-    "next_action": "Accepted minimum R1 design baseline is integrated at 9538dd0. Prepare the DS-12 final R1 plan under the unchanged final_r1_plan prerequisites. DS-12 remains unaccepted; no product implementation, real-data, provider or release authority.",
+    "next_action": "Accepted limited R1 engineering plan at 402cc5b. Register and dispatch the authorized synthetic WP01–WP06 packages under development/R1_IMPLEMENTATION_CLAIMS.json. DS-12 remains the accepted plan prerequisite; no product, real-data or release authority.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -3309,7 +3331,27 @@
       {
         "path": "architecture/DS10_R1_MINIMUM_CONTRACT.md",
         "load": "reference",
-        "purpose": "Accepted minimum DS-10 design at 9538dd0; retrieve the exact approved source text from that pinned commit before final R1 planning. Design acceptance only; no implementation authority."
+        "purpose": "Accepted minimum DS-10 design at 9538dd0; PIN-01 base revision-set supplement approved at 9779309 and integrated at 402cc5b. Retrieve both exact texts before WP02/WP03 interface freeze; preserve the original DS-10 historical acceptance."
+      },
+      {
+        "path": "architecture/DS12_R1_ENGINEERING_PLAN.md",
+        "load": "required",
+        "purpose": "Accepted DS-12-P02 R1 engineering plan at 402cc5b; read exact clauses and obligations before implementation planning."
+      },
+      {
+        "path": "architecture/DS12_TECHNOLOGY_DECISION.md",
+        "load": "required",
+        "purpose": "Accepted ADR-0007 core technology and conditional UI decision at 402cc5b; read the exact decision text and S-UI1 conditions."
+      },
+      {
+        "path": "architecture/DS12_PHYSICAL_STORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Accepted physical store contract at 402cc5b; DDL, transaction and named test obligations for WP01/WP03/WP05."
+      },
+      {
+        "path": "development/R1_IMPLEMENTATION_PACKAGES.md",
+        "load": "required",
+        "purpose": "Accepted WP01–WP06 package paths, scopes, prerequisites and test obligations at 402cc5b."
       }
     ],
     "applicability": "current",
@@ -3337,6 +3379,769 @@
           "ADR-0010"
         ],
         "note": "I12 candidate: minimal R1 contract acceptance only, including DS-10 narrow RV-04 design and ADR-0010 minimum boundary; ADR-0007 decided with DS-12 plan; no self-dependency. Advanced DS-10/DS-08 and R2/R3 not prerequisites. Early synthetic exploration separately authorized, not subject to final plan phase. GI01: Read exact approved minimal interfaces and actual decision text from all listed phase tasks/ADRs; record reviewed commit and source fingerprints or direct pinned retrieval, reconcile current applicability/holds. Ordinary render is a locator, not phase content completeness. ADR-0010 is relevant text, not an ordinary check prerequisite."
+      }
+    },
+    "acceptance_record": {
+      "reviewed_head": "402cc5b933bae3e9b18356e88a51f3c4ee0f94e8",
+      "integrated_head": "402cc5b933bae3e9b18356e88a51f3c4ee0f94e8",
+      "approval_kind": "owner_engineering_plan_acceptance",
+      "note": "Limited DS-12 R1 engineering plan acceptance and ADR-0007 core technology approval only; no product implementation, real data, provider activation, dependency installation or R1 release."
+    }
+  },
+  {
+    "id": "R1-I01",
+    "title": "Foundation / WP01",
+    "status": "proposed",
+    "risk": "critical",
+    "dependencies": [
+      "DS-12"
+    ],
+    "requirements": [
+      "REQ-CORE-001",
+      "REQ-CORE-002",
+      "REQ-CORE-003",
+      "REQ-CORE-004",
+      "REQ-DATA-001",
+      "REQ-DATA-002",
+      "REQ-DATA-004",
+      "REQ-DATA-005",
+      "REQ-DATA-006",
+      "REQ-DEV-001",
+      "REQ-DEV-002"
+    ],
+    "decisions": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0003",
+      "ADR-0004",
+      "ADR-0005",
+      "ADR-0006",
+      "ADR-0007",
+      "ADR-0008",
+      "ADR-0011"
+    ],
+    "scope": [
+      "product/prims/__init__.py",
+      "product/prims/core/",
+      "product/prims/store/",
+      "product/prims/service/facade.py",
+      "product/prims/service/capture.py",
+      "product/prims/service/records.py",
+      "product/prims/service/candidates.py",
+      "product/prims/service/query.py",
+      "product/prims/catalog/engine.py",
+      "product/prims/cli/",
+      "product/tests/support/",
+      "product/tests/wp01/",
+      "product/fixtures/core/"
+    ],
+    "objective": "Implement the synthetic Foundation / WP01 package under the accepted DS-12 plan; no real data, provider activation, dependency expansion or release claim.",
+    "acceptance": [
+      "I-1 minimal kernel DDL, triggers, capture/records/candidates/query, proposal/review interfaces and DS-10 core catalog fixture are implemented and tested on synthetic data.",
+      "DS-10 §3.4 vectors and §3.5 digests are byte-exact; V1-P13/N29 base derivation is covered; capture idempotency, durable failure, second-process refusal and DEV/real separation pass.",
+      "DC-02/DC-04 DDL and negative tests are implemented before I-1 freeze; I-2 file/recovery/migration interfaces follow after the 24–48 h slice.",
+      "Independent critical review of DDL, triggers, authorize and transaction boundaries is required before I-2. No product release or real data."
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "Registered for full WP01 ownership and first checkpoint I-1. Unclaimed; coordinator claim R1-I01-A01 controls execution.",
+    "design_sources": [
+      {
+        "path": "architecture/PROJECT_SCOPE.md",
+        "load": "required",
+        "purpose": "Accepted scope and six R1 release gates."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Compact common invariants and required-on-use detail locator."
+      },
+      {
+        "path": "architecture/DS12_R1_ENGINEERING_PLAN.md",
+        "load": "required",
+        "purpose": "Accepted plan, gates, AI path, prerequisite classes and delivery rules."
+      },
+      {
+        "path": "architecture/DS12_PHYSICAL_STORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Accepted physical schema, transactions and named test obligations."
+      },
+      {
+        "path": "development/R1_IMPLEMENTATION_PACKAGES.md",
+        "load": "required",
+        "purpose": "Accepted package paths, scopes, tests and integration order."
+      },
+      {
+        "path": "architecture/DS12_TECHNOLOGY_DECISION.md",
+        "load": "reference",
+        "purpose": "Accepted technology and conditional UI decision."
+      },
+      {
+        "path": "architecture/DS10_R1_MINIMUM_CONTRACT.md",
+        "load": "required",
+        "purpose": "Accepted DS-10 design plus PIN-01 base encoding; core catalog and digest requirements."
+      },
+      {
+        "path": "architecture/DS03_FILE_IDENTITY.md",
+        "load": "reference",
+        "purpose": "File identity/reference semantics for store and I-2 interfaces."
+      },
+      {
+        "path": "architecture/DS11_LOCAL_STORE_WRITER.md",
+        "load": "reference",
+        "purpose": "Designated writer, store opening and lineage rules."
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "load": "reference",
+        "purpose": "Capture/admission invariants for the shared service."
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "load": "reference",
+        "purpose": "Revision/authority and stale-base rules."
+      }
+    ],
+    "applicability": "current",
+    "lifecycle": {
+      "registration": "registered",
+      "implementation_claim": null,
+      "interface_freeze": "not_frozen",
+      "integration": "not_integrated",
+      "external_activation": "not_activated",
+      "installed_verification": "not_run",
+      "release_acceptance": "not_accepted"
+    },
+    "early_pure_modules": "Canonical/digest and catalog fixture may start before I-1; full schema and service interfaces remain WP01-only."
+  },
+  {
+    "id": "R1-I02",
+    "title": "Stream and AI proposal / WP02",
+    "status": "proposed",
+    "risk": "critical",
+    "dependencies": [
+      "DS-12"
+    ],
+    "requirements": [
+      "REQ-AI-001",
+      "REQ-AI-002",
+      "REQ-CORE-004",
+      "REQ-DEV-005",
+      "REQ-DEV-006"
+    ],
+    "decisions": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0004",
+      "ADR-0006",
+      "ADR-0007",
+      "ADR-0009",
+      "ADR-0010",
+      "ADR-0011"
+    ],
+    "scope": [
+      "product/prims/ai/",
+      "product/prims/service/request.py",
+      "product/tests/wp02/",
+      "product/fixtures/ai/"
+    ],
+    "objective": "Implement the synthetic Stream and AI proposal / WP02 package under the accepted DS-12 plan; no real data, provider activation, dependency expansion or release claim.",
+    "acceptance": [
+      "Early pure V1 parsing, typed values, context building and validator tests are implemented within WP02-owned paths only.",
+      "Do not duplicate or take ownership of WP01 canonicalization or catalog-engine implementations; no request/approval schema writes, provider operation or integration against unfrozen service signatures.",
+      "HTTPS adapter with in-process stubs, manual bridge, held/timeout/unknown/no-resend and authority/context digest checks are tested; no network in tests.",
+      "Explicit next-stage claim update after I-1 is required before full WP02 implementation; RV-04 only after O-1 and V-07."
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "Registered for early pure V1 parsing/validator scope. Unclaimed; coordinator claim R1-I02-A01 controls execution; full WP02 requires a next-stage claim.",
+    "design_sources": [
+      {
+        "path": "architecture/PROJECT_SCOPE.md",
+        "load": "required",
+        "purpose": "Accepted scope and six R1 release gates."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Compact common invariants and required-on-use detail locator."
+      },
+      {
+        "path": "architecture/DS12_R1_ENGINEERING_PLAN.md",
+        "load": "required",
+        "purpose": "Accepted plan, gates, AI path, prerequisite classes and delivery rules."
+      },
+      {
+        "path": "architecture/DS12_PHYSICAL_STORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Accepted physical schema, transactions and named test obligations."
+      },
+      {
+        "path": "development/R1_IMPLEMENTATION_PACKAGES.md",
+        "load": "required",
+        "purpose": "Accepted package paths, scopes, tests and integration order."
+      },
+      {
+        "path": "architecture/DS12_TECHNOLOGY_DECISION.md",
+        "load": "reference",
+        "purpose": "Accepted technology and conditional UI decision."
+      },
+      {
+        "path": "architecture/DS10_R1_MINIMUM_CONTRACT.md",
+        "load": "required",
+        "purpose": "V1 envelope, typed values, evidence, trusted context and error namespaces."
+      },
+      {
+        "path": "architecture/DS09_R1_MINIMUM_CONTRACT.md",
+        "load": "required",
+        "purpose": "Capture, candidate, review and recovery interfaces."
+      },
+      {
+        "path": "architecture/DS02_CAPTURE_ADMISSION.md",
+        "load": "reference",
+        "purpose": "Proposal grounding and admission invariants."
+      },
+      {
+        "path": "architecture/DS02_VERSION_AUTHORITY.md",
+        "load": "reference",
+        "purpose": "Request/version authority and stale handling."
+      }
+    ],
+    "applicability": "current",
+    "lifecycle": {
+      "registration": "registered",
+      "implementation_claim": null,
+      "interface_freeze": "not_frozen",
+      "integration": "not_integrated",
+      "external_activation": "not_activated",
+      "installed_verification": "not_run",
+      "release_acceptance": "not_accepted"
+    },
+    "early_pure_modules": "V1 validator, typed values and context builder may start before I-1; integration waits for I-1.",
+    "phase_prerequisites": {
+      "I-1": {
+        "tasks": [
+          "R1-I01"
+        ],
+        "decisions": [],
+        "note": "Early pure modules may start before I-1; integration against frozen I-1 interfaces requires this phase."
+      }
+    }
+  },
+  {
+    "id": "R1-I03",
+    "title": "Review and admission / WP03",
+    "status": "proposed",
+    "risk": "critical",
+    "dependencies": [
+      "DS-12"
+    ],
+    "requirements": [
+      "REQ-CORE-001",
+      "REQ-CORE-002",
+      "REQ-CORE-004",
+      "REQ-AI-002",
+      "REQ-ELN-001",
+      "REQ-ELN-002"
+    ],
+    "decisions": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0004",
+      "ADR-0005",
+      "ADR-0006",
+      "ADR-0007",
+      "ADR-0008",
+      "ADR-0009",
+      "ADR-0011"
+    ],
+    "scope": [
+      "product/prims/service/review.py",
+      "product/prims/service/admission.py",
+      "product/prims/service/receipts.py",
+      "product/prims/service/intervals.py",
+      "product/tests/wp03/",
+      "product/fixtures/review/"
+    ],
+    "objective": "Implement the synthetic Review and admission / WP03 package under the accepted DS-12 plan; no real data, provider activation, dependency expansion or release claim.",
+    "acceptance": [
+      "Grouped review, approval/ack, generation, admission transaction, receipt integrity and interval classification are implemented over I-1/I-2 interfaces.",
+      "Scenario A/B, edit invalidation, rejection lock/reopen, replay, V1-N29 and cf01 overlap-unknown (admissible only with approval_ack) pass; V1-P11 semantics preserved.",
+      "Receipt links equal field evidence; kill-at-each-admission-stage and receipt-write failure cases produce no partial records.",
+      "Independent critical review, including a reviewer-written negative test set, is required. No product release."
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "Registered for review/admission scope. Unclaimed; no execution until coordinator issues a claim after I-1/I-2 interface availability.",
+    "design_sources": [
+      {
+        "path": "architecture/PROJECT_SCOPE.md",
+        "load": "required",
+        "purpose": "Accepted scope and six R1 release gates."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Compact common invariants and required-on-use detail locator."
+      },
+      {
+        "path": "architecture/DS12_R1_ENGINEERING_PLAN.md",
+        "load": "required",
+        "purpose": "Accepted plan, gates, AI path, prerequisite classes and delivery rules."
+      },
+      {
+        "path": "architecture/DS12_PHYSICAL_STORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Accepted physical schema, transactions and named test obligations."
+      },
+      {
+        "path": "development/R1_IMPLEMENTATION_PACKAGES.md",
+        "load": "required",
+        "purpose": "Accepted package paths, scopes, tests and integration order."
+      },
+      {
+        "path": "architecture/DS12_TECHNOLOGY_DECISION.md",
+        "load": "reference",
+        "purpose": "Accepted technology and conditional UI decision."
+      },
+      {
+        "path": "architecture/DS10_R1_MINIMUM_CONTRACT.md",
+        "load": "required",
+        "purpose": "Review, approval, admission, receipts and base encoding."
+      },
+      {
+        "path": "architecture/DS09_R1_MINIMUM_CONTRACT.md",
+        "load": "required",
+        "purpose": "Group lifecycle, approval and recovery rules."
+      },
+      {
+        "path": "architecture/DS04_R1_MINIMUM_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Actual-use binding and interval conflict semantics."
+      },
+      {
+        "path": "architecture/DS05_R1_MINIMUM_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Calibration validity interface."
+      },
+      {
+        "path": "architecture/DS07_R1_MINIMUM_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Analysis input separation."
+      }
+    ],
+    "applicability": "current",
+    "lifecycle": {
+      "registration": "registered",
+      "implementation_claim": null,
+      "interface_freeze": "not_frozen",
+      "integration": "not_integrated",
+      "external_activation": "not_activated",
+      "installed_verification": "not_run",
+      "release_acceptance": "not_accepted"
+    },
+    "early_pure_modules": "Decision rules may start before I-1; admission transaction needs I-1/I-2.",
+    "phase_prerequisites": {
+      "I-1": {
+        "tasks": [
+          "R1-I01"
+        ],
+        "decisions": [],
+        "note": "Proposal/review interfaces."
+      },
+      "I-2": {
+        "tasks": [
+          "R1-I01"
+        ],
+        "decisions": [],
+        "note": "Full admission interfaces."
+      }
+    }
+  },
+  {
+    "id": "R1-I04",
+    "title": "Scientific workflow and files / WP04",
+    "status": "proposed",
+    "risk": "critical",
+    "dependencies": [
+      "DS-12"
+    ],
+    "requirements": [
+      "REQ-ELN-001",
+      "REQ-ELN-002",
+      "REQ-INS-001",
+      "REQ-DATA-001",
+      "REQ-DATA-002",
+      "REQ-DATA-003",
+      "REQ-DATA-004",
+      "REQ-PUB-001",
+      "REQ-PUB-002"
+    ],
+    "decisions": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0003",
+      "ADR-0004",
+      "ADR-0005",
+      "ADR-0006",
+      "ADR-0007"
+    ],
+    "scope": [
+      "product/prims/catalog/definitions/",
+      "product/prims/files/",
+      "product/prims/service/files.py",
+      "product/tests/wp04/",
+      "product/fixtures/science/",
+      "product/fixtures/files/"
+    ],
+    "objective": "Implement the synthetic Scientific workflow and files / WP04 package under the accepted DS-12 plan; no real data, provider activation, dependency expansion or release claim.",
+    "acceptance": [
+      "Early versioned DS-04/05/07 catalog definition drafts and pure synthetic validation fixtures only; no DDL, shared catalog engine, native file effects or I-2-dependent work.",
+      "Full WP04 requires explicit next-stage claim after I-2; catalog definitions may start early.",
+      "DS-04/05/07 examples and D4/D5/D7 cases, path matrix V-04, multi-view no-copy query and PIN-02..04 confirmations before interface freeze.",
+      "Independent critical review of files/ and standard review of definitions. No real data or deletion."
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "Registered for early catalog-definition drafts only. Unclaimed; coordinator claim R1-I04-A01 controls execution; full WP04 needs a next-stage claim.",
+    "design_sources": [
+      {
+        "path": "architecture/PROJECT_SCOPE.md",
+        "load": "required",
+        "purpose": "Accepted scope and six R1 release gates."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Compact common invariants and required-on-use detail locator."
+      },
+      {
+        "path": "architecture/DS12_R1_ENGINEERING_PLAN.md",
+        "load": "required",
+        "purpose": "Accepted plan, gates, AI path, prerequisite classes and delivery rules."
+      },
+      {
+        "path": "architecture/DS12_PHYSICAL_STORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Accepted physical schema, transactions and named test obligations."
+      },
+      {
+        "path": "development/R1_IMPLEMENTATION_PACKAGES.md",
+        "load": "required",
+        "purpose": "Accepted package paths, scopes, tests and integration order."
+      },
+      {
+        "path": "architecture/DS12_TECHNOLOGY_DECISION.md",
+        "load": "reference",
+        "purpose": "Accepted technology and conditional UI decision."
+      },
+      {
+        "path": "architecture/DS04_R1_MINIMUM_CONTRACT.md",
+        "load": "required",
+        "purpose": "Specimen/event/attempt/observation and actual-use binding contract."
+      },
+      {
+        "path": "architecture/DS05_R1_MINIMUM_CONTRACT.md",
+        "load": "required",
+        "purpose": "Instrument/configuration/calibration contract."
+      },
+      {
+        "path": "architecture/DS07_R1_MINIMUM_CONTRACT.md",
+        "load": "required",
+        "purpose": "Analysis/figure/manuscript/evidence contract."
+      },
+      {
+        "path": "architecture/DS03_FILE_IDENTITY.md",
+        "load": "reference",
+        "purpose": "File identity and reference semantics."
+      },
+      {
+        "path": "architecture/DS03_PRESERVATION_LIFECYCLE.md",
+        "load": "reference",
+        "purpose": "Preservation, custody and managed-byte rules."
+      }
+    ],
+    "applicability": "current",
+    "lifecycle": {
+      "registration": "registered",
+      "implementation_claim": null,
+      "interface_freeze": "not_frozen",
+      "integration": "not_integrated",
+      "external_activation": "not_activated",
+      "installed_verification": "not_run",
+      "release_acceptance": "not_accepted"
+    },
+    "early_pure_modules": "Catalog definitions and pure fixtures may start before I-1/I-2; file effects wait for I-2.",
+    "phase_prerequisites": {
+      "I-1": {
+        "tasks": [
+          "R1-I01"
+        ],
+        "decisions": [],
+        "note": "Catalog definitions."
+      },
+      "I-2": {
+        "tasks": [
+          "R1-I01"
+        ],
+        "decisions": [],
+        "note": "File interfaces."
+      }
+    }
+  },
+  {
+    "id": "R1-I05",
+    "title": "Backup, recovery, export and migration / WP05",
+    "status": "proposed",
+    "risk": "critical",
+    "dependencies": [
+      "DS-12"
+    ],
+    "requirements": [
+      "REQ-CORE-001",
+      "REQ-CORE-002",
+      "REQ-CORE-003",
+      "REQ-CORE-004",
+      "REQ-DATA-001",
+      "REQ-DATA-003",
+      "REQ-DATA-004",
+      "REQ-DEV-003",
+      "REQ-DEV-004"
+    ],
+    "decisions": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0003",
+      "ADR-0004",
+      "ADR-0005",
+      "ADR-0006",
+      "ADR-0007",
+      "ADR-0008",
+      "ADR-0011"
+    ],
+    "scope": [
+      "product/prims/recovery/",
+      "product/prims/service/recovery.py",
+      "product/tests/wp05/",
+      "product/fixtures/recovery/"
+    ],
+    "objective": "Implement the synthetic Backup, recovery, export and migration / WP05 package under the accepted DS-12 plan; no real data, provider activation, dependency expansion or release claim.",
+    "acceptance": [
+      "Backup intent/generation, restore inspection, recovery candidate, promotion/handoff, export writer and migration staging are implemented in WP05 paths.",
+      "Independent restore authority is mandatory before protected manifest/content access; append-only recovery authority revisions and crash-safe freshness/revocation hold pending/stale/conflicting states; no automatic authority reconstruction.",
+      "SR-T/LN-T/EX-1/AK-T, interrupted backup, revocation, stale kit, inactive primary, unauthorized envelope and newer-work rollback cases are covered; temporary destination never satisfies gate 4.",
+      "Independent critical review. No real data; O-4 required for gate-4 evidence."
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "Registered for recovery/export/migration scope. Unclaimed; no execution until coordinator issues a claim; O-4 required for gate-4 evidence.",
+    "design_sources": [
+      {
+        "path": "architecture/PROJECT_SCOPE.md",
+        "load": "required",
+        "purpose": "Accepted scope and six R1 release gates."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Compact common invariants and required-on-use detail locator."
+      },
+      {
+        "path": "architecture/DS12_R1_ENGINEERING_PLAN.md",
+        "load": "required",
+        "purpose": "Accepted plan, gates, AI path, prerequisite classes and delivery rules."
+      },
+      {
+        "path": "architecture/DS12_PHYSICAL_STORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Accepted physical schema, transactions and named test obligations."
+      },
+      {
+        "path": "development/R1_IMPLEMENTATION_PACKAGES.md",
+        "load": "required",
+        "purpose": "Accepted package paths, scopes, tests and integration order."
+      },
+      {
+        "path": "architecture/DS12_TECHNOLOGY_DECISION.md",
+        "load": "reference",
+        "purpose": "Accepted technology and conditional UI decision."
+      },
+      {
+        "path": "architecture/DS11_AUTHORITY_DOMAINS.md",
+        "load": "required",
+        "purpose": "Authority, domain and store boundaries."
+      },
+      {
+        "path": "architecture/DS11_LOCAL_STORE_WRITER.md",
+        "load": "required",
+        "purpose": "Designated writer, lineage and retirement."
+      },
+      {
+        "path": "architecture/DS11_BACKUP_RECOVERY_MIGRATION.md",
+        "load": "required",
+        "purpose": "Backup, restore, authority and migration design."
+      },
+      {
+        "path": "architecture/DS03_PRESERVATION_LIFECYCLE.md",
+        "load": "reference",
+        "purpose": "Preservation and managed-byte coverage."
+      },
+      {
+        "path": "architecture/DS10_R1_MINIMUM_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Receipt, operation and restore-related DS-10 rules."
+      }
+    ],
+    "applicability": "current",
+    "lifecycle": {
+      "registration": "registered",
+      "implementation_claim": null,
+      "interface_freeze": "not_frozen",
+      "integration": "not_integrated",
+      "external_activation": "not_activated",
+      "installed_verification": "not_run",
+      "release_acceptance": "not_accepted"
+    },
+    "early_pure_modules": "Decision rules and export writer may start before I-2; backup/restore-inspection may start on a temporary destination.",
+    "phase_prerequisites": {
+      "I-2": {
+        "tasks": [
+          "R1-I01"
+        ],
+        "decisions": [],
+        "note": "File/recovery/migration interfaces."
+      }
+    }
+  },
+  {
+    "id": "R1-I06",
+    "title": "Desktop and Windows delivery / WP06",
+    "status": "proposed",
+    "risk": "standard",
+    "dependencies": [
+      "DS-12"
+    ],
+    "requirements": [
+      "REQ-DEV-001",
+      "REQ-DEV-002",
+      "REQ-DEV-003",
+      "REQ-DEV-004",
+      "REQ-DEV-005",
+      "REQ-DEV-006",
+      "REQ-DEV-007",
+      "REQ-DEV-008",
+      "REQ-CORE-005"
+    ],
+    "decisions": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0004",
+      "ADR-0005",
+      "ADR-0006",
+      "ADR-0007",
+      "ADR-0008",
+      "ADR-0009",
+      "ADR-0010",
+      "ADR-0011"
+    ],
+    "scope": [
+      "product/prims/ui/qt/",
+      "product/prims/ui/tk/",
+      "product/prims/ui/common/",
+      "product/prims/app.py",
+      "product/packaging/",
+      "product/tests/wp06/",
+      "product/README.md",
+      "product/spikes/ui/"
+    ],
+    "objective": "Implement the synthetic Desktop and Windows delivery / WP06 package under the accepted DS-12 plan; no real data, provider activation, dependency expansion or release claim.",
+    "acceptance": [
+      "UI, worker-thread dispatch, packaging and installed-runtime evidence are implemented within WP06 paths; S-UI1 first if O-2 is active.",
+      "PySide6 remains conditional on O-2 plus S-UI1; Tk remains debug/validation/fallback. No formal Qt activation or completed installation claim.",
+      "UI-CAP-01 is mandatory: distinguish interactive submitted text from byte-preserving external import; preserve NBSP and supported Unicode; document editor transformations; test CR/CRLF, U+2029, NBSP, combining characters, mixed symbols, paste and exact anchors.",
+      "Static boundary test, V-01/V-02, disconnected gate-2 and M-07/M-08; no dependency installation beyond O-2 scope."
+    ],
+    "owner": null,
+    "attempt": null,
+    "baseline": null,
+    "evidence": [],
+    "blockers": [],
+    "next_action": "Registered for UI/packaging scope. Unclaimed; formal WP06 product work needs a coordinator claim; UI01 evidence remains separate and unmerged.",
+    "design_sources": [
+      {
+        "path": "architecture/PROJECT_SCOPE.md",
+        "load": "required",
+        "purpose": "Accepted scope and six R1 release gates."
+      },
+      {
+        "path": "architecture/IMPLEMENTATION_CORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Compact common invariants and required-on-use detail locator."
+      },
+      {
+        "path": "architecture/DS12_R1_ENGINEERING_PLAN.md",
+        "load": "required",
+        "purpose": "Accepted plan, gates, AI path, prerequisite classes and delivery rules."
+      },
+      {
+        "path": "architecture/DS12_PHYSICAL_STORE_CONTRACT.md",
+        "load": "required",
+        "purpose": "Accepted physical schema, transactions and named test obligations."
+      },
+      {
+        "path": "development/R1_IMPLEMENTATION_PACKAGES.md",
+        "load": "required",
+        "purpose": "Accepted package paths, scopes, tests and integration order."
+      },
+      {
+        "path": "architecture/DS12_TECHNOLOGY_DECISION.md",
+        "load": "reference",
+        "purpose": "Accepted technology and conditional UI decision."
+      },
+      {
+        "path": "architecture/DS09_R1_MINIMUM_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Stream/review UX states."
+      },
+      {
+        "path": "architecture/DS10_R1_MINIMUM_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Error namespaces and proposal states surfaced by the UI."
+      }
+    ],
+    "applicability": "current",
+    "lifecycle": {
+      "registration": "registered",
+      "implementation_claim": null,
+      "interface_freeze": "not_frozen",
+      "integration": "not_integrated",
+      "external_activation": "not_activated",
+      "installed_verification": "not_run",
+      "release_acceptance": "not_accepted"
+    },
+    "early_pure_modules": "Spike S-UI1 and packaging may start early; screens follow the facade.",
+    "phase_prerequisites": {
+      "I-1": {
+        "tasks": [
+          "R1-I01"
+        ],
+        "decisions": [],
+        "note": "Service facade for UI."
       }
     }
   }

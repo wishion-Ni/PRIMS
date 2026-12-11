@@ -1871,4 +1871,29 @@ ADR-0010 currently reads: “DCO可选，PRIMS权威认知独立，外部AI按�
 
 ---
 
+## 14. PIN-01 compatibility acceptance supplement (bookkeeping)
+
+Status: **supplementary owner-approval and compatibility evidence appended after the limited DS-10 design acceptance.** It does not rewrite the historical acceptance record at `9538dd03c712c257542000ca0a70e083682a7138`, does not reopen §1–§13, and does not change any accepted fixture value or accepted clause. The original §5.6 status text is retained as the authoring-time proposal; this section records the later owner disposition.
+
+| Item | Value |
+|---|---|
+| Original accepted DS-10 design | `9538dd03c712c257542000ca0a70e083682a7138` (historical acceptance preserved) |
+| PIN-01 amendment | `9779309cb0d7e08079db1dfdb7dee1fd1a92721e` (DS-12-P02 proposed §5.6) |
+| Integrated plan containing the amendment | `402cc5b933bae3e9b18356e88a51f3c4ee0f94e8` |
+| Owner approval | 2026-12-12 JST; PIN-01 compatibility amendment approved |
+| Compatibility disposition | Applicable to the approved synthetic implementation scope; §5.6 is the canonical `base` encoding for that scope |
+
+Approved encoding summary:
+
+1. One pinned revision for an object is encoded as a JSON integer.
+2. Two or more distinct pinned revisions are encoded as a JSON list of integers in strictly ascending order.
+3. `base` is derived locally from the group's authorized exact pin rows; it is never taken from model output, and expansion is exact.
+4. Invalid forms are refused without repair, reduction, deduplication or reordering.
+5. Historical pins are not mutation bases; no current-revision substitution or historical-pin CAS is permitted.
+6. V1-P13 and V1-N29 apply. The eleven historical fixture digests and four canonical vectors are unchanged.
+
+Exclusions: this supplement does not authorize product code, a physical schema, provider activation, real data, release or any change to the accepted DS-10 logical design. It does not alter the historical acceptance record or the accepted 9538dd0 source.
+
+---
+
 End of proposed V1 DS-10 contract. Related document: `architecture/DS09_R1_MINIMUM_CONTRACT.md`.
