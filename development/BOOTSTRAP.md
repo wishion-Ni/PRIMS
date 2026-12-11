@@ -1,0 +1,20 @@
+# R1 development bootstrap
+Owner-directed infrastructure preparation; separate from frozen DS-03/11 review. Candidate main baseline 80fc6efb1973846e0d8ba87d97daa20f38aaeace; exact review candidate 3cf7b9ff9e0607f3b931bda4646af8ddbd37c388. No merge, production code, real research data, actual product AI calls, paid usage, package installation, permission escalation, profile edits or existing worktree changes authorized by this bootstrap. Actual specialist/DS-12 claims and isolated prototype scope must be recorded separately by Project Control before execution.
+
+## Local layout
+Choose an existing authorized development parent. Use PRIMS as the primary repository (or pass its verified existing location); sibling PRIMS-WT holds worktrees, PRIMS-Lab holds synthetic run directories, PRIMS-Private holds private operational records after host protection is verified. Do not place either data root inside any repository. Do not move existing checkouts. Existing directories are preserved; stop on collision, dirty tree, unexpected branch/HEAD or remote drift. No administrator rights or policy bypass. Run the Python bootstrap in preview first, then explicitly apply. The script creates six detached slots at the exact candidate, not writable task claims. It does not start models, install software or create app projects. No Codex worktrees until needed; no automatic integration.
+
+| Slot | Client / session | Initial role |
+|---|---|---|
+| 00-governance | DSH / PRIMS-Governance-01 | Exact checkout tests, no source edits |
+| 01-domain | DSH / PRIMS-Domain-01 | Parked pending DS-04/05/07 claim |
+| 02-intelligence | DSH / PRIMS-Intelligence-01 | Parked pending DS-09/10 claim |
+| 03-engineering | DSH / PRIMS-Engineering-01 | Environment and synthetic fixture support, no product writes until claim |
+| 04-critical-review | Claude Code / PRIMS-Claude-Critical-01 | Exact candidate independent review |
+| 05-claude-impl | Claude Code / PRIMS-Claude-Core-01 | Parked pending isolated DS-12 claim |
+| 06-codex-core, 07-codex-review, 08-integration | future | Reserved names only |
+DSH: use existing authorized desktop Profile, open each actual directory as its own workspace/session, never the whole parent. Governance and Domain share one active lane. Do not alter DCO profile, policy, ledger or skill. Claude Desktop: use its local Code workspace/session if available, otherwise use official Claude Code from the exact directory; a cloud chat Project is not a local filesystem workspace. Start Critical with Opus 5.5 High and Core with Sonnet 5.5 High (Opus planning when warranted), only after entitlement/cost checks and explicit task dispatch. Keep independent review and implementation separate. No browser automation or credential manipulation. ChatGPT: keep the existing PRIMS Project and this Control thread; optional separate read-only Verification thread only when needed, not a second coordinator. Use SESSION_PACKETS for starter messages. Report actual app/session creation, not planned names.
+Private state: copy resource template only into an authorized protected private directory after verifying protection. Unknown quota stays unknown. Do not upload it to Git or provider prompts. Bootstrap creates empty run and private folder structure, not verified ACLs or independent backup custody.
+
+## Execution
+Fetch the bootstrap branch or download this script from a pinned reviewed commit using the official GitHub link. Read script before executing. Python standard library + Git only, no dependency install. Run with --base <authorized parent> and optional --repo <existing root>; preview first, then --apply and --allow-clone only when no existing repository exists anywhere relevant. Exact refs are fixed; if drift, stop and coordinate a new reviewed baseline. Existing registered clean detached slots at the exact commit can be reused; other worktrees are never reset. Partial setup may be safely resumed after checking reported state. Script not a host security certification; Windows execution must be reported separately. See SESSION_PACKETS for next steps.

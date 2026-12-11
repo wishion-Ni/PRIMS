@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "notice": "Template only; copy into authorized protected local private storage. Never commit populated observations.",
+  "observed_at": null,
+  "resources": [
+    {
+      "provider": "ChatGPT",
+      "route": null,
+      "eligibility": "unknown",
+      "weekly": {
+        "remaining_pct": null,
+        "reset_at": null
+      },
+      "short_window": {
+        "remaining_pct": null,
+        "reset_at": null
+      },
+      "source": null,
+      "reserve_pct": null,
+      "extra_spend_allowed": false,
+      "state": "unknown",
+      "active_tasks": []
+    },
+    {
+      "provider": "DeepSeek",
+      "route": null,
+      "eligibility": "unknown",
+      "weekly": {
+        "remaining_pct": null,
+        "reset_at": null
+      },
+      "short_window": {
+        "remaining_pct": null,
+        "reset_at": null
+      },
+      "source": null,
+      "reserve_pct": null,
+      "extra_spend_allowed": false,
+      "state": "unknown",
+      "active_tasks": []
+    },
+    {
+      "provider": "Claude",
+      "route": null,
+      "eligibility": "unknown",
+      "weekly": {
+        "remaining_pct": null,
+        "reset_at": null
+      },
+      "short_window": {
+        "remaining_pct": null,
+        "reset_at": null
+      },
+      "source": null,
+      "reserve_pct": null,
+      "extra_spend_allowed": false,
+      "state": "unknown",
+      "active_tasks": []
+    },
+    {
+      "provider": "Codex",
+      "route": null,
+      "eligibility": "unknown",
+      "weekly": {
+        "remaining_pct": null,
+        "reset_at": null
+      },
+      "short_window": {
+        "remaining_pct": null,
+        "reset_at": null
+      },
+      "source": null,
+      "reserve_pct": null,
+      "extra_spend_allowed": false,
+      "state": "unknown",
+      "active_tasks": []
+    }
+  ],
+  "decisions": []
+}
