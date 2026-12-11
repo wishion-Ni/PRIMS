@@ -1,6 +1,6 @@
 # DS-12-A01 — first checkpoint evidence (implementer record, not review or acceptance)
 
-Status: the CLI vertical slice and the optional minimal Tk screen work, and their automated tests pass on one Windows host. The Tk screen was added after the first checkpoint, and both live on the same branch. This is an implementer claim; independent review has not run. DS-12 remains `proposed`, `final_r1_plan` stays HELD, and nothing here is self-accepted.
+Status: the CLI vertical slice and the optional minimal Tk screen work, and their automated tests pass on one Windows host. The Tk screen was added after the first checkpoint, and both live on the same branch. A targeted hardening pass followed (see "Targeted hardening" below). This is an implementer claim; independent review has not run. DS-12 remains `proposed`, `final_r1_plan` stays HELD, and nothing here is self-accepted.
 
 ## Identity and authority
 - Task/attempt: DS-12 / DS-12-A01, package B (Claude Core). Branch: `task/DS-12-A01-exploration`.
@@ -38,6 +38,11 @@ Windows 11 host, uv-managed CPython 3.12.16, bundled SQLite 3.54.1, `-X utf8 -B`
 | `python -X utf8 -B scripts/context.py check DS-12` | 0 | ordinary readiness |
 | `python -X utf8 -B scripts/context.py check DS-12 --phase final_r1_plan` | 1 | expected HOLD (phase prerequisites) |
 | `python -X utf8 -B -m unittest discover -s tests` (governance suite, sources unchanged) | 0 | 29/29 pass |
+| (in `experiments/ds12`) prototype suite after targeted hardening, `PRIMS_DS12_RUNTIME` set | 0 | 103/103 pass, 0 skipped (82 previous + 19 `test_hardening` + 2 Tk) |
+| same, `PRIMS_DS12_RUNTIME` unset (system temp fallback) | 0 | 103/103 pass |
+| `demo --runtime <external>` after hardening | 0 | demo_complete |
+| per-command CLI sequence after hardening (init, capture, request, fixture-respond as stranger then as requester, review as stranger then as requester, admit before approval, approve, admit, fixture-respond again, status), separate processes | 3 for each deliberate denial or hold, 0 otherwise | stranger `denied/not_found_or_denied`; admit before approval `held/no_matching_approval`; re-respond `held/request_not_sendable`; `review` without `--actor` exits 2 (argparse) |
+| governance `validate` / `check DS-12` / `check DS-12 --phase final_r1_plan` / governance unittest, after hardening | 0 / 0 / 1 / 0 | unchanged; final R1 plan still HELD; 29/29 |
 
 ## Batch B acceptance mapping (test module :: test)
 | Requirement | Evidence |
@@ -77,6 +82,69 @@ Windows 11 host, uv-managed CPython 3.12.16, bundled SQLite 3.54.1, `-X utf8 -B`
 ## Elapsed effort (host clock observations, +09:00)
 The CLI implementation phase ran from 11:19:09, after preflight and contract reading, to the final suite at 11:30:24. The Tk screen followed, with its full suite run at 11:35:44–11:36:06. Preflight and reading were not separately timed. Model active time against waiting time is not measurable from inside the session. No installation or dependency cost was incurred. Suite runtime was about 4.3 s for the prototype and about 7.3 s for governance. These small timings are not benchmarks.
 
+## Targeted hardening (Project Control B-P1, checkpoint after cb46a1b)
+Input: `development/BATCH_AE_CHECKPOINT_01.md` on the coordination branch @ `926efe7a10d3128bd10649400ad8a4f4fa60d88a` (static findings, not run by the coordinator), plus the owner's hardening brief. The baseline for the reproductions was the pushed tip `cb46a1bd41497bf1cf7298ff9e3c58ac65e084bd`.
+
+**Reproduction method.** A valid fixture response was built for a real request, one field was mutated, and the result was re-encoded as actual UTF-8 JSON bytes. The bytes went through `service.ingest_response`, and table counts were compared before and after. Surrogate cases edit the JSON text directly, for example writing the six characters `\ud800`.
+
+| Case (actual bytes) | At cb46a1b (observed) | After hardening (observed) |
+|---|---|---|
+| `group_key` = `["g1"]` / `{"k":1}` | uncontrolled `TypeError: unhashable type`; no rows written | `rejected/invalid_proposal`; response held inert, request consumed, no proposal/object |
+| create `temp_id` = `["t"]` | uncontrolled `TypeError` | `rejected/invalid_proposal` |
+| `unresolved[].candidate_ids` = `[["x"]]` | uncontrolled `TypeError` | `rejected/invalid_proposal` |
+| relation `subject.temp_id` = `{}` | uncontrolled `TypeError` | `rejected/invalid_proposal` |
+| integer attribute = `{"unknown": 1}` / `{"unknown": 1.0}` | **accepted** as explicit unknown → `proposal_ready` | `rejected/invalid_proposal` |
+| `source.revision` = `true` / `1.0` | **accepted** (`True == 1`) → `proposal_ready` | `rejected/invalid_proposal` |
+| `"\ud800"` in a label, `"\udfff"` in a summary | uncontrolled `UnicodeEncodeError` inside ingest; no rows written | `rejected/malformed_response` ("unpaired surrogate") |
+| valid escaped pair `"\ud83d\ude00"` | accepted | accepted, stored as U+1F600 |
+| `capture_source` text with a lone surrogate (UI/API input) | uncontrolled `UnicodeEncodeError` | `rejected/invalid_text`, no write |
+
+In the cases that raised at cb46a1b, the exception escaped before any write. The SQLite transaction was not opened, so no partial state was observed; the failure was an uncontrolled crash, not a corruption. The bool and float cases did create a proposal, but no admission happened without separate review.
+
+**Fixes (prototype scope only).**
+- `canonical.strict_loads` rejects unpaired surrogates in keys and strings. It then re-serializes the parsed value canonically, turning any `ValueError`/`TypeError` into `StrictJSONError`, so later digests cannot fail.
+- `proposal.validate` type-checks every identifier (`type(x) is str`, non-empty) before any set or dict use. `_is_int` now uses exact `type(v) is int`, so bool and float are excluded. The unknown marker must be exactly `{"unknown": true}`, with `true` the JSON boolean. Candidate IDs and references are text-checked before membership tests. Rejection messages no longer echo attacker-chosen non-text values.
+- `service`:
+  - `check_id` runs at every lookup boundary (actor, domain, source, request, proposal, object, group key, digest, operation ID, revision type). Native root and reference IDs get the same check.
+  - `require_text` gives typed rejection for non-text, over-long or surrogate text in capture, correction, label, alias, text attributes and search terms.
+  - `native` holds paths containing NUL or a surrogate as `unsupported`.
+  - `reject_group` now rejects an unknown group before writing.
+- `ui_tk.from_tk` joins valid UTF-16 surrogate pairs that some Tk builds return, and leaves lone surrogates for the service to reject.
+
+**Fuzz evidence.** `ValidatorFuzzTests` replaced every node of a valid payload with each of 20 hostile JSON values: 1220 mutations, no exception raised. 27 mutations were accepted, all exact-type substitutes: text for text, int for int, an exact unknown marker in an attribute slot, or an empty list where the schema allows one. Each accepted payload re-serializes canonically. Negative integers and NUL characters inside text are still accepted, since the catalog sets no range or character class; see the limitations below.
+
+**Current-authority boundary: review and repair.** Observed at cb46a1b:
+- `build_context(store, request_id)` returned the full source text and candidates after the requester's grants were revoked. It also rebuilt context for a request already answered, and for a request suspended in a restored inspection store, which is a resend risk.
+- `ingest_response(store, request_id, raw)` produced `proposal_ready` after revocation.
+- `review(store, proposal_id)` disclosed quotes and operations after revocation.
+- Any caller could add held rows for arbitrary request IDs.
+- The calling paths alone (CLI `fixture-respond`/`review` without `--actor`, Tk) were **not** sufficient, because the functions themselves carried no actor.
+
+`query`, `source_view`, `source_status`, `recent_sources`, `search_sources` and every write path already checked a current grant.
+
+Repairs:
+- `proposal_request.requested_by` was added, and `SCHEMA_VERSION` went from 1 to 2. Stores created at v1 are refused at open; no migration is provided.
+- `build_context(store, actor, request_id)` requires requester == actor, a current `propose` grant in the request's domain, a writable store, status `pending`, and the same store instance and lineage. Otherwise it gives `denied/not_found_or_denied` (unknown and unauthorized look identical) or `held/request_not_sendable`.
+- `ingest_response(store, actor, request_id, raw)` denies a caller with no current `propose` grant anywhere before any write. A different grantee delivering for someone else's request gets `held/unmatched_request`, recorded as digest and size only, with no proposal and no disclosure. The requester's domain grant is re-checked.
+- `review(store, actor, proposal_id)` requires a current `review` grant in the proposal's domain, with identical denial for unknown and unauthorized.
+- The CLI `fixture-respond`, `ingest` and `review` now require `--actor`.
+
+After the repair, every reproduction was rerun and showed `denied` or `held` with zero table delta. These are covered by `AuthorityBoundaryTests` (8 tests, including a separate-process CLI check).
+
+**Tk boundary.** These checks are static:
+- `TkBoundaryStaticTests` parses `ui_tk.py`. It finds no `sqlite3`/`os`/`shutil`/`subprocess` import, no `.conn`/`execute(`/`begin`/`commit`/`rollback`/`log` use, and no SQL statements.
+- Every `service`/`recovery`/`fixture_model` attribute is on an allowlist, and `create_object_manual` is absent, so there is no review bypass.
+- Every routed call passes `self.store` and, where the service takes an actor, `self.actor`.
+
+These are live:
+- Admission before approval stays held (`test_review_approve_admit_retry_uses_same_operation`).
+- A revoked actor gets typed denial with the draft kept and no writes.
+- An astral character round-trips, and a lone surrogate is a typed rejection.
+
+The screen's System tab calls `counts`, a diagnostic without an actor (see the limitations).
+
+**Not done in this checkpoint.** The owner's observability supplement (`development/DS12_OBSERVABILITY_SUPPLEMENT.md` @ `926efe7`) was read but not implemented, because the hardening brief bounded this checkpoint. It remains open for a separately directed step.
+
 ## Limitations (measured or known; do not read as R1 evidence)
 - **Fixture only.** No actual AI, provider route, entitlement, cost or disclosure was exercised. Fixture output is not RV-04 or gate-1 assisted evidence.
 - **Same-volume recovery only.** Backup, restore and verification ran on the same host volume. This proves no independent failure domain, no power-loss durability and no disk-full or cancellation handling. Directory fsync after rename was not done. `synchronous=FULL` is set, but its crash durability is unverified.
@@ -84,7 +152,8 @@ The CLI implementation phase ran from 11:19:09, after preflight and contract rea
 - **Writer exclusion.** The OS byte-range lock on a sidecar file holds only against processes that use this code. Direct SQLite access by other tools is not excluded, and there is no anti-clone or distributed fence.
 - **Native path envelope.** The envelope is lexical plus per-component reparse checks followed by `resolve`. A check-then-use race remains, and handle-based verification is not used. 8.3 short names or case aliases may be held as unsupported rather than resolved. Verifying a reference hashes the whole file, unbounded for large files.
 - **Lookup scale.** Candidate and note search use a `LIKE` scan within one domain. Behaviour at 10k–500k records, warm/cold latency and Chinese tokenization quality were not measured. The fixture surface match is exact-string and deterministic, which is not recall.
-- **Authority model.** Domains and grants are a minimal local table with no policy versioning or external-rights evidence. Grants are created at genesis with no separate setup intent record.
+- **Authority model.** Domains and grants are a minimal local table with no policy versioning or external-rights evidence. Grants are created at genesis with no separate setup intent record. The actor is an asserted string: there is no authentication, and anyone able to open the store file can claim any actor. Boundary checks cover in-process callers only; the store file itself is not access-controlled. `counts`, `Store.identity` and `status` are diagnostics without an actor. `domain_by_label` reveals whether a label exists. `restore_inspect` takes no actor, because current authority would have to come from independent evidence, which is not implemented. Failed authorization attempts are not audited. A different grantee's response for someone else's request is still recorded as an inert held row (digest and size only).
+- **Value domains.** Integer attributes accept any value up to ±2^53, negatives included, and text accepts any Unicode scalar, NUL included. No range or character-class constraints exist in the catalog.
 - **Schema and catalog.** This is an exploration DDL and catalog. Migration and upgrade (gate 5) and open export were not implemented.
 - **Tk screen.** Tests drive the handlers on a hidden root, plus one real window launch. No human or visual usability review, screenshot, keyboard or IME check, or high-DPI check has been done. Work runs synchronously on the UI thread, so A3-03 bounded workers and cancellation are not shown. Admission operation IDs live in memory: after a crash, a retry gets a new ID and is refused as `group_already_disposed`. That refusal is safe (no duplicate), but the original receipt is not looked up automatically.
 - **Untested.** No installed-runtime test, clean-machine install, long-path or UNC positive support, or concurrent multi-process write contention under load.

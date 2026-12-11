@@ -59,14 +59,14 @@ def run(args) -> dict:
             res.pop("context")
             return res
         if cmd == "fixture-respond":
-            raw = fixture_model.propose(service.build_context(s, args.request))
+            raw = fixture_model.propose(service.build_context(s, args.actor, args.request))
             if raw is None:
                 return {"outcome": "no_proposal", "request_id": args.request}
-            return service.ingest_response(s, args.request, raw)
+            return service.ingest_response(s, args.actor, args.request, raw)
         if cmd == "ingest":
-            return service.ingest_response(s, args.request, Path(args.file).read_bytes())
+            return service.ingest_response(s, args.actor, args.request, Path(args.file).read_bytes())
         if cmd == "review":
-            return service.review(s, args.proposal)
+            return service.review(s, args.actor, args.proposal)
         if cmd == "approve":
             return service.approve_group(s, args.actor, args.proposal, args.revision, args.group, args.digest)
         if cmd == "edit-group":
@@ -113,7 +113,7 @@ def demo(runtime: Path) -> dict:
         steps["cjk_two_char_candidates"] = [i["object_id"] for i in
                                             service.list_candidates(s, owner, d, "硅片")["items"]]
         req = service.request_proposal(s, owner, c1["source_id"], ["光谱仪A", "氧化镓", "硅片"])
-        ready = service.ingest_response(s, req["request_id"], fixture_model.propose(req["context"]))
+        ready = service.ingest_response(s, owner, req["request_id"], fixture_model.propose(req["context"]))
         g = ready["review"]["groups"][0]
         steps["review"] = {"proposal_id": ready["proposal_id"], "group": g["group_key"],
                            "digest": g["digest"], "unresolved": ready["review"]["unresolved"]}
@@ -152,7 +152,7 @@ def demo(runtime: Path) -> dict:
     steps["restore"] = {k: restored[k] for k in ("outcome", "promoted", "identity", "semantic_match",
                                                  "suspended", "limitations")}
     with Store.open(run_dir / "restore-1") as r:
-        steps["late_response_after_restore"] = service.ingest_response(r, pending["request_id"], late_raw)
+        steps["late_response_after_restore"] = service.ingest_response(r, owner, pending["request_id"], late_raw)
         steps["restored_counts"] = service.counts(r)
     return {"outcome": "demo_complete", "run_dir_name": run_dir.name, "steps": steps}
 
@@ -192,12 +192,12 @@ def build_parser():
     sp = cmd("request")
     sp.add_argument("--source", required=True)
     sp.add_argument("--term", action="append", default=[])
-    sp = cmd("fixture-respond", actor=False)
+    sp = cmd("fixture-respond")
     sp.add_argument("--request", required=True)
-    sp = cmd("ingest", actor=False)
+    sp = cmd("ingest")
     sp.add_argument("--request", required=True)
     sp.add_argument("--file", required=True)
-    sp = cmd("review", actor=False)
+    sp = cmd("review")
     sp.add_argument("--proposal", required=True)
     for name in ("approve", "admit", "edit-group"):
         sp = cmd(name)

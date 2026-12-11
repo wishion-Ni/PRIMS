@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timezone
 
 from . import CATALOG_VERSION, PROPOSAL_SCHEMA
-from .canonical import StrictJSONError, canonical_bytes, digest, sha256_text, strict_loads
+from .canonical import StrictJSONError, canonical_bytes, digest, is_utf8_text, sha256_text, strict_loads
 from .proposal import BindingContext, validate
 from .schema import CATALOG
 from .store import PrimsError, Store, new_id, utc_now
@@ -23,7 +23,19 @@ CANDIDATE_LIMIT_MAX = 50
 
 
 # ---------------------------------------------------------------- authority
+MAX_ID_CHARS = 200
+
+
+def check_id(value, field: str) -> str:
+    """Identifiers reach SQL bindings; reject non-text/surrogates/oversize as a typed outcome."""
+    if type(value) is not str or not value or len(value) > MAX_ID_CHARS or not is_utf8_text(value):
+        raise PrimsError("rejected", "invalid_identifier", f"{field} is not a valid identifier")
+    return value
+
+
 def require_grant(store: Store, actor: str, domain_id: str, operation: str):
+    check_id(actor, "actor")
+    check_id(domain_id, "domain")
     rows = store.conn.execute(
         "SELECT operations FROM grant_ WHERE actor=? AND domain_id=? AND revoked=0",
         (actor, domain_id),
@@ -33,7 +45,29 @@ def require_grant(store: Store, actor: str, domain_id: str, operation: str):
                          f"actor has no current {operation!r} grant in this domain")
 
 
+def require_text(value, field: str, max_chars: int = MAX_CAPTURE_CHARS, allow_empty: bool = False) -> str:
+    """Typed rejection for non-text, over-long or unpaired-surrogate input (never a raw exception)."""
+    if type(value) is not str:
+        raise PrimsError("rejected", "invalid_text", f"{field} must be text")
+    if not is_utf8_text(value):
+        raise PrimsError("rejected", "invalid_text", f"{field} contains an unpaired surrogate")
+    if len(value) > max_chars:
+        raise PrimsError("rejected", "text_too_long", f"{field} exceeds {max_chars} chars")
+    if not allow_empty and not value.strip():
+        raise PrimsError("rejected", "empty_text", f"{field} is empty")
+    return value
+
+
+def require_any_grant(store: Store, actor: str, operation: str):
+    """Actor must hold a current grant for `operation` in at least one domain."""
+    check_id(actor, "actor")
+    rows = store.conn.execute("SELECT operations FROM grant_ WHERE actor=? AND revoked=0", (actor,)).fetchall()
+    if not any(operation in json.loads(r["operations"]) for r in rows):
+        raise PrimsError("denied", "no_current_grant", f"actor has no current {operation!r} grant")
+
+
 def domain_by_label(store: Store, label: str) -> str:
+    check_id(label, "domain label")
     row = store.conn.execute("SELECT domain_id FROM domain WHERE label=?", (label,)).fetchone()
     if row is None:
         raise PrimsError("unavailable", "unknown_domain", "unknown domain")
@@ -97,10 +131,14 @@ def capture_source(store: Store, actor: str, domain_id: str, text: str,
     """Durably save raw natural-language input before any enrichment."""
     store.require_writable()
     require_grant(store, actor, domain_id, "capture")
-    if not isinstance(text, str) or not text.strip():
+    if type(text) is not str or not text.strip():
         raise PrimsError("rejected", "empty_capture", "capture text is empty")
     if len(text) > MAX_CAPTURE_CHARS:
         raise PrimsError("rejected", "capture_too_large", f"capture exceeds {MAX_CAPTURE_CHARS} chars")
+    require_text(text, "capture text")
+    if captured_literal is not None:
+        require_text(captured_literal, "captured time", max_chars=64)
+    require_text(channel, "channel", max_chars=32)
     offset, utc = _parse_capture_time(captured_literal)
     source_id = new_id("src")  # distinct identity even for identical text
     store.begin()
@@ -124,6 +162,7 @@ def correct_source(store: Store, actor: str, source_id: str, new_text: str) -> d
     store.require_writable()
     cur = current_source(store, source_id)
     require_grant(store, actor, cur["domain_id"], "capture")
+    require_text(new_text, "corrected text")
     store.begin()
     try:
         seq = store.log("source_correction", source_id)
@@ -142,6 +181,7 @@ def correct_source(store: Store, actor: str, source_id: str, new_text: str) -> d
 
 
 def current_source(store: Store, source_id: str):
+    check_id(source_id, "source id")
     row = store.conn.execute(
         "SELECT * FROM source_capture WHERE source_id=? ORDER BY revision DESC LIMIT 1", (source_id,)
     ).fetchone()
@@ -161,9 +201,14 @@ def create_object_manual(store: Store, actor: str, domain_id: str, otype: str, l
     if tdef is None:
         raise PrimsError("rejected", "unknown_type", "type not in catalog")
     attributes = attributes or {}
-    for name in attributes:
+    require_text(label, "label", max_chars=200)
+    for a in aliases or []:
+        require_text(a, "alias", max_chars=200)
+    for name, value in attributes.items():
         if name not in tdef["attributes"]:
             raise PrimsError("rejected", "unknown_attribute", f"{name} not in catalog for {otype}")
+        if type(value) is str:
+            require_text(value, f"attribute {name}", max_chars=4000, allow_empty=True)
     src_rev = None
     if source_id is not None:
         src_rev = current_source(store, source_id)["revision"]
@@ -189,6 +234,7 @@ def revise_object(store: Store, actor: str, object_id: str, expected_revision: i
                   label: str | None = None, attributes: dict | None = None) -> dict:
     """Explicit correction: new revision on expected base; history retained."""
     store.require_writable()
+    check_id(object_id, "object id")
     obj = store.conn.execute("SELECT * FROM object WHERE object_id=?", (object_id,)).fetchone()
     if obj is None:
         raise PrimsError("unavailable", "unknown_object", "unknown object")
@@ -231,7 +277,7 @@ def list_candidates(store: Store, actor: str, domain_id: str, term: str,
     Same label never implies same identity: every match is listed separately.
     """
     require_grant(store, actor, domain_id, "query")
-    term = (term or "").strip()
+    term = require_text(term or "", "search term", max_chars=200, allow_empty=True).strip()
     if not term:
         raise PrimsError("rejected", "empty_term", "search term is empty")
     limit = max(1, min(int(limit), CANDIDATE_LIMIT_MAX))
@@ -285,21 +331,38 @@ def request_proposal(store: Store, actor: str, source_id: str, candidate_terms: 
     try:
         seq = store.log("proposal_request", request_id)
         store.conn.execute(
-            "INSERT INTO proposal_request VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO proposal_request VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (request_id, src["domain_id"], source_id, src["revision"], CATALOG_VERSION,
              json.dumps(cands, ensure_ascii=False, sort_keys=True), digest(cands),
-             store.meta["store_instance_id"], store.meta["lineage_id"], transport, "pending", seq),
+             store.meta["store_instance_id"], store.meta["lineage_id"], transport, actor, "pending", seq),
         )
         store.commit()
     except BaseException:
         store.rollback()
         raise
-    return {"outcome": "pending", "request_id": request_id, "context": build_context(store, request_id)}
+    return {"outcome": "pending", "request_id": request_id,
+            "context": build_context(store, actor, request_id)}
 
 
-def build_context(store: Store, request_id: str) -> dict:
-    """Bounded context handed to a transport. Untrusted downstream; no store handle."""
+def _authorized_request(store: Store, actor: str, request_id) -> dict:
+    """Request visible only to its requester holding a current 'propose' grant.
+    Unknown and unauthorized look the same (no existence disclosure)."""
     req = _request(store, request_id)
+    if req is None or req["requested_by"] != actor:
+        raise PrimsError("denied", "not_found_or_denied", "no such request for this actor")
+    require_grant(store, actor, req["domain_id"], "propose")
+    return req
+
+
+def build_context(store: Store, actor: str, request_id: str) -> dict:
+    """Bounded context handed to a transport. Untrusted downstream; no store handle.
+    Only for a pending request issued by this store instance/lineage, for its requester."""
+    req = _authorized_request(store, actor, request_id)
+    if (not store.writable or req["status"] != "pending"
+            or req["store_instance_id"] != store.meta["store_instance_id"]
+            or req["lineage_id"] != store.meta["lineage_id"]):
+        raise PrimsError("held", "request_not_sendable",
+                         "request is not pending in this store instance; no context is rebuilt or resent")
     src = store.conn.execute("SELECT * FROM source_capture WHERE source_id=? AND revision=?",
                              (req["source_id"], req["source_revision"])).fetchone()
     return {
@@ -316,6 +379,7 @@ def build_context(store: Store, request_id: str) -> dict:
 
 
 def _request(store: Store, request_id: str):
+    check_id(request_id, "request id")
     row = store.conn.execute("SELECT * FROM proposal_request WHERE request_id=?", (request_id,)).fetchone()
     return dict(row) if row else None
 
@@ -348,16 +412,31 @@ def _hold_response(store: Store, claimed_request_id, reason: str, raw: bytes,
             "admitted": False}
 
 
-def ingest_response(store: Store, request_id: str, raw: bytes | str) -> dict:
-    """Accept a transport response for an exact request issued by this store instance.
+def ingest_response(store: Store, actor: str, request_id: str, raw: bytes | str) -> dict:
+    """Accept a transport response for an exact request issued by this store instance,
+    delivered on behalf of the requesting actor with a current 'propose' grant.
 
     Matching is by request identity only (never by content). Late, duplicate,
     unknown, foreign-lineage or post-restore responses are held, not admitted.
+    Callers without any current 'propose' grant are denied before any write.
     """
-    raw_b = raw.encode("utf-8") if isinstance(raw, str) else bytes(raw)
+    require_any_grant(store, actor, "propose")
+    check_id(request_id, "request id")
+    if type(raw) is str:
+        if not is_utf8_text(raw):
+            raw_b = raw.encode("utf-8", errors="surrogatepass")  # bytes kept only as digest
+        else:
+            raw_b = raw.encode("utf-8")
+    elif isinstance(raw, (bytes, bytearray)):
+        raw_b = bytes(raw)
+    else:
+        raise PrimsError("rejected", "invalid_response_type", "response must be bytes or text")
     req = _request(store, request_id)
     if req is None:
         return _hold_response(store, request_id, "unmatched_request", raw_b)
+    if req["requested_by"] != actor:
+        return _hold_response(store, request_id, "unmatched_request", raw_b)  # no disclosure
+    require_grant(store, actor, req["domain_id"], "propose")
     same_instance = (req["store_instance_id"] == store.meta["store_instance_id"]
                      and req["lineage_id"] == store.meta["lineage_id"])
     if not store.writable or not same_instance or req["status"] == "suspended":
@@ -391,7 +470,7 @@ def ingest_response(store: Store, request_id: str, raw: bytes | str) -> dict:
         store.rollback()
         raise
     return {"outcome": "proposal_ready", "proposal_id": proposal_id, "revision": 1,
-            "review": review(store, proposal_id)}
+            "review": review(store, actor, proposal_id)}
 
 
 def binding_context(store: Store, req: dict) -> BindingContext:
@@ -417,6 +496,9 @@ def binding_context(store: Store, req: dict) -> BindingContext:
 
 # ---------------------------------------------------------------- review
 def _proposal(store: Store, proposal_id: str, revision: int | None = None):
+    check_id(proposal_id, "proposal id")
+    if revision is not None and type(revision) is not int:
+        raise PrimsError("rejected", "invalid_revision", "revision must be an integer")
     if revision is None:
         row = store.conn.execute("SELECT * FROM proposal WHERE proposal_id=? ORDER BY revision DESC LIMIT 1",
                                  (proposal_id,)).fetchone()
@@ -444,9 +526,17 @@ def group_digest(proposal_id: str, revision: int, payload: dict, group: dict) ->
     })
 
 
-def review(store: Store, proposal_id: str) -> dict:
-    prop = _proposal(store, proposal_id)
+def review(store: Store, actor: str, proposal_id: str) -> dict:
+    """Review view (contains source quotes) only for an actor with a current 'review' grant."""
+    try:
+        prop = _proposal(store, proposal_id)
+    except PrimsError:
+        raise PrimsError("denied", "not_found_or_denied", "no such proposal for this actor")
     payload = json.loads(prop["payload"])
+    try:
+        require_grant(store, actor, payload["domain_id"], "review")
+    except PrimsError:
+        raise PrimsError("denied", "not_found_or_denied", "no such proposal for this actor")
     groups = []
     for g in payload["groups"]:
         disp = store.conn.execute(
@@ -472,6 +562,8 @@ def approve_group(store: Store, actor: str, proposal_id: str, revision: int, gro
                   shown_digest: str) -> dict:
     """Bind approval to the exact displayed group digest, proposal revision and instance."""
     store.require_writable()
+    check_id(group_key, "group key")
+    check_id(shown_digest, "digest")
     prop = _proposal(store, proposal_id)
     if prop["revision"] != revision or prop["status"] != "ready":
         raise PrimsError("held", "superseded_revision", "proposal revision is not current; review again",
@@ -535,14 +627,17 @@ def edit_group(store: Store, actor: str, proposal_id: str, revision: int, group_
         store.rollback()
         raise
     return {"outcome": "revised", "proposal_id": proposal_id, "revision": revision + 1,
-            "review": review(store, proposal_id)}
+            "review": review(store, actor, proposal_id)}
 
 
 def reject_group(store: Store, actor: str, proposal_id: str, group_key: str) -> dict:
     store.require_writable()
+    check_id(group_key, "group key")
     prop = _proposal(store, proposal_id)
     payload = json.loads(prop["payload"])
     require_grant(store, actor, payload["domain_id"], "review")
+    if not any(g["group_key"] == group_key for g in payload["groups"]):
+        raise PrimsError("rejected", "unknown_group", "unknown group")
     store.begin()
     try:
         seq = store.log("group_rejected", f"{proposal_id}/{group_key}")
@@ -560,8 +655,14 @@ def admit_group(store: Store, actor: str, operation_id: str, proposal_id: str, r
                 group_key: str, approved_digest: str, issuer: str = "cli") -> dict:
     """Atomically admit one approved group with a qualified idempotent receipt."""
     store.require_writable()
-    if not isinstance(operation_id, str) or not operation_id.strip():
+    if type(operation_id) is not str or not operation_id.strip():
         raise PrimsError("rejected", "missing_operation_id", "operation identity required")
+    require_text(operation_id, "operation id", max_chars=200)
+    check_id(proposal_id, "proposal id")
+    check_id(group_key, "group key")
+    check_id(approved_digest, "approved digest")
+    if type(revision) is not int:
+        raise PrimsError("rejected", "invalid_revision", "revision must be an integer")
     op_payload = {"proposal_id": proposal_id, "proposal_revision": revision,
                   "group_key": group_key, "approved_digest": approved_digest}
     op_digest = digest(op_payload)
@@ -676,6 +777,8 @@ def query(store: Store, actor: str, domain_id: str, term: str | None = None,
           otype: str | None = None, limit: int = 20, offset: int = 0) -> dict:
     require_grant(store, actor, domain_id, "query")
     limit = max(1, min(int(limit), 100))
+    if term is not None:
+        require_text(term, "query term", max_chars=200, allow_empty=True)
     where, params = ["o.domain_id=?"], [domain_id]
     if term:
         pat = f"%{_like_escape(term)}%"
@@ -719,7 +822,7 @@ def query(store: Store, actor: str, domain_id: str, term: str | None = None,
 def search_sources(store: Store, actor: str, domain_id: str, term: str, limit: int = 20) -> dict:
     """Raw-only retrieval over the latest revision of captured notes (no AI needed)."""
     require_grant(store, actor, domain_id, "query")
-    term = (term or "").strip()
+    term = require_text(term or "", "search term", max_chars=200, allow_empty=True).strip()
     if not term:
         raise PrimsError("rejected", "empty_term", "search term is empty")
     limit = max(1, min(int(limit), 100))

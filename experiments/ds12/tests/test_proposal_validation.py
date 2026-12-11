@@ -162,7 +162,7 @@ class ValidationTests(SliceTest):
         before = self.counts()
         dup = self.ingest(self.req, self.good)
         self.assertEqual((dup["outcome"], dup["code"]), ("held", "duplicate_or_late_response"))
-        unmatched = service.ingest_response(self.store, "req_unknown",
+        unmatched = service.ingest_response(self.store, OWNER, "req_unknown",
                                             json.dumps(self.good, ensure_ascii=False))
         self.assertEqual((unmatched["outcome"], unmatched["code"]), ("held", "unmatched_request"))
         after = self.counts()

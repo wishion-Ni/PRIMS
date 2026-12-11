@@ -140,6 +140,7 @@ CREATE TABLE proposal_request (
   store_instance_id TEXT NOT NULL,
   lineage_id TEXT NOT NULL,
   transport TEXT NOT NULL,
+  requested_by TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('pending','responded','suspended')),
   created_seq INTEGER NOT NULL REFERENCES commit_log(seq),
   FOREIGN KEY (source_id, source_revision) REFERENCES source_capture(source_id, revision)

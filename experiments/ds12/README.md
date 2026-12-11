@@ -55,11 +55,20 @@ runs manually when they are no longer needed.
   set and base revisions, and the issuing store instance and lineage. Responses match only by exact
   request ID, never by content. Unmatched, duplicate, late or foreign-instance responses are held inert
   (digest and size only).
-- **Validation.** The parser enforces a size limit and rejects duplicate keys, NaN/Infinity, excess
-  depth or width, unknown fields, operations, types and attributes, IDs outside the candidate set, a
+- **Validation.** The parser enforces a size limit and rejects duplicate keys, NaN/Infinity, unpaired
+  surrogates (`\ud800`) and anything that does not re-serialize canonically, as well as excess
+  depth or width. Values are typed exactly: bool or float never passes for an integer, the unknown
+  marker is exactly `{"unknown": true}`, and identifiers are type-checked before any set or dict use.
+  It also rejects unknown fields, operations, types and attributes, IDs outside the candidate set, a
   wrong expected revision, anchors that do not quote the pinned source text, and cross-group temp
   references. A stale source, stale base, catalog mismatch, request mismatch or other-instance request
   is **held**. Anchor indices are Unicode code points of the stored text, with no normalization.
+- **Authority at each boundary.** Every service entry point takes the acting actor and checks a
+  current grant: `build_context`, `ingest_response`, `review`, query and every write path. Context
+  is built only for the requester, while the request is pending in the issuing store instance and
+  lineage. A response is accepted only from the requester with a current `propose` grant. Unknown and
+  unauthorized IDs give the same `denied` answer. Identifiers and text are checked for type, length
+  and surrogates before any lookup. The actor is asserted, not authenticated (see EVIDENCE.md).
 - **Review.** Each group digest binds the proposal ID and revision, the request, source, catalog,
   domain, base revisions and the group payload. Approval must quote the current digest. An edit creates
   a new proposal revision, so earlier approvals no longer match.

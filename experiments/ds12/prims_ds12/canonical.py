@@ -53,6 +53,22 @@ def _check_float(text):
     return value
 
 
+def is_utf8_text(value: str) -> bool:
+    """False for strings holding unpaired surrogates (e.g. JSON-escaped "\\ud800")."""
+    try:
+        value.encode("utf-8", errors="strict")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def _check_string(value: str, what: str) -> None:
+    if len(value) > MAX_STRING_CHARS:
+        raise StrictJSONError(f"{what} too long")
+    if not is_utf8_text(value):
+        raise StrictJSONError(f"{what} contains an unpaired surrogate")
+
+
 def _check_bounds(value: Any, depth: int = 0) -> None:
     if depth > MAX_DEPTH:
         raise StrictJSONError("nesting too deep")
@@ -60,8 +76,7 @@ def _check_bounds(value: Any, depth: int = 0) -> None:
         if len(value) > MAX_OBJECT_KEYS:
             raise StrictJSONError("too many object keys")
         for key, item in value.items():
-            if len(key) > MAX_STRING_CHARS:
-                raise StrictJSONError("key too long")
+            _check_string(key, "key")
             _check_bounds(item, depth + 1)
     elif isinstance(value, list):
         if len(value) > MAX_LIST_ITEMS:
@@ -69,8 +84,7 @@ def _check_bounds(value: Any, depth: int = 0) -> None:
         for item in value:
             _check_bounds(item, depth + 1)
     elif isinstance(value, str):
-        if len(value) > MAX_STRING_CHARS:
-            raise StrictJSONError("string too long")
+        _check_string(value, "string")
     elif isinstance(value, int) and not isinstance(value, bool):
         if abs(value) > 2**53:
             raise StrictJSONError("integer outside exact interchange range")
@@ -97,4 +111,8 @@ def strict_loads(raw: bytes | str) -> Any:
     except (json.JSONDecodeError, RecursionError) as exc:
         raise StrictJSONError(f"malformed JSON: {exc}") from exc
     _check_bounds(value)
+    try:
+        canonical_bytes(value)  # must re-serialize exactly; no later encoding surprises
+    except (ValueError, TypeError) as exc:
+        raise StrictJSONError(f"payload not canonically serializable: {type(exc).__name__}") from exc
     return value

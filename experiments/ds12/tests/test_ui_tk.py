@@ -49,6 +49,28 @@ class TkScreenTests(SliceTest):
         self.assertIn("rejected", self.app.status_var.get())
         self.assertEqual(self.counts()["source_capture"], 0)
 
+    def test_astral_note_round_trips_and_lone_surrogate_is_typed_rejection(self):
+        self.note("样品 \U0001F600 ok")
+        res = self.app.save_note()
+        self.assertEqual(service.source_view(self.store, OWNER, res["source_id"])["revisions"][-1]["text"], "样品 \U0001F600 ok")
+        from unittest import mock
+        before = self.counts()
+        with mock.patch.object(self.app.note_text, "get", return_value="bad \ud800 note"):
+            self.assertIsNone(self.app.save_note())
+        self.assertIn("invalid_text", self.app.status_var.get())
+        self.assertEqual(self.counts(), before)
+
+    def test_revoked_actor_gets_typed_denial_and_no_writes(self):
+        service.revoke_grants(self.store, OWNER, self.dom)
+        before = self.counts()
+        self.note("after revocation")
+        self.assertIsNone(self.app.save_note())
+        self.assertIn("denied", self.app.status_var.get())
+        self.assertEqual(self.app.note_text.get("1.0", "end-1c"), "after revocation")
+        self.assertIsNone(self.app.run_query())
+        self.assertEqual(self.app.objects.get_children(), ())
+        self.assertEqual(self.counts(), before)
+
     def test_blank_capture_time_recorded_unknown(self):
         self.note("测量了一次")
         self.app.captured_var.set("")

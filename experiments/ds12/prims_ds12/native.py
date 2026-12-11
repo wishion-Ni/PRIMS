@@ -37,6 +37,8 @@ def _is_reparse_or_link(p: Path) -> bool:
 
 def check_root_path(path: str) -> Path:
     raw = str(path)
+    if "\x00" in raw or not _encodable(raw):
+        raise PrimsError("unsupported", "invalid_path_text", "path contains NUL or unpaired surrogate")
     if raw.startswith("\\\\") or raw.startswith("//"):
         raise PrimsError("unsupported", "unc_or_device_path", "UNC/device/extended paths are not supported")
     p = Path(raw)
@@ -52,8 +54,16 @@ def check_root_path(path: str) -> Path:
     return p
 
 
+def _encodable(text: str) -> bool:
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
 def check_relative(rel: str) -> PurePath:
-    if not isinstance(rel, str) or not rel or "\x00" in rel:
+    if type(rel) is not str or not rel or "\x00" in rel or not _encodable(rel):
         raise PrimsError("unsupported", "bad_relative_path", "empty or invalid relative path")
     if rel.startswith(("\\", "/")) or (len(rel) > 1 and rel[1] == ":"):
         raise PrimsError("unsupported", "absolute_relative_path", "relative path must not be absolute")
@@ -123,6 +133,8 @@ def bind_root(store: Store, actor: str, domain_id: str, path: str) -> dict:
 
 
 def _root(store: Store, root_id: str):
+    from .service import check_id
+    check_id(root_id, "root id")
     row = store.conn.execute("SELECT * FROM storage_root WHERE root_id=?", (root_id,)).fetchone()
     if row is None:
         raise PrimsError("unavailable", "unknown_root", "unknown root")
@@ -140,6 +152,8 @@ def reference_file(store: Store, actor: str, root_id: str, rel_path: str,
     target = resolve_target(root_path, rel_path)
     size, sha = _hash(target)  # outside any DB transaction
     if object_id is not None:
+        from .service import check_id
+        check_id(object_id, "object id")
         obj = store.conn.execute("SELECT domain_id FROM object WHERE object_id=?", (object_id,)).fetchone()
         if obj is None or obj["domain_id"] != root["domain_id"]:
             raise PrimsError("rejected", "object_out_of_scope", "object not in the root's domain")
@@ -160,7 +174,8 @@ def reference_file(store: Store, actor: str, root_id: str, rel_path: str,
 
 def verify_reference(store: Store, actor: str, ref_id: str) -> dict:
     """Revalidate at use: present+match, mismatch, missing or unsupported. Read-only."""
-    from .service import require_grant
+    from .service import check_id, require_grant
+    check_id(ref_id, "reference id")
     ref = store.conn.execute("SELECT * FROM native_ref WHERE ref_id=?", (ref_id,)).fetchone()
     if ref is None:
         raise PrimsError("unavailable", "unknown_ref", "unknown reference")

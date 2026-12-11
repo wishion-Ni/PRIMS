@@ -20,7 +20,6 @@ CREATE_KEYS = {"op", "temp_id", "type", "label", "attributes", "anchor"}
 RELATION_KEYS = {"op", "rel_type", "subject", "object", "anchor"}
 ANCHOR_KEYS = {"start", "end", "quote"}
 UNRESOLVED_KEYS = {"mention", "anchor", "reason", "candidate_ids"}
-UNKNOWN_VALUE = {"unknown": True}
 
 
 @dataclass
@@ -59,7 +58,18 @@ class BindingContext:
 
 
 def _is_int(v):
-    return isinstance(v, int) and not isinstance(v, bool)
+    """Exact JSON integer: excludes bool (True == 1) and float (1.0 == 1)."""
+    return type(v) is int
+
+
+def _is_key(v):
+    """Non-empty string usable as an identifier key; never hash untyped values."""
+    return type(v) is str and v != ""
+
+
+def _is_unknown(v):
+    """Exactly {"unknown": true}; dict equality would also accept 1 or 1.0."""
+    return type(v) is dict and len(v) == 1 and v.get("unknown") is True
 
 
 def _exact_keys(obj, allowed, path, report, required=None):
@@ -79,7 +89,7 @@ def _check_anchor(anchor, path, ctx, report):
     if not _exact_keys(anchor, ANCHOR_KEYS, path, report):
         return
     s, e, q = anchor["start"], anchor["end"], anchor["quote"]
-    if not (_is_int(s) and _is_int(e) and isinstance(q, str)):
+    if not (_is_int(s) and _is_int(e) and type(q) is str):
         report.rejected.append(f"{path}: start/end must be integers, quote a string")
         return
     # Index basis: Unicode code points of the stored source text, no normalization.
@@ -88,11 +98,11 @@ def _check_anchor(anchor, path, ctx, report):
 
 
 def _check_attr_value(kind, value, path, report):
-    if value == UNKNOWN_VALUE:
+    if _is_unknown(value):
         return
     if isinstance(value, dict):
         report.rejected.append(f"{path}: only {{'unknown': true}} is allowed as an object value")
-    elif kind == "text" and not isinstance(value, str):
+    elif kind == "text" and type(value) is not str:
         report.rejected.append(f"{path}: expected text")
     elif kind == "integer" and not _is_int(value):
         report.rejected.append(f"{path}: expected integer")
@@ -108,7 +118,9 @@ def validate(payload, ctx: BindingContext) -> tuple[ValidationReport, dict]:
         report.rejected.append("$.schema: unsupported proposal schema")
 
     # --- binding to request/source/catalog/domain ---
-    if payload["request_id"] != ctx.request_id:
+    if type(payload["request_id"]) is not str:
+        report.rejected.append("$.request_id: expected text")
+    elif payload["request_id"] != ctx.request_id:
         report.held.append("$.request_id: does not match the request this response was delivered for")
     if not ctx.request_is_current_instance:
         report.held.append("request belongs to another store instance/lineage; not replayed")
@@ -118,9 +130,11 @@ def validate(payload, ctx: BindingContext) -> tuple[ValidationReport, dict]:
         report.held.append("$.catalog_version: catalog differs from request/current catalog")
     src = payload["source"]
     if _exact_keys(src, SOURCE_KEYS, "$.source", report):
-        if src["source_id"] != ctx.source_id or src["revision"] != ctx.source_revision:
+        if type(src["source_id"]) is not str or not _is_int(src["revision"]):
+            report.rejected.append("$.source: source_id must be text and revision an integer")
+        elif src["source_id"] != ctx.source_id or src["revision"] != ctx.source_revision:
             report.held.append("$.source: not the source revision bound to the request")
-        if src["text_sha256"] != ctx.source_text_sha256:
+        if type(src["text_sha256"]) is not str or src["text_sha256"] != ctx.source_text_sha256:
             report.rejected.append("$.source.text_sha256: does not match pinned source")
     if not ctx.source_is_current:
         report.held.append("source has a newer revision; proposal is stale")
@@ -136,10 +150,13 @@ def validate(payload, ctx: BindingContext) -> tuple[ValidationReport, dict]:
         if not _exact_keys(group, GROUP_KEYS, gpath, report):
             continue
         gk = group["group_key"]
-        if not isinstance(gk, str) or not gk or gk in seen_groups:
-            report.rejected.append(f"{gpath}.group_key: missing or duplicate")
-        seen_groups.add(gk)
-        if not isinstance(group["summary"], str):
+        if not _is_key(gk):
+            report.rejected.append(f"{gpath}.group_key: expected non-empty text")
+        elif gk in seen_groups:
+            report.rejected.append(f"{gpath}.group_key: duplicate")
+        else:
+            seen_groups.add(gk)
+        if type(group["summary"]) is not str:
             report.rejected.append(f"{gpath}.summary: expected text")
         ops = group["operations"]
         if not isinstance(ops, list) or not ops:
@@ -156,15 +173,20 @@ def validate(payload, ctx: BindingContext) -> tuple[ValidationReport, dict]:
                 if not _exact_keys(op, CREATE_KEYS, opath, report):
                     continue
                 tid, otype = op["temp_id"], op["type"]
-                if not isinstance(tid, str) or not tid or tid in seen_temp_global:
-                    report.rejected.append(f"{opath}.temp_id: missing or duplicate")
-                seen_temp_global.add(tid)
-                tdef = CATALOG["object_types"].get(otype) if isinstance(otype, str) else None
+                tid_ok = _is_key(tid) and tid not in seen_temp_global
+                if not _is_key(tid):
+                    report.rejected.append(f"{opath}.temp_id: expected non-empty text")
+                elif tid in seen_temp_global:
+                    report.rejected.append(f"{opath}.temp_id: duplicate")
+                else:
+                    seen_temp_global.add(tid)
+                tdef = CATALOG["object_types"].get(otype) if type(otype) is str else None
                 if tdef is None:
                     report.rejected.append(f"{opath}.type: not in catalog")
                     continue
-                temp_types[tid] = otype
-                if not isinstance(op["label"], str) or not op["label"].strip():
+                if tid_ok:
+                    temp_types[tid] = otype
+                if type(op["label"]) is not str or not op["label"].strip():
                     report.rejected.append(f"{opath}.label: expected non-empty text")
                 attrs = op["attributes"]
                 if not isinstance(attrs, dict):
@@ -178,7 +200,8 @@ def validate(payload, ctx: BindingContext) -> tuple[ValidationReport, dict]:
                             _check_attr_value(kind, value, f"{opath}.attributes.{name}", report)
                 _check_anchor(op["anchor"], f"{opath}.anchor", ctx, report)
             elif op["op"] != "add_relation":
-                report.rejected.append(f"{opath}.op: operation {op['op']!r} is not permitted")
+                shown = op["op"] if type(op["op"]) is str else type(op["op"]).__name__
+                report.rejected.append(f"{opath}.op: operation {shown[:40]!r} is not permitted")
         # second pass: relations
         for oi, op in enumerate(ops):
             opath = f"{gpath}.operations[{oi}]"
@@ -186,7 +209,7 @@ def validate(payload, ctx: BindingContext) -> tuple[ValidationReport, dict]:
                 continue
             if not _exact_keys(op, RELATION_KEYS, opath, report):
                 continue
-            rdef = CATALOG["relation_types"].get(op["rel_type"]) if isinstance(op["rel_type"], str) else None
+            rdef = CATALOG["relation_types"].get(op["rel_type"]) if type(op["rel_type"]) is str else None
             if rdef is None:
                 report.rejected.append(f"{opath}.rel_type: not in catalog")
                 continue
@@ -204,11 +227,11 @@ def validate(payload, ctx: BindingContext) -> tuple[ValidationReport, dict]:
             upath = f"$.unresolved[{ui}]"
             if not _exact_keys(item, UNRESOLVED_KEYS, upath, report):
                 continue
-            if not isinstance(item["mention"], str) or not isinstance(item["reason"], str):
+            if type(item["mention"]) is not str or type(item["reason"]) is not str:
                 report.rejected.append(f"{upath}: mention/reason must be text")
             _check_anchor(item["anchor"], f"{upath}.anchor", ctx, report)
             cids = item["candidate_ids"]
-            if not isinstance(cids, list) or any(c not in ctx.candidates for c in cids):
+            if type(cids) is not list or any(type(c) is not str or c not in ctx.candidates for c in cids):
                 report.rejected.append(f"{upath}.candidate_ids: unknown or out-of-scope identifier")
     return report, base
 
@@ -219,13 +242,13 @@ def _check_ref(ref, path, temp_types, ctx, report, base):
         return None
     if set(ref) == {"temp_id"}:
         tid = ref["temp_id"]
-        if tid not in temp_types:
+        if not _is_key(tid) or tid not in temp_types:
             report.rejected.append(f"{path}.temp_id: not created in this group (dependency closure)")
             return None
         return temp_types[tid]
     if set(ref) == {"existing_id", "expected_revision"}:
         oid, rev = ref["existing_id"], ref["expected_revision"]
-        cand = ctx.candidates.get(oid) if isinstance(oid, str) else None
+        cand = ctx.candidates.get(oid) if type(oid) is str else None
         if cand is None:
             # Do not reveal whether the ID exists outside the bounded candidate set.
             report.rejected.append(f"{path}.existing_id: not among the request's authorized candidates")

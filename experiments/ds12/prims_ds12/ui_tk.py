@@ -19,6 +19,15 @@ from . import fixture_model, recovery, service
 from .store import PrimsError, Store
 
 
+def from_tk(text: str) -> str:
+    """Join UTF-16 surrogate pairs some Tk builds return for astral characters.
+    Lone surrogates are left unchanged so the service rejects them as a typed outcome."""
+    try:
+        return text.encode("utf-16-le", "surrogatepass").decode("utf-16-le")
+    except UnicodeDecodeError:
+        return text
+
+
 def _short(text: str, n: int = 60) -> str:
     text = " ".join(text.split())
     return text if len(text) <= n else text[: n - 1] + "…"
@@ -182,8 +191,8 @@ class App:
 
     # ------------------------------------------------------------ Stream
     def save_note(self):
-        text = self.note_text.get("1.0", "end-1c")
-        literal = self.captured_var.get().strip() or None
+        text = from_tk(self.note_text.get("1.0", "end-1c"))
+        literal = from_tk(self.captured_var.get().strip()) or None
         res = self.call("Save", service.capture_source, self.store, self.actor, self.domain_id, text, literal,
                         "tk")
         if res is None:
@@ -195,7 +204,7 @@ class App:
         return res
 
     def refresh_sources(self):
-        term = self.note_search_var.get().strip()
+        term = from_tk(self.note_search_var.get().strip())
         if term:
             res = self.call("Search", service.search_sources, self.store, self.actor, self.domain_id, term)
         else:
@@ -231,7 +240,7 @@ class App:
         if not self.source_id:
             self.set_status("Select a saved note first", error=True)
             return None
-        terms = [t.strip() for t in self.terms_var.get().replace("，", ",").split(",") if t.strip()]
+        terms = [t.strip() for t in from_tk(self.terms_var.get()).replace("，", ",").split(",") if t.strip()]
         req = self.call("Request", service.request_proposal, self.store, self.actor, self.source_id, terms)
         if req is None:
             return None
@@ -240,7 +249,7 @@ class App:
             self.set_status("Fixture produced no proposal; note stays raw-only (request remains pending)")
             self._on_source_selected(self.source_id)
             return None
-        res = self.call("Proposal", service.ingest_response, self.store, req["request_id"], raw)
+        res = self.call("Proposal", service.ingest_response, self.store, self.actor, req["request_id"], raw)
         self._on_source_selected(self.source_id)
         if res is None or res.get("outcome") != "proposal_ready":
             if res is not None:
@@ -258,7 +267,7 @@ class App:
         if not props:
             self.set_status("No proposal for this note")
             return None
-        rv = self.call("Review", service.review, self.store, props[-1]["proposal_id"])
+        rv = self.call("Review", service.review, self.store, self.actor, props[-1]["proposal_id"])
         if rv:
             self.show_review(rv)
         return rv
@@ -290,7 +299,7 @@ class App:
         self._set_text(self.group_detail, json.dumps(body, ensure_ascii=False, indent=1))
 
     def _refresh_review(self):
-        rv = self.call("Review", service.review, self.store, self.review["proposal_id"])
+        rv = self.call("Review", service.review, self.store, self.actor, self.review["proposal_id"])
         if rv:
             keep = self.groups.curselection()
             self.show_review(rv)
@@ -339,7 +348,7 @@ class App:
     # ------------------------------------------------------------ Records
     def run_query(self):
         res = self.call("Query", service.query, self.store, self.actor, self.domain_id,
-                        self.query_var.get().strip() or None)
+                        from_tk(self.query_var.get().strip()) or None)
         self.objects.delete(*self.objects.get_children())
         self.records = {}
         for item in (res or {"items": []})["items"]:

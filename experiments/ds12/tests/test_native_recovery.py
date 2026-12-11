@@ -218,7 +218,7 @@ class BackupRestoreTests(SliceTest):
         self.restore()
         with Store.open(self.run_dir / "restore-1") as r:
             before = service.counts(r)
-            res = service.ingest_response(r, self.inflight["request_id"], self.inflight_raw)
+            res = service.ingest_response(r, OWNER, self.inflight["request_id"], self.inflight_raw)
             self.assertEqual((res["outcome"], res["code"], res["admitted"]),
                              ("held", "request_not_current_instance", False))
             self.assertFalse(res["persisted"])
@@ -235,7 +235,7 @@ class BackupRestoreTests(SliceTest):
         self.restore()
         with Store.open(self.run_dir / "restore-1") as r:
             before = service.counts(r)
-            res = service.ingest_response(r, late_req["request_id"], raw)
+            res = service.ingest_response(r, OWNER, late_req["request_id"], raw)
             self.assertEqual((res["outcome"], res["code"]), ("held", "unmatched_request"))
             self.assertEqual(service.counts(r), before)
 
@@ -253,7 +253,7 @@ class BackupRestoreTests(SliceTest):
 
     def test_primary_remains_usable_after_inspection(self):
         self.restore()
-        late = service.ingest_response(self.store, self.inflight["request_id"], self.inflight_raw)
+        late = service.ingest_response(self.store, OWNER, self.inflight["request_id"], self.inflight_raw)
         self.assertEqual(late["outcome"], "proposal_ready")  # original instance, original request
         self.assertEqual(service.capture_source(self.store, OWNER, self.dom, "after restore")["outcome"],
                          "saved")

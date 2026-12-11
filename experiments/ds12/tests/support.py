@@ -78,7 +78,7 @@ class SliceTest(unittest.TestCase):
 
     def ingest(self, req, payload):
         raw = payload if isinstance(payload, (bytes, str)) else json.dumps(payload, ensure_ascii=False)
-        return service.ingest_response(self.store, req["request_id"], raw)
+        return service.ingest_response(self.store, OWNER, req["request_id"], raw)
 
     def ready_proposal(self, key="main"):
         src = self.capture(key)

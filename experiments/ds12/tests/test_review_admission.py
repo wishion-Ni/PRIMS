@@ -135,7 +135,7 @@ class AdmissionTests(SliceTest):
         with self.assertRaises(PrimsError) as ctx:
             service.edit_group(self.store, OWNER, self.pid, 1, "g1", edited)
         self.assertOutcome(ctx, "rejected")
-        self.assertEqual(service.review(self.store, self.pid)["revision"], 1)
+        self.assertEqual(service.review(self.store, OWNER, self.pid)["revision"], 1)
 
     def test_stale_base_after_approval_held_at_commit(self):
         self.approve_first(self.ready)
