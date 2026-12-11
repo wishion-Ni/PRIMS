@@ -1,0 +1,84 @@
+{
+ "runs": [
+  {
+   "qt_platform": "windows",
+   "screens": 1,
+   "screen_logical_size": [
+    1600,
+    1000
+   ],
+   "device_pixel_ratio": 2.0,
+   "effective_ratio_for_window": 2.0,
+   "logical_dpi": 96.0,
+   "font_point_size": 9.0,
+   "font_family": "Microsoft YaHei UI",
+   "window_size_logical": [
+    1280,
+    800
+   ],
+   "clipped_controls": [],
+   "clipped_headers": [],
+   "clipped_columns": [],
+   "elided_visible_cells_excl_title": 0,
+   "title_column_elided_cells": 0,
+   "note_text_roundtrip_ok": true,
+   "screenshot": "window_scale_1.png",
+   "emulation": "none (actual OS condition)"
+  },
+  {
+   "qt_platform": "windows",
+   "screens": 1,
+   "screen_logical_size": [
+    3200,
+    2000
+   ],
+   "device_pixel_ratio": 1.0,
+   "effective_ratio_for_window": 1.0,
+   "logical_dpi": 96.0,
+   "font_point_size": 9.0,
+   "font_family": "Microsoft YaHei UI",
+   "window_size_logical": [
+    1280,
+    800
+   ],
+   "clipped_controls": [],
+   "clipped_headers": [],
+   "clipped_columns": [],
+   "elided_visible_cells_excl_title": 0,
+   "title_column_elided_cells": 0,
+   "note_text_roundtrip_ok": true,
+   "screenshot": "window_scale_0.5.png",
+   "emulation": "QT_SCALE_FACTOR=0.5 (process-level emulation, not OS display scaling)"
+  },
+  {
+   "qt_platform": "windows",
+   "screens": 1,
+   "screen_logical_size": [
+    2133,
+    1333
+   ],
+   "device_pixel_ratio": 1.5,
+   "effective_ratio_for_window": 1.5,
+   "logical_dpi": 96.0,
+   "font_point_size": 9.0,
+   "font_family": "Microsoft YaHei UI",
+   "window_size_logical": [
+    1280,
+    800
+   ],
+   "clipped_controls": [],
+   "clipped_headers": [],
+   "clipped_columns": [],
+   "elided_visible_cells_excl_title": 0,
+   "title_column_elided_cells": 0,
+   "note_text_roundtrip_ok": true,
+   "screenshot": "window_scale_0.75.png",
+   "emulation": "QT_SCALE_FACTOR=0.75 (process-level emulation, not OS display scaling)"
+  }
+ ],
+ "host": {
+  "python": "3.12.16",
+  "os": "Windows-11",
+  "machine": "AMD64"
+ }
+}

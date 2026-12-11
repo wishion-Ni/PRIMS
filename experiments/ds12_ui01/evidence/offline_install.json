@@ -1,0 +1,62 @@
+{
+ "elevated_admin": false,
+ "venv_create": {
+  "rc": 0,
+  "seconds": 6.36
+ },
+ "venv_bytes_before_install": 12474410,
+ "negative_control_no_wheels": {
+  "rc": 1,
+  "failed_as_expected": true,
+  "evidence": [
+   "ERROR: Could not find a version that satisfies the requirement PySide6_Essentials==6.12.1 (from versions: none)",
+   "ERROR: No matching distribution found for PySide6_Essentials==6.12.1"
+  ]
+ },
+ "negative_control_wrong_hash": {
+  "rc": 1,
+  "failed_as_expected": true,
+  "hash_mismatch_reported": true
+ },
+ "install": {
+  "rc": 0,
+  "seconds": 4.84,
+  "looked_in_links_only": true,
+  "any_download_or_index_request_lines": [],
+  "pip_version": "pip 26.3",
+  "successfully_installed": [
+   "Successfully installed PySide6_Essentials-6.12.1 shiboken6-6.12.1"
+  ]
+ },
+ "installed_bytes": 238832775,
+ "pip_cache_bytes_after": 0,
+ "import_check": {
+  "rc": 0,
+  "output": "6.12.1 6.12.1 6.12.1"
+ },
+ "unit_tests_in_fresh_env": {
+  "rc": 0,
+  "seconds": 3.04,
+  "summary": [
+   "Ran 27 tests in 2.432s",
+   "OK"
+  ]
+ },
+ "real_window_launch_in_fresh_env": {
+  "rc": 0,
+  "seconds": 1.79,
+  "ready": true
+ },
+ "uninstall": {
+  "rc": 0,
+  "PySide6_dir_removed": true,
+  "shiboken6_dir_removed": true,
+  "venv_bytes_after": 12474410
+ },
+ "not_covered": [
+  "clean Windows account",
+  "machine with networking disabled",
+  "per-user folder install of the runtime itself",
+  "write-set audit (no file-system tracing was run)"
+ ]
+}

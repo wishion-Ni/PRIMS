@@ -1,0 +1,33 @@
+{
+ "runs": 8,
+ "first_run_ms": 1689.283699990483,
+ "all_ms": [
+  1689.3,
+  1603.0,
+  1650.2,
+  1571.3,
+  1566.3,
+  1598.3,
+  1574.3,
+  1585.9
+ ],
+ "median_ms": 1592.1,
+ "median_excluding_first_ms": 1585.9,
+ "worst_ms": 1689.3,
+ "best_ms": 1566.3,
+ "child_breakdown_median_ms": {
+  "import_ms": 480.4,
+  "qapp_ms": 65.1,
+  "service_gen_ms": 75.2,
+  "window_build_ms": 248.8,
+  "show_to_first_page_ms": 393.6,
+  "in_process_total_ms": 1259.7
+ },
+ "working_set_mb_median": 130.8,
+ "method": "parent perf_counter: spawn -> child prints READY after first page applied + 20 event pumps; interpreter start included; same machine, files likely in OS cache after run 1",
+ "host": {
+  "python": "3.12.16",
+  "os": "Windows-11",
+  "machine": "AMD64"
+ }
+}

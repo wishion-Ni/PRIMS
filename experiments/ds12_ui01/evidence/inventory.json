@@ -1,0 +1,317 @@
+{
+ "wheels": [
+  {
+   "filename": "pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
+   "bytes": 81906382,
+   "sha256": "b5b31abbf2d5c64e8b756d81b198744ef62b0a3c47f0e33ca87523fdd369a9ea",
+   "pypi_published_sha256_matches": true,
+   "name": "PySide6_Essentials",
+   "version": "6.12.1",
+   "requires_python": "<3.16,>=3.10",
+   "license_expression": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+   "license_files_in_wheel": [
+    "LicenseRef-Qt-Commercial.txt"
+   ],
+   "requires_dist": [
+    "shiboken6==6.12.1"
+   ],
+   "files": 2486,
+   "uncompressed_bytes": 220163661,
+   "source": "files.pythonhosted.org via pip download (PyPI project metadata fetched from pypi.org JSON API)",
+   "sbom_files": [
+    "pyside6-essentials-6.12.1.cdx.json",
+    "pyside6-essentials-6.12.1.spdx",
+    "pyside6-essentials-6.12.1.spdx.json",
+    "pyside6-tools-essentials-6.12.1.cdx.json",
+    "pyside6-tools-essentials-6.12.1.spdx",
+    "pyside6-tools-essentials-6.12.1.spdx.json"
+   ]
+  },
+  {
+   "filename": "shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
+   "bytes": 1284082,
+   "sha256": "2f1946526681a6b18c5cb9bc3dd40c30d1eb1e074d5ae092ab05ecdd9b50b8ff",
+   "pypi_published_sha256_matches": true,
+   "name": "shiboken6",
+   "version": "6.12.1",
+   "requires_python": "<3.16,>=3.10",
+   "license_expression": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+   "license_files_in_wheel": [
+    "LicenseRef-Qt-Commercial.txt"
+   ],
+   "requires_dist": [],
+   "files": 76,
+   "uncompressed_bytes": 3359358,
+   "source": "files.pythonhosted.org via pip download (PyPI project metadata fetched from pypi.org JSON API)",
+   "sbom_files": [
+    "shiboken6-6.12.1.cdx.json",
+    "shiboken6-6.12.1.spdx",
+    "shiboken6-6.12.1.spdx.json"
+   ]
+  }
+ ],
+ "footprint_mib": {
+  "wheels_total": 79.3,
+  "installed_PySide6_dir": 207.8,
+  "installed_PySide6_files": 2513,
+  "installed_shiboken6_dir": 3.0,
+  "installed_shiboken6_files": 71,
+  "whole_venv_incl_pip_and_venv_stubs": 227.8,
+  "whole_venv_files": 3597,
+  "PySide6_dir_by_category": {
+   "qt_core_gui_widgets_runtime": 41.3,
+   "other_qt_libs_and_pyd": 77.2,
+   "qml": 11.9,
+   "tools_exe": 13.5,
+   "gpl_only_qt_libs": 3.1,
+   "plugins": 6.2,
+   "translations": 13.6,
+   "dev_files(include,typesystems,metatypes,glue,scripts,support,doc,lib)": 8.9,
+   "compiler_runtime_dlls": 2.2,
+   "software_opengl": 19.7,
+   "other": 10.1
+  },
+  "note": "logical file bytes (not NTFS cluster allocation)"
+ },
+ "qt_shared_libraries_in_wheel": [
+  "Qt6Concurrent.dll",
+  "Qt6Core.dll",
+  "Qt6DBus.dll",
+  "Qt6Designer.dll",
+  "Qt6DesignerComponents.dll",
+  "Qt6Gui.dll",
+  "Qt6Help.dll",
+  "Qt6LabsAnimation.dll",
+  "Qt6LabsFolderListModel.dll",
+  "Qt6LabsPlatform.dll",
+  "Qt6LabsQmlModels.dll",
+  "Qt6LabsSettings.dll",
+  "Qt6LabsSharedImage.dll",
+  "Qt6LabsStyleKit.dll",
+  "Qt6LabsStyleKitImpl.dll",
+  "Qt6LabsSynchronizer.dll",
+  "Qt6LabsWavefrontMesh.dll",
+  "Qt6Lottie.dll",
+  "Qt6LottieVectorImageGenerator.dll",
+  "Qt6LottieVectorImageHelpers.dll",
+  "Qt6Network.dll",
+  "Qt6OpenGL.dll",
+  "Qt6OpenGLWidgets.dll",
+  "Qt6PrintSupport.dll",
+  "Qt6Qml.dll",
+  "Qt6QmlCompiler.dll",
+  "Qt6QmlCore.dll",
+  "Qt6QmlDesignSupport.dll",
+  "Qt6QmlLocalStorage.dll",
+  "Qt6QmlMeta.dll",
+  "Qt6QmlModels.dll",
+  "Qt6QmlNetwork.dll",
+  "Qt6QmlWorkerScript.dll",
+  "Qt6QmlXmlListModel.dll",
+  "Qt6Quick.dll",
+  "Qt6QuickControls2.dll",
+  "Qt6QuickControls2Basic.dll",
+  "Qt6QuickControls2BasicStyleImpl.dll",
+  "Qt6QuickControls2FluentWinUI3.dll",
+  "Qt6QuickControls2FluentWinUI3StyleImpl.dll",
+  "Qt6QuickControls2Fusion.dll",
+  "Qt6QuickControls2FusionStyleImpl.dll",
+  "Qt6QuickControls2Imagine.dll",
+  "Qt6QuickControls2ImagineStyleImpl.dll",
+  "Qt6QuickControls2Impl.dll",
+  "Qt6QuickControls2Material.dll",
+  "Qt6QuickControls2MaterialStyleImpl.dll",
+  "Qt6QuickControls2Native.dll",
+  "Qt6QuickControls2Universal.dll",
+  "Qt6QuickControls2UniversalStyleImpl.dll",
+  "Qt6QuickControls2Windows.dll",
+  "Qt6QuickControls2WindowsStyleImpl.dll",
+  "Qt6QuickDialogs2.dll",
+  "Qt6QuickDialogs2QuickImpl.dll",
+  "Qt6QuickDialogs2Utils.dll",
+  "Qt6QuickEffects.dll",
+  "Qt6QuickLayouts.dll",
+  "Qt6QuickNativeStyle.dll",
+  "Qt6QuickParticles.dll",
+  "Qt6QuickShapes.dll",
+  "Qt6QuickShapesDesignHelpers.dll",
+  "Qt6QuickTemplates2.dll",
+  "Qt6QuickTest.dll",
+  "Qt6QuickTimeline.dll",
+  "Qt6QuickTimelineBlendTrees.dll",
+  "Qt6QuickVectorImage.dll",
+  "Qt6QuickVectorImageGenerator.dll",
+  "Qt6QuickVectorImageHelpers.dll",
+  "Qt6QuickWidgets.dll",
+  "Qt6Sql.dll",
+  "Qt6Svg.dll",
+  "Qt6SvgWidgets.dll",
+  "Qt6Test.dll",
+  "Qt6UiTools.dll",
+  "Qt6Widgets.dll",
+  "Qt6Xml.dll"
+ ],
+ "python_extension_modules_in_wheel": [
+  "QtConcurrent",
+  "QtCore",
+  "QtDBus",
+  "QtDesigner",
+  "QtGui",
+  "QtHelp",
+  "QtLabsStyleKit",
+  "QtNetwork",
+  "QtOpenGL",
+  "QtOpenGLWidgets",
+  "QtPrintSupport",
+  "QtQml",
+  "QtQmlFeatures",
+  "QtQuick",
+  "QtQuickControls2",
+  "QtQuickTest",
+  "QtQuickWidgets",
+  "QtSql",
+  "QtSvg",
+  "QtSvgWidgets",
+  "QtTest",
+  "QtUiTools",
+  "QtWidgets",
+  "QtXml"
+ ],
+ "plugins_in_wheel": {
+  "designer": [
+   "PySidePlugin.dll",
+   "qaxwidget.dll",
+   "qquickwidget.dll",
+   "qwebengineview.dll"
+  ],
+  "generic": [
+   "qtuiotouchplugin.dll"
+  ],
+  "iconengines": [
+   "qsvgicon.dll"
+  ],
+  "imageformats": [
+   "qgif.dll",
+   "qicns.dll",
+   "qico.dll",
+   "qjpeg.dll",
+   "qpdf.dll",
+   "qsvg.dll",
+   "qtga.dll",
+   "qtiff.dll",
+   "qwbmp.dll",
+   "qwebp.dll"
+  ],
+  "networkinformation": [
+   "qnetworklistmanager.dll"
+  ],
+  "platforminputcontexts": [
+   "qtvirtualkeyboardplugin.dll"
+  ],
+  "platforms": [
+   "qdirect2d.dll",
+   "qminimal.dll",
+   "qoffscreen.dll",
+   "qwindows.dll"
+  ],
+  "qmltooling": [
+   "qmldbg_debugger.dll",
+   "qmldbg_inspector.dll",
+   "qmldbg_local.dll",
+   "qmldbg_messages.dll",
+   "qmldbg_native.dll",
+   "qmldbg_nativedebugger.dll",
+   "qmldbg_preview.dll",
+   "qmldbg_profiler.dll",
+   "qmldbg_quick3dprofiler.dll",
+   "qmldbg_quickeventreplay.dll",
+   "qmldbg_quickprofiler.dll",
+   "qmldbg_server.dll",
+   "qmldbg_tcp.dll"
+  ],
+  "sqldrivers": [
+   "qsqlibase.dll",
+   "qsqlite.dll",
+   "qsqlmimer.dll",
+   "qsqloci.dll",
+   "qsqlodbc.dll",
+   "qsqlpsql.dll"
+  ],
+  "styles": [
+   "qmodernwindowsstyle.dll"
+  ],
+  "tls": [
+   "qcertonlybackend.dll",
+   "qopensslbackend.dll",
+   "qschannelbackend.dll"
+  ],
+  "vectorimageformats": [
+   "qlottievectorimage.dll"
+  ]
+ },
+ "qml_files_in_wheel": 1784,
+ "tool_executables_in_wheel": [
+  "assistant.exe",
+  "designer.exe",
+  "linguist.exe",
+  "lrelease.exe",
+  "lupdate.exe",
+  "qmlcachegen.exe",
+  "qmlformat.exe",
+  "qmlimportscanner.exe",
+  "qmllint.exe",
+  "qmlls.exe",
+  "qmltyperegistrar.exe",
+  "rcc.exe",
+  "svgtoqml.exe",
+  "uic.exe"
+ ],
+ "gpl_only_qt_libraries_present_in_wheel": [
+  "Qt6Lottie.dll",
+  "Qt6LottieVectorImageGenerator.dll",
+  "Qt6LottieVectorImageHelpers.dll",
+  "Qt6QmlCompiler.dll",
+  "Qt6QuickTimeline.dll",
+  "Qt6QuickTimelineBlendTrees.dll"
+ ],
+ "gpl_tools_present_in_wheel": [
+  "assistant.exe",
+  "designer.exe",
+  "linguist.exe",
+  "lrelease.exe",
+  "lupdate.exe",
+  "qmlcachegen.exe",
+  "qmlformat.exe",
+  "qmlimportscanner.exe",
+  "qmllint.exe",
+  "qmlls.exe",
+  "qmltyperegistrar.exe",
+  "rcc.exe",
+  "svgtoqml.exe",
+  "uic.exe"
+ ],
+ "loaded_by_running_window": {
+  "files_under_site_packages": [
+   "pyside6/msvcp140_1.dll",
+   "pyside6/msvcp140_2.dll",
+   "pyside6/plugins/platforms/qwindows.dll",
+   "pyside6/plugins/styles/qmodernwindowsstyle.dll",
+   "pyside6/pyside6.abi3.dll",
+   "pyside6/qt6core.dll",
+   "pyside6/qt6gui.dll",
+   "pyside6/qt6widgets.dll",
+   "pyside6/qtcore.pyd",
+   "pyside6/qtgui.pyd",
+   "pyside6/qtwidgets.pyd",
+   "shiboken6/msvcp140.dll",
+   "shiboken6/shiboken.pyd",
+   "shiboken6/shiboken6.abi3.dll",
+   "shiboken6/vcruntime140_1.dll"
+  ],
+  "gpl_only_qt_libs_loaded": [],
+  "gpl_tool_executables_loaded": [],
+  "bytes_of_loaded_site_packages_files": 41987656,
+  "scope": "main window + service worker + IO worker + note editing, platform windows",
+  "MiB": 40.0
+ }
+}
