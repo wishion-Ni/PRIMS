@@ -16,7 +16,7 @@ minimal Tk screen (`ui`) calls that same service.
 | `prims_ds12/schema.py` | Exploration DDL (STRICT tables) and the versioned synthetic type/relation catalog |
 | `prims_ds12/canonical.py` | Canonical JSON digest; strict, bounded parser for untrusted JSON |
 | `prims_ds12/service.py` | Capture, manual entry/correction, candidate lookup, request/ingest, review, admission, query |
-| `prims_ds12/proposal.py` | Strict proposal validator (rejected vs held) |
+| `prims_ds12/proposal.py` | Strict proposal validator (rejected vs held) and the object field rules shared with manual entry |
 | `prims_ds12/fixture_model.py` | Deterministic inert proposal fixture (pure function of the bounded context) |
 | `prims_ds12/native.py` | Non-copying native file reference inside a narrow path envelope |
 | `prims_ds12/recovery.py` | Consistent SQLite backup, verification, isolated restore inspection |
@@ -24,7 +24,7 @@ minimal Tk screen (`ui`) calls that same service.
 | `prims_ds12/ui_tk.py` | Optional minimal Tk screen (Stream, Review, Records, System tabs); service calls only |
 | `fixtures/synthetic_scenario.json` | Invented scenario data |
 | `tests/` | unittest suites; all generated files go outside the repository |
-| `EVIDENCE.md` | First checkpoint evidence, limitations, open items |
+| `EVIDENCE.md` | Checkpoint evidence (first slice, hardening, diagnostics, B-F02 defect closure), limitations, open items |
 
 ## Run
 Locate the managed interpreter: `uv python find 3.12 --managed-python --no-cache`. Then run these
@@ -36,6 +36,12 @@ commands from `experiments/ds12/`:
 <python> -X utf8 -B -m prims_ds12 --help
 <python> -X utf8 -B -m prims_ds12 ui <existing store> --actor <actor> --domain <domain label>
 ```
+
+Manual attributes on `add-object` are typed explicitly; nothing is inferred from how a value is
+spelled. `--text-attr NAME=TEXT` keeps the text literally (`?`, `3` and the empty string stay text),
+`--int-attr NAME=INT` takes ASCII decimal digits with an optional leading `-` (at most 16 digits,
+within ±2^53), and `--unknown-attr NAME` records the explicit unknown marker. A name given twice is
+rejected. The old `--attr name=value` form, which turned `?` into "unknown", was removed.
 
 Diagnostics (optional, exploration): add global options before the command, for example
 `<python> -X utf8 -B -m prims_ds12 --log-dir <existing external dir>/logs --log-level DEBUG status <store>`.
@@ -66,25 +72,38 @@ runs manually when they are no longer needed.
   surrogates (`\ud800`) and anything that does not re-serialize canonically, as well as excess
   depth or width. Values are typed exactly: bool or float never passes for an integer, the unknown
   marker is exactly `{"unknown": true}`, and identifiers are type-checked before any set or dict use.
+  Integer literals longer than 16 digits are rejected before conversion, so a huge number is a typed
+  `malformed_response`, never Python's own digit-limit error; the global limit is untouched.
   It also rejects unknown fields, operations, types and attributes, IDs outside the candidate set, a
   wrong expected revision, anchors that do not quote the pinned source text, and cross-group temp
-  references. A stale source, stale base, catalog mismatch, request mismatch or other-instance request
+  references. Manual create and revise use the same object field rules (`object_field_problems`:
+  catalog type, exact integer and text kinds, exact unknown marker, label ≤ 200 chars, ≤ 32 distinct
+  aliases) and require an exact integer expected revision. A stale source, stale base, catalog mismatch, request mismatch or other-instance request
   is **held**. Anchor indices are Unicode code points of the stored text, with no normalization.
 - **Authority at each boundary.** Every service entry point takes the acting actor and checks a
   current grant: `build_context`, `ingest_response`, `review`, query and every write path. Context
   is built only for the requester, while the request is pending in the issuing store instance and
-  lineage. A response is accepted only from the requester with a current `propose` grant. Unknown and
-  unauthorized IDs give the same `denied` answer. Identifiers and text are checked for type, length
-  and surrogates before any lookup. The actor is asserted, not authenticated (see EVIDENCE.md).
+  lineage. A response is accepted only from the requester with a current `propose` grant; a response
+  delivered by anyone else is held inert without being attributed to that request. Lookups of
+  sources, objects, proposals, native roots and references answer `denied/not_found_or_denied` for
+  both unknown and unauthorized IDs, with no revision disclosed; `domain_by_label` is the known
+  exception (it reveals whether a label exists). Identifiers, text, limits, offsets and revisions are
+  checked for exact type before any lookup. A manually created record may link only a source of its
+  own domain that the actor can currently read, re-checked inside the write transaction. The actor is
+  asserted, not authenticated (see EVIDENCE.md).
 - **Review.** Each group digest binds the proposal ID and revision, the request, source, catalog,
   domain, base revisions and the group payload. Approval must quote the current digest. An edit creates
-  a new proposal revision, so earlier approvals no longer match.
+  a new proposal revision, so earlier approvals no longer match. Group identity is immutable in this
+  exploration: an edit keeps the group key, the set of keys never changes, and an admitted or rejected
+  group can be neither edited nor approved again. Repeating a reject is an idempotent `replayed`
+  result; rejecting an admitted group is a `conflict`.
 - **Admission.** One `BEGIN IMMEDIATE` transaction rechecks current authority, the exact approval in
   this instance and lineage, the disposition and a full revalidation. It then creates the objects,
   revisions, relations, group disposition and receipt together. The receipt is keyed by
   (issuer, domain, operation_id) plus the canonical payload digest. Retrying the same payload returns
   the stored receipt after a fresh grant check. A different payload under the same operation ID
-  conflicts. A second operation on an already-disposed group also conflicts.
+  conflicts. A second operation on an already-disposed group also conflicts, under any later proposal
+  revision or new operation ID, because the disposition is keyed by the immutable (proposal, group key).
 - **Native reference.** The file is read only (size and SHA-256) and never copied, moved or written.
   The following are held as `unsupported`: UNC, device and extended paths; reparse points and
   junctions; ADS; reserved names; traversal; trailing dots or spaces; and paths over 259 characters.
@@ -92,7 +111,13 @@ runs manually when they are no longer needed.
 - **Backup and restore.** The SQLite backup API copies the store into a new owned directory. The copy
   then goes through `integrity_check`, `foreign_key_check` and semantic and referential checks. The
   member SHA-256 and a semantic fingerprint go into the manifest, and an exclusive completion marker is
-  written last. Restore verifies the marker, manifest and member digest. It then copies the store into
+  written last. Before any member byte is read, restore checks the backup layout (exactly the manifest,
+  the marker and `payload/store.sqlite`), parses marker and manifest strictly with exact structure, and
+  accepts only the literal member path `payload/store.sqlite`. Absolute, traversing, duplicate,
+  unexpected or escaping member paths, extra entries, links, junctions and hard-linked members are
+  refused with a typed `rejected` or `held` outcome, and the member is read from the fixed location,
+  never from a path taken from the manifest. The manifest is not authenticated, and a writer who can
+  change the backup directory during the checks (TOCTOU) is out of scope. It then copies the store into
   a new directory and assigns a new StoreInstanceID and a distinct lineage whose parent is the original
   lineage, cutoff included. The copy is set to role `restore_inspection`, which refuses ordinary writes
   and admission (no promotion). Pending requests and historical approvals are suspended.

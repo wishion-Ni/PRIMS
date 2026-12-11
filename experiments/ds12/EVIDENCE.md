@@ -1,6 +1,6 @@
 # DS-12-A01 — first checkpoint evidence (implementer record, not review or acceptance)
 
-Status: the CLI vertical slice and the optional minimal Tk screen work, and their automated tests pass on one Windows host. The Tk screen was added after the first checkpoint, and both live on the same branch. A targeted hardening pass followed, committed as `d826b0199675689cfa4bcde24e0079cd13e794dc`. A diagnostic logging foundation came after it (see "Targeted hardening" and "Observability supplement" below). This is an implementer claim; independent review has not run. DS-12 remains `proposed`, `final_r1_plan` stays HELD, and nothing here is self-accepted.
+Status: the CLI vertical slice and the optional minimal Tk screen work, and their automated tests pass on one Windows host. The Tk screen was added after the first checkpoint, and both live on the same branch. A targeted hardening pass followed, committed as `d826b0199675689cfa4bcde24e0079cd13e794dc`. A diagnostic logging foundation came after it, then the B-F02 targeted defect closure on top of `4262fbb` (see "Targeted hardening", "Observability supplement" and "B-F02 targeted defect closure" below). This is an implementer claim; independent review has not run. DS-12 remains `proposed`, `final_r1_plan` stays HELD, and nothing here is self-accepted.
 
 ## Identity and authority
 - Task/attempt: DS-12 / DS-12-A01, package B (Claude Core). Branch: `task/DS-12-A01-exploration`.
@@ -48,6 +48,12 @@ Windows 11 host, uv-managed CPython 3.12.16, bundled SQLite 3.54.1, `-X utf8 -B`
 | `--log-level DEBUG demo --runtime <external>` | 0 | demo_complete; 115 events in one per-run file (73 DEBUG, 51 INFO, 1 WARNING) |
 | `--log-dir <external>/logs ui <demo store> --close-after-ms 1500` (real Tk window) | 0 | ui_closed; `ui.started` / `ui.closed` events correlated to the CLI command |
 | governance `validate` / `check DS-12` / `check DS-12 --phase final_r1_plan` / governance unittest, after the supplement | 0 / 0 / 1 / 0 | unchanged; final R1 plan still HELD; 29/29 |
+| B-F02 reproduction script on an exported copy of frozen `4262fbb`, then on the repaired tree (fresh synthetic stores) | 0 / 0 | before/after table in the B-F02 section |
+| prototype suite after B-F02, `PRIMS_DS12_RUNTIME` set | 0 | 156/156 pass, 0 skipped (123 previous + 33 `test_defect_closure`) |
+| same, `PRIMS_DS12_RUNTIME` unset (system temp fallback) | 0 | 156/156 pass, 0 skipped |
+| `test_defect_closure` against the frozen `4262fbb` tree (import made optional) | 1 | 29 of 33 tests fail (121 failing subtests/errors); the 4 passing are preservation checks |
+| B-F02 real-process smoke: 26 separate CLI processes plus a real Tk window (`ui --close-after-ms 1500`) | 0, or 3/2 where the refusal is the expected result | all 28 checks as expected; restore targets not created on refusal; 224 diagnostic events, 0 ERROR, no note text, numbers, IDs or paths |
+| governance `validate` / `check DS-12` / `check DS-12 --phase final_r1_plan` / governance unittest, after B-F02 | 0 / 0 / 1 / 0 | unchanged; final R1 plan still HELD; 29/29 |
 
 ## Batch B acceptance mapping (test module :: test)
 | Requirement | Evidence |
@@ -72,7 +78,7 @@ Windows 11 host, uv-managed CPython 3.12.16, bundled SQLite 3.54.1, `-X utf8 -B`
 | Native bytes unchanged, no copy | native_recovery :: test_reference_does_not_copy_or_modify_native_bytes (tree bytes, size and mtime_ns compared) |
 | Unsupported paths held; missing/changed reference | native_recovery :: test_unsupported_relative_paths_held, test_unsupported_roots_held, test_long_relative_path_held, test_reparse_point_held (real NTFS junction), test_missing_and_changed_reference_reported |
 | Writer exclusion, restart, store identity | native_recovery :: test_second_writer_is_refused, test_restart_preserves_source_record_receipt, test_descriptor_mismatch_holds_open, test_genesis_never_reuses_existing_target, test_store_inside_git_checkout_refused |
-| Consistent backup; non-overwrite; authority; tamper/incomplete | native_recovery :: test_backup_complete_and_verified, test_backup_never_overwrites_destination, test_backup_requires_authority, test_tampered_or_incomplete_backup_held |
+| Consistent backup; non-overwrite; authority; tamper/incomplete | native_recovery :: test_backup_complete_and_verified, test_backup_never_overwrites_destination, test_backup_requires_authority, test_tampered_or_incomplete_backup_held. *Correction (B-F02):* these covered digest tampering only; a re-digested manifest naming an out-of-envelope member was restored until B-F02 (defect_closure :: RestoreConfinementTests) |
 | Isolated restore, new instance/lineage, no promotion | native_recovery :: test_restore_is_isolated_with_new_instance_and_lineage, test_restore_never_overwrites_target, test_old_approval_not_reusable_in_restore |
 | Delayed/unmatched fixture response after restore, incl. request after cutoff; no replay/resend | native_recovery :: test_delayed_response_after_restore_never_admitted_or_replayed, test_request_after_cutoff_unknown_in_restore_held; proposal_validation :: test_late_duplicate_and_unmatched_responses_held, test_response_after_rejection_is_not_accepted_as_retry |
 | Local core usable after inspection | native_recovery :: test_primary_remains_usable_after_inspection |
@@ -110,8 +116,8 @@ In the cases that raised at cb46a1b, the exception escaped before any write. The
 - `canonical.strict_loads` rejects unpaired surrogates in keys and strings. It then re-serializes the parsed value canonically, turning any `ValueError`/`TypeError` into `StrictJSONError`, so later digests cannot fail.
 - `proposal.validate` type-checks every identifier (`type(x) is str`, non-empty) before any set or dict use. `_is_int` now uses exact `type(v) is int`, so bool and float are excluded. The unknown marker must be exactly `{"unknown": true}`, with `true` the JSON boolean. Candidate IDs and references are text-checked before membership tests. Rejection messages no longer echo attacker-chosen non-text values.
 - `service`:
-  - `check_id` runs at every lookup boundary (actor, domain, source, request, proposal, object, group key, digest, operation ID, revision type). Native root and reference IDs get the same check.
-  - `require_text` gives typed rejection for non-text, over-long or surrogate text in capture, correction, label, alias, text attributes and search terms.
+  - `check_id` runs at the lookup boundaries listed (actor, domain, source, request, proposal, object, group key, digest, operation ID, admission revision type). Native root and reference IDs get the same check. *Correction (B-F02):* this was incomplete. Approve/edit revisions, revise expected revisions, limits, offsets and several list/text arguments were not type-checked, and 12 malformed-argument cases still raised raw exceptions at `4262fbb`.
+  - `require_text` gives typed rejection for non-text, over-long or surrogate text in capture, correction, label, alias, text attributes and search terms. *Correction (B-F02):* on the manual path, non-text attribute values (bool, float, list, object, null) were not checked at all until B-F02.
   - `native` holds paths containing NUL or a surrogate as `unsupported`.
   - `reject_group` now rejects an unknown group before writing.
 - `ui_tk.from_tk` joins valid UTF-16 surrogate pairs that some Tk builds return, and leaves lone surrogates for the service to reject.
@@ -125,12 +131,12 @@ In the cases that raised at cb46a1b, the exception escaped before any write. The
 - Any caller could add held rows for arbitrary request IDs.
 - The calling paths alone (CLI `fixture-respond`/`review` without `--actor`, Tk) were **not** sufficient, because the functions themselves carried no actor.
 
-`query`, `source_view`, `source_status`, `recent_sources`, `search_sources` and every write path already checked a current grant.
+`query`, `source_view`, `source_status`, `recent_sources`, `search_sources` and every write path already checked a current grant. *Correction (B-F02):* several of these paths still distinguished an unknown ID from an unauthorized one, and `create_object_manual` did not check the linked source's domain; see B-F02.
 
 Repairs:
 - `proposal_request.requested_by` was added, and `SCHEMA_VERSION` went from 1 to 2. Stores created at v1 are refused at open; no migration is provided.
 - `build_context(store, actor, request_id)` requires requester == actor, a current `propose` grant in the request's domain, a writable store, status `pending`, and the same store instance and lineage. Otherwise it gives `denied/not_found_or_denied` (unknown and unauthorized look identical) or `held/request_not_sendable`.
-- `ingest_response(store, actor, request_id, raw)` denies a caller with no current `propose` grant anywhere before any write. A different grantee delivering for someone else's request gets `held/unmatched_request`, recorded as digest and size only, with no proposal and no disclosure. The requester's domain grant is re-checked.
+- `ingest_response(store, actor, request_id, raw)` denies a caller with no current `propose` grant anywhere before any write. A different grantee delivering for someone else's request gets `held/unmatched_request`, recorded as digest and size only, with no proposal and no disclosure. *Correction (B-F02):* the held row was still attributed to that request and appeared in the owner's `source_status` until B-F02. The requester's domain grant is re-checked.
 - `review(store, actor, proposal_id)` requires a current `review` grant in the proposal's domain, with identical denial for unknown and unauthorized.
 - The CLI `fixture-respond`, `ingest` and `review` now require `--actor`.
 
@@ -218,6 +224,61 @@ On a replay, `txn: rolled_back` is the read-only lookup transaction that was ope
 - **Fewer debugging details.** Suppressing exception messages and tracebacks also removes them for developers. The correlation ID, class and frames are the only debugging handles.
 - **Tk evidence is limited.** The Tk evidence is a hidden-root harness plus one real window launch, not usability evidence.
 
+## B-F02 targeted defect closure (final bounded exploration repair)
+Input: the reviewed tip `4262fbb04acf0da7c8768c295f2994da189e8fce`, coordination checkpoint `c59e811068694ba61d91e1cb442d040a43986aa8`, accepted main `80fc6efb1973846e0d8ba87d97daa20f38aaeace`. Live refs, the `reserved_authorized` claim (paths `experiments/ds12/`), a clean worktree and the exact starting revision were verified before any change. This is defect repair inside the exploration, not V1 implementation.
+
+**Reproduction method.** One script ran every case against an exported copy of the frozen `4262fbb` tree and again against the repaired tree, each time on fresh synthetic stores in the external runtime. JSON cases used actual bytes. The 5,000-digit case is a 6,429-byte response, well under the 64 KiB limit. The B-R01 review text itself was not available in the repository or the brief; its two named restore findings (out-of-envelope member path, malformed completion marker) were reproduced, and "malformed API arguments" was covered by a sweep of the public service, native and recovery arguments.
+
+| Case | At 4262fbb (observed) | After B-F02 (observed) |
+|---|---|---|
+| B-P2-01: response with a 5,000-digit integer | uncontrolled `ValueError` (Python digit limit); request left `pending`, no held evidence | `rejected/malformed_response`; request consumed (`responded`), one inert held row (digest and size), zero proposal/object; a later response is `held/duplicate_or_late_response` |
+| B-P2-02: manual create with `attempt_count` = `true` / `1.0` / `"3"` / `10**30`, text field = `5` / `[1]` / `{"a":1}` / `{"unknown":1}` / `null` | **saved** (9 of 10 cases) | `rejected/invalid_object` with problems, zero rows |
+| manual create: aliases `"abc"` (a string) / attributes as a list | saved / uncontrolled `AttributeError` | `rejected/invalid_object` |
+| manual revise: expected revision `True`; unknown attribute; label `"z\ud800"` / `{"x":1}` | saved / saved / uncontrolled `UnicodeEncodeError` / `ProgrammingError` | `rejected/invalid_revision` / `rejected/invalid_object` (zero rows) |
+| CLI `--attr note=?` | silently became `{"unknown": true}`; no way to enter an integer | `--attr` removed (argparse exit 2); `--text-attr` keeps `?` literally; `--int-attr` / `--unknown-attr` are explicit |
+| B-P2-03: re-key an admitted group, approve, admit with a new operation ID | edit **accepted**, approved, **admitted again** (+1 object) | edit `conflict/group_already_disposed`; zero objects |
+| same for a rejected group | edit accepted, approved, **admitted** (+1 object) | `conflict/group_already_disposed`; zero objects |
+| reject twice / reject after admission | uncontrolled `IntegrityError` (both) | idempotent `rejected_by_reviewer` with `replayed: true` / `conflict/group_already_disposed` |
+| ingest by a requester with `propose` but no `review` grant | proposal **committed** but reported `denied` | `proposal_ready`, `review: null`, `review_available: false`; no review view disclosed |
+| held response in a restored inspection store | fabricated `held_id` with `persisted: false` | `held_id: null`, `persisted: false` |
+| another domain's grantee delivers for the owner's request | held row **attributed to the owner's request**; owner's `source_status` showed it | held inert with `claimed_request_id` NULL; owner's history unchanged; unknown request gives the same answer |
+| unknown vs unauthorized: `source_view`, `correct_source`, `request_proposal`, `revise_object`, `approve_group` (also disclosed `current_revision`), `reject_group`, `edit_group`, `admit_group`, `reference_file`, `verify_reference` | all 10 distinguishable (`unavailable/unknown_*` vs `denied/no_current_grant`) | all identical `denied/not_found_or_denied`, no revision detail |
+| Project Control static finding: `create_object_manual` by a domain-B grantee linking a domain-A source | **reproduced**: saved, +1 object; the owner's `source_view` listed the foreign object | `denied/not_found_or_denied`; zero object, revision, alias or link change |
+| diagnostics `sanitize` with a list or dict for `component`/`outcome`/`txn` | uncontrolled `TypeError` (unhashable) | `<redacted>`, counted |
+| malformed arguments (25-case sweep) | 12 uncontrolled (`ValueError`, `ProgrammingError`, `IntegrityError`); 4 silently accepted (lookup types and request terms given as a string and split into characters, offset −5, grantees as a string); approve with revision `"1"` answered a misleading `held/superseded_revision` | all typed `rejected`/`conflict`/`unsupported`; zero rows |
+| restore with member path `../outside/store.sqlite` or an absolute path, marker re-digested | **`inspection_ready` from the out-of-envelope canary**; the canary was opened and copied | `rejected/unsupported_member_path` (`reason: traversal` / `absolute`); the canary was not opened, and no restore directory was created |
+| completion marker `[]`, `"x"`, `{}`, duplicate key | uncontrolled `TypeError` / `KeyError` | `held/invalid_completion_marker` |
+
+**Repairs (prototype scope only).**
+- `canonical.strict_loads`: a `parse_int` hook checks the digit count (at most 16) before `int()` runs, and rejects values beyond ±2^53. Any other conversion `ValueError` becomes `StrictJSONError`. `sys.set_int_max_str_digits` is never called. Size and list bounds are now parameters, used only for backup manifests.
+- `proposal.object_field_problems`: one rule set for the AI path and for manual create/revise. The AI path now also caps labels at 200 characters (previously only the 4,000-character string bound applied).
+- `service`: manual create and revise use the shared rules. Expected revisions, page limits, offsets and revisions are exact integers, and list arguments must be real lists. Duplicate aliases are rejected instead of merged silently. A duplicate domain label is a typed `conflict`.
+- Lookups go through `_authorized_source`, `_authorized_object` and `_authorized_proposal`, plus `native._authorized_root` and `verify_reference`, which all give one generic denial.
+- The manual source link is checked inside the write transaction: same domain and a current `query` grant. `source_view` lists same-domain links only.
+- Group identity:
+  - `edit_group` refuses a disposed group and any key change, and re-checks the disposition at the write boundary.
+  - `approve_group` refuses disposed groups.
+  - `admit_group` checks the disposition before the approval, so a disposed group is consistently `conflict`.
+  - Earlier approvals stay invalid under the existing revision rule; no reopening and no new group-state schema.
+- `reject_group`: repeating it is idempotent (`replayed`); after admission it is a `conflict`.
+- `ingest_response`: a committed proposal is reported as `proposal_ready` even without a review view. Unmatched deliveries are not attributed. A held ID exists only once persisted.
+- `diagnostics._valid`: enumeration kinds are type-checked before the membership test.
+- `recovery.verify_backup`: the strict layout, marker and manifest checks, the link refusal and the fixed member path all run before any member read.
+- CLI: typed attribute flags, strict parsing of the `edit-group` file, and `allow_abbrev=False`.
+- Tk: a proposal without a review view shows a saved status instead of failing.
+
+**Tests.** `tests/test_defect_closure.py` adds 33 tests: strict integers, manual validation and atomic revise rollback, typed CLI attributes (in-process and real process), group identity with two-group proposals, reject idempotency, truthful reporting, unattributed holds, generic denial (12 paths), manual source binding (including revocation injected between pre-check and write), the argument sweep, diagnostics enums, and restore confinement. The confinement tests cover 10 escaping paths, duplicate and extra members, 9 malformed markers, manifest structure, unexpected layout, a hard-linked member and a real NTFS directory junction; `builtins.open` and `io.open` record that no file under the canary directory is opened. Run against the frozen tree, 29 of the 33 fail (121 failing subtests and errors). The 4 that pass there are preservation checks: valid round-trip, same-domain link, rollback and valid restore. One existing test changed: `test_reviewer_reject_prevents_admission` now expects the approval of a rejected group to be refused, because approving a disposed group is no longer possible.
+
+**Residual limitations (B-F02).**
+- Group identity is immutable by exploration rule. Reopening a rejected group, and the reviewer-approval revocation policy, are V1 decisions.
+- The backup manifest and marker are not authenticated. Anyone who can write the backup directory can still forge a consistent backup of the expected layout. Complete TOCTOU protection (handle-based reads) is not implemented, and production recovery authority is not claimed.
+- `domain_by_label` still reveals whether a label exists. `counts`, `status` and `restore_inspect` still take no actor.
+- Exact integer and text kinds do not add value domains: negative integers and NUL inside text are still accepted, as before.
+- Duplicate aliases in existing stores, created before this change, are not revisited (there is no migration).
+- No measured performance: the extra checks are per-call constant work, and this was not benchmarked.
+
+**Final R1 work, deliberately not done here:** Proposal V1, the typed scientific kernel, any provider, migration, promotion, the installer, GUI redesign, production authentication, log ACL remediation, broad performance benchmarking and the full reviewer-approval revocation policy.
+
 ## Limitations (measured or known; do not read as R1 evidence)
 - **Fixture only.** No actual AI, provider route, entitlement, cost or disclosure was exercised. Fixture output is not RV-04 or gate-1 assisted evidence.
 - **Same-volume recovery only.** Backup, restore and verification ran on the same host volume. This proves no independent failure domain, no power-loss durability and no disk-full or cancellation handling. Directory fsync after rename was not done. `synchronous=FULL` is set, but its crash durability is unverified.
@@ -225,8 +286,8 @@ On a replay, `txn: rolled_back` is the read-only lookup transaction that was ope
 - **Writer exclusion.** The OS byte-range lock on a sidecar file holds only against processes that use this code. Direct SQLite access by other tools is not excluded, and there is no anti-clone or distributed fence.
 - **Native path envelope.** The envelope is lexical plus per-component reparse checks followed by `resolve`. A check-then-use race remains, and handle-based verification is not used. 8.3 short names or case aliases may be held as unsupported rather than resolved. Verifying a reference hashes the whole file, unbounded for large files.
 - **Lookup scale.** Candidate and note search use a `LIKE` scan within one domain. Behaviour at 10k–500k records, warm/cold latency and Chinese tokenization quality were not measured. The fixture surface match is exact-string and deterministic, which is not recall.
-- **Authority model.** Domains and grants are a minimal local table with no policy versioning or external-rights evidence. Grants are created at genesis with no separate setup intent record. The actor is an asserted string: there is no authentication, and anyone able to open the store file can claim any actor. Boundary checks cover in-process callers only; the store file itself is not access-controlled. `counts`, `Store.identity` and `status` are diagnostics without an actor. `domain_by_label` reveals whether a label exists. `restore_inspect` takes no actor, because current authority would have to come from independent evidence, which is not implemented. Failed authorization attempts are not audited. A different grantee's response for someone else's request is still recorded as an inert held row (digest and size only).
-- **Value domains.** Integer attributes accept any value up to ±2^53, negatives included, and text accepts any Unicode scalar, NUL included. No range or character-class constraints exist in the catalog.
+- **Authority model.** Domains and grants are a minimal local table with no policy versioning or external-rights evidence. Grants are created at genesis with no separate setup intent record. The actor is an asserted string: there is no authentication, and anyone able to open the store file can claim any actor. Boundary checks cover in-process callers only; the store file itself is not access-controlled. `counts`, `Store.identity` and `status` are diagnostics without an actor. `domain_by_label` reveals whether a label exists. `restore_inspect` takes no actor, because current authority would have to come from independent evidence, which is not implemented. Failed authorization attempts are not audited. A different grantee's response for someone else's request is still recorded as an inert held row (digest and size only), but since B-F02 it is not attributed to any request.
+- **Value domains.** Integer attributes accept any value up to ±2^53, negatives included, and text accepts any Unicode scalar, NUL included. No range or character-class constraints exist in the catalog. Since B-F02 this applies identically to AI admission and manual entry; before it, manual entry accepted any JSON value.
 - **Schema and catalog.** This is an exploration DDL and catalog. Migration and upgrade (gate 5) and open export were not implemented.
 - **Tk screen.** Tests drive the handlers on a hidden root, plus one real window launch. No human or visual usability review, screenshot, keyboard or IME check, or high-DPI check has been done. Work runs synchronously on the UI thread, so A3-03 bounded workers and cancellation are not shown. Admission operation IDs live in memory: after a crash, a retry gets a new ID and is refused as `group_already_disposed`. That refusal is safe (no duplicate), but the original receipt is not looked up automatically.
 - **Untested.** No installed-runtime test, clean-machine install, long-path or UNC positive support, or concurrent multi-process write contention under load.

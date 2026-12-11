@@ -37,6 +37,8 @@ def _is_reparse_or_link(p: Path) -> bool:
 
 
 def check_root_path(path: str) -> Path:
+    if not isinstance(path, (str, PurePath)):
+        raise PrimsError("unsupported", "invalid_path_text", "path must be text")
     raw = str(path)
     if "\x00" in raw or not _encodable(raw):
         raise PrimsError("unsupported", "invalid_path_text", "path contains NUL or unpaired surrogate")
@@ -134,6 +136,22 @@ def bind_root(store: Store, actor: str, domain_id: str, path: str) -> dict:
     return {"outcome": "bound", "root_id": root_id}
 
 
+def _authorized_root(store: Store, actor: str, root_id: str):
+    """Root only for an actor with a current 'native' grant in its domain; unknown
+    and unauthorized give the same denial (no existence disclosure)."""
+    from .service import check_id, not_found_or_denied, require_grant
+    check_id(actor, "actor")
+    check_id(root_id, "root id")
+    row = store.conn.execute("SELECT * FROM storage_root WHERE root_id=?", (root_id,)).fetchone()
+    if row is None:
+        raise not_found_or_denied()
+    try:
+        require_grant(store, actor, row["domain_id"], "native")
+    except PrimsError:
+        raise not_found_or_denied() from None
+    return row
+
+
 def _root(store: Store, root_id: str):
     from .service import check_id
     check_id(root_id, "root id")
@@ -147,10 +165,8 @@ def _root(store: Store, root_id: str):
 def reference_file(store: Store, actor: str, root_id: str, rel_path: str,
                    object_id: str | None = None) -> dict:
     """Register a native file by reference: observe size/digest, never copy."""
-    from .service import require_grant
     store.require_writable()
-    root = _root(store, root_id)
-    require_grant(store, actor, root["domain_id"], "native")
+    root = _authorized_root(store, actor, root_id)
     root_path = check_root_path(root["bound_path"])
     target = resolve_target(root_path, rel_path)
     size, sha = _hash(target)  # outside any DB transaction
@@ -178,12 +194,16 @@ def reference_file(store: Store, actor: str, root_id: str, rel_path: str,
 @diagnostics.instrumented("native", "verify_reference")
 def verify_reference(store: Store, actor: str, ref_id: str) -> dict:
     """Revalidate at use: present+match, mismatch, missing or unsupported. Read-only."""
-    from .service import check_id, require_grant
+    from .service import check_id, not_found_or_denied, require_grant
+    check_id(actor, "actor")
     check_id(ref_id, "reference id")
     ref = store.conn.execute("SELECT * FROM native_ref WHERE ref_id=?", (ref_id,)).fetchone()
     if ref is None:
-        raise PrimsError("unavailable", "unknown_ref", "unknown reference")
-    require_grant(store, actor, ref["domain_id"], "native")
+        raise not_found_or_denied()
+    try:
+        require_grant(store, actor, ref["domain_id"], "native")
+    except PrimsError:
+        raise not_found_or_denied() from None
     root = _root(store, ref["root_id"])
     try:
         target = resolve_target(check_root_path(root["bound_path"]), ref["rel_path"])

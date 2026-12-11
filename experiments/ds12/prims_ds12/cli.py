@@ -6,11 +6,13 @@ import argparse
 import json
 import logging
 import os
+import re
 import sys
 import uuid
 from pathlib import Path
 
 from . import diagnostics, fixture_model, native, recovery, service
+from .canonical import INT_LIMIT, MAX_INT_DIGITS, StrictJSONError, strict_loads
 from .store import PrimsError, Store, ensure_fresh_owned_dir
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_scenario.json"
@@ -24,12 +26,50 @@ def _read_text(path: str) -> str:
     return Path(path).read_text(encoding="utf-8")
 
 
-def _attrs(pairs):
+_INT_LITERAL = re.compile(r"-?[0-9]{1,%d}" % MAX_INT_DIGITS, re.ASCII)
+
+
+def typed_attributes(text_pairs=None, int_pairs=None, unknown_names=None) -> dict:
+    """Explicit typed CLI attributes; nothing is inferred from the value's spelling.
+
+    --text-attr NAME=TEXT   literal text, kept exactly (including "?", "3", "" or "=")
+    --int-attr NAME=INT     ASCII decimal integer within the exact range (no 3.0/true/+3)
+    --unknown-attr NAME     the explicit unknown marker {"unknown": true}
+    A name given twice (in any form) is rejected, never last-wins. Catalog type rules
+    are applied afterwards by the service, exactly as for AI admission."""
     out = {}
-    for p in pairs or []:
-        k, _, v = p.partition("=")
-        out[k] = {"unknown": True} if v == "?" else v
+
+    def put(name, value):
+        if not name:
+            raise PrimsError("rejected", "invalid_attribute_argument", "attribute name is empty")
+        if name in out:
+            raise PrimsError("rejected", "duplicate_attribute", "attribute given more than once")
+        out[name] = value
+
+    for pair in text_pairs or []:
+        name, sep, value = pair.partition("=")
+        if not sep:
+            raise PrimsError("rejected", "invalid_attribute_argument", "--text-attr needs NAME=TEXT")
+        put(name, value)
+    for pair in int_pairs or []:
+        name, sep, value = pair.partition("=")
+        if not sep or not _INT_LITERAL.fullmatch(value):
+            raise PrimsError("rejected", "invalid_integer_literal",
+                             f"--int-attr needs NAME=INT with at most {MAX_INT_DIGITS} ASCII digits")
+        number = int(value)
+        if abs(number) > INT_LIMIT:
+            raise PrimsError("rejected", "invalid_integer_literal", "integer outside exact range")
+        put(name, number)
+    for name in unknown_names or []:
+        put(name, {"unknown": True})
     return out
+
+
+def _read_json_file(path: str, code: str):
+    try:
+        return strict_loads(Path(path).read_bytes())
+    except StrictJSONError as exc:
+        raise PrimsError("rejected", code, str(exc)) from None
 
 
 def run(args) -> dict:
@@ -53,8 +93,9 @@ def run(args) -> dict:
             text = _read_text(args.text_file) if args.text_file else args.text
             return service.capture_source(s, args.actor, dom(), text, args.captured_at)
         if cmd == "add-object":
+            attrs = typed_attributes(args.text_attr, args.int_attr, args.unknown_attr)
             return service.create_object_manual(s, args.actor, dom(), args.type, args.label,
-                                                _attrs(args.attr), args.alias)
+                                                attrs, args.alias)
         if cmd == "candidates":
             return service.list_candidates(s, args.actor, dom(), args.term, args.type, args.limit)
         if cmd == "request":
@@ -73,7 +114,7 @@ def run(args) -> dict:
         if cmd == "approve":
             return service.approve_group(s, args.actor, args.proposal, args.revision, args.group, args.digest)
         if cmd == "edit-group":
-            group = json.loads(_read_text(args.file))
+            group = _read_json_file(args.file, "malformed_edit")
             return service.edit_group(s, args.actor, args.proposal, args.revision, args.group, group)
         if cmd == "admit":
             return service.admit_group(s, args.actor, args.op, args.proposal, args.revision, args.group,
@@ -161,7 +202,8 @@ def demo(runtime: Path) -> dict:
 
 
 def build_parser():
-    p = argparse.ArgumentParser(prog="prims_ds12", description="DS-12-A01 synthetic vertical slice")
+    p = argparse.ArgumentParser(prog="prims_ds12", description="DS-12-A01 synthetic vertical slice",
+                                allow_abbrev=False)
     p.add_argument("--log-dir", help="existing parent + log directory outside Git for this run's "
                                      "diagnostic JSON Lines (default: $PRIMS_DS12_LOG_DIR; demo: "
                                      "<runtime>/logs; otherwise no file sink)")
@@ -172,7 +214,7 @@ def build_parser():
     sub = p.add_subparsers(dest="cmd", required=True)
 
     def cmd(name, store=True, actor=True, domain=False):
-        sp = sub.add_parser(name)
+        sp = sub.add_parser(name, allow_abbrev=False)
         if store:
             sp.add_argument("store")
         if actor:
@@ -194,7 +236,12 @@ def build_parser():
     sp.add_argument("--type", required=True)
     sp.add_argument("--label", required=True)
     sp.add_argument("--alias", action="append")
-    sp.add_argument("--attr", action="append", help="name=value, or name=? for explicit unknown")
+    sp.add_argument("--text-attr", action="append", metavar="NAME=TEXT",
+                    help="text attribute, kept literally (\"?\" is text, not unknown)")
+    sp.add_argument("--int-attr", action="append", metavar="NAME=INT",
+                    help="integer attribute: ASCII decimal digits, optional leading '-'")
+    sp.add_argument("--unknown-attr", action="append", metavar="NAME",
+                    help="attribute explicitly unknown ({\"unknown\": true})")
     sp = cmd("candidates", domain=True)
     sp.add_argument("--term", required=True)
     sp.add_argument("--type", action="append")

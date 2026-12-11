@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from . import CATALOG_VERSION, PROPOSAL_SCHEMA
+from .canonical import INT_LIMIT, MAX_STRING_CHARS, is_utf8_text
 from .schema import CATALOG
 
 TOP_KEYS = {"schema", "request_id", "source", "catalog_version", "domain_id", "groups", "unresolved"}
@@ -20,6 +21,12 @@ CREATE_KEYS = {"op", "temp_id", "type", "label", "attributes", "anchor"}
 RELATION_KEYS = {"op", "rel_type", "subject", "object", "anchor"}
 ANCHOR_KEYS = {"start", "end", "quote"}
 UNRESOLVED_KEYS = {"mention", "anchor", "reason", "candidate_ids"}
+
+# Object field rules shared by AI admission and manual create/revise (one rule set).
+LABEL_MAX_CHARS = 200
+ALIAS_MAX_CHARS = 200
+MAX_ALIASES = 32
+TEXT_ATTR_MAX_CHARS = MAX_STRING_CHARS
 
 
 @dataclass
@@ -97,15 +104,79 @@ def _check_anchor(anchor, path, ctx, report):
         report.rejected.append(f"{path}: anchor does not match pinned source text")
 
 
-def _check_attr_value(kind, value, path, report):
+def _text_problem(value, max_chars, allow_empty):
+    if type(value) is not str:
+        return "expected text"
+    if not is_utf8_text(value):
+        return "contains an unpaired surrogate"
+    if len(value) > max_chars:
+        return f"exceeds {max_chars} chars"
+    if not allow_empty and not value.strip():
+        return "expected non-empty text"
+    return None
+
+
+def _attr_value_problem(kind, value):
+    """Exact catalog kinds: text is str; integer is int (never bool/float) within the
+    exact interchange range; the only object value is exactly {"unknown": true}."""
     if _is_unknown(value):
-        return
-    if isinstance(value, dict):
-        report.rejected.append(f"{path}: only {{'unknown': true}} is allowed as an object value")
-    elif kind == "text" and type(value) is not str:
-        report.rejected.append(f"{path}: expected text")
-    elif kind == "integer" and not _is_int(value):
-        report.rejected.append(f"{path}: expected integer")
+        return None
+    if type(value) is dict:
+        return "only {'unknown': true} is allowed as an object value"
+    if kind == "text":
+        return _text_problem(value, TEXT_ATTR_MAX_CHARS, allow_empty=True)
+    if kind == "integer":
+        if not _is_int(value):
+            return "expected integer"
+        if abs(value) > INT_LIMIT:
+            return "integer outside exact interchange range"
+        return None
+    return "unsupported attribute kind"
+
+
+def object_field_problems(otype, label, attributes, aliases=None, path="$",
+                          partial: bool = False) -> list[str]:
+    """Catalog type rules for one object's fields, identical for AI and manual entry.
+    Returns problems (empty when valid); never coerces and never raises.
+    `partial` (revision): a None label/attributes means "unchanged"; otherwise both
+    are required. Aliases are checked only when given (manual entry)."""
+    problems = []
+    tdef = CATALOG["object_types"].get(otype) if type(otype) is str else None
+    if tdef is None:
+        return [f"{path}.type: not in catalog"]
+    if label is not None or not partial:
+        why = _text_problem(label, LABEL_MAX_CHARS, allow_empty=False)
+        if why:
+            problems.append(f"{path}.label: {why}")
+    if attributes is not None or not partial:
+        if type(attributes) is not dict:
+            problems.append(f"{path}.attributes: expected object")
+        else:
+            for name, value in attributes.items():
+                shown = name[:40] if type(name) is str and is_utf8_text(name) else type(name).__name__
+                kind = tdef["attributes"].get(name) if type(name) is str else None
+                if kind is None:
+                    problems.append(f"{path}.attributes.{shown}: not in catalog for {otype}")
+                    continue
+                why = _attr_value_problem(kind, value)
+                if why:
+                    problems.append(f"{path}.attributes.{shown}: {why}")
+    if aliases is not None:
+        if type(aliases) is not list:
+            problems.append(f"{path}.aliases: expected list of text")
+        elif len(aliases) > MAX_ALIASES:
+            problems.append(f"{path}.aliases: more than {MAX_ALIASES} aliases")
+        else:
+            seen = set()
+            for i, a in enumerate(aliases):
+                why = _text_problem(a, ALIAS_MAX_CHARS, allow_empty=False)
+                if why:
+                    problems.append(f"{path}.aliases[{i}]: {why}")
+                elif a in seen:
+                    problems.append(f"{path}.aliases[{i}]: duplicate alias")
+                else:
+                    seen.add(a)
+    return problems
 
 
 def validate(payload, ctx: BindingContext) -> tuple[ValidationReport, dict]:
@@ -186,18 +257,8 @@ def validate(payload, ctx: BindingContext) -> tuple[ValidationReport, dict]:
                     continue
                 if tid_ok:
                     temp_types[tid] = otype
-                if type(op["label"]) is not str or not op["label"].strip():
-                    report.rejected.append(f"{opath}.label: expected non-empty text")
-                attrs = op["attributes"]
-                if not isinstance(attrs, dict):
-                    report.rejected.append(f"{opath}.attributes: expected object")
-                else:
-                    for name, value in attrs.items():
-                        kind = tdef["attributes"].get(name)
-                        if kind is None:
-                            report.rejected.append(f"{opath}.attributes.{name}: not in catalog for {otype}")
-                        else:
-                            _check_attr_value(kind, value, f"{opath}.attributes.{name}", report)
+                report.rejected.extend(object_field_problems(otype, op["label"], op["attributes"],
+                                                             path=opath))
                 _check_anchor(op["anchor"], f"{opath}.anchor", ctx, report)
             elif op["op"] != "add_relation":
                 shown = op["op"] if type(op["op"]) is str else type(op["op"]).__name__

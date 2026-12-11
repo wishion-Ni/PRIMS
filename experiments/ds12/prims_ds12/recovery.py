@@ -10,17 +10,31 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import sqlite3
-from pathlib import Path
+import stat
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 from . import diagnostics
-from .canonical import canonical_bytes, digest
+from .canonical import StrictJSONError, canonical_bytes, digest, strict_loads
 from .store import (DB_NAME, ROLE_RESTORE_INSPECTION, PrimsError, Store, ensure_fresh_owned_dir,
                     new_id, utc_now, write_descriptor)
 
 MANIFEST = "manifest.json"
 MARKER = "COMPLETE.json"
 PAYLOAD_DIR = "payload"
+MEMBER_PATH = f"{PAYLOAD_DIR}/{DB_NAME}"  # the only supported member, by exact literal
+BACKUP_KIND = "prims.ds12.backup/1"
+MAX_MARKER_BYTES = 4096
+MAX_MANIFEST_BYTES = 8 * 1024 * 1024
+MAX_MANIFEST_LIST_ITEMS = 100_000
+MARKER_KEYS = {"generation_id", "manifest_sha256", "verified"}
+MANIFEST_KEYS = {"kind", "generation_id", "created_utc", "store", "cutoff", "members", "semantic_fingerprint",
+                 "external_references_not_backed_up", "limitations"}
+STORE_KEYS = {"store_id", "store_instance_id", "lineage_id", "schema_version", "catalog_version"}
+FINGERPRINT_KEYS = {"sources", "objects", "object_revisions", "relations", "receipts", "native_refs"}
+_SHA = re.compile(r"sha256:[0-9a-f]{64}")
+_GEN = re.compile(r"bkgen_[0-9a-f]{32}")
 
 
 def _file_sha256(path: Path) -> str:
@@ -143,21 +157,174 @@ def backup(store: Store, actor: str, dest: Path) -> dict:
             "external_references_not_backed_up": len(external)}
 
 
+def _lstat_kind(path: Path):
+    """('missing'|'link'|'dir'|'file'|'other', stat). Links/junctions/reparse points are
+    reported as 'link' and are never followed."""
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
+        return "missing", None
+    if stat.S_ISLNK(st.st_mode) or getattr(st, "st_file_attributes", 0) & getattr(
+            stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400):
+        return "link", st
+    if stat.S_ISDIR(st.st_mode):
+        return "dir", st
+    if stat.S_ISREG(st.st_mode):
+        return "file", st
+    return "other", st
+
+
+def _confined_file(path: Path, max_bytes: int | None, what: str) -> os.stat_result:
+    kind, st = _lstat_kind(path)
+    if kind == "missing":
+        raise PrimsError("held", "member_missing", f"{what} is missing")
+    if kind == "link":
+        raise PrimsError("rejected", "unsupported_link", f"{what} is a link/reparse point")
+    if kind != "file":
+        raise PrimsError("rejected", "unexpected_backup_layout", f"{what} is not a regular file")
+    if getattr(st, "st_nlink", 1) != 1:
+        raise PrimsError("rejected", "unsupported_link", f"{what} has additional hard links")
+    if max_bytes is not None and st.st_size > max_bytes:
+        raise PrimsError("rejected", "invalid_manifest", f"{what} exceeds {max_bytes} bytes")
+    return st
+
+
+def _member_path_reason(path) -> str:
+    if type(path) is not str:
+        return "not_text"
+    if (PureWindowsPath(path).is_absolute() or PurePosixPath(path).is_absolute()
+            or path.startswith(("\\", "/")) or PureWindowsPath(path).drive):
+        return "absolute"
+    if any(part in ("..", ".") for part in re.split(r"[\\/]", path)):
+        return "traversal"
+    return "unexpected"
+
+
+def _check_marker(marker) -> dict:
+    if (type(marker) is not dict or set(marker) != MARKER_KEYS
+            or type(marker["generation_id"]) is not str or not _GEN.fullmatch(marker["generation_id"])
+            or type(marker["manifest_sha256"]) is not str or not _SHA.fullmatch(marker["manifest_sha256"])
+            or type(marker["verified"]) is not list
+            or not all(type(v) is str and v.isidentifier() for v in marker["verified"])):
+        raise PrimsError("held", "invalid_completion_marker",
+                         "completion marker is malformed; backup is not trusted complete")
+    return marker
+
+
+def _check_manifest(manifest, marker: dict) -> dict:
+    def bad(why):
+        return PrimsError("rejected", "invalid_manifest", f"manifest structure: {why}")
+
+    if type(manifest) is not dict or set(manifest) != MANIFEST_KEYS:
+        raise bad("unexpected or missing keys")
+    if manifest["kind"] != BACKUP_KIND:
+        raise bad("unsupported kind")
+    if manifest["generation_id"] != marker["generation_id"]:
+        raise bad("generation differs from completion marker")
+    if type(manifest["created_utc"]) is not str:
+        raise bad("created_utc")
+    st = manifest["store"]
+    if type(st) is not dict or set(st) != STORE_KEYS or not all(type(v) is str for v in st.values()):
+        raise bad("store identity")
+    cut = manifest["cutoff"]
+    if (type(cut) is not dict or set(cut) != {"lineage_id", "commit_seq"} or type(cut["lineage_id"]) is not str
+            or type(cut["commit_seq"]) is not int or cut["commit_seq"] < 1):
+        raise bad("cutoff")
+    members = manifest["members"]
+    if type(members) is not list or not members:
+        raise bad("members")
+    paths = [m.get("path") if type(m) is dict else None for m in members]
+    for m in members:
+        if type(m) is not dict or set(m) != {"path", "sha256"}:
+            raise bad("member entry")
+        if m["path"] != MEMBER_PATH:
+            raise PrimsError("rejected", "unsupported_member_path",
+                             "member path outside the supported backup layout",
+                             reason=_member_path_reason(m["path"]))
+        if type(m["sha256"]) is not str or not _SHA.fullmatch(m["sha256"]):
+            raise bad("member digest")
+    if len(members) != 1:
+        raise PrimsError("rejected", "unsupported_member_path", "duplicate or extra members",
+                         reason="duplicate" if len(set(map(str, paths))) < len(paths) else "unexpected")
+    fp = manifest["semantic_fingerprint"]
+    if type(fp) is not dict or set(fp) != FINGERPRINT_KEYS or not all(
+            type(v) is dict and set(v) == {"count", "digest"} and type(v["count"]) is int
+            and type(v["digest"]) is str for v in fp.values()):
+        raise bad("semantic fingerprint")
+    ext = manifest["external_references_not_backed_up"]
+    if type(ext) is not list or not all(
+            type(e) is dict and set(e) == {"ref_id", "rel_path", "sha256"}
+            and all(type(v) is str for v in e.values()) for e in ext):
+        raise bad("external references")
+    if type(manifest["limitations"]) is not list or not all(type(v) is str for v in manifest["limitations"]):
+        raise bad("limitations")
+    return manifest
+
+
 @diagnostics.instrumented("recovery", "verify_backup")
 def verify_backup(backup_dir: Path) -> dict:
+    """Validate the completion marker, manifest structure and backup layout strictly
+    *before* any member byte is read. Only the fixed member `payload/store.sqlite`,
+    a regular single-link file directly inside the backup directory's own `payload`
+    directory, is ever read. Links/reparse points are refused, not followed.
+
+    Not an authenticated manifest and not complete TOCTOU protection: a writer able to
+    change the backup directory between these checks and the read is out of scope."""
+    if not isinstance(backup_dir, (str, os.PathLike)):
+        raise PrimsError("rejected", "invalid_path", "backup location must be a path")
     backup_dir = Path(backup_dir)
-    try:
-        marker = json.loads((backup_dir / MARKER).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    kind, _ = _lstat_kind(backup_dir)
+    if kind == "link":
+        raise PrimsError("rejected", "unsupported_link", "backup directory is a link/reparse point")
+    if kind != "dir":
+        raise PrimsError("unavailable", "no_backup", "backup directory not found")
+    entries = set(os.listdir(backup_dir))
+    if MARKER not in entries:
         raise PrimsError("held", "no_completion_marker", "backup has no valid completion marker; incomplete")
+    if entries != {MANIFEST, MARKER, PAYLOAD_DIR}:
+        raise PrimsError("rejected", "unexpected_backup_layout", "backup directory has unexpected entries")
+
+    if _confined_file(backup_dir / MARKER, None, "completion marker").st_size > MAX_MARKER_BYTES:
+        raise PrimsError("held", "invalid_completion_marker",
+                         "completion marker is malformed; backup is not trusted complete")
+    try:
+        marker = strict_loads((backup_dir / MARKER).read_bytes(), max_bytes=MAX_MARKER_BYTES)
+    except (StrictJSONError, OSError):
+        raise PrimsError("held", "invalid_completion_marker",
+                         "completion marker is malformed; backup is not trusted complete") from None
+    marker = _check_marker(marker)
+
+    _confined_file(backup_dir / MANIFEST, MAX_MANIFEST_BYTES, "manifest")
     manifest_bytes = (backup_dir / MANIFEST).read_bytes()
     if "sha256:" + hashlib.sha256(manifest_bytes).hexdigest() != marker["manifest_sha256"]:
         raise PrimsError("held", "manifest_mismatch", "manifest does not match completion marker")
-    manifest = json.loads(manifest_bytes.decode("utf-8"))
-    for m in manifest["members"]:
-        if _file_sha256(backup_dir / m["path"]) != m["sha256"]:
-            raise PrimsError("held", "member_mismatch", f"member {m['path']} digest mismatch")
+    try:
+        manifest = strict_loads(manifest_bytes, max_bytes=MAX_MANIFEST_BYTES,
+                                max_list_items=MAX_MANIFEST_LIST_ITEMS)
+    except StrictJSONError:
+        raise PrimsError("rejected", "invalid_manifest", "manifest is not strict JSON") from None
+    manifest = _check_manifest(manifest, marker)
+
+    payload_dir = backup_dir / PAYLOAD_DIR
+    kind, _ = _lstat_kind(payload_dir)
+    if kind == "link":
+        raise PrimsError("rejected", "unsupported_link", "payload directory is a link/reparse point")
+    if kind != "dir" or set(os.listdir(payload_dir)) != {DB_NAME}:
+        raise PrimsError("rejected", "unexpected_backup_layout", "payload directory has unexpected entries")
+    member = member_file(backup_dir)
+    _confined_file(member, None, "backup member")
+    if os.path.normcase(str(member.resolve(strict=True).parent)) != os.path.normcase(
+            str(payload_dir.resolve(strict=True))):
+        raise PrimsError("rejected", "unsupported_member_path", "member resolves outside the backup",
+                         reason="escaping")
+    if _file_sha256(member) != manifest["members"][0]["sha256"]:
+        raise PrimsError("held", "member_mismatch", "member digest mismatch")
     return manifest
+
+
+def member_file(backup_dir: Path) -> Path:
+    """The fixed member location; never derived from manifest text."""
+    return Path(backup_dir) / PAYLOAD_DIR / DB_NAME
 
 
 @diagnostics.instrumented("recovery", "restore_inspect")
@@ -166,7 +333,7 @@ def restore_inspect(backup_dir: Path, restore_dir: Path) -> dict:
     store with a new StoreInstanceID and a distinct recovery lineage."""
     manifest = verify_backup(backup_dir)
     restore_dir = ensure_fresh_owned_dir(Path(restore_dir), "restore target")
-    src_db = Path(backup_dir) / manifest["members"][0]["path"]
+    src_db = member_file(backup_dir)  # validated fixed member, not a manifest-supplied path
     dst_db = restore_dir / DB_NAME
     with open(src_db, "rb") as fin, open(dst_db, "xb") as fout:  # never overwrite
         for chunk in iter(lambda: fin.read(1 << 20), b""):

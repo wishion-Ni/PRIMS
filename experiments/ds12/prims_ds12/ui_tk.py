@@ -268,6 +268,9 @@ class App:
             if res is not None:
                 self.set_status(f"Response {res['outcome']} ({res.get('code')}); nothing admitted", error=True)
             return res
+        if res.get("review") is None:  # committed, but this actor may not open the review view
+            self.set_status(f"Proposal {res['proposal_id']} saved; review needs a 'review' permission")
+            return res
         self.show_review(res["review"])
         self.set_status(f"Proposal {res['proposal_id']} ready for review")
         return res

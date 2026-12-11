@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from . import CATALOG_VERSION, PROPOSAL_SCHEMA
 from . import diagnostics
 from .canonical import StrictJSONError, canonical_bytes, digest, is_utf8_text, sha256_text, strict_loads
-from .proposal import BindingContext, validate
+from .proposal import BindingContext, object_field_problems, validate
 from .schema import CATALOG
 from .store import PrimsError, Store, new_id, utc_now
 
@@ -59,6 +59,87 @@ def require_text(value, field: str, max_chars: int = MAX_CAPTURE_CHARS, allow_em
     return value
 
 
+def check_int(value, field: str, minimum: int | None = None, code: str = "invalid_integer") -> int:
+    """Exact integer argument: never bool (True == 1), float, text or None."""
+    if type(value) is not int or abs(value) > 2 ** 53 or (minimum is not None and value < minimum):
+        raise PrimsError("rejected", code, f"{field} must be an integer"
+                         + (f" >= {minimum}" if minimum is not None else ""))
+    return value
+
+
+def check_limit(value, maximum: int) -> int:
+    """Page size: exact integer, clamped into [1, maximum] as before."""
+    return max(1, min(check_int(value, "limit", code="invalid_limit"), maximum))
+
+
+def check_offset(value) -> int:
+    return check_int(value, "offset", minimum=0, code="invalid_offset")
+
+
+def check_text_list(value, field: str, max_items: int, max_chars: int = 200) -> list[str]:
+    """A real list of text items (a bare string is not silently split into characters)."""
+    if type(value) not in (list, tuple) or len(value) > max_items:
+        raise PrimsError("rejected", "invalid_list", f"{field} must be a list of at most {max_items} items")
+    return [require_text(v, field, max_chars=max_chars, allow_empty=True) for v in value]
+
+
+def not_found_or_denied() -> PrimsError:
+    """One answer for 'does not exist' and 'exists but not yours': no existence,
+    domain or revision disclosure before authorization succeeds."""
+    return PrimsError("denied", "not_found_or_denied", "no such item for this actor")
+
+
+def _authorized_source(store: Store, actor: str, source_id, operation: str) -> dict:
+    check_id(actor, "actor")
+    check_id(source_id, "source id")
+    row = store.conn.execute(
+        "SELECT * FROM source_capture WHERE source_id=? ORDER BY revision DESC LIMIT 1", (source_id,)
+    ).fetchone()
+    if row is None:
+        raise not_found_or_denied()
+    try:
+        require_grant(store, actor, row["domain_id"], operation)
+    except PrimsError:
+        raise not_found_or_denied() from None
+    return dict(row)
+
+
+def _authorized_object(store: Store, actor: str, object_id, operation: str) -> dict:
+    check_id(actor, "actor")
+    check_id(object_id, "object id")
+    row = store.conn.execute("SELECT * FROM object WHERE object_id=?", (object_id,)).fetchone()
+    if row is None:
+        raise not_found_or_denied()
+    try:
+        require_grant(store, actor, row["domain_id"], operation)
+    except PrimsError:
+        raise not_found_or_denied() from None
+    return dict(row)
+
+
+def _authorized_proposal(store: Store, actor: str, proposal_id, operation: str) -> tuple[dict, dict]:
+    """Latest proposal revision and payload, only for an actor holding `operation`
+    in the proposal's domain; unknown and unauthorized give the same denial."""
+    check_id(actor, "actor")
+    check_id(proposal_id, "proposal id")
+    row = store.conn.execute("SELECT * FROM proposal WHERE proposal_id=? ORDER BY revision DESC LIMIT 1",
+                             (proposal_id,)).fetchone()
+    if row is None:
+        raise not_found_or_denied()
+    payload = json.loads(row["payload"])
+    try:
+        require_grant(store, actor, payload["domain_id"], operation)
+    except PrimsError:
+        raise not_found_or_denied() from None
+    return dict(row), payload
+
+
+def _disposition(store: Store, proposal_id: str, group_key: str):
+    return store.conn.execute(
+        "SELECT disposition, operation_id FROM group_disposition WHERE proposal_id=? AND group_key=?",
+        (proposal_id, group_key)).fetchone()
+
+
 def require_any_grant(store: Store, actor: str, operation: str):
     """Actor must hold a current grant for `operation` in at least one domain."""
     check_id(actor, "actor")
@@ -78,12 +159,22 @@ def domain_by_label(store: Store, label: str) -> str:
 @diagnostics.instrumented("service", "add_domain")
 def add_domain(store: Store, owner: str, label: str, grantees: list[str] | None = None) -> str:
     store.require_writable()
+    check_id(owner, "owner")
+    check_id(label, "domain label")
+    if grantees is not None and type(grantees) is not list:
+        raise PrimsError("rejected", "invalid_list", "grantees must be a list of actor identifiers")
+    actors = [owner]
+    for g in grantees or []:
+        if check_id(g, "grantee") not in actors:
+            actors.append(g)
     store.begin()
     try:
+        if store.conn.execute("SELECT 1 FROM domain WHERE label=?", (label,)).fetchone() is not None:
+            raise PrimsError("conflict", "domain_label_exists", "a domain with this label already exists")
         seq = store.log("domain", label)
         domain_id = new_id("dom")
         store.conn.execute("INSERT INTO domain VALUES (?,?,?)", (domain_id, label, seq))
-        for actor in [owner, *(grantees or [])]:
+        for actor in actors:
             store.conn.execute(
                 "INSERT INTO grant_ VALUES (?,?,?,?,0,?)",
                 (new_id("grant"), domain_id, actor,
@@ -99,6 +190,8 @@ def add_domain(store: Store, owner: str, label: str, grantees: list[str] | None 
 @diagnostics.instrumented("service", "revoke_grants")
 def revoke_grants(store: Store, actor: str, domain_id: str):
     store.require_writable()
+    check_id(actor, "actor")
+    check_id(domain_id, "domain")
     store.begin()
     try:
         store.log("revoke", f"{actor}@{domain_id}")
@@ -165,8 +258,7 @@ def capture_source(store: Store, actor: str, domain_id: str, text: str,
 def correct_source(store: Store, actor: str, source_id: str, new_text: str) -> dict:
     """Source correction creates a new revision; prior revision is retained."""
     store.require_writable()
-    cur = current_source(store, source_id)
-    require_grant(store, actor, cur["domain_id"], "capture")
+    cur = _authorized_source(store, actor, source_id, "capture")
     require_text(new_text, "corrected text")
     store.begin()
     try:
@@ -200,34 +292,44 @@ def current_source(store: Store, source_id: str):
 def create_object_manual(store: Store, actor: str, domain_id: str, otype: str, label: str,
                          attributes: dict | None = None, aliases: list[str] | None = None,
                          source_id: str | None = None) -> dict:
-    """Explicit user structured entry through the same domain validation path."""
+    """Explicit user structured entry, under the same catalog type rules as AI admission
+    (`proposal.object_field_problems`). A linked source must be in the same domain and
+    currently readable by the actor; both are re-checked inside the write transaction."""
     store.require_writable()
     require_grant(store, actor, domain_id, "admit")
-    tdef = CATALOG["object_types"].get(otype)
-    if tdef is None:
+    if type(otype) is not str or otype not in CATALOG["object_types"]:
         raise PrimsError("rejected", "unknown_type", "type not in catalog")
-    attributes = attributes or {}
-    require_text(label, "label", max_chars=200)
-    for a in aliases or []:
-        require_text(a, "alias", max_chars=200)
-    for name, value in attributes.items():
-        if name not in tdef["attributes"]:
-            raise PrimsError("rejected", "unknown_attribute", f"{name} not in catalog for {otype}")
-        if type(value) is str:
-            require_text(value, f"attribute {name}", max_chars=4000, allow_empty=True)
-    src_rev = None
+    attributes = {} if attributes is None else attributes
+    aliases = [] if aliases is None else aliases
+    problems = object_field_problems(otype, label, attributes, aliases, path="manual")
+    if problems:
+        raise PrimsError("rejected", "invalid_object", "object fields violate the catalog type rules",
+                         problems=problems)
     if source_id is not None:
-        src_rev = current_source(store, source_id)["revision"]
+        check_id(source_id, "source id")
     oid = new_id("obj")
     store.begin()
     try:
+        require_grant(store, actor, domain_id, "admit")  # authoritative write boundary
+        src_rev = None
+        if source_id is not None:
+            src = store.conn.execute(
+                "SELECT revision, domain_id FROM source_capture WHERE source_id=? ORDER BY revision DESC LIMIT 1",
+                (source_id,)).fetchone()
+            if src is None or src["domain_id"] != domain_id:
+                raise not_found_or_denied()  # no cross-domain link, no existence disclosure
+            try:
+                require_grant(store, actor, src["domain_id"], "query")
+            except PrimsError:
+                raise not_found_or_denied() from None
+            src_rev = src["revision"]
         seq = store.log("manual_object", oid)
         store.conn.execute("INSERT INTO object VALUES (?,?,?,?,?,?,?)",
                            (oid, domain_id, otype, label, 1, CATALOG_VERSION, seq))
         store.conn.execute("INSERT INTO object_revision VALUES (?,?,?,?,?,?,?,?,?)",
                            (oid, 1, label, json.dumps(attributes, ensure_ascii=False, sort_keys=True),
                             source_id, src_rev, f"manual:{actor}", None, seq))
-        for a in sorted(set(aliases or [])):
+        for a in sorted(aliases):  # duplicates already rejected; no silent merge
             store.conn.execute("INSERT INTO alias VALUES (?,?)", (oid, a))
         store.commit()
     except BaseException:
@@ -239,15 +341,19 @@ def create_object_manual(store: Store, actor: str, domain_id: str, otype: str, l
 @diagnostics.instrumented("service", "revise_object")
 def revise_object(store: Store, actor: str, object_id: str, expected_revision: int,
                   label: str | None = None, attributes: dict | None = None) -> dict:
-    """Explicit correction: new revision on expected base; history retained."""
+    """Explicit correction: new revision on an exact expected base; history retained.
+    Label/attributes follow the same catalog type rules as creation (full attribute
+    replacement when given; None keeps the current value)."""
     store.require_writable()
-    check_id(object_id, "object id")
-    obj = store.conn.execute("SELECT * FROM object WHERE object_id=?", (object_id,)).fetchone()
-    if obj is None:
-        raise PrimsError("unavailable", "unknown_object", "unknown object")
-    require_grant(store, actor, obj["domain_id"], "admit")
+    obj = _authorized_object(store, actor, object_id, "admit")
+    check_int(expected_revision, "expected revision", minimum=1, code="invalid_revision")
+    problems = object_field_problems(obj["type"], label, attributes, path="revise", partial=True)
+    if problems:
+        raise PrimsError("rejected", "invalid_object", "object fields violate the catalog type rules",
+                         problems=problems)
     store.begin()
     try:
+        require_grant(store, actor, obj["domain_id"], "admit")  # authoritative write boundary
         cur = store.conn.execute("SELECT current_revision FROM object WHERE object_id=?",
                                  (object_id,)).fetchone()[0]
         if cur != expected_revision:
@@ -288,10 +394,11 @@ def list_candidates(store: Store, actor: str, domain_id: str, term: str,
     term = require_text(term or "", "search term", max_chars=200, allow_empty=True).strip()
     if not term:
         raise PrimsError("rejected", "empty_term", "search term is empty")
-    limit = max(1, min(int(limit), CANDIDATE_LIMIT_MAX))
+    limit = check_limit(limit, CANDIDATE_LIMIT_MAX)
     pattern = f"%{_like_escape(term)}%"
     type_sql = ""
-    types = list(types or [])
+    types = [] if types is None else check_text_list(types, "types", max_items=len(CATALOG["object_types"]),
+                                                     max_chars=64)
     if types:
         type_sql = f" AND o.type IN ({','.join('?' for _ in types)})"
     params = [pattern, domain_id, pattern, pattern, *types, limit + 1]
@@ -328,8 +435,9 @@ def request_proposal(store: Store, actor: str, source_id: str, candidate_terms: 
                      transport: str = "fixture") -> dict:
     """Persist a request attempt with bounded authorized context before transport."""
     store.require_writable()
-    src = current_source(store, source_id)
-    require_grant(store, actor, src["domain_id"], "propose")
+    src = _authorized_source(store, actor, source_id, "propose")
+    candidate_terms = check_text_list(candidate_terms, "candidate terms", max_items=20)
+    require_text(transport, "transport", max_chars=32)
     cands = {}
     for term in candidate_terms:
         for item in list_candidates(store, actor, src["domain_id"], term)["items"]:
@@ -397,9 +505,13 @@ def _request(store: Store, request_id: str):
 def _hold_response(store: Store, claimed_request_id, reason: str, raw: bytes,
                    consume_request: bool = False) -> dict:
     """Keep an unmatched/late/invalid response inert: only its digest and size are
-    recorded; it is never parsed into a proposal, matched by content or replayed."""
-    held_id = new_id("held")
+    recorded; it is never parsed into a proposal, matched by content or replayed.
+
+    `claimed_request_id` is None when the response is not attributable to a request
+    of the delivering actor: an unmatched delivery never writes evidence into another
+    actor's/domain's request history. A durable held ID exists only once persisted."""
     if store.writable:
+        held_id = new_id("held")
         store.begin()
         try:
             seq = store.log("held_response", held_id)
@@ -417,7 +529,7 @@ def _hold_response(store: Store, claimed_request_id, reason: str, raw: bytes,
             raise
         persisted = True
     else:
-        persisted = False  # inspection store: no write; caller sees the hold
+        held_id, persisted = None, False  # inspection store: no write, no fabricated durable ID
     return {"outcome": "held", "code": reason, "held_id": held_id, "persisted": persisted,
             "admitted": False}
 
@@ -443,10 +555,10 @@ def ingest_response(store: Store, actor: str, request_id: str, raw: bytes | str)
     else:
         raise PrimsError("rejected", "invalid_response_type", "response must be bytes or text")
     req = _request(store, request_id)
-    if req is None:
-        return _hold_response(store, request_id, "unmatched_request", raw_b)
-    if req["requested_by"] != actor:
-        return _hold_response(store, request_id, "unmatched_request", raw_b)  # no disclosure
+    if req is None or req["requested_by"] != actor:
+        # Same answer for unknown and someone else's request (no disclosure), and the
+        # inert evidence is not attributed to that request's history.
+        return _hold_response(store, None, "unmatched_request", raw_b)
     require_grant(store, actor, req["domain_id"], "propose")
     same_instance = (req["store_instance_id"] == store.meta["store_instance_id"]
                      and req["lineage_id"] == store.meta["lineage_id"])
@@ -481,8 +593,16 @@ def ingest_response(store: Store, actor: str, request_id: str, raw: bytes | str)
     except BaseException:
         store.rollback()
         raise
+    # The proposal is durably committed from here on; report that truthfully even
+    # when the requester may not see the review view (no 'review' grant).
+    try:
+        view = review(store, actor, proposal_id)
+    except PrimsError as exc:
+        if exc.outcome != "denied":
+            raise
+        view = None
     return {"outcome": "proposal_ready", "proposal_id": proposal_id, "revision": 1,
-            "review": review(store, actor, proposal_id)}
+            "review": view, "review_available": view is not None}
 
 
 def _note_validation(report, payload):
@@ -586,15 +706,17 @@ def approve_group(store: Store, actor: str, proposal_id: str, revision: int, gro
     store.require_writable()
     check_id(group_key, "group key")
     check_id(shown_digest, "digest")
-    prop = _proposal(store, proposal_id)
+    check_int(revision, "revision", minimum=1, code="invalid_revision")
+    prop, payload = _authorized_proposal(store, actor, proposal_id, "review")
     if prop["revision"] != revision or prop["status"] != "ready":
         raise PrimsError("held", "superseded_revision", "proposal revision is not current; review again",
                          current_revision=prop["revision"])
-    payload = json.loads(prop["payload"])
-    require_grant(store, actor, payload["domain_id"], "review")
     group = next((g for g in payload["groups"] if g["group_key"] == group_key), None)
     if group is None:
         raise PrimsError("rejected", "unknown_group", "unknown group")
+    disp = _disposition(store, proposal_id, group_key)
+    if disp is not None:
+        raise PrimsError("conflict", "group_already_disposed", f"group already {disp['disposition']}")
     current = group_digest(proposal_id, revision, payload, group)
     if current != shown_digest:
         raise PrimsError("conflict", "digest_mismatch", "approved digest differs from current group payload")
@@ -616,16 +738,30 @@ def approve_group(store: Store, actor: str, proposal_id: str, revision: int, gro
 @diagnostics.instrumented("service", "edit_group")
 def edit_group(store: Store, actor: str, proposal_id: str, revision: int, group_key: str,
                new_group: dict) -> dict:
-    """Reviewer edit -> new proposal revision, revalidated; prior approvals no longer match."""
+    """Reviewer edit -> new proposal revision, revalidated; prior approvals no longer match.
+
+    Group identity is immutable (exploration rule): the edited group keeps its key, the
+    set of group keys never changes, and an admitted or rejected group cannot be edited.
+    Disposed groups therefore stay disposed under every later revision."""
     store.require_writable()
-    prop = _proposal(store, proposal_id)
+    check_id(group_key, "group key")
+    check_int(revision, "revision", minimum=1, code="invalid_revision")
+    if type(new_group) is not dict:
+        raise PrimsError("rejected", "malformed_edit", "edited group must be an object")
+    prop, payload = _authorized_proposal(store, actor, proposal_id, "review")
     if prop["revision"] != revision or prop["status"] != "ready":
         raise PrimsError("held", "superseded_revision", "edit base is not the current revision")
-    payload = json.loads(prop["payload"])
-    require_grant(store, actor, payload["domain_id"], "review")
+    keys_before = [g["group_key"] for g in payload["groups"]]
     idx = next((i for i, g in enumerate(payload["groups"]) if g["group_key"] == group_key), None)
     if idx is None:
         raise PrimsError("rejected", "unknown_group", "unknown group")
+    disp = _disposition(store, proposal_id, group_key)
+    if disp is not None:
+        raise PrimsError("conflict", "group_already_disposed",
+                         f"group already {disp['disposition']}; disposed groups cannot be edited")
+    if new_group.get("group_key") != group_key:
+        raise PrimsError("rejected", "group_identity_immutable",
+                         "an edit must keep the group's key; re-keying is not allowed")
     payload["groups"][idx] = new_group
     try:
         payload = strict_loads(canonical_bytes(payload))
@@ -636,8 +772,12 @@ def edit_group(store: Store, actor: str, proposal_id: str, revision: int, group_
     if not report.ok:
         raise PrimsError(report.outcome(), "invalid_edit", "edited proposal failed validation",
                          report=report.as_dict())
+    if [g["group_key"] for g in payload["groups"]] != keys_before:  # defence in depth
+        raise PrimsError("rejected", "group_identity_immutable", "group keys changed")
     store.begin()
     try:
+        if _disposition(store, proposal_id, group_key) is not None:  # re-check at the write boundary
+            raise PrimsError("conflict", "group_already_disposed", "group was disposed concurrently")
         seq = store.log("proposal_edit", proposal_id)
         store.conn.execute("UPDATE proposal SET status='superseded' WHERE proposal_id=? AND revision=?",
                            (proposal_id, revision))
@@ -655,15 +795,21 @@ def edit_group(store: Store, actor: str, proposal_id: str, revision: int, group_
 
 @diagnostics.instrumented("service", "reject_group")
 def reject_group(store: Store, actor: str, proposal_id: str, group_key: str) -> dict:
+    """Reviewer rejection. Repeating it is a documented idempotent no-op (`replayed`);
+    rejecting an admitted group is a typed conflict. Never a storage exception."""
     store.require_writable()
     check_id(group_key, "group key")
-    prop = _proposal(store, proposal_id)
-    payload = json.loads(prop["payload"])
-    require_grant(store, actor, payload["domain_id"], "review")
+    prop, payload = _authorized_proposal(store, actor, proposal_id, "review")
     if not any(g["group_key"] == group_key for g in payload["groups"]):
         raise PrimsError("rejected", "unknown_group", "unknown group")
     store.begin()
     try:
+        disp = _disposition(store, proposal_id, group_key)
+        if disp is not None:
+            store.rollback()
+            if disp["disposition"] == "rejected":
+                return {"outcome": "rejected_by_reviewer", "group_key": group_key, "replayed": True}
+            raise PrimsError("conflict", "group_already_disposed", f"group already {disp['disposition']}")
         seq = store.log("group_rejected", f"{proposal_id}/{group_key}")
         store.conn.execute("INSERT INTO group_disposition VALUES (?,?,?,?,?)",
                            (proposal_id, group_key, "rejected", None, seq))
@@ -680,6 +826,8 @@ def admit_group(store: Store, actor: str, operation_id: str, proposal_id: str, r
                 group_key: str, approved_digest: str, issuer: str = "cli") -> dict:
     """Atomically admit one approved group with a qualified idempotent receipt."""
     store.require_writable()
+    check_id(actor, "actor")
+    check_id(issuer, "issuer")
     if type(operation_id) is not str or not operation_id.strip():
         raise PrimsError("rejected", "missing_operation_id", "operation identity required")
     require_text(operation_id, "operation id", max_chars=200)
@@ -693,13 +841,20 @@ def admit_group(store: Store, actor: str, operation_id: str, proposal_id: str, r
     op_digest = digest(op_payload)
     store.begin()
     try:
+        latest = store.conn.execute("SELECT payload FROM proposal WHERE proposal_id=? "
+                                    "ORDER BY revision DESC LIMIT 1", (proposal_id,)).fetchone()
+        if latest is None:
+            raise not_found_or_denied()
+        domain_id = json.loads(latest["payload"])["domain_id"]
+        try:
+            require_grant(store, actor, domain_id, "admit")  # current authority, every time
+        except PrimsError:
+            raise not_found_or_denied() from None
         prop = store.conn.execute("SELECT * FROM proposal WHERE proposal_id=? AND revision=?",
                                   (proposal_id, revision)).fetchone()
         if prop is None:
-            raise PrimsError("rejected", "unknown_proposal", "unknown proposal/revision")
+            raise PrimsError("rejected", "unknown_revision", "unknown proposal revision")
         payload = json.loads(prop["payload"])
-        domain_id = payload["domain_id"]
-        require_grant(store, actor, domain_id, "admit")  # current authority, every time
         existing = store.conn.execute(
             "SELECT * FROM admission_receipt WHERE issuer=? AND domain_id=? AND operation_id=?",
             (issuer, domain_id, operation_id)).fetchone()
@@ -719,6 +874,12 @@ def admit_group(store: Store, actor: str, operation_id: str, proposal_id: str, r
         gd = group_digest(proposal_id, revision, payload, group)
         if gd != approved_digest:
             raise PrimsError("conflict", "digest_mismatch", "group payload differs from approved digest")
+        # Disposition is keyed by the immutable (proposal, group key): no revision,
+        # re-key or new operation ID can admit a disposed group a second time.
+        disp = _disposition(store, proposal_id, group_key)
+        if disp is not None:
+            raise PrimsError("conflict", "group_already_disposed",
+                             f"group already {disp['disposition']}", operation_id=disp["operation_id"])
         appr = store.conn.execute(
             "SELECT * FROM approval WHERE proposal_id=? AND proposal_revision=? AND group_key=? "
             "AND group_digest=? AND status='active' AND store_instance_id=? AND lineage_id=?",
@@ -727,12 +888,6 @@ def admit_group(store: Store, actor: str, operation_id: str, proposal_id: str, r
         if appr is None:
             raise PrimsError("held", "no_matching_approval",
                              "no active approval for this exact group digest in this store instance")
-        disp = store.conn.execute(
-            "SELECT * FROM group_disposition WHERE proposal_id=? AND group_key=?",
-            (proposal_id, group_key)).fetchone()
-        if disp is not None:
-            raise PrimsError("conflict", "group_already_disposed",
-                             f"group already {disp['disposition']}", operation_id=disp["operation_id"])
         req = dict(store.conn.execute("SELECT * FROM proposal_request WHERE request_id=?",
                                       (payload["request_id"],)).fetchone())
         report, _ = validate(payload, binding_context(store, req))
@@ -802,9 +957,12 @@ def admit_group(store: Store, actor: str, operation_id: str, proposal_id: str, r
 def query(store: Store, actor: str, domain_id: str, term: str | None = None,
           otype: str | None = None, limit: int = 20, offset: int = 0) -> dict:
     require_grant(store, actor, domain_id, "query")
-    limit = max(1, min(int(limit), 100))
+    limit = check_limit(limit, 100)
+    offset = check_offset(offset)
     if term is not None:
         require_text(term, "query term", max_chars=200, allow_empty=True)
+    if otype is not None:
+        require_text(otype, "type", max_chars=64, allow_empty=True)
     where, params = ["o.domain_id=?"], [domain_id]
     if term:
         pat = f"%{_like_escape(term)}%"
@@ -852,7 +1010,7 @@ def search_sources(store: Store, actor: str, domain_id: str, term: str, limit: i
     term = require_text(term or "", "search term", max_chars=200, allow_empty=True).strip()
     if not term:
         raise PrimsError("rejected", "empty_term", "search term is empty")
-    limit = max(1, min(int(limit), 100))
+    limit = check_limit(limit, 100)
     rows = store.conn.execute(
         """SELECT s.source_id, s.revision, s.text, s.captured_literal FROM source_capture s
            WHERE s.domain_id=? AND s.revision=(SELECT max(revision) FROM source_capture t
@@ -869,7 +1027,8 @@ def search_sources(store: Store, actor: str, domain_id: str, term: str, limit: i
 def recent_sources(store: Store, actor: str, domain_id: str, limit: int = 50, offset: int = 0) -> dict:
     """Paged list of latest source revisions, newest first (Research Stream view)."""
     require_grant(store, actor, domain_id, "query")
-    limit = max(1, min(int(limit), 100))
+    limit = check_limit(limit, 100)
+    offset = check_offset(offset)
     rows = store.conn.execute(
         """SELECT s.source_id, s.revision, s.text, s.captured_literal, s.recorded_utc FROM source_capture s
            WHERE s.domain_id=? AND s.revision=(SELECT max(revision) FROM source_capture t
@@ -883,8 +1042,7 @@ def recent_sources(store: Store, actor: str, domain_id: str, limit: int = 50, of
 @diagnostics.instrumented("service", "source_status")
 def source_status(store: Store, actor: str, source_id: str) -> dict:
     """Durable disposition of a source: requests, proposals and group outcomes."""
-    src = current_source(store, source_id)
-    require_grant(store, actor, src["domain_id"], "query")
+    src = _authorized_source(store, actor, source_id, "query")
     reqs = store.conn.execute(
         "SELECT request_id, source_revision, status FROM proposal_request WHERE source_id=? ORDER BY created_seq",
         (source_id,)).fetchall()
@@ -903,13 +1061,13 @@ def source_status(store: Store, actor: str, source_id: str) -> dict:
 
 @diagnostics.instrumented("service", "source_view")
 def source_view(store: Store, actor: str, source_id: str) -> dict:
-    src = current_source(store, source_id)
-    require_grant(store, actor, src["domain_id"], "query")
+    src = _authorized_source(store, actor, source_id, "query")
     revs = store.conn.execute("SELECT revision, text, recorded_utc FROM source_capture WHERE source_id=? "
                               "ORDER BY revision", (source_id,)).fetchall()
-    linked = store.conn.execute(
-        "SELECT DISTINCT object_id FROM object_revision WHERE source_id=? ORDER BY object_id",
-        (source_id,)).fetchall()
+    linked = store.conn.execute(  # same-domain links only (defence in depth)
+        "SELECT DISTINCT r.object_id FROM object_revision r JOIN object o ON o.object_id=r.object_id "
+        "WHERE r.source_id=? AND o.domain_id=? ORDER BY r.object_id",
+        (source_id, src["domain_id"])).fetchall()
     return {"source_id": source_id, "domain_id": src["domain_id"],
             "captured_literal": src["captured_literal"], "captured_offset": src["captured_offset"],
             "captured_utc": src["captured_utc"],

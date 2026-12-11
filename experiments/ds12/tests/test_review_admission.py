@@ -171,7 +171,9 @@ class AdmissionTests(SliceTest):
 
     def test_reviewer_reject_prevents_admission(self):
         service.reject_group(self.store, OWNER, self.pid, "g1")
-        self.approve_first(self.ready)
+        with self.assertRaises(PrimsError) as ctx:  # B-F02: a disposed group cannot be approved
+            self.approve_first(self.ready)
+        self.assertOutcome(ctx, "conflict", "group_already_disposed")
         with self.assertRaises(PrimsError) as ctx:
             self.admit()
         self.assertOutcome(ctx, "conflict", "group_already_disposed")

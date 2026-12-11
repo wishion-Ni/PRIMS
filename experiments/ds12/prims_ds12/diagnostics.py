@@ -76,12 +76,12 @@ REDACTED = "<redacted>"
 
 
 def _valid(kind: str, value) -> bool:
-    if kind == "component":
-        return value in COMPONENTS
+    if kind == "component":  # type check first: a list/dict is unhashable for `in frozenset`
+        return type(value) is str and value in COMPONENTS
     if kind == "outcome":
-        return value in OUTCOMES
+        return type(value) is str and value in OUTCOMES
     if kind == "txn":
-        return value in TXN_STATES
+        return type(value) is str and value in TXN_STATES
     if kind == "code":
         return type(value) is str and bool(_CODE.match(value))
     if kind == "id":
