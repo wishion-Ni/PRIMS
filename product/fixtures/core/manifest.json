@@ -1,0 +1,82 @@
+{
+  "schema": "prims.fixtures.core/1",
+  "profile": "prims.canonical/python-sorted-json/1",
+  "provenance": "Synthetic fixtures copied verbatim from architecture/DS10_R1_MINIMUM_CONTRACT.md (sections 2.2, 2.5, 2.8, 3.4, 3.5, 5.5, 5.6, 6.2) and architecture/DS09_R1_MINIMUM_CONTRACT.md (section 3.4). No real research data.",
+  "texts": {
+    "ds10_source": {
+      "text": "昨天用光谱仪A测量了氧化镓薄膜3次，第二次信号异常，可能是表面污染。",
+      "scalars": 34,
+      "text_sha256": "sha256:7c9ec2d066014cffcc1b41dc927af8426f3cb49beacd959d786ce063c05712c0"
+    },
+    "cf01_source": {
+      "text": "2026-01-05 11:00-12:00 用光谱仪A测量氧化镓薄膜，11:20 计数 1240 ± 60。泵浦路径 11:00-11:30 使用配置 C2，11:30-12:00 使用配置 C3。",
+      "scalars": 100,
+      "text_sha256": "sha256:b6bf895a70f636ca71be80ccce3e8ef97f0dfd3ce67e0c5258425976853bc1e5"
+    },
+    "pin01_source": {
+      "text": "复核泵浦配置700：第2版记录狭缝20 µm，第3版更正为50 µm，两版均保留。",
+      "scalars": 41,
+      "text_sha256": "sha256:dc8c4e5e7441539638c06f4979cccc344cc066696fa7a621dd6f8e71b3272c46"
+    }
+  },
+  "canonical_vectors": [
+    {"input": "{\"b\":2,\"a\":1}", "canonical": "{\"a\":1,\"b\":2}", "sha256": "43258cff783fe7036d8a43033f830adfc60ec037382473548ac742b888292777"},
+    {"input": "{\"z\":\"é\",\"a\":\"硅片\"}", "canonical": "{\"a\":\"硅片\",\"z\":\"é\"}", "sha256": "ee0da484ebc431702ee6193dbbc0b5c1bc269c2a874c4d69df1abdac9814683c"},
+    {"input": "{\"q\":{\"definition\":\"volume\",\"value\":\"2.5\",\"unit\":\"uL\"}}", "canonical": "{\"q\":{\"definition\":\"volume\",\"unit\":\"uL\",\"value\":\"2.5\"}}", "sha256": "1725349e2961bffdd54fe049d2e5378d9f084664f32527a470634ac31208e9f6"},
+    {"input": "{\"b\":2,\"a\":1}", "canonical": "{\"a\":1,\"b\":2}", "domain": "prims.request.context/1", "digest": "sha256:7be1313185e02e4619e0ba2e0fc34d0b38bb8e8cb6c2db5bd0c91fda45efaa6f"}
+  ],
+  "ds10_digests": [
+    {"id": "source_text", "kind": "raw_text", "text": "ds10_source", "expected": "sha256:7c9ec2d066014cffcc1b41dc927af8426f3cb49beacd959d786ce063c05712c0"},
+    {"id": "capture_request", "kind": "object", "file": "ds10/capture_request.json", "domain": "prims.capture.request/1", "expected": "sha256:8d72976cd2fbd4caac1c14f5307f201721b53e50063b6748eec7d2a2be674357"},
+    {"id": "catalog", "kind": "object", "file": "ds10/catalog.json", "domain": "prims.catalog/1", "expected": "sha256:6d520851a93fad8389fe1b895752e51ff6d7d264cc89938383db14b6ba146983"},
+    {"id": "context", "kind": "object", "file": "ds10/context.json", "domain": "prims.request.context/1", "expected": "sha256:c73cb74a320a23bf0eb64f24e0ef0b063013224393a7d78929db9c745c4afcd8"},
+    {"id": "authority", "kind": "authority", "file": "ds10/authority_metadata.json", "domain": "prims.request.authority/1", "expected": "sha256:3f1c82933b5360a0f99506f03bae60a03a145a85e0cbd746c8c43fa6656dfbbd"},
+    {"id": "proposal_payload", "kind": "object", "file": "ds10/proposal.json", "domain": "prims.proposal.payload/1", "expected": "sha256:0df721d07caebac42aa9b2eb4ad2b04fc9480ee2d147912313828fe465774a51"},
+    {"id": "group_g1", "kind": "group", "proposal": "ds10/proposal.json", "context": "ds10/context.json", "group_index": 0, "group_id": "grp_syn_measure", "proposal_id": "prop_syn_001", "proposal_revision": 1, "base": {"ins_syn_spectrometer_a": 7, "sm_syn_ga2o3_film": 4}, "domain": "prims.review.group/1", "expected": "sha256:5504dac190510b60153b1d678b693c02c00a26d307f9ea99403b5e4afbd1bec3"},
+    {"id": "group_g2", "kind": "group", "proposal": "ds10/proposal.json", "context": "ds10/context.json", "group_index": 1, "group_id": "grp_syn_config", "proposal_id": "prop_syn_001", "proposal_revision": 1, "base": {}, "domain": "prims.review.group/1", "expected": "sha256:877dc4c276665ab490873645ca8036d098a8668bfd99c25e1d7ecdb4347ceb0a"},
+    {"id": "approval", "kind": "approval", "file": "ds10/approval.json", "domain": "prims.approval/1", "expected": "sha256:6d3b3ef55e36a74af18b5ec199c4dc93115228b655845194cbfdcd4234a41ffe"},
+    {"id": "admission_operation", "kind": "admission_operation", "file": "ds10/admission_operation.json", "domain": "prims.admission.operation/1", "expected": "sha256:bc9e45f5557cbb0797d21ab4fe8077bd86aec0f41682e01797e5e79f45b79f70"},
+    {"id": "receipt", "kind": "object", "file": "ds10/receipt.json", "domain": "prims.admission.receipt/1", "expected": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"}
+  ],
+  "pin01_digests": [
+    {"id": "source_text", "kind": "raw_text", "text": "pin01_source", "expected": "sha256:dc8c4e5e7441539638c06f4979cccc344cc066696fa7a621dd6f8e71b3272c46"},
+    {"id": "catalog", "kind": "embedded_catalog", "file": "pin01/context.json", "domain": "prims.catalog/1", "expected": "sha256:23f9888afcd642a0cf410d6fab031769a9988188df7a33f887440d447e523492"},
+    {"id": "context", "kind": "object", "file": "pin01/context.json", "domain": "prims.request.context/1", "expected": "sha256:15df411d738705a8caa911eb0c7aa638488f1e4d25ca88bb734b0a77cc7bd3b3"},
+    {"id": "authority", "kind": "authority", "file": "pin01/authority_preimage.json", "domain": "prims.request.authority/1", "expected": "sha256:1596205d6cd3db46aafa5d3b1ee2f3f0e63e56395118c7e53f7bb78b32caae2b"},
+    {"id": "proposal_payload", "kind": "object", "file": "pin01/proposal.json", "domain": "prims.proposal.payload/1", "expected": "sha256:375077e446acfc12e014dbb10d300b92cd9384068c03dd0959282236874f8fcf"},
+    {"id": "group_p1", "kind": "group", "proposal": "pin01/proposal.json", "context": "pin01/context.json", "group_index": 0, "group_id": "grp_syn_pin01", "proposal_id": "prop_syn_pin01", "proposal_revision": 1, "base": {"cfg_syn_pump_700": [2, 3]}, "domain": "prims.review.group/1", "expected": "sha256:7985aed1d6bf5a36dc93b9e255ff0859889fd5037d24a2ff9a46d12b98c40d0d"},
+    {"id": "approval", "kind": "approval", "file": "pin01/approval.json", "domain": "prims.approval/1", "expected": "sha256:86b7901e92581b3ff8443ba9954fd8e0744e3c9dbd33b94c00b59120dafce748"},
+    {"id": "admission_operation", "kind": "admission_operation", "file": "pin01/admission_operation.json", "domain": "prims.admission.operation/1", "expected": "sha256:fb31445560a25ebf0a1acb1b01efbb0f4690ad77c075a66fc5509f1c28f234b9"}
+  ],
+  "embedded_links": {
+    "definition": "WP01 interpretation (the phrase is not defined in the design sources): the ten inter-object digest fields of the DS-10 section 5.5 approval, admission operation and receipt that bind another fixture object.",
+    "links": [
+      {"holder": "ds10/approval.json", "field": "group_digest", "target": "group_g1"},
+      {"holder": "ds10/approval.json", "field": "context_digest", "target": "context"},
+      {"holder": "ds10/approval.json", "field": "authority_binding_digest", "target": "authority"},
+      {"holder": "ds10/approval.json", "field": "text_sha256", "target": "source_text"},
+      {"holder": "ds10/approval.json", "field": "catalog_digest", "target": "catalog"},
+      {"holder": "ds10/admission_operation.json", "field": "group_digest", "target": "group_g1"},
+      {"holder": "ds10/receipt.json", "field": "group_digest", "target": "group_g1"},
+      {"holder": "ds10/receipt.json", "field": "context_digest", "target": "context"},
+      {"holder": "ds10/receipt.json", "field": "authority_binding_digest", "target": "authority"},
+      {"holder": "ds10/receipt.json", "field": "payload_digest", "target": "admission_operation"}
+    ],
+    "additional_links": [
+      {"holder": "ds10/context.json", "field": "catalog_digest", "target": "catalog"},
+      {"holder": "ds10/context.json", "field": "source.text_sha256", "target": "source_text"},
+      {"holder": "ds10/proposal.json", "field": "source.text_sha256", "target": "source_text"},
+      {"holder": "ds10/authority_metadata.json", "field": "disclosure_context_digest", "target": "context"},
+      {"holder": "ds10/authority_metadata.json", "field": "authority_binding_digest", "target": "authority"},
+      {"holder": "ds10/capture_ack.json", "field": "payload_digest", "target": "capture_request"}
+    ]
+  },
+  "n29": {
+    "object_id": "cfg_syn_pump_700",
+    "forms": [[3, 2], [2], [], [2, 2, 3], true, [true, 3], 0],
+    "reference_group_digests": {
+      "descending": "sha256:20cf1f850d205f6654b9025d7f616b24dd4e9d9b62760332856cce43506a83e8",
+      "reduced_to_current": "sha256:c6059b26338c5d199fc61dcc7413b01aa26cbc05925e4e6c62fa9f87e309a05c"
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "request_id": "req_syn_pin01",
+  "domain_id": "dom_synthetic_personal",
+  "catalog_version": "prims.catalog/pin01-v1",
+  "catalog_digest": "sha256:23f9888afcd642a0cf410d6fab031769a9988188df7a33f887440d447e523492",
+  "catalog": {
+    "version": "prims.catalog/pin01-v1",
+    "object_types": {
+      "configuration_revision": {
+        "kind": "configuration_revision",
+        "type_version": 1,
+        "attributes": {
+          "label": "text"
+        }
+      },
+      "configuration_verification": {
+        "kind": "verification",
+        "type_version": 1,
+        "attributes": {
+          "occurred": "time",
+          "note": "text"
+        }
+      }
+    },
+    "relation_types": {
+      "verification_reviews_configuration": {
+        "subject": [
+          "configuration_verification"
+        ],
+        "object": [
+          "configuration_revision"
+        ],
+        "qualifiers": {
+          "role": [
+            "reviewed_record"
+          ],
+          "evidence_status": [
+            "stated",
+            "inferred",
+            "pending"
+          ]
+        }
+      }
+    }
+  },
+  "source": {
+    "source_id": "src_syn_pin01",
+    "revision": 1,
+    "captured_at": "2026-12-11T10:05:00+09:00",
+    "text": "复核泵浦配置700：第2版记录狭缝20 µm，第3版更正为50 µm，两版均保留。",
+    "text_sha256": "sha256:dc8c4e5e7441539638c06f4979cccc344cc066696fa7a621dd6f8e71b3272c46"
+  },
+  "candidates": [
+    {
+      "object_id": "cfg_syn_pump_700",
+      "revision": 2,
+      "type": "configuration_revision",
+      "label": "泵浦配置700",
+      "aliases": [
+        "pump configuration 700"
+      ]
+    },
+    {
+      "object_id": "cfg_syn_pump_700",
+      "revision": 3,
+      "type": "configuration_revision",
+      "label": "泵浦配置700",
+      "aliases": [
+        "pump configuration 700"
+      ]
+    }
+  ],
+  "trusted_context": {
+    "ctx:source.captured_at": {
+      "type": "instant",
+      "value": "2026-12-11T10:05:00+09:00"
+    }
+  }
+}

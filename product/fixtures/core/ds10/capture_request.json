@@ -1,0 +1,13 @@
+{
+  "capture_operation_id": "capop_syn_001",
+  "actor": "actor_owner_synthetic",
+  "domain_id": "dom_synthetic_personal",
+  "channel": "quick_note",
+  "captured_at": "2026-12-11T09:30:00+09:00",
+  "original": {
+    "encoding": "UTF-8",
+    "language": "zh-Hans+en",
+    "normalization": "none",
+    "text": "昨天用光谱仪A测量了氧化镓薄膜3次，第二次信号异常，可能是表面污染。"
+  }
+}

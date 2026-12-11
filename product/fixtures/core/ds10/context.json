@@ -1,0 +1,117 @@
+{
+  "request_id": "req_syn_001",
+  "domain_id": "dom_synthetic_personal",
+  "catalog_version": "prims.catalog/1",
+  "catalog_digest": "sha256:6d520851a93fad8389fe1b895752e51ff6d7d264cc89938383db14b6ba146983",
+  "catalog": {
+    "version": "prims.catalog/1",
+    "object_types": {
+      "specimen": {
+        "kind": "specimen",
+        "type_version": 1,
+        "attributes": {
+          "material": "text",
+          "note": "text"
+        }
+      },
+      "instrument": {
+        "kind": "instrument",
+        "type_version": 1,
+        "attributes": {
+          "model": "text",
+          "note": "text"
+        }
+      },
+      "measurement_event": {
+        "kind": "measurement_event",
+        "type_version": 1,
+        "attributes": {
+          "occurred": "time",
+          "attempt_count": "integer",
+          "observation": "text"
+        }
+      },
+      "configuration_change": {
+        "kind": "configuration_change",
+        "type_version": 1,
+        "attributes": {
+          "occurred": "time",
+          "component": "text",
+          "note": "text"
+        }
+      }
+    },
+    "relation_types": {
+      "measured_specimen": {
+        "subject": [
+          "measurement_event"
+        ],
+        "object": [
+          "specimen"
+        ],
+        "qualifiers": {
+          "role": [
+            "specimen"
+          ],
+          "evidence_status": [
+            "stated",
+            "inferred",
+            "pending"
+          ]
+        }
+      },
+      "used_instrument": {
+        "subject": [
+          "measurement_event",
+          "configuration_change"
+        ],
+        "object": [
+          "instrument"
+        ],
+        "qualifiers": {
+          "role": [
+            "instrument"
+          ],
+          "evidence_status": [
+            "stated",
+            "inferred",
+            "pending"
+          ]
+        }
+      }
+    }
+  },
+  "source": {
+    "source_id": "src_syn_001",
+    "revision": 1,
+    "captured_at": "2026-12-11T09:30:00+09:00",
+    "text": "昨天用光谱仪A测量了氧化镓薄膜3次，第二次信号异常，可能是表面污染。",
+    "text_sha256": "sha256:7c9ec2d066014cffcc1b41dc927af8426f3cb49beacd959d786ce063c05712c0"
+  },
+  "candidates": [
+    {
+      "object_id": "ins_syn_spectrometer_a",
+      "revision": 7,
+      "type": "instrument",
+      "label": "光谱仪A",
+      "aliases": [
+        "spectrometer A"
+      ]
+    },
+    {
+      "object_id": "sm_syn_ga2o3_film",
+      "revision": 4,
+      "type": "specimen",
+      "label": "氧化镓薄膜",
+      "aliases": [
+        "Ga2O3 film"
+      ]
+    }
+  ],
+  "trusted_context": {
+    "ctx:source.captured_at": {
+      "type": "instant",
+      "value": "2026-12-11T09:30:00+09:00"
+    }
+  }
+}

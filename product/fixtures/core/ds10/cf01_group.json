@@ -1,0 +1,617 @@
+{
+  "group_key": "cf01",
+  "summary": "C-F01 attempt, two configuration-use bindings with an ambiguous 11:30 boundary, and a typed observation",
+  "operations": [
+    {
+      "op": "create_object",
+      "temp_id": "tmp_attempt",
+      "type": "experiment_attempt",
+      "label": "synthetic experiment attempt",
+      "attributes": {
+        "status": {
+          "unknown": true,
+          "reason": "completion not stated in source"
+        },
+        "actual_start": {
+          "kind": "instant",
+          "literal": "2026-01-05 11:00",
+          "timezone": "unknown",
+          "precision": "minute",
+          "status": "reported"
+        },
+        "actual_end": {
+          "kind": "instant",
+          "literal": "2026-01-05 12:00",
+          "timezone": "unknown",
+          "precision": "minute",
+          "status": "reported"
+        },
+        "operator": {
+          "unknown": true,
+          "reason": "operator not stated in source"
+        }
+      },
+      "unknowns": [
+        {
+          "slot": "plan_ref",
+          "reason": "plan not stated in source"
+        }
+      ],
+      "field_evidence": {
+        "attributes.status": {
+          "basis": "unknown",
+          "reason": "completion not stated",
+          "certainty": "unknown",
+          "epistemic_status": "unknown"
+        },
+        "attributes.actual_start": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 0,
+            "end": 22,
+            "quote": "2026-01-05 11:00-12:00"
+          },
+          "derivation": "printed range boundary; source gives no timezone",
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        },
+        "attributes.actual_end": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 0,
+            "end": 22,
+            "quote": "2026-01-05 11:00-12:00"
+          },
+          "derivation": "printed range boundary; source gives no timezone",
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        },
+        "attributes.operator": {
+          "basis": "unknown",
+          "reason": "operator not stated",
+          "certainty": "unknown",
+          "epistemic_status": "unknown"
+        },
+        "unknowns.plan_ref": {
+          "basis": "unknown",
+          "reason": "plan not stated in source",
+          "certainty": "unknown",
+          "epistemic_status": "unknown"
+        }
+      },
+      "anchor": {
+        "start": 0,
+        "end": 22,
+        "quote": "2026-01-05 11:00-12:00"
+      }
+    },
+    {
+      "op": "add_relation",
+      "rel_type": "attempt_participates",
+      "subject": {
+        "temp_id": "tmp_attempt"
+      },
+      "object": {
+        "existing_id": "sm_syn_ga2o3_film",
+        "expected_revision": 1
+      },
+      "qualifiers": {
+        "role": "specimen",
+        "evidence_status": "stated"
+      },
+      "field_evidence": {
+        "$assertion": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 23,
+            "end": 35,
+            "quote": "用光谱仪A测量氧化镓薄膜"
+          },
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        }
+      },
+      "anchor": {
+        "start": 30,
+        "end": 35,
+        "quote": "氧化镓薄膜"
+      }
+    },
+    {
+      "op": "create_object",
+      "temp_id": "tmp_b1",
+      "type": "configuration_use_binding",
+      "label": "synthetic pump-path binding 1",
+      "attributes": {
+        "role": "pump_path",
+        "effective_scope": {
+          "kind": "interval",
+          "start": {
+            "kind": "instant",
+            "literal": "2026-01-05 11:00",
+            "timezone": "unknown",
+            "precision": "minute"
+          },
+          "end": {
+            "kind": "instant",
+            "literal": "2026-01-05 11:30",
+            "timezone": "unknown",
+            "precision": "minute"
+          },
+          "precision": "minute",
+          "status": "reported"
+        },
+        "applicability": "reported"
+      },
+      "field_evidence": {
+        "attributes.role": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 55,
+            "end": 59,
+            "quote": "泵浦路径"
+          },
+          "certainty": "deterministic_normalization",
+          "epistemic_status": "reported"
+        },
+        "attributes.effective_scope": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 60,
+            "end": 71,
+            "quote": "11:00-11:30"
+          },
+          "derivation": "half-open interval from printed range; no common-transition anchor",
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        },
+        "attributes.effective_scope.start": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 60,
+            "end": 65,
+            "quote": "11:00"
+          },
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        },
+        "attributes.effective_scope.end": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 66,
+            "end": 71,
+            "quote": "11:30"
+          },
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        },
+        "attributes.applicability": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 60,
+            "end": 71,
+            "quote": "11:00-11:30"
+          },
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        }
+      },
+      "anchor": {
+        "start": 60,
+        "end": 71,
+        "quote": "11:00-11:30"
+      }
+    },
+    {
+      "op": "add_relation",
+      "rel_type": "binding_of_attempt",
+      "subject": {
+        "temp_id": "tmp_b1"
+      },
+      "object": {
+        "temp_id": "tmp_attempt"
+      },
+      "qualifiers": {
+        "evidence_status": "inferred"
+      },
+      "field_evidence": {
+        "$assertion": {
+          "basis": "derived",
+          "derivation": "binding is associated with the attempt by the shared synthetic source note; not separately stated",
+          "certainty": "inferred_interpretation",
+          "epistemic_status": "inferred"
+        }
+      },
+      "anchor": {
+        "start": 60,
+        "end": 71,
+        "quote": "11:00-11:30"
+      }
+    },
+    {
+      "op": "add_relation",
+      "rel_type": "binding_uses_instrument",
+      "subject": {
+        "temp_id": "tmp_b1"
+      },
+      "object": {
+        "existing_id": "ins_syn_spectrometer_a",
+        "expected_revision": 1
+      },
+      "qualifiers": {
+        "evidence_status": "inferred"
+      },
+      "field_evidence": {
+        "$assertion": {
+          "basis": "derived",
+          "derivation": "the source states the instrument for the measurement event, not separately for this binding; the binding inherits the instrument for the same attempt",
+          "certainty": "inferred_interpretation",
+          "epistemic_status": "inferred"
+        }
+      },
+      "anchor": {
+        "start": 24,
+        "end": 28,
+        "quote": "光谱仪A"
+      }
+    },
+    {
+      "op": "add_relation",
+      "rel_type": "binding_uses_configuration",
+      "subject": {
+        "temp_id": "tmp_b1"
+      },
+      "object": {
+        "existing_id": "cfg_syn_pump_c2",
+        "expected_revision": 1
+      },
+      "qualifiers": {
+        "evidence_status": "stated"
+      },
+      "field_evidence": {
+        "$assertion": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 77,
+            "end": 79,
+            "quote": "C2"
+          },
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        }
+      },
+      "anchor": {
+        "start": 77,
+        "end": 79,
+        "quote": "C2"
+      }
+    },
+    {
+      "op": "create_object",
+      "temp_id": "tmp_b2",
+      "type": "configuration_use_binding",
+      "label": "synthetic pump-path binding 2",
+      "attributes": {
+        "role": "pump_path",
+        "effective_scope": {
+          "kind": "interval",
+          "start": {
+            "kind": "instant",
+            "literal": "2026-01-05 11:30",
+            "timezone": "unknown",
+            "precision": "minute"
+          },
+          "end": {
+            "kind": "instant",
+            "literal": "2026-01-05 12:00",
+            "timezone": "unknown",
+            "precision": "minute"
+          },
+          "precision": "minute",
+          "status": "reported"
+        },
+        "applicability": "reported"
+      },
+      "field_evidence": {
+        "attributes.role": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 55,
+            "end": 59,
+            "quote": "泵浦路径"
+          },
+          "certainty": "deterministic_normalization",
+          "epistemic_status": "reported"
+        },
+        "attributes.effective_scope": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 80,
+            "end": 91,
+            "quote": "11:30-12:00"
+          },
+          "derivation": "half-open interval from printed range; no common-transition anchor",
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        },
+        "attributes.effective_scope.start": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 80,
+            "end": 85,
+            "quote": "11:30"
+          },
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        },
+        "attributes.effective_scope.end": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 86,
+            "end": 91,
+            "quote": "12:00"
+          },
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        },
+        "attributes.applicability": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 80,
+            "end": 91,
+            "quote": "11:30-12:00"
+          },
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        }
+      },
+      "anchor": {
+        "start": 80,
+        "end": 91,
+        "quote": "11:30-12:00"
+      }
+    },
+    {
+      "op": "add_relation",
+      "rel_type": "binding_of_attempt",
+      "subject": {
+        "temp_id": "tmp_b2"
+      },
+      "object": {
+        "temp_id": "tmp_attempt"
+      },
+      "qualifiers": {
+        "evidence_status": "inferred"
+      },
+      "field_evidence": {
+        "$assertion": {
+          "basis": "derived",
+          "derivation": "binding is associated with the attempt by the shared synthetic source note; not separately stated",
+          "certainty": "inferred_interpretation",
+          "epistemic_status": "inferred"
+        }
+      },
+      "anchor": {
+        "start": 80,
+        "end": 91,
+        "quote": "11:30-12:00"
+      }
+    },
+    {
+      "op": "add_relation",
+      "rel_type": "binding_uses_instrument",
+      "subject": {
+        "temp_id": "tmp_b2"
+      },
+      "object": {
+        "existing_id": "ins_syn_spectrometer_a",
+        "expected_revision": 1
+      },
+      "qualifiers": {
+        "evidence_status": "inferred"
+      },
+      "field_evidence": {
+        "$assertion": {
+          "basis": "derived",
+          "derivation": "the source states the instrument for the measurement event, not separately for this binding; the binding inherits the instrument for the same attempt",
+          "certainty": "inferred_interpretation",
+          "epistemic_status": "inferred"
+        }
+      },
+      "anchor": {
+        "start": 24,
+        "end": 28,
+        "quote": "光谱仪A"
+      }
+    },
+    {
+      "op": "add_relation",
+      "rel_type": "binding_uses_configuration",
+      "subject": {
+        "temp_id": "tmp_b2"
+      },
+      "object": {
+        "existing_id": "cfg_syn_pump_c3",
+        "expected_revision": 1
+      },
+      "qualifiers": {
+        "evidence_status": "stated"
+      },
+      "field_evidence": {
+        "$assertion": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 97,
+            "end": 99,
+            "quote": "C3"
+          },
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        }
+      },
+      "anchor": {
+        "start": 97,
+        "end": 99,
+        "quote": "C3"
+      }
+    },
+    {
+      "op": "create_object",
+      "temp_id": "tmp_obs",
+      "type": "observation",
+      "label": "synthetic typed observation",
+      "attributes": {
+        "quantity": {
+          "definition": {
+            "id": "prims.quantity.counts@1",
+            "version": 1
+          },
+          "value": "1240",
+          "unit": "counts",
+          "original_literal": "1240 ± 60",
+          "uncertainty": {
+            "kind": "reported",
+            "literal": "± 60",
+            "coverage": "unknown"
+          },
+          "reported_precision": {
+            "unknown": true,
+            "reason": "no precision convention stated"
+          },
+          "status": "known"
+        },
+        "epistemic_status": "reported",
+        "observation_time": {
+          "kind": "instant",
+          "literal": "11:20",
+          "timezone": "unknown",
+          "precision": "minute",
+          "status": "reported"
+        }
+      },
+      "field_evidence": {
+        "attributes.quantity": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 45,
+            "end": 54,
+            "quote": "1240 ± 60"
+          },
+          "derivation": "decimal value and printed uncertainty literal; no uncertainty type or precision stated",
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        },
+        "attributes.epistemic_status": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 45,
+            "end": 54,
+            "quote": "1240 ± 60"
+          },
+          "derivation": "reported count; no independent measurement procedure recorded",
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        },
+        "attributes.observation_time": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 36,
+            "end": 41,
+            "quote": "11:20"
+          },
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        }
+      },
+      "anchor": {
+        "start": 45,
+        "end": 54,
+        "quote": "1240 ± 60"
+      }
+    },
+    {
+      "op": "add_relation",
+      "rel_type": "observation_of_attempt",
+      "subject": {
+        "temp_id": "tmp_obs"
+      },
+      "object": {
+        "temp_id": "tmp_attempt"
+      },
+      "qualifiers": {
+        "evidence_status": "inferred"
+      },
+      "field_evidence": {
+        "$assertion": {
+          "basis": "derived",
+          "derivation": "11:20 lies within the printed 11:00-12:00 attempt range",
+          "certainty": "inferred_interpretation",
+          "epistemic_status": "inferred"
+        }
+      },
+      "anchor": {
+        "start": 36,
+        "end": 41,
+        "quote": "11:20"
+      }
+    },
+    {
+      "op": "add_relation",
+      "rel_type": "observation_of_specimen",
+      "subject": {
+        "temp_id": "tmp_obs"
+      },
+      "object": {
+        "existing_id": "sm_syn_ga2o3_film",
+        "expected_revision": 1
+      },
+      "qualifiers": {
+        "role": "specimen",
+        "evidence_status": "stated"
+      },
+      "field_evidence": {
+        "$assertion": {
+          "basis": "source_anchor",
+          "anchor": {
+            "start": 23,
+            "end": 35,
+            "quote": "用光谱仪A测量氧化镓薄膜"
+          },
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        }
+      },
+      "anchor": {
+        "start": 30,
+        "end": 35,
+        "quote": "氧化镓薄膜"
+      }
+    },
+    {
+      "op": "add_relation",
+      "rel_type": "observation_uses_condition",
+      "subject": {
+        "temp_id": "tmp_obs"
+      },
+      "object": {
+        "temp_id": "tmp_b1"
+      },
+      "qualifiers": {
+        "evidence_status": "inferred"
+      },
+      "field_evidence": {
+        "$assertion": {
+          "basis": "derived",
+          "derivation": "11:20 lies in the half-open [11:00,11:30) binding interval",
+          "certainty": "inferred_interpretation",
+          "epistemic_status": "inferred"
+        }
+      },
+      "anchor": {
+        "start": 36,
+        "end": 41,
+        "quote": "11:20"
+      }
+    }
+  ]
+}

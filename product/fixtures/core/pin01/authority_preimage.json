@@ -1,0 +1,24 @@
+{
+  "request_id": "req_syn_pin01",
+  "store_instance_id": "inst_syn_001",
+  "lineage_id": "lin_syn_001",
+  "domain_id": "dom_synthetic_personal",
+  "route_id": "route_synthetic_manual_transport",
+  "recipient": null,
+  "policy_revision": "pol_synthetic_3",
+  "prompt_template_version": "pt_syn_2",
+  "disclosure_scope": [
+    "request_id",
+    "domain_id",
+    "catalog_version",
+    "catalog_digest",
+    "catalog",
+    "source.source_id",
+    "source.revision",
+    "source.captured_at",
+    "source.text",
+    "source.text_sha256",
+    "candidates",
+    "trusted_context"
+  ]
+}

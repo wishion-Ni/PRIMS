@@ -1,0 +1,27 @@
+{
+  "approval_id": "appr_syn_pin01",
+  "proposal_id": "prop_syn_pin01",
+  "proposal_revision": 1,
+  "review_generation": 1,
+  "group_id": "grp_syn_pin01",
+  "group_key": "p1",
+  "group_digest": "sha256:7985aed1d6bf5a36dc93b9e255ff0859889fd5037d24a2ff9a46d12b98c40d0d",
+  "context_digest": "sha256:15df411d738705a8caa911eb0c7aa638488f1e4d25ca88bb734b0a77cc7bd3b3",
+  "authority_binding_digest": "sha256:1596205d6cd3db46aafa5d3b1ee2f3f0e63e56395118c7e53f7bb78b32caae2b",
+  "source_id": "src_syn_pin01",
+  "source_revision": 1,
+  "text_sha256": "sha256:dc8c4e5e7441539638c06f4979cccc344cc066696fa7a621dd6f8e71b3272c46",
+  "catalog_version": "prims.catalog/pin01-v1",
+  "catalog_digest": "sha256:23f9888afcd642a0cf410d6fab031769a9988188df7a33f887440d447e523492",
+  "base": {
+    "cfg_syn_pump_700": [
+      2,
+      3
+    ]
+  },
+  "approved_by": "actor_owner_synthetic",
+  "domain_id": "dom_synthetic_personal",
+  "store_instance_id": "inst_syn_001",
+  "lineage_id": "lin_syn_001",
+  "digest_profile": "prims.canonical/python-sorted-json/1"
+}

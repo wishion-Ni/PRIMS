@@ -1,0 +1,24 @@
+{
+  "object_id": "cfg_syn_pump_700",
+  "current_revision": 3,
+  "disclosed_pinned_pairs": [
+    {
+      "revision": 2
+    },
+    {
+      "revision": 3
+    }
+  ],
+  "accepted_historical_pin": {
+    "existing_id": "cfg_syn_pump_700",
+    "expected_revision": 2
+  },
+  "mutation_base_example": {
+    "existing_id": "cfg_syn_pump_700",
+    "expected_revision": 2
+  },
+  "undisclosed_pin": {
+    "existing_id": "cfg_syn_pump_700",
+    "expected_revision": 1
+  }
+}
