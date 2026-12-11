@@ -1,6 +1,6 @@
-# DS-12 final R1 engineering plan — candidate (DS-12-P01)
+# DS-12 final R1 engineering plan — candidate (DS-12-P01, revised DS-12-P02)
 
-Status: **candidate for bounded engineering plan review. Not accepted.** DS-12 remains `proposed`; ADR-0007 remains `candidate`. This plan authorizes no product implementation, task claim, dispatch, dependency installation, provider call, real data, spending, backup/restore/migration operation, host change or main integration. It is bounded engineering planning, not a logical architecture audit; it reopens no A–E historical claim and changes no accepted specialist contract.
+Status: **candidate for final bounded delta confirmation (DS-12-P02 closes the DS-12-R01 "PASS WITH BOUNDED CONDITIONS" conditions; §15). Not accepted.** DS-12 remains `proposed`; ADR-0007 remains `candidate`. This plan authorizes no product implementation, task claim, dispatch, dependency installation, provider call, real data, spending, backup/restore/migration operation, host change or main integration. It is bounded engineering planning, not a logical architecture audit; it reopens no A–E historical claim and changes no accepted specialist contract. The one proposed logical change is the narrow DS-10 §5.6 `base` encoding amendment (PIN-01), committed separately and not accepted.
 
 Companions: `architecture/DS12_TECHNOLOGY_DECISION.md` (stack, ADR-0007 candidate text), `architecture/DS12_PHYSICAL_STORE_CONTRACT.md` (tables, keys, transactions), `development/R1_IMPLEMENTATION_PACKAGES.md` (WP01–WP06).
 
@@ -15,6 +15,8 @@ Companions: `architecture/DS12_TECHNOLOGY_DECISION.md` (stack, ADR-0007 candidat
 | Integrated exploration tree (evidence, not accepted) | `67eaa14495d1d5ad8f9ee50915dfbc734ea204d0` = `9acb4c3:experiments/ds12` (B-F02 tree `f3524f2` plus the B-R02 evidence count fix) |
 | Readiness check | `context.py check DS-12 --phase final_r1_plan` → exit 0, `{"task":"DS-12","state":"proposed","phase":"final_r1_plan","holds":[],"authorization":"not assessed"}` |
 | Packet | `context.py build DS-12` → 100,829 UTF-8 bytes, "no truncation"; helper source evidence pinned to `9acb4c3` |
+| P01 planning head (P02 start) | `99861482d28eb994f7f71b979509879f87e92dba` |
+| Proposed DS-10 amendment (P02, not accepted) | `9779309cb0d7e08079db1dfdb7dee1fd1a92721e`: only `architecture/DS10_R1_MINIMUM_CONTRACT.md` (§0, §3.5, §5.2, new §5.6, §10, §12) |
 
 Zero holds and the packet are a **locator**, not retrieval completeness (GI01); §1 records the retrieval actually performed.
 
@@ -26,6 +28,7 @@ Zero holds and the packet are a **locator**, not retrieval completeness (GI01); 
 - **Read directly in full by the plan author:** AGENTS.md; governance WORKFLOW, RESOURCE_POLICY, PUBLICATION_POLICY; knowledge/LESSONS; PROJECT_SCOPE; IMPLEMENTATION_CORE_CONTRACT (C1 and locator); ENGINEERING_IMPLEMENTATION_CONTRACT (A3); RESILIENCE_IMPLEMENTATION_CONTRACT (A4); RESEARCH_WORKFLOW_ACCEPTANCE (A2, §8 ledger, §9); DS03_DS11_R1_IMPLEMENTATION_PROJECTION; DS03_DS11_R1_AI_DELIVERY_AMENDMENT; DS03_DS11_I12_COMPATIBILITY; `development/R1_DESIGN_ACCEPTANCE.md` and the ADR and task registries at `9acb4c3` (every final_r1_plan ADR decision text, ADR-0010 included); exploration README, EVIDENCE (identity, commands, limitations, outstanding evidence) and `schema.py`/service surface; DS02_ACCEPTANCE_BASELINE §§2, 4 (gate routes); SCIENTIFIC_WORKFLOW_STRESS_TEST rows S01/S05/S07/S11 (the DS-12 reference rows).
 - **Read in full by six parallel read-only reader agents** from the pinned blobs (`git show 9538dd0:<path>`), each reporting complete line coverage and section headings, with structured clause extraction: DS-02 core/identity/temporal/relation/assertion-evidence/data-semantics (§§1–15)/integrated review; DS-02 capture-admission and version-authority plus CORE_CONTRACT_AMENDMENTS and DS-09; DS-10 (all 1,536 lines); DS-04, DS-05, DS-07; DS-11 local store writer, backup/recovery/migration, authority domains, realm/node; DS-03 file identity, intake reconciliation, preservation lifecycle, human file lifecycle, adaptive file evidence, storage alternatives and SCIENTIFIC_STORAGE_ALTERNATIVES. These are **delegated extractions**: binding planning decisions were spot-verified by the plan author against the pinned text (for example DS-10 lines 463, 1058, 1107, 1287 and 1526 behind PIN-01; DS-04 §3.9 conflict key; DS-10 §2.8 cf01). A reviewer should treat any unverified paraphrase as a locator and check the pinned clause.
 - **Not read and not relied upon:** audit reports R1–R4 and their remediation records, DS03_DS11 audit/closeout/handoff records, USER_INTENT (on-demand only). No planning decision here depends on them.
+- **Accepted vs proposed locators (P02).** Every design clause cited as accepted is located at `9538dd0` (rows marked `9538dd0`). The only proposed logical text is DS-10 §5.6 and the rows that reference it, located at `9779309` (row marked `9779309`, scope "proposed"). A citation of "DS-10 §5.6", "V1-P13" or "V1-N29" is always to the proposed amendment; every other DS-10 citation is to the accepted text, which the amendment leaves byte-identical outside the listed hunks.
 - **Status labels.** Several pinned design texts still describe themselves as "candidate"; their limited design acceptance is recorded in `development/R1_DESIGN_ACCEPTANCE.md` at `9acb4c3` (tasks DS-03/04/05/07/09/10/11; ADRs 0001–0005, 0008–0011 limited), which governs over the self-description.
 
 ### 1.2 Applicability
@@ -74,7 +77,8 @@ All design sources: applicable at `9538dd0` as limited R1 *design* acceptance; n
 | `architecture/DS05_R1_MINIMUM_CONTRACT.md` | `9538dd0` | `0d13956a98e63b707ddd21874c72e09110a7379c` | `82fd02dfcb307065c16b66f5bbc748c560ae47c8a02cd9d497d92203a9dfd164` | 44005 | DS-04/05/07 minimum; delegated full read |
 | `architecture/DS07_R1_MINIMUM_CONTRACT.md` | `9538dd0` | `68da74ff589baa461f9463b82a947ddbd042b85f` | `d5f27896d5419fe8bfd2908f2961d8471218163b75256255a978b3babb193ab5` | 40821 | DS-04/05/07 minimum; delegated full read |
 | `architecture/DS09_R1_MINIMUM_CONTRACT.md` | `9538dd0` | `0fc4dff6cbe0bc26ebe468e347fee17befe89d3c` | `d085748bd39f89e5cd25b9dee1896bc1957c96cd4271ea019c93dbd6b657b284` | 47252 | DS-09 minimum; delegated full read |
-| `architecture/DS10_R1_MINIMUM_CONTRACT.md` | `9538dd0` | `5c7759f6db632575d7fca16eb3ad4d324df545be` | `a031c8a6dbcfdd481cfe5d334c08019fdfa584cfad06a7828a99c1498ea62acf` | 116265 | DS-10 V1; delegated full read + spot verification |
+| `architecture/DS10_R1_MINIMUM_CONTRACT.md` | `9538dd0` | `5c7759f6db632575d7fca16eb3ad4d324df545be` | `a031c8a6dbcfdd481cfe5d334c08019fdfa584cfad06a7828a99c1498ea62acf` | 116265 | DS-10 V1 (accepted); delegated full read + spot verification |
+| `architecture/DS10_R1_MINIMUM_CONTRACT.md` | `9779309` | `005c9423c953ae2601f537e8ffcfeee7062edb2a` | `e1e12ac20182534277df3df23d11e396ba8e6be3561eb1e2f87ae1c5f6d6c0fc` | 131164 | **proposed** PIN-01 amendment (§5.6, V1-P13, V1-N29); not accepted |
 | `architecture/DS11_LOCAL_STORE_WRITER.md` | `9538dd0` | `baf5b3db92ea15372966c8221fad914a7dcbda0a` | `68cc17208d4cd1c7a5a22533746912ce3f4dfef47beeade053eceb92fc59c40f` | 24538 | DS-11 contract; delegated full read |
 | `architecture/DS11_BACKUP_RECOVERY_MIGRATION.md` | `9538dd0` | `f9ee353a2e5521bf7d825388ce5ff694fa19d442` | `27a3703e02ab8c9a9cdb466447eedaa590c26611bf355f3f9362978d523d355c` | 32255 | DS-11 contract; delegated full read |
 | `architecture/DS11_AUTHORITY_DOMAINS.md` | `9538dd0` | `524592ac6cd1a6d78841b86d366a76edce352a3c` | `ab7c530a22b71f3e947cb90c690b942cf4067ad78b3749c60a7b28510923a704` | 26917 | DS-11 contract; delegated full read |
@@ -97,16 +101,17 @@ All design sources: applicable at `9538dd0` as limited R1 *design* acceptance; n
 | `experiments/ds12/prims_ds12/cli.py` | tree `67eaa14` | `54d39a58d979aa40295cdac9bda3a460d372e7ec` | `b1e0ef6c333b6744bc65eb0afcb7ec808d87dfe92b4b0ea94cda199d11959079` | 15703 | exploration evidence; reuse matrix |
 | `experiments/ds12/prims_ds12/fixture_model.py` | tree `67eaa14` | `62e5e2f0b848230bcb593a82aeafd65f68b7c2f9` | `46fce46cfd62b8b568f098cd8df5a3f77a4fc84780573e53bc3ec045df9fd177` | 3183 | exploration evidence; reuse matrix |
 
-60 sources. "Revision" `9538dd0` = accepted design content; `9acb4c3` = acceptance records; tree `67eaa14` = integrated exploration tree (not accepted).
+61 rows (60 sources; DS-10 appears twice). "Revision" `9538dd0` = accepted design content; `9acb4c3` = acceptance records; `9779309` = proposed DS-10 amendment (P02); tree `67eaa14` = integrated exploration tree (not accepted).
 
 ## 2. Decisions in one page
 
 | Area | Decision (candidate) | Where |
 |---|---|---|
-| Stack | CPython 3.12 stdlib-only, SQLite (STRICT, WAL, FULL sync, one writer), native files, Tk/ttk UI; PySide6 UI-only bounded fallback | Technology decision §§1, 4–5 |
-| Store | One typed hybrid kernel; references as rows; catalog-validated JSON attributes only; per-field evidence table; exclusive-interval integrity table; operation/receipt idempotency; lineage/designation tables | Store contract |
-| AI | One route via a provider-neutral transport interface; manual bridge implemented first, HTTPS adapter activated only after owner route approval | §4 |
-| Delivery | Four evidence levels kept separate; 24–48 h synthetic slice; seven-day schedule as a conditional plan, re-estimated at the slice checkpoint | §§5–7 |
+| Stack | CPython 3.12, stdlib-only core; smallest appropriate dependency set; SQLite (STRICT, WAL, FULL sync, one writer), native files; PySide6 Qt Widgets formal R1 UI conditional on O-2 + spike S-UI1; Tk/ttk debug, validation and bounded fallback | Technology decision §§1, 4–5 |
+| Store | One typed hybrid kernel; references as rows; domain-consistent composite keys; catalog membership; per-field evidence with exact wire enums; transition-identity interval table; operation states with receipt-completes-operation; lineage retirement and successor lineages; independent restore authority | Store contract |
+| AI | One provider-neutral interface; integrated HTTPS adapter preferred for daily use and developed first with in-process stubs; manual bridge for genuine synthetic validation and fallback; activation only after O-1 | §4 |
+| Delivery | Four evidence levels and four prerequisite classes kept separate; minimal I-1 interfaces; 24–48 h synthetic slice; seven-day figure is an objective, re-estimated from actual active effort at the slice | §§5–7 |
+| Resources | Prefer available subscription-backed Claude capacity; DeepSeek and Codex by actual capability, cost and availability; no fixed quotas, no unattended dispatch, no added spending | §5.5 |
 | Gates | Six existing gates mapped to exact tests, owners and approval points; no seventh gate | §8 |
 | Packages | WP01–WP06, single owner of schema/migrations/service interfaces (WP01) | Packages document |
 
@@ -126,7 +131,7 @@ Classification: **reuse** (unchanged code or pattern), **adapt** (port with stat
 | `recovery.py` | adapt | online backup API, manifest + marker, strict restore inspection, fixed member path, semantic fingerprint | independent destination, full semantic verification (§14 of store contract), approval suspension, lineage, promotion and handoff, migration staging | WP05 |
 | `diagnostics.py` | reuse (minor adapt) | JSON Lines, allowlisted fields, no sensitive values, sink failure handling | event names for new services, product log location and retention, build stamp | WP01 |
 | `cli.py` | adapt | thin driver, typed attribute flags | developer/ops CLI only (genesis, status, backup, restore-inspect, export, fault harness) calling the facade; not the user UI | WP01 (WP05 commands reach it through the facade) |
-| `ui_tk.py` | redesign | screen set (Stream, Review, Records, System), static UI-boundary test, surrogate-pair join, sanitized callback errors | service worker thread + result queue, paged views, pending/held/unknown states, file and recovery screens, persistent admission operation IDs | WP06 |
+| `ui_tk.py` | redesign | screen set (Stream, Review, Records, System), static UI-boundary test, surrogate-pair join, sanitized callback errors | becomes the Tk debug/validation UI and bounded fallback; the product screens are built in PySide6 if activated (technology §5); both use the service worker thread, paged models and pending/held/unknown states | WP06 |
 | `tests/` (156) | adapt | negative sweeps, real-process smoke, confinement, fault injection, canary diagnostics | retarget to new APIs; keep every B-F02 regression as a product test | each package |
 | `fixtures/synthetic_scenario.json` | replace | — | DS-10 §2.5/§2.8 fixtures, DS-04/05/07 examples A–D, DS-09 §3.4 | WP02–WP04 |
 
@@ -135,13 +140,13 @@ Classification: **reuse** (unchanged code or pattern), **adapt** (port with stat
 | Gap | Resolution | Package / test |
 |---|---|---|
 | Durable capture idempotency | `operation` table with DS-09 §3.3 scope; capture + source + receipt in one transaction | WP01; N-S02..04 |
-| Multiple historical candidate revisions | (`object_id`,`revision`) rows in `request_candidate`/`group_pin`/`approval_pin`; PIN-01 for the digest shape | WP02/WP03; DS-10 historical-pin fixture |
+| Multiple historical candidate revisions | (`object_id`,`revision`) rows in `request_candidate`/`group_pin`/`approval_pin`; `base` digest form per proposed DS-10 §5.6 | WP02/WP03; V1-P13, V1-N29, CS-1 |
 | Current authority | in-transaction `authorize` over `domain_policy`/`grant_`; restore uses independent evidence only | WP01, WP05; V1-N13, N-S17/18 |
 | Review generations | `review_generation` | WP03; Scenario B |
 | Rejected-group reopen | partial-unique rejection + `reopen_group` | WP03; V1-N05, N-S11 |
 | Consumed approvals | `approval_status` transitions + terminal `group_admission` | WP03; Scenario A, N-S08/09/12 |
 | Per-field evidence | `field_evidence` rows = receipt links | WP03; receipt link equality test |
-| Interval conflicts | `exclusive_interval` + possible-range algebra (D-03) | WP04 (catalog), WP03 (admission check); V1-P08/P10, N16, D4-N13/N19 |
+| Interval conflicts | `exclusive_interval` + `interval_transition` identity + conservative possible-range rules (store contract §7) | WP04 (catalog), WP03 (admission check); V1-P08/P10, N16, D4-N13/N19, IV-T |
 | Receipt integrity | canonical receipt + digest + recomputation; `integrity_incident` | WP03, WP05 |
 | Authorized restore and promotion | restore inspection with new instance/lineage, suspended approvals; promotion/handoff/retirement | WP05; GI03, BR/LW cases |
 
@@ -149,18 +154,19 @@ Classification: **reuse** (unchanged code or pattern), **adapt** (port with stat
 
 ### 4.1 Route and recipient
 
-One route at a time, recorded in `route` with `route_status='approved'` only after owner decision **O-1**. Two transport implementations share one interface (`send(request_bytes, deadline) -> outcome`), selected per route:
+One route at a time, recorded as an immutable `route` revision whose `route_status` becomes `approved` only after owner decision **O-1**. All transports implement one interface (`send(request_bytes, deadline) -> outcome`), selected per route revision; validation, persistence, review and admission are identical for all of them:
 
-| Transport | What it is | RV-04 evidence value | Integration cost |
+| Transport | What it is | RV-04 evidence value | Role |
 |---|---|---|---|
-| **Manual bridge** (built first) | PRIMS writes the exact canonical context plus the versioned instruction template to a file the owner opens; the owner submits it to an authorized interactive model and pastes the model's JSON reply back; PRIMS matches by `request_id`/attempt only | **Genuine model proposal** if the owner actually uses an authorized model and route approval covers that recipient and disclosure; labeled "temporary manual bridge, not integrated UX" (DS-10 §1; AI delivery amendment) | Lowest; no credentials in PRIMS |
-| **HTTPS adapter** (activated on approval) | stdlib HTTPS POST to one approved programmatic endpoint with an owner-provisioned key in the per-user protected store | Genuine and integrated | Needs API entitlement, key custody (V-07), cost envelope |
+| **Integrated HTTPS adapter** (preferred) | stdlib HTTPS POST to one approved programmatic endpoint with an owner-provisioned key in the per-user protected store | Genuine and integrated | **Daily-use route.** Developed first (WP02) against in-process stub transports that return canned, malformed, oversized, late and failing responses; no network in tests. Activated only after O-1 and V-07. |
+| **Manual bridge** | PRIMS writes the exact canonical context plus the versioned instruction template to a file the owner opens; the owner submits it to an authorized interactive model and pastes the model's JSON reply back; PRIMS matches by `request_id`/attempt only | **Genuine model proposal** if the owner actually uses an authorized model and the route approval covers that recipient and disclosure; labeled "temporary manual bridge, not integrated UX" (DS-10 §1; AI delivery amendment) | Genuine **synthetic validation** and **fallback** when the adapter route is unavailable; never the intended daily UX |
 | `dev_fixture` | deterministic local function | **Not RV-04**, not AI | DEV stores only |
 
-The owner may decline the manual bridge; then RV-04 waits for the HTTPS route and assisted R1 is held (ADR-0002, A2-04).
+**What a missing O-1 blocks:** only provider activation (any `approved` route revision, any byte leaving the machine) and RV-04/L2 evidence. It does **not** block the validator, context builder, request/attempt/ingest persistence, the adapter and bridge code with stub tests, fixtures, review and admission, which proceed on synthetic data. No provider is selected, authorized or called by DS-12 planning.
 
 ### 4.2 Entitlement, authorization, cost and disclosure evidence (all outside the public repository)
 
+- **Product provider vs development models.** The *product* route (what PRIMS sends at run time for the owner's research workflow) has its own entitlement, cost and disclosure approvals under O-1. The *development* models used to build PRIMS (§5.5) are a separate allocation under RESOURCE_POLICY; using a model for development never implies entitlement, cost approval or disclosure approval for the product route, and vice versa.
 - **Entitlement:** a subscription to an interactive product is **not** API entitlement (A3-10; projection §2). The HTTPS route needs owner-recorded evidence that programmatic use is permitted for that account and endpoint. No credential scraping, browser automation or cookie reuse.
 - **Cost:** owner-approved envelope per route (per-attempt size bounds and an attempt allowance); PRIMS enforces the request size cap and a configured output-size parameter and counts attempts locally. No paid fallback, no automatic retry, so cost is bounded by explicit user actions.
 - **Disclosure:** for development and RV-04 evidence, **synthetic input only**. The route record stores purpose, recipient and `disclosure_scope` (field paths); both are digest-bound into `authority_binding_digest` and rechecked at dispatch (DS-10 §6.2). Real-data disclosure requires the separate gate-6 approval for that domain and recipient.
@@ -173,7 +179,7 @@ The owner may decline the manual bridge; then RV-04 waits for the HTTPS route an
 
 ### 4.4 Persistence, validation and outcomes
 
-- **T-REQ** persists `proposal_request` (context digest + authority binding digest), `request_context` (exact bytes), `request_candidate` pairs and attempt `prepared` **before any external effect**; **T-DISPATCH** rechecks `ai_egress` and route status and commits `dispatched` **before** bytes leave (store contract §8.3; DS-10 §6.2).
+- **T-REQ** persists `proposal_request` (context digest + authority binding digest), `request_context` (exact bytes), `request_candidate` pairs and attempt `prepared` **before any external effect**; **T-DISPATCH** recomputes the authority preimage and context digest from current rows and stored bytes, and commits `dispatched` **before** bytes leave; any difference gives `not_sent` (store contract §8.3, DA-1; DS-10 §6.2).
 - **T-INGEST:** lineage/instance check before parse (`REC_OLD_LINEAGE` held); strict parse (canonical errors); envelope validation (`RESP_*`, `REQ_*`); group validation (`GROUP_*`); outcome `proposal_committed` / `held_persisted` / `rejected` / `denied` per DS-10 §4; partial responses are never admitted.
 - **Timeout:** HTTPS attempts carry a deadline (default 120 s [provisional]); on expiry the attempt becomes `timeout`. Connection loss after send, or crash after `dispatched`, gives `unknown`. Manual bridge attempts have no automatic deadline; the owner can cancel.
 - **No automatic resend:** a new attempt requires a new explicit request (new `request_id`), shown with its disclosure and cost note; old attempts and late responses stay historical and inert, matched by attempt identity only (DS-10 §6.3).
@@ -196,20 +202,20 @@ RV-04 is evidenced only by: a genuine model response, through an approved route 
 
 ### 5.2 First 24–48 h vertical slice (L1, decision point)
 
-Scope (CLI plus minimal Tk on one store): genesis → **capture** (operation/receipt) → **scoped candidates** (alias/identifier/substring, bounded page with coverage) → **formal typed proposal** (V1 validator; fixture route in DEV, and the manual bridge ready for a genuine run if O-1 is granted) → **review** (groups, approve with acknowledgments, edit invalidation, reject/reopen) → **transactional admission** (records, relations, field evidence, receipt, replay) → **source-linked query** (records by source, source by record). Plus in parallel: installed-runtime smoke of the packaging approach (Tk window, offline, non-admin) and the V-02 IME/DPI probe.
+Scope (CLI plus Tk debug screens on one store): genesis → **capture** (operation/receipt) → **scoped candidates** (alias/identifier/substring, bounded page with coverage) → **formal typed proposal** (V1 validator; HTTPS adapter against in-process stubs and the `dev_fixture` route in DEV; no network) → **review** (groups, approve with acknowledgments, edit invalidation, reject/reopen) → **transactional admission** (records, relations, field evidence, receipt, replay) → **source-linked query** (records by source, source by record). In parallel: the bounded UI spike S-UI1 if O-2 is approved (technology §5), otherwise the same checks on Tk; WP05 backup/restore-inspection on the I-2 interface drafts with a temporary destination; WP06 packaging work on a developer machine.
 
-Exit evidence: slice tests green; DS-10 canonical vectors and fixture digests reproduced; packaging smoke result; measured elapsed and active effort; open P0/P1 list. Decision: continue, re-plan, or switch UI (UI-T1..T3).
+Exit evidence: slice tests green; DS-10 canonical vectors, fixture digests and V1-P13/N29 reproduced; spike or Tk check results; **actual active effort per package** (§5.4); open P0/P1 list. Decisions: formal UI (PySide6 or Tk), re-estimate, continue or re-plan.
 
-### 5.3 Seven-day schedule (conditional, not a commitment)
+### 5.3 Seven-day objective (sequencing sketch, not a forecast)
 
-Day numbering starts when implementation claims are authorized (O-6). Calendar target from I12: about one week; no date is promised.
+The seven-day figure is the I12 **objective**, not a forecast or a commitment; it is re-estimated from measured active effort at the 24–48 h slice (§5.4). Day numbering starts when implementation claims are authorized (O-6). The table shows intended sequencing and parallelism only.
 
 | Day | WP01 store/service | WP02 stream/AI | WP03 review/admission | WP04 science/files | WP05 recovery | WP06 desktop/install |
 |---|---|---|---|---|---|---|
-| 1 | schema v1, genesis, authority, capture, records, operation/receipt, canonical vectors | V1 validator port, context builder, manual bridge (contract fixtures) | review/approval tables and transitions on frozen interface | catalog types DS-04/05/07 (definitions only) | — | runtime bundle smoke, IME/DPI probe |
-| 2 | candidates/FTS, query, slice integration | request/attempt/ingest end to end | admission transaction, replay, incidents | — | backup port (same volume) | worker-thread UI skeleton |
+| 1 | I-1 freeze; DS-10 core catalog fixture; schema v1, genesis, authority, capture, records, operation/receipt, canonical vectors | V1 validator port, context builder, transport interface, HTTPS adapter with in-process stubs | review/approval/ack pure logic on I-1 | catalog types DS-04/05/07 (definitions only), interval rules (pure) | lineage/retirement and restore-authority logic (pure), backup port draft | S-UI1 (if O-2) or Tk checks; runtime bundle draft |
+| 2 | candidates/FTS, query, slice integration; I-2 file/recovery/migration interfaces | request/attempt/ingest end to end; manual bridge | admission transaction, replay, incidents | — | backup to a temporary destination | worker-thread UI skeleton in the selected toolkit |
 | — | **24–48 h checkpoint: measure, re-estimate, UI decision** | | | | | |
-| 3 | fixes, scale harness (V-05/06) | genuine route run if O-1 (L2) | interval checks, acknowledgments | bindings, specimen/attempt/observation chain, analysis/figure/manuscript records | independent-destination backup (O-4) | Stream/review/records screens |
+| 3 | fixes, scale harness (V-05/06) | genuine route activation and run only if O-1 (L2) | interval checks, acknowledgments | bindings, specimen/attempt/observation chain, analysis/figure/manuscript records | independent-destination backup once O-4 is set | Stream/review/records screens |
 | 4 | migration framework (staged copy) | timeout/unknown/held paths, GI03 part | receipt integrity on restore | intake (reference, group, exceptions), checkpoint (managed bytes), locate/open/relink | restore inspection, semantic verification | files and system screens |
 | 5 | fault harness | RV-04 negative set | — | path/reparse/duplicate tests (V-04) | promotion/handoff, export package, upgrade test | installer, upgrade side-by-side |
 | 6 | — | — | — | — | fault injection (backup/restore) | installed disconnected gate runs (L3) |
@@ -218,15 +224,29 @@ Day numbering starts when implementation claims are authorized (O-6). Calendar t
 
 ### 5.4 Re-estimate from evidence
 
-- Measured: the exploration's five implementation commits span 11:31–13:23 on one day (commit timestamps), each after a review finding; B-F02 found that 29 of 33 new regression tests failed on the previously "complete" tree. Coding throughput is not the binding constraint; **review latency, repair cycles and external prerequisites are**.
-- Estimate [A]: L1 slice in 1–2 working days after claims; L2 within one day of O-1 if the bridge is accepted, otherwise dependent on API entitlement; L3 in 7–12 working days, with the lower bound only if independent reviews turn around within a day, O-1/O-4/O-5 are settled by day 2 and no critical package needs more than one repair cycle. L4 depends on the owner's real-use domain approval and is not scheduled.
-- **Re-estimation triggers:** any critical package (WP01/03/05) failing independent review twice; slice checkpoint later than day 3; O-1, O-4 or O-5 unresolved at day 2; UI fallback triggered; V-01 clean-install failure; PIN-01 unresolved when WP02/03 freeze; measured scale (V-05) showing a query or backup design change; any P0.
+- **No effort evidence exists yet.** Commit timestamps are not evidence of effort and are not used. The one qualitative lesson retained from the exploration is that B-F02 found 29 of 33 new regression tests failing on a previously "complete" tree: **review latency, repair cycles and external prerequisites**, not typing speed, are expected to bind.
+- **Measurement:** each package records actual active effort (hands-on hours of implementer and reviewer, separately), wall-clock elapsed time, repair cycles and waiting time on prerequisites, from claim to independent review verdict. At the 24–48 h slice these figures replace every planning assumption.
+- **Re-estimate at the slice:** L1 remainder, L3 and the date of the first installed gate run are re-estimated from the measured per-package active effort and review turnaround; the result is recorded as a forecast with its basis. Until then the only figure is the seven-day **objective**. L2 depends on O-1; L4 depends on the owner's real-use domain approval and is not scheduled.
+- **Re-estimation triggers (after the slice):** any critical package (WP01/03/05) failing independent review twice; O-1, O-2, O-4 or O-5 unresolved when the dependent step is next; S-UI1 failure; V-01 clean-install failure; DS-10 §5.6 not reviewed when WP02/03 freeze; measured scale (V-05) showing a query or backup design change; any P0.
 
 ### 5.5 Critical path and resource constraints
 
 Critical path: owner decisions (O-6 plan acceptance and claims; O-1 route) → WP01 schema/service freeze (end of day 1) → WP03 admission → WP04 scientific/file workflow → WP05 independent backup/restore/promotion (needs O-4) → WP06 installed gate runs (needs O-5) → independent critical reviews → owner gate 6.
 
-Constraints: one schema owner (no parallel DDL); independent reviewer availability for three critical packages; one clean non-admin Windows environment; one owner-approved independent backup destination; owner time for O-decisions, the bridge (if chosen) and the gate-6 session; scarce model quota protected per RESOURCE_POLICY (no unattended dispatch; quota state unknown means owner-approved manual use only).
+Constraints: one schema owner (no parallel DDL); independent reviewer availability for three critical packages; one clean non-admin Windows environment (needed for installed verification, not for WP06 development); one owner-approved independent backup destination (needed for gate-4 evidence, not for WP05 development); owner time for O-decisions and the gate-6 session.
+
+**Development model allocation** (separate from the product route, §4.2): prefer available subscription-backed Claude capacity for implementation and review; use DeepSeek and Codex where their actual capability, cost and availability fit a bounded task (for example an independent second review, or mechanical porting with tests). No fixed quota allocation, no publication of personal quota or usage figures, no unattended dispatch and no added spending; quota state unknown means owner-approved manual use only (RESOURCE_POLICY). Reviewer independence follows WORKFLOW regardless of which model performs it.
+
+### 5.6 Implementation, activation, installed verification and release prerequisites
+
+These classes are separate; a later class never waits on an earlier class's unrelated items, and an earlier class never claims a later one.
+
+| Class | Meaning | Prerequisites |
+|---|---|---|
+| **Implementation** (synthetic, developer checkout) | code, tests and package evidence on synthetic data | O-6 claims; I-1/I-2 interfaces; DS-10 core catalog fixture. **Not** O-1, O-4, O-5 or the clean Windows environment. |
+| **Activation** | switching on something with external effect or a new dependency | provider route: O-1 + V-07; PySide6: O-2 + S-UI1; independent backup destination: O-4 |
+| **Installed verification** | gate runs on the installed runtime (L3) | O-5 clean non-admin Windows environment; V-01; O-4 for gate 4 |
+| **Release / real use** | owner release decision and real-use approval (L4) | all six gates; RV-04 with L2 evidence; O-9 per domain and recipient; P0/P1 = 0 for affected scope |
 
 ## 6. A3 workload and performance measurements (baseline, no invented thresholds)
 
@@ -260,6 +280,7 @@ Representative faults under the existing gates (A4 routes; DS11 LW/BR and DS03 R
 | 1 | Path traversal, junction/reparse, case/Unicode alias, reserved names in intake and restore | refused or held; nothing outside envelope opened | 3 | WP04/WP05 |
 | 2 | Crash between managed-byte finalize and link transaction | reconciled from intent; no deletion of ambiguous files | 3/4 | WP04 |
 | 2 | Migration interrupted; newer-schema store opened by older build | original intact; write refused | 5 | WP01/WP05 |
+| 2 | Rollback requested after new work on the migrated lineage | rollback refused; both stores preserved; reconciliation plan required (LN-T) | 5 | WP05 |
 | 2 | Source file changes during hash/copy | rejected or recorded as unstable; never asserted as the original version | 3 | WP04 |
 | 2 | Clock rollback / unknown offset during grants and captures | held where freshness is uncertain; capture keeps the literal | 3 | WP01 |
 
@@ -275,7 +296,7 @@ Exact gate text: PROJECT_SCOPE "R1 release gates". This mapping refines routes (
 | **2** Original names/paths kept; external unavailable shown; local new/edit/search/paper organization offline; actual disconnected test on installed runtime | installed runtime with network disabled: capture, manual create/revise, search, manuscript/figure records, intake reference with source offline (`offline`/`placeholder` axes), pending AI state; V-01 install cases | WP06 | independent review of the run record |
 | **3** Domain isolation, traversal denial, missing files, exact duplicate detection without delete, no unapproved export/upload | generic denial (12-path B-F02 set, V1-N07/N08/N21, N-S06/N-S15), cross-domain probes incl. counts; traversal/reparse/alias (V-04); missing and duplicate bytes (RI03, FI03) with no deletion path; provider egress only via approved route with disclosure recheck; DEV/real store separation (D-02, V35) | WP01 (authority), WP04 (paths/files), WP02 (egress) | independent critical review (security/permissions) |
 | **4** Consistent backup of metadata + managed attachments incl. relations and location manifests; restore into clean separate directory; compare records, relations, hashes; distinguish uncached external refs | backup to the owner-approved independent destination (O-4); restore inspection; semantic fingerprint, receipt/approval/context digests, field-evidence ↔ receipt equality, managed-byte digests; external refs listed as not backed up; fault set §7 rows 6–7; promotion/handoff exercise | WP05 | independent critical review; owner witnesses one restore exercise |
-| **5** Open export and permitted files; recover without institution/AI; IDs/relations survive; upgrade on fixture with rollback/recovery path | versioned JSON/JSONL export + inert HTML/CSV view, reimport-free verification of IDs/relations/definitions; restore with network and AI disabled; schema migration v1→v2 on fixture via staged copy, rollback before new writes, refusal of newer schema | WP05 (export/migration), WP01 (migration framework) | independent critical review |
+| **5** Open export and permitted files; recover without institution/AI; IDs/relations survive; upgrade on fixture with rollback/recovery path | versioned JSON/JSONL export + inert HTML/CSV view, reimport-free verification of IDs/relations/definitions; restore with network and AI disabled; schema migration v1→v2 on fixture via staged copy after retiring the writer at a verified cutoff; rollback only through a new successor lineage when no newer work exists, otherwise preserved with a reconciliation plan; refusal of newer schema; standalone export reader EX-1 | WP05 (export/migration), WP01 (migration framework) | independent critical review |
 | **6** Real-use approval of domain and AI recipient/use before actual data; user validates capture incl. AI review/correction burden, retrieval, offline fallback; P0/P1 block | owner synthetic paired comparison (M-09, A2-03 evidence rows); then separate owner approvals per real domain and recipient; open P0/P1 = 0 for affected scope | WP06 + owner | **owner** (L4) |
 
 Optional/future tests (network nodes, GC, RV-05/06 recall, adapters) run only when activated (projection §5).
@@ -288,7 +309,7 @@ Optional/future tests (network nodes, GC, RV-05/06 recall, adapters) run only wh
 | Generic DS-04/05/07 minimum records, bindings, analysis/figure/manuscript/evidence links | **Full DS-06** compute adapters (R2; RV-08/09) and **full DS-08** (R2; RV-12) — not R1 prerequisites (DS02_ACCEPTANCE_BASELINE §5) |
 | Single primary writer, manual handoff/disaster replacement | **Multi-writer sync**, enrolled nodes, scheduled backup (R1+/R2+; DS11 RNC; separately evaluated) |
 | One explicit model round trip per user action | **Agentic automation**, unattended admission, multi-provider routing (deferred; ADR-0010; no date) |
-| Tk desktop, Windows | mobile capture (ADR-0009 "to be evaluated"), macOS/Linux, PySide6 unless triggered |
+| Windows desktop: PySide6 Qt Widgets if O-2 and S-UI1 pass, otherwise Tk/ttk; Tk debug/validation screens in any case | mobile capture (ADR-0009 "to be evaluated"), macOS/Linux |
 | No delete path; restrict + reviewed purge procedure | purge tooling and retention automation (DS-11 §7; when a domain requires it) |
 | Encryption: none claimed | at-rest encryption/key custody if a domain's protection envelope requires it before admission (AD §6) |
 
@@ -297,7 +318,7 @@ The RESEARCH_WORKFLOW_ACCEPTANCE §8 ledger rows RV-01..RV-13 stay as they are; 
 ## 10. Governance clarifications
 
 - **V1-P11** is recorded as *calibration-slot validity*: a binding may validly have zero calibration edges, and that absence asserts nothing about calibration validity, necessity or use. It is **not** an unconditional admission of the ambiguous cf01 group; cf01's printed `11:30` boundary remains `GROUP_ACTUAL_USE_OVERLAP_UNKNOWN`, admissible only through explicit review acknowledgment (store contract §§7, 9, 16; `development/R1_DESIGN_ACCEPTANCE.md`).
-- **E-R01 provenance:** the E package (committed-source evidence helper) was author-reported; I-R01 independently exercised the helper at integration, and that independent exercise is **historical evidence** attached to the integration record. No separate formal E-R01 verdict exists. Author and reviewer reports are not interchangeable: this plan uses the helper's output only as a locator and independently recomputed every fingerprint it relies on (§1.1, 32/32 match).
+- **E-R01 provenance (corrected in DS-12-P02):** E-R01 was a separate independent bounded review of the E package (committed-source evidence helper). Its reported evidence and the later I-R01 tests at integration are distinct evidence items and must remain distinguishable; neither substitutes for the other, and neither is an author report. The historical acceptance record (`development/R1_DESIGN_ACCEPTANCE.md` at `9acb4c3`) is preserved unchanged; this plan does not amend or reinterpret its wording. This plan uses the helper's output only as a locator and independently recomputed every fingerprint it relies on (§1.1, 32/32 match).
 - **Exploration evidence status:** the DS-12-A01 EVIDENCE file is an implementer record. I-R01 independently re-ran its 156 tests at integration (historical evidence, PASS WITH SPECIFIC CONDITIONS); the acceptance record states that DS-12 is not accepted on the basis of the exploration prototype. The same author wrote the exploration and this plan; the plan therefore requires independent bounded review before use.
 
 ## 11. Blockers and residual risks
@@ -310,29 +331,73 @@ No blocker prevents **review** of this plan. The following hold the named later 
 | B-2 | L2 / RV-04 / assisted R1 | O-1 route decision with entitlement, cost and disclosure approvals |
 | B-3 | Gate 4 evidence | O-4 independent backup destination |
 | B-4 | Gate 2 and L3 | O-5 clean non-admin Windows environment |
-| B-5 | WP02/WP03 interface freeze for multi-revision pins | PIN-01 closure by the DS-10 owner (until then such groups are held) |
+| B-5 | WP02/WP03 interface freeze for multi-revision pins | DS-10 owner review of the proposed §5.6 amendment (O-7); until then such groups are held |
+| B-7 | WP04 interface freeze for places, custody and optical-path bindings | owner confirmations PIN-02..04 (O-11) |
+| B-8 | Formal PySide6 UI and extensive WP06 screen work | O-2 and S-UI1 evidence (otherwise Tk) |
 | B-6 | L4 | owner real-use domain and recipient approvals |
 
-Residual risks: Tk UX ceiling (bounded fallback); unverified power-loss durability; asserted actor identity within one OS account; no lawful-purge automation; FTS recall unmeasured; manual bridge friction if chosen; schedule dominated by review and owner availability.
+Residual risks: PySide6 dependency weight and LGPL compliance, or the Tk UX ceiling if the fallback is used; unverified power-loss durability; asserted actor identity within one OS account (restore authority record limited accordingly); no lawful-purge automation; FTS recall unmeasured; bridge friction when used as fallback; schedule dominated by review and owner availability; no effort data until the slice.
 
 ## 12. Owner decisions requested
 
 | ID | Decision | Recommended |
 |---|---|---|
-| O-1 | AI route for RV-04: manual bridge with an authorized interactive model, or HTTPS with API entitlement, or hold | Approve the manual bridge for synthetic RV-04 now; decide HTTPS separately |
-| O-2 | Dependency policy for R1 | stdlib-only; PySide6 only on a fired UI trigger with licence review |
+| O-1 | Product AI route: provider, endpoint, entitlement, cost envelope and synthetic disclosure scope for the integrated HTTPS adapter; whether the manual bridge may be used for synthetic validation/fallback | Approve one HTTPS route for synthetic RV-04 when entitlement is confirmed; allow the bridge for synthetic validation and fallback. Separate from development-model use. |
+| O-2 | Dependency policy for R1 | smallest appropriate set; approve obtaining exact PySide6 wheels for spike S-UI1, and activation if S-UI1 passes; core stays stdlib-only |
 | O-3 | Repository licence | owner choice; not needed for personal R1 use |
 | O-4 | Independent backup destination for synthetic gate-4 tests (and later real use) | name one removable or second-device target |
 | O-5 | Clean non-admin Windows environment for install tests | provide one account or machine |
 | O-6 | Accept ADR-0007 candidate and this plan; authorize WP01–WP06 synthetic implementation claims | after independent bounded review |
-| O-7 | PIN-01 closure path | map form for single-revision pins; DS-10 amendment before multi-revision pins |
+| O-7 | PIN-01 closure | review the proposed DS-10 §5.6 amendment (commit `9779309`; V1-P13, V1-N29); accepted fixtures unchanged |
 | O-8 | Gate-6 representative tasks and baseline (A2-03) | U01–U06 subset chosen before day 6 |
 | O-9 | Real-use domain and AI recipient approvals | later, per domain |
+| O-10 | How restore authority is re-established when both the live primary and the recovery authority record are lost | explicit setup-class policy act by the owner, recorded as its own operation (store contract §14.1); never via restore |
+| O-11 | PIN-02..04 owner confirmations (ActorRef/IdentifierClaim physical form; places and custody; optional binding → structure-group edge) | confirm store contract §§6.3, 10.1 before the WP04 interface freeze |
 
 ## 13. Validation of this plan
 
 Commands run on the planning branch (results in the task report): `context.py validate`, `context.py check DS-12`, `context.py check DS-12 --phase final_r1_plan`, governance unittest discovery, fingerprint recomputation, staged-diff publication review. No product tests are claimed by this plan.
 
+### 13.1 DS-12-P02 bounded probes (executed)
+
+Bundled SQLite 3.54 via the uv-managed CPython 3.12, `:memory:` databases, `PRAGMA foreign_keys=ON`, synthetic rows only. Each probe builds only the minimal DDL for one mechanism of the store contract; **this is not an execution of the physical schema, which remains untested as a whole.** The probe script is not committed (planning evidence only).
+
+| Probe | Correction | Mechanism | Result |
+|---|---|---|---|
+| DP-1 | SC-C03 | domain + current policy commit together; missing, nonexistent or other-domain current policy rejected at COMMIT (deferred composite FK) | PASS |
+| PT-1 | SC-C03 | record pointer deferred FK; successor-only pointer trigger; immutable revisions; revision-chain CHECK | PASS |
+| DC-1 | SC-C03 | composite `(domain_id, …)` FKs reject cross-domain relation endpoint and evidence source; historical pin of rev 1 while current is 2 accepted without CAS | PASS |
+| CM-1 | SC-C03 | record revision type version must be a member of its validating catalog; reusable definitions; one version per key per catalog | PASS |
+| FE-3 | SC-C02 | exactly-one polymorphic evidence target; exact DS-10 wire enums; basis-specific fields; manual-entry mapping (basis NULL); duplicate path rejected (11/11 negatives) | PASS |
+| OR-1 | SC-C01 | no reverse receipt column; receipt insert completes the operation; direct completion rejected; no receipt for `unknown` or `failed_no_effect`; terminal states not reopened; one receipt per operation; DS-09 vs DS-10 scope uniqueness | PASS |
+| WD-1 | SC-C05 | retirement only via `quiescing` with a cutoff record; retired lineage cannot be reactivated (5/5 attempts rejected) | PASS |
+| LN-1 | SC-C05 | rollback creates a successor lineage only without newer work after migration activation; otherwise preserve and reconcile (decision function) | PASS |
+| AK-1 | SC-C02 | acknowledgments immutable and insertable only in the approval creation transaction | PASS |
+| IV-1 | SC-C04 | transition-identity classification, both orders, 12 cases incl. cf01 → overlap-unknown (also with explicit offsets), V1-P10 → disjoint, distinct anchors → unknown, inconsistent shared transition → GROUP_SEMANTIC, mixed frames, null bounds (decision function) | PASS |
+| RA-1 | SC-C06 | restore authority only from the live active primary or the independent recovery record; restored grants and dialog confirmation never authorize; whole-manifest scope (decision function) | PASS |
+
+11/11 PASS. IV-1, LN-1 and RA-1 test the specified decision rules in Python, not product code.
+
 ## 14. Recommendation
 
-**READY FOR BOUNDED ENGINEERING PLAN REVIEW**, with B-1..B-6 holding implementation, RV-04, gates 2/4 and real use as listed, and PIN-01 to be closed before the WP02/WP03 interface freeze.
+**READY FOR FINAL BOUNDED DELTA CONFIRMATION**, with B-1..B-8 holding implementation, activation, installed verification and real use as listed. DS-10 §5.6 remains a proposed amendment until reviewed (O-7).
+
+## 15. DS-12-P02 condition dispositions
+
+The DS-12-R01 review text with its PR-01..PR-10 numbering is not present in any repository branch available to this task, so dispositions are keyed to the DS-12-P02 brief's condition sections; mapping to PR numbers is left to the confirming reviewer.
+
+| Condition (P02 brief) | Disposition | Where |
+|---|---|---|
+| PIN-01 `base` revision-set encoding | Closed by proposed amendment: integer for one revision, strictly ascending list of ≥2 for several, locally derived, invalid forms rejected without repair; historical pins separate from CAS; one row per pair. Positive V1-P13 (two revisions of `cfg_syn_pump_700`) and negative V1-N29; accepted 11 fixture digests and 4 canonical vectors unchanged | DS-10 §§3.5, 5.2, 5.6, 10 (`9779309`); store contract §9 |
+| SC-C01 operation/receipt | Closed: no reverse receipt column; one receipt per completed operation; durable intermediate states and terminal outcomes; authority recheck on replay; typed conflict/in-progress/unknown results; no receipt for unfinished effects | store contract §8.1; OR-1 |
+| SC-C02 wire mappings and evidence | Closed: exact wire enums; `admission` kept in the operation preimage; manual evidence mapping; receipt linkage from rows; polymorphic target integrity; restore recomputation; immutable acks bound to the exact approval and verified before admission and on restore; no wire fixture changed | store contract §§6, 9.1; FE-3, AK-1 |
+| SC-C03 relational integrity | Closed: domain/current-policy composite deferred FK; domain-consistent composite keys; catalog membership separate from definitions; `validated_catalog_version`; deferrable creation order and pointer integrity; no CAS on evidence pins | store contract §§4, 5; DP-1, PT-1, DC-1, CM-1 |
+| SC-C04 transition-specific interval evidence | Closed: `interval_transition` identity replaces independent flags; start/end evidence required; cf01 overlap-unknown; null bounds, precision, unknown offsets and mixed frames conservative | store contract §7; IV-1 |
+| SC-C05 migration and writer designation | Closed: retire at verified cutoff before activation; terminal retired state; rollback only through a successor lineage without newer work, otherwise preserve and reconcile; inspection → recovery candidate transition | store contract §§3, 13; WD-1, LN-1 |
+| SC-C06 independent restore authority | Closed: authority from the live primary or the recovery authority record outside store and backups; target/store/domain/operation scope; durable receipt; restored grants and dialogs never authorize; trust-model limits stated; O-10 for lost authority | store contract §14; RA-1 |
+| PIN-02/03 dispositions | Adopted pending owner confirmation (O-11): ActorRef slots with typed unknown; IdentifierClaim rows only; places separate from file locations; custody via state records with single authority; optical path as `structure_group`, binding keeps instrument identity; PIN-04 open | store contract §§6.3, 10.1, 19 |
+| Named test obligations | Recorded as obligations (not functionality): PT-T, EV-T, DA-1, RT-1, CK-1, CO-1, CS-1, EX-1, AK-T, IV-T, SR-T, LN-T | store contract §18; packages |
+| Technology | PySide6 Qt Widgets formal R1 UI conditional on O-2 + S-UI1; Tk/ttk debug, validation, fallback; smallest appropriate dependency set; nothing downloaded or installed | technology §§1, 4–6 |
+| Product AI route | HTTPS adapter preferred and developed first with in-process stubs; bridge for synthetic validation and fallback; one interface; product entitlement/cost/disclosure separate from development models; missing O-1 blocks only activation and RV-04 | §4 |
+| Parallel execution and resources | I-1 minimal; file/recovery/migration interfaces in I-2; early DS-10 core catalog fixture; WP01 sole schema owner; early pure modules, WP05 and WP06 work; prerequisite classes separated; commit-timestamp effort evidence removed; objective vs forecast; development model preference without quotas | §§5.2–5.6; packages |
+| Governance and evidence | E-R01 corrected; historical acceptance record preserved; six gates and V1-P11 retained; accepted vs proposed locators distinguished; bounded probes run | §§1, 10, 13 |
