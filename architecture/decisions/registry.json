@@ -9,7 +9,7 @@
   {
     "id": "ADR-0002",
     "title": "本地优先",
-    "decision": "核心功能不依赖互联网或机构网络。",
+    "decision": "核心与原始捕获可离线持久化、人工纠正/查询及恢复，不依赖互联网、机构网络或 AI。AI 不可用时保留原始记录及待处理状态；R1 仍需独立验证 RV-04 授权辅助流程，不以手动路径替代。",
     "status": "candidate",
     "responsible_task": "DS-11"
   },
@@ -23,14 +23,14 @@
   {
     "id": "ADR-0004",
     "title": "逻辑归档与物理存储分离",
-    "decision": "保持对象身份不随路径变化；引用不制造副本。",
+    "decision": "保持稳定科研对象与资产版本身份，物理路径仅是位置证据，既不定义也不单独证明身份；引用不制造副本。",
     "status": "candidate",
     "responsible_task": "DS-03"
   },
   {
     "id": "ADR-0005",
     "title": "引用/托管/缓存",
-    "decision": "三种模式候选，具体文件生命周期待设计。",
+    "decision": "引用、托管保留、可替换缓存、版本副本及独立备份为正交维度而非互斥模式；托管承诺保存核验版本，副本不等同独立备份。遵守保留、授权与保护闭包，R1 不默认自动删除或转换。见 DS03_PRESERVATION_LIFECYCLE。",
     "status": "candidate",
     "responsible_task": "DS-03"
   },
@@ -57,7 +57,7 @@
   {
     "id": "ADR-0008",
     "title": "数据库及同步",
-    "decision": "单写入节点、独立快照；多写者暂缓。",
+    "decision": "每个权威 StoreID 一个指定主写者，支持一致快照及显式授权交接；禁止同步或共享正在使用的数据库及 sidecar；不声称分布式 fencing，多写者暂缓。具体数据库引擎由 ADR-0007 决定。",
     "status": "candidate",
     "responsible_task": "DS-11"
   },

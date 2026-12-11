@@ -1070,13 +1070,21 @@
         "scope": "45 prior findings remain closed. GI01 source routing; GI02–03 clarifications. IH01 mandatory independent review, exact checkout smoke and scope/ADR approval remain, not new architecture defects. Remote static review only; git ls-remote DNS failure.",
         "record": "architecture/DS03_DS11_OVERALL_REVIEW_HANDOFF.md",
         "record_head": "05a6ee34e7bd5a2e0c362c6014f71f30928de08f"
+      },
+      {
+        "kind": "bounded_review_evidence_and_candidate_repair",
+        "date": "2026-12-11",
+        "reviewed_head": "3cf7b9ff9e0607f3b931bda4646af8ddbd37c388",
+        "verdict": "GI01_VERIFIED_IH01_HOLD_INTEGRATION",
+        "scope": "Owner-authorized Batch A; reported Claude/DSH exact input smoke 29/29, 49 text source blob comparisons CRLF only. Explicit historical phase replacement matrix, four candidate ADR clarifications, P3 routing and restore cutoff; new HEAD tests and independent delta review NOT_RUN. No product tests, provider or data authority.",
+        "source": "architecture/DS03_DS11_I12_COMPATIBILITY.md",
+        "coordination": "coordination/r1-development-bootstrap @ 7caf97293e1a2c52d05f0b074c105878eaef0d28"
       }
     ],
     "blockers": [
-      "GI01 (P1): candidate routing repair present; exact checkout packet/build/check verification pending.",
-      "IH01: HOLD_INTEGRATION pending independent critical review, scoped I12 compatibility/ADR dispositions, exact full-checkout governance smoke and owner approval. No acceptance or merge."
+      "IH01: HOLD_INTEGRATION; GI01 exact input routing/build/check/fingerprint evidence verified at 3cf7b9ff9e0607f3b931bda4646af8ddbd37c388; revised I12 clause matrix and ADR text require targeted independent delta review, fresh exact checkout smoke and owner approval-to-integrate. No acceptance or merge."
     ],
-    "next_action": "GI01–03 candidate bounded repair and coordinator static re-review recorded in architecture/DS03_DS11_GI_CLOSEOUT.md. Complete exact checkout and independent review, then seek scoped owner approval-to-integrate; preserve historical acceptance. Separate claims/authorization for other specialist tasks and early DS-12.",
+    "next_action": "Batch A bounded candidate repair: read architecture/DS03_DS11_I12_COMPATIBILITY.md. GI01 input verification complete; targeted independent re-review and actual checkout tests on new exact candidate, scoped owner integration approval, then verified integration and historical acceptance bookkeeping. B–E separate shared claims.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -1263,6 +1271,11 @@
         "path": "architecture/DS03_DS11_GI_CLOSEOUT.md",
         "load": "reference",
         "purpose": "GI01–03 bounded candidate closeout, targeted review and IH01 remaining evidence; not independent approval."
+      },
+      {
+        "path": "architecture/DS03_DS11_I12_COMPATIBILITY.md",
+        "load": "reference",
+        "purpose": "IH01 candidate: explicit I12 historical phase replacements and ADR scope; read applicable original and replacement clauses before affected design/planning."
       }
     ],
     "applicability": "current"
@@ -1304,7 +1317,8 @@
       "A2-01/06：共享实验/批次上下文、重复实验按新尝试登记、复用计划而非旧观测，支持例外/未知；U02/U03。",
       "A2-10/11：复用科研问题与决策；RV-07 试剂库存/实际使用独立闭环，未来增量不阻塞 R1。",
       "A3-01/05：最小样品、事件及试剂类型目录，显式字段与扩展属性；不要求旧代码。",
-      "A4-05/08：样品身份、数量/单位/状态迁移及固定关系，批量误关联预览/补偿和受影响科研证据复查。"
+      "A4-05/08：样品身份、数量/单位/状态迁移及固定关系，批量误关联预览/补偿和受影响科研证据复查。",
+      "IH01 P3: 最小 R1 专项契约显式映射 DS03_DS11_R1_IMPLEMENTATION_PROJECTION §§1–5 中适用接口和代表性测试；保留原始科学语义/来源/版本/授权边界，不冻结物理实现。"
     ],
     "owner": null,
     "attempt": null,
@@ -1409,6 +1423,11 @@
         "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
         "load": "reference",
         "purpose": "GI01 / I12 candidate: Minimum sample/event/experiment typed interfaces (§§1–2,5,7). Retrieve exact task-packet SHA-256 or pinned Git source before affected design; not accepted implementation authority."
+      },
+      {
+        "path": "architecture/DS03_DS11_I12_COMPATIBILITY.md",
+        "load": "reference",
+        "purpose": "IH01 candidate: explicit I12 historical phase replacements and ADR scope; read applicable original and replacement clauses before affected design/planning."
       }
     ],
     "applicability": "current"
@@ -1447,7 +1466,8 @@
       "标记候选与已批准决策",
       "A2-06：配置模板与既有版本复用，变更、未知实际状态及新实验分离，U01/U02；试剂耗材使用关联 RV-07，不增加监测义务。",
       "A3-01/03：最小仪器/配置/标定结构与状态、来源；按需界面和资源预算，不强制实时适配。",
-      "A4-05：配置、标定及测量语义定义演进；保持实际使用与固定历史版本，不静默重解释。"
+      "A4-05：配置、标定及测量语义定义演进；保持实际使用与固定历史版本，不静默重解释。",
+      "IH01 P3: 最小 R1 专项契约显式映射 DS03_DS11_R1_IMPLEMENTATION_PROJECTION §§1–5 中适用接口和代表性测试；保留原始科学语义/来源/版本/授权边界，不冻结物理实现。"
     ],
     "owner": null,
     "attempt": null,
@@ -1544,6 +1564,11 @@
         "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
         "load": "reference",
         "purpose": "GI01 / I12 candidate: Minimum instrument/configuration/calibration versions and evidence (§§1–2,5,7). Retrieve exact task-packet SHA-256 or pinned Git source before affected design; not accepted implementation authority."
+      },
+      {
+        "path": "architecture/DS03_DS11_I12_COMPATIBILITY.md",
+        "load": "reference",
+        "purpose": "IH01 candidate: explicit I12 historical phase replacements and ADR scope; read applicable original and replacement clauses before affected design/planning."
       }
     ],
     "applicability": "current"
@@ -1712,7 +1737,8 @@
       "A2-02/08：从历史图表检索到来源/版本及可访问文件；用合成资料验证接收者无需 PRIMS 可理解的授权证据包；返还反馈不覆盖原版本，U04/U06。",
       "A2-10/11：RV-10 成果贡献及 RV-11 公开网站草稿/预览/授权发布分别跟踪，后续增量。",
       "A3-01/06：论文证据及固定版本、选择性授权资产检查点，复用共同服务。",
-      "A4-05/08/09：科研证据与固定版本、影响复查、资料包科学可解释性；错误关联局部修正。"
+      "A4-05/08/09：科研证据与固定版本、影响复查、资料包科学可解释性；错误关联局部修正。",
+      "IH01 P3: 最小 R1 专项契约显式映射 DS03_DS11_R1_IMPLEMENTATION_PROJECTION §§1–5 中适用接口和代表性测试；保留原始科学语义/来源/版本/授权边界，不冻结物理实现。"
     ],
     "owner": null,
     "attempt": null,
@@ -1816,6 +1842,11 @@
         "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
         "load": "reference",
         "purpose": "GI01 / I12 candidate: Minimum analysis/figure/evidence and qualified file/export interface (§§1–2,5,7). Retrieve exact task-packet SHA-256 or pinned Git source before affected design; not accepted implementation authority."
+      },
+      {
+        "path": "architecture/DS03_DS11_I12_COMPATIBILITY.md",
+        "load": "reference",
+        "purpose": "IH01 candidate: explicit I12 historical phase replacements and ADR scope; read applicable original and replacement clauses before affected design/planning."
       }
     ],
     "applicability": "current"
@@ -2092,6 +2123,16 @@
         "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
         "load": "reference",
         "purpose": "I12 candidate minimum R1 interface, practical engineering risk and acceptance locator; use after scoped review."
+      },
+      {
+        "path": "architecture/DS03_DS11_I12_COMPATIBILITY.md",
+        "load": "reference",
+        "purpose": "IH01 candidate: explicit I12 historical phase replacements and ADR scope; read applicable original and replacement clauses before affected design/planning."
+      },
+      {
+        "path": "architecture/DS03_DS11_R1_AI_DELIVERY_AMENDMENT.md",
+        "load": "reference",
+        "purpose": "I12 candidate: narrow RV-04 delivery, offline fallback and approved route boundary; read with projection."
       }
     ],
     "applicability": "current"
@@ -2232,6 +2273,16 @@
         "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
         "load": "reference",
         "purpose": "I12 candidate minimum R1 interface, practical engineering risk and acceptance locator; use after scoped review."
+      },
+      {
+        "path": "architecture/DS03_DS11_I12_COMPATIBILITY.md",
+        "load": "reference",
+        "purpose": "IH01 candidate: explicit I12 historical phase replacements and ADR scope; read applicable original and replacement clauses before affected design/planning."
+      },
+      {
+        "path": "architecture/DS03_DS11_R1_AI_DELIVERY_AMENDMENT.md",
+        "load": "reference",
+        "purpose": "I12 candidate: narrow RV-04 delivery, offline fallback and approved route boundary; read with projection."
       }
     ],
     "applicability": "current"
@@ -2636,13 +2687,21 @@
         "scope": "45 prior findings remain closed. GI01 source routing; GI02–03 clarifications. IH01 mandatory independent review, exact checkout smoke and scope/ADR approval remain, not new architecture defects. Remote static review only; git ls-remote DNS failure.",
         "record": "architecture/DS03_DS11_OVERALL_REVIEW_HANDOFF.md",
         "record_head": "05a6ee34e7bd5a2e0c362c6014f71f30928de08f"
+      },
+      {
+        "kind": "bounded_review_evidence_and_candidate_repair",
+        "date": "2026-12-11",
+        "reviewed_head": "3cf7b9ff9e0607f3b931bda4646af8ddbd37c388",
+        "verdict": "GI01_VERIFIED_IH01_HOLD_INTEGRATION",
+        "scope": "Owner-authorized Batch A; reported Claude/DSH exact input smoke 29/29, 49 text source blob comparisons CRLF only. Explicit historical phase replacement matrix, four candidate ADR clarifications, P3 routing and restore cutoff; new HEAD tests and independent delta review NOT_RUN. No product tests, provider or data authority.",
+        "source": "architecture/DS03_DS11_I12_COMPATIBILITY.md",
+        "coordination": "coordination/r1-development-bootstrap @ 7caf97293e1a2c52d05f0b074c105878eaef0d28"
       }
     ],
     "blockers": [
-      "GI01 (P1): candidate routing repair present; exact checkout packet/build/check verification pending.",
-      "IH01: HOLD_INTEGRATION pending independent critical review, scoped I12 compatibility/ADR dispositions, exact full-checkout governance smoke and owner approval. No acceptance or merge."
+      "IH01: HOLD_INTEGRATION; GI01 exact input routing/build/check/fingerprint evidence verified at 3cf7b9ff9e0607f3b931bda4646af8ddbd37c388; revised I12 clause matrix and ADR text require targeted independent delta review, fresh exact checkout smoke and owner approval-to-integrate. No acceptance or merge."
     ],
-    "next_action": "GI01–03 candidate bounded repair and coordinator static re-review recorded in architecture/DS03_DS11_GI_CLOSEOUT.md. Complete exact checkout and independent review, then seek scoped owner approval-to-integrate; preserve historical acceptance. Separate claims/authorization for other specialist tasks and early DS-12.",
+    "next_action": "Batch A bounded candidate repair: read architecture/DS03_DS11_I12_COMPATIBILITY.md. GI01 input verification complete; targeted independent re-review and actual checkout tests on new exact candidate, scoped owner integration approval, then verified integration and historical acceptance bookkeeping. B–E separate shared claims.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -2843,6 +2902,11 @@
         "path": "architecture/DS03_DS11_GI_CLOSEOUT.md",
         "load": "reference",
         "purpose": "GI01–03 bounded candidate closeout, targeted review and IH01 remaining evidence; not independent approval."
+      },
+      {
+        "path": "architecture/DS03_DS11_I12_COMPATIBILITY.md",
+        "load": "reference",
+        "purpose": "IH01 candidate: explicit I12 historical phase replacements and ADR scope; read applicable original and replacement clauses before affected design/planning."
       }
     ],
     "applicability": "current"
@@ -2992,6 +3056,16 @@
         "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
         "load": "reference",
         "purpose": "I12 candidate minimum R1 interface, practical engineering risk and acceptance locator; use after scoped review."
+      },
+      {
+        "path": "architecture/DS03_DS11_I12_COMPATIBILITY.md",
+        "load": "reference",
+        "purpose": "IH01 candidate: explicit I12 historical phase replacements and ADR scope; read applicable original and replacement clauses before affected design/planning."
+      },
+      {
+        "path": "architecture/DS03_DS11_R1_AI_DELIVERY_AMENDMENT.md",
+        "load": "reference",
+        "purpose": "I12 candidate: narrow RV-04 delivery, offline fallback and approved route boundary; read with projection."
       }
     ],
     "applicability": "current",
