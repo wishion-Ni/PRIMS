@@ -248,13 +248,19 @@ def _same_json_scalar(a: Any, b: Any) -> bool:
 def resolve_trusted_context_ref(ref: Mapping[str, Any], trusted_context: Mapping[str, Any]) -> None:
     """Exact-match a TrustedContextRef against the disclosed map (DS-10 §2.3.1).
 
-    Missing entry and value mismatch are indistinguishable outward
-    (``GROUP_TRUSTED_CONTEXT``); nothing falls back to local state.
+    A disclosed entry is ``{"type": ..., "value": ...}`` (DS-10 §6.2); the
+    reference's ``value`` must equal the entry's ``value`` exactly (type
+    included: ``true`` never equals ``1``). Missing entry, malformed entry and
+    value mismatch are indistinguishable outward (``GROUP_TRUSTED_CONTEXT``);
+    nothing falls back to local state.
     """
     name = ref.get("context_ref") if isinstance(ref, Mapping) else None
     if not isinstance(name, str) or name not in trusted_context:
         raise PrimsError("GROUP_TRUSTED_CONTEXT", "trusted context reference unresolved")
-    if not _same_json_scalar(trusted_context[name], ref.get("value")):
+    entry = trusted_context[name]
+    if not isinstance(entry, Mapping) or "value" not in entry or "value" not in ref:
+        raise PrimsError("GROUP_TRUSTED_CONTEXT", "trusted context reference unresolved")
+    if not _same_json_scalar(entry["value"], ref["value"]):
         raise PrimsError("GROUP_TRUSTED_CONTEXT", "trusted context reference unresolved")
 
 

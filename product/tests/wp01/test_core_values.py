@@ -146,9 +146,17 @@ class RefAndEvidenceTests(unittest.TestCase):
             self.assertEqual(rejects(V.validate_actor_ref, bad, "a"), "VAL_INVALID")
 
     def test_trusted_context_exact_match(self):
-        ctx = {"ctx:source.captured_at": "2026-12-11T09:30:00+09:00", "ctx:flag": True, "ctx:n": 1}
+        ctx = {"ctx:source.captured_at": {"type": "instant", "value": "2026-12-11T09:30:00+09:00"},
+               "ctx:flag": {"type": "flag", "value": True}, "ctx:n": {"type": "count", "value": 1},
+               "ctx:bare": "2026-12-11T09:30:00+09:00"}
         V.resolve_trusted_context_ref({"context_ref": "ctx:source.captured_at", "value": "2026-12-11T09:30:00+09:00"}, ctx)
+        # the DS-10 §2.5 proposal reference resolves against the §6.2 disclosed context
+        context = load_fixture("ds10/context.json")
+        occurred = load_fixture("ds10/proposal.json")["groups"][0]["operations"][0]["attributes"]["occurred"]
+        V.resolve_trusted_context_ref(occurred["reference_time"], context["trusted_context"])
         for ref in [{"context_ref": "ctx:missing", "value": None},
+                    {"context_ref": "ctx:bare", "value": "2026-12-11T09:30:00+09:00"},  # malformed entry
+                    {"context_ref": "ctx:source.captured_at"},
                     {"context_ref": "ctx:source.captured_at", "value": "2026-12-11T09:30:00+09:01"},
                     {"context_ref": "ctx:flag", "value": 1},  # bool vs int distinct
                     {"context_ref": "ctx:n", "value": True}]:
