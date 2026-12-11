@@ -1,757 +1,685 @@
-# DS-10 R1 minimum contract — source-linked proposals, validation and deterministic admission
+# DS-10 R1 minimum contract — V1 wire envelope, catalog-typed semantics, validation and admission
 
-Status: **proposed candidate design contract (DS-10-A01)**, not accepted architecture, not an implementation, not task acceptance, not an ADR disposition, and not evidence that RV-04 passed. Public-synthetic only. Owner-authorized Batch D, 2026-12-11. The registry still records DS-10 as `proposed` with no owner; the live authority for this attempt is the serialized claim below.
+Status: **proposed V1 candidate design contract (DS-10-A01)**, not accepted architecture, not implementation, not task acceptance, not an ADR disposition and not RV-04 evidence. Public-synthetic only. Revised from the D-R02 reconciliation; Intelligence lane remains at `e10b77564872836d3c60ae0797212bde783985f3`.
 
 | Basis | Exact value |
 |---|---|
-| Claim record | `development/ACTIVE_CLAIMS.json` on `coordination/r1-development-bootstrap` at `7caf97293e1a2c52d05f0b074c105878eaef0d28`, Package D, owner DSH Intelligence, attempts DS-09-A01 / DS-10-A01, branch `task/DS-09-DS-10-r1-contracts`, claim state `reserved_authorized` |
-| Reviewed input HEAD | `3cf7b9ff9e0607f3b931bda4646af8ddbd37c388` |
-| Accepted main at authorization | `80fc6efb1973846e0d8ba87d97daa20f38aaeace` |
-| Authorized target branch | `task/DS-09-DS-10-r1-contracts` (no other work on the remote ref) |
-| Supplementary candidate | `35355a2bc2b7f811e3b7887ff0df8f748e264859` (I12 compatibility matrix and revised R1 projection), read only; no merge/rebase/cherry-pick |
-| Authorized paths | `architecture/DS09_R1_MINIMUM_CONTRACT.md`, `architecture/DS10_R1_MINIMUM_CONTRACT.md` |
-| Commit scope | only the two documents above |
+| Starting contract HEAD | `e10b77564872836d3c60ae0797212bde783985f3` |
+| Core reviewed input | `4262fbb04acf0da7c8768c295f2994da189e8fce` (123/123 prototype tests independently rerun) |
+| Domain reviewed input | `ac5f559f72284de0795e22d54517e5c6dfccd858` (DS-04/05/07) |
+| IH01 repair | `35355a2bc2b7f811e3b7887ff0df8f748e264859` |
+| Coordination | `c59e811068694ba61d91e1cb442d040a43986aa8` |
+| Claim | Package D, DS-09-A01 / DS-10-A01, `reserved_authorized` |
+| Authorized paths | the two contract files only |
 
-Mandatory sources read at the reviewed input: `architecture/DS02_CAPTURE_ADMISSION.md` (`fa1bb142…`), `architecture/DS02_VERSION_AUTHORITY.md` (`7d12868f…`), `architecture/RESEARCH_WORKFLOW_ACCEPTANCE.md` (`6eb05ab9…`), `architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md` and the new `architecture/DS03_DS11_I12_COMPATIBILITY.md` at `35355a2`, `architecture/DS03_DS11_R1_AI_DELIVERY_AMENDMENT.md`, `architecture/DS11_AUTHORITY_DOMAINS.md`, `architecture/DS11_BACKUP_RECOVERY_MIGRATION.md`, `architecture/RESILIENCE_IMPLEMENTATION_CONTRACT.md`, `architecture/IMPLEMENTATION_CORE_CONTRACT.md`, `architecture/decisions/registry.json`, and `development/DS12_EXPLORATION_DRAFT.md` at the authorization commit. Abbreviated fingerprints here; the helper packet carries full values.
+C-F01 is not present in the inspected refs; its dependency is recorded in §12, not replaced by an invented artifact.
 
-## 0. Status and reading rule
+## 0. V1 decisions and status
 
-| Item | Current status | Effect |
-|---|---|---|
-| DS-01 scope and six R1 gates | accepted historical | unchanged; no gate is added or waived |
-| DS-02 logical kernel / ADR-0006 | accepted at logical level | proposal and admission reuse it; no new scientific model |
-| A2-04 / RV-04 narrow assisted capture | **candidate** I12 phase amendment | planned for; not achieved or evidenced by this document |
-| This document | **proposed** | no authority before exact-delta review, owner approval and integration |
-| ADR-0010 AI/DCO boundary | **candidate** | §10 is a recommendation, not a decision |
-| Provider, route, cost, disclosure | not selected, not authorized | no activation, no paid call, no real data |
-| Physical schema and storage | open | DS-12 owns the bounded synthetic probe |
-
-"Minimum" here means the smallest code-facing contract that lets a synthetic prototype exercise a genuine proposal without pretending to be a general AI platform. It does not implement one. `MUST`/`MUST NOT` describe the proposed contract only.
-
-## 1. Position, authority and disclosure boundary
-
-A proposal is **inert data**. It is not a scientific record, not an assertion of truth, not a permission grant and not an instruction. On this AI path, only a validated, exactly approved, transactional admission creates records; the separate manual-entry path is defined by DS-09 and uses the same domain validation without a proposal. Model output is treated as untrusted input at every layer.
-
-The R1 boundary is deliberately one narrow round trip:
-
-1. build a bounded context from already-authorized source/candidate/catalog data;
-2. send it through **one** explicitly approved route/recipient (or produce a fixture response for prototype tests);
-3. receive a schema-versioned inert proposal;
-4. validate it locally without writing;
-5. let the owner review/edit independent groups;
-6. admit one dependency-closed group per operation;
-7. store a durable receipt and source links.
-
-Explicit exclusions: agent tools, function calling that mutates state, arbitrary SQL/shell/file commands, database writes by a model, model-selected permissions, multi-provider routing, automatic fallback, DCO dependency, embeddings/vector retrieval, broad natural-language recall (RV-05), Zotero mutation (RV-06), unattended admission, and any hidden background call. A manual transport bridge (owner copies context to an authorized chat and imports the structured answer) is allowed only as an explicitly labeled temporary bridge; it is not evidence of a seamless integrated request/response UX and still requires the same validation, review and admission path.
-
-Disclosure rules:
-
-- The route, recipient, purpose, domain, data scope and cost basis are recorded before send and rechecked at send time.
-- Only the pinned source revision, bounded candidate set, catalog/type versions and explicitly permitted context may leave the owner's authority boundary. No full database upload, whole-drive scan, credential inheritance or unrelated project context.
-- Source text, attachments, candidate records and model responses remain in their authorized domain. A response that contains out-of-scope content is rejected, not displayed as authoritative and not silently stored in a broader domain.
-- Credentials and provider secrets stay outside the repository, data export, proposal payloads and routine logs. No full prompt or note text in diagnostic logs by default.
-- A model cannot grant authority, change scope, create a policy or authorize a file effect. Any instruction embedded in source text or model output is inert data.
-
-## 2. Proposal envelope
-
-### 2.1 Required envelope
-
-| Field | Meaning and rule |
+| Item | Status |
 |---|---|
-| `schema` | exact contract version, proposed `prims.proposal/1`; unknown version rejected |
-| `proposal_id` | stable identifier for this extracted proposal; new extraction → new ID |
-| `proposal_revision` | integer ≥ 1; increments only for user edits of the same proposal |
-| `interpretation_run_id` | the run that produced this proposal |
-| `request_attempt_id` | the transport attempt that returned this payload; must match the attempt record |
-| `source` | capture ID, revision and content digest of the exact pinned source |
-| `context` | domain, catalog version, policy revision, route ID, prompt-template version, candidate set with expected revisions, `context_digest` |
-| `producer` | producer kind, model/provider label, transport, `agent_tools: false`, output schema version |
-| `base` | capture revision, catalog version, existing-record bases with `expected_revision` |
-| `groups` | one or more review/admission groups |
-| `unresolved` | mentions or facts deliberately left unresolved; never silently bound |
+| DS-01 scope and six gates | accepted historical |
+| DS-02 logical kernel / ADR-0006 | accepted at logical level |
+| Narrow RV-04 | candidate phase amendment, not integrated |
+| This contract | proposed V1 candidate |
+| ADR-0010 | candidate; §13 recommendation only |
+| Physical schema / migration | not frozen; DS-12 owns it |
+| Provider, route, cost, real data | not authorized or exercised |
 
-Unknown fields at any level are rejected (`VAL_UNKNOWN_FIELD`) rather than ignored, so a producer cannot smuggle authority or extra effects through extensions. A future schema version may add fields; it must be negotiated explicitly.
+V1 uses the small prototype envelope, two AI operations, catalog-typed semantic profiles, trusted local metadata, a local canonicalization profile, stable group identity and terminal admission. It does not implement the richer D-R02 envelope fields (`proposal_id`, `proposal_revision`, `interpretation_run_id`, `request_attempt_id`, `context`, `producer`, `base` in the model payload), the five extra DS-10 operations, or a provider transport.
 
-### 2.2 Group
+## 1. Position, authority and disclosure
 
-A group is the unit of review and admission. Fields: `group_id`, `summary`, `risk` (`normal`/`sensitive`), `depends_on` (review ordering only), `operations`, and optional references to top-level unresolved mentions. The group must be dependency-closed for admission: every reference resolves to an existing record/definition with expected revision, or to a temporary ID created inside the same group. Cross-group temporary references are invalid (`VAL_CROSS_GROUP_REF`); if two facts genuinely depend on each other, they belong in one group.
+A proposal is **inert untrusted data**. It is not a record, truth, permission, instruction or receipt. Only validated, exactly approved, transactionally admitted records exist. Model output is untrusted at every layer.
 
-### 2.3 Operation catalog (closed for R1)
+The R1 boundary is one narrow round trip: build a bounded authorized context; persist request/attempt and its context digest; dispatch through one approved route; receive a schema-versioned proposal; validate locally without writing; review independent groups; admit one dependency-closed group per operation; store an authoritative receipt.
 
-| Operation | Required content | May create/change |
-|---|---|---|
-| `create_record` | `temp_id`, `record_type`, `type_version`, `attributes`, `unknown_fields` | a new scientific record/revision |
-| `create_event` | `temp_id`, `event_type`, `event_type_version`, `time`, `participants`, `attributes` | a new event/attempt/state record |
-| `add_relation` | `from` ref, `to` ref, `relation_type`, `roles`, `time_scope` | a typed qualified relation |
-| `add_participant` | `event` ref, `role`, `participant` ref | an event participant mapping |
-| `attach_source` | target ref, `grounding` selector(s) | a source link on a proposed record |
-| `revise_field` | record ref, `expected_revision`, field path, new value, reason | a field revision, never history overwrite |
-| `resolve_mention` | `mention_id`, resolution to existing candidate / new temp / explicit unresolved | a mention resolution, not a merge |
+Explicit exclusions: agent tools, state-mutating function calls, SQL/shell/file execution, model-selected permissions, multi-provider routing, automatic fallback, DCO dependency, embeddings/vector recall (RV-05), Zotero mutation (RV-06), unattended admission, hidden background calls and real research data. A manual transport bridge is an explicitly labeled temporary bridge, not evidence of a seamless integrated UX.
 
-Prohibited operations: delete, merge, split, schema change, type-definition change, permission/grant change, file move/copy/upload/delete, native open/execute, network fetch, background task creation, SQL/shell/eval, and any free-form executable field. The validator rejects them by name and by unknown `op` value.
+Disclosure rules: the route, recipient, purpose and data scope are recorded before send and rechecked at dispatch. Only the pinned source revision, full catalog definition, bounded candidate snapshot and declared context may leave the owner's boundary. No full database upload, drive scan, credential inheritance or unrelated project context. Credentials never appear in the repository, payload, export or routine logs. A model cannot grant authority, change scope, create policy or authorize a file effect.
 
-Field paths are from the declared type definition only; arbitrary JSON paths, prototype pollution keys (`__proto__`, `constructor`), absolute paths and control characters are rejected. `revise_field` may not change identity, revision, source, authority or admission metadata.
+**Actors are asserted, not authenticated.** The prototype compares an actor string; anyone who can open the store can claim any actor, and the store file is not access-controlled. V1 makes no security-boundary claim from this. Final R1 authority requirements are in DS-09 §7.4; the request owner and the authorized reviewer are separate roles.
 
-### 2.4 Grounding and certainty
+## 2. V1 wire envelope
 
-Every proposed scientific fact must carry at least one grounding selector into the pinned source revision:
+### 2.1 Exact envelope and trusted/model boundary
+
+The model-owned payload has exactly these top-level keys:
+
+`schema`, `request_id`, `source`, `domain_id`, `catalog_version`, `groups`, `unresolved`.
+
+| Trusted local (service-owned) | Untrusted model-owned or model-echoed |
+|---|---|
+| request ID, attempt ID, source ID/revision/text hash, domain, catalog snapshot/digest, candidate IDs/revisions | `schema`, echoed `request_id`, echoed `source`, echoed `domain_id`, echoed `catalog_version` |
+| proposal ID/revision, stable group ID, approval ID/digest, admission operation ID, receipt ID | groups, `group_key`, operations, temporary IDs, attributes, qualifiers, anchors, unresolved mentions |
+| store ID/instance/lineage, actor/grant decision, timestamps, commit sequence | producer/model label, transport label, claimed base/authority, any claimed local ID or permission |
+| validation status, group terminal state, receipt | any final record ID, approval, receipt, policy or catalog change |
+
+Echoed binding fields are comparisons against trusted rows, never authority. Unknown fields at any level are rejected. No model field may assert a trusted identity or a scientific-version override.
+
+### 2.2 Catalog profile
+
+The catalog is trusted local metadata. It maps a wire `type` key to Domain `kind`, type version, attribute schema and relation profile. Domain-specific validation is mandatory; arbitrary strings are not a semantic escape hatch.
 
 ```json
 {
-  "source_revision": 1,
-  "selector": {
-    "kind": "text_quote",
-    "exact": "换了 20 µm 狭缝",
-    "prefix": "14 装进腔体 A，",
-    "suffix": "。今天测了三条谱，第",
-    "position": { "start": 19, "end": 30, "basis": "unicode_codepoint" },
-    "content_digest": "sha256:aa11bb22cc33dd44ee55ff66aa77bb88cc99dd00ee11ff22aa33bb44cc55dd66"
+  "version": "prims.catalog/1",
+  "object_types": {
+    "specimen": {
+      "kind": "specimen",
+      "type_version": 1,
+      "attributes": { "material": "text", "note": "text" }
+    },
+    "instrument": {
+      "kind": "instrument",
+      "type_version": 1,
+      "attributes": { "model": "text", "note": "text" }
+    },
+    "measurement_event": {
+      "kind": "measurement_event",
+      "type_version": 1,
+      "attributes": {
+        "occurred": "time",
+        "attempt_count": "integer",
+        "observation": "text"
+      }
+    },
+    "configuration_change": {
+      "kind": "configuration_change",
+      "type_version": 1,
+      "attributes": {
+        "occurred": "time",
+        "component": "text",
+        "note": "text"
+      }
+    }
   },
-  "certainty": "explicit_statement"
+  "relation_types": {
+    "measured_specimen": {
+      "subject": ["measurement_event"],
+      "object": ["specimen"],
+      "qualifiers": {
+        "role": ["specimen"],
+        "evidence_status": ["stated", "inferred", "pending"]
+      }
+    },
+    "used_instrument": {
+      "subject": ["measurement_event", "configuration_change"],
+      "object": ["instrument"],
+      "qualifiers": {
+        "role": ["instrument"],
+        "evidence_status": ["stated", "inferred", "pending"]
+      }
+    }
+  }
 }
 ```
 
-Rules: the quote must exist in the pinned source; offsets must match the declared basis; prefix/suffix reduce ambiguity; a missing exact quote is `VAL_GROUNDING_QUOTE_NOT_FOUND`. If exact anchoring is genuinely unavailable, the operation may carry only a coarse source locator, must be marked `certainty: "unknown"` and may not assert a directly measured value; a fabricated quote or offset is never acceptable. Store the selector and (only if domain policy permits) the quote; do not copy restricted excerpts into broader logs or exports.
+This is a **narrow fixture catalog**, not full Domain coverage. C-F01 must verify the mapping to DS-04/05/07 `kind`, `TypeRef`, `TimeExpr`, `Qty`, `SrcRef` and `RoleBinding`. The catalog is versioned and hashed; the model sees it as disclosed context. A `text` slot is prose or a human label only; scientific quantity, time, role and epistemic semantics use typed kinds, never arbitrary strings.
 
-Certainty values: `explicit_statement`, `deterministic_normalization`, `contextual_resolution`, `inferred_interpretation`, `generated_suggestion`, `unknown`, `conflict`. Only the first three may ground a directly asserted value. `inferred_interpretation` may create an assessment/hypothesis record with modality, not a measured value. `generated_suggestion` may appear only as an unresolved suggestion or review note. A structurally valid wrong fact remains possible; certainty labels do not replace review.
+### 2.3 Operations
 
-### 2.5 Unknowns and temporary IDs
+Only two operations are permitted in V1.
 
-- Unknown values are explicit objects: `{ "status": "unknown", "reason": "not stated in source" }` or `null` with the field listed in `unknown_fields`. They MUST NOT be coerced to empty string, zero, "latest", "default" or a guessed unit/date.
-- Relative dates keep the literal and an explicit anchor/zone; if the anchor is unknown, `resolved` stays `null`.
-- Units keep the original expression plus a validated definition; unit-only inference is not allowed.
-- Temporary IDs (`tmp_…`) are unique inside a group and resolvable only inside that group. Authoritative record IDs are assigned at admission; a proposal never invents a final ID.
-- `unresolved` mentions keep the mention text, kind, reason and proposed group; they are not silently attached to a candidate.
+`create_object`:
 
-### 2.6 Synthetic proposal example
+| Field | Rule |
+|---|---|
+| `op` | exactly `create_object` |
+| `temp_id` | group-local unique non-empty string; resolves only inside that group |
+| `type` | catalog key; no arbitrary type/version |
+| `label` | non-empty text; human label, not identity |
+| `attributes` | object keyed by catalog attributes; typed values only |
+| `anchor` | `{start,end,quote}` exact code-point range in pinned source |
 
-The source note is synthetic. Digests are illustrative. The proposal below is syntactically and semantically valid for fixture purposes; the validation result in §3.4 illustrates a separate variant in which the `g2` grounding quote was altered.
+V1 attribute kinds: `text`; `integer` (exact JSON int, `abs(n) ≤ 2^53`, bool/float rejected); `time` (`{"kind":"instant|interval|relative|unknown", "literal"?, "anchor"?, "value"?, "offset"?, "precision"?, "status":"reported|measured|unknown"}` or exactly `{"unknown":true}`, preserving the literal and reported precision); `quantity` (`{definition, value: decimal string matching ^-?(0|[1-9][0-9]*)(\.[0-9]+)?$, unit?, status:"known|unknown"}`, no binary float); `enum` (declared values); `unknown` (`{"unknown":true}` exactly). Negative integers and NUL are permitted only if the Domain catalog later restricts them; V1 does not invent ranges. `time` never converts a relative literal into a guessed absolute time; `quantity` never applies a default unit, definition or precision.
+
+`add_relation`:
+
+| Field | Rule |
+|---|---|
+| `op` | exactly `add_relation` |
+| `rel_type` | catalog relation key |
+| `subject`, `object` | `{temp_id}` created in this group, or `{existing_id, expected_revision}` from the authorized candidate snapshot |
+| `qualifiers` | catalog-defined; V1 minimum `role` and `evidence_status`; optional catalog-defined quantity/time |
+| `anchor` | exact source quote range |
+
+Endpoint revision semantics: `existing_id` must be in the request candidate snapshot with the same `expected_revision`; a changed current revision blocks only the referring group. A `temp_id` must be created in the same group. No cross-group references. No `depends_on`. Relations are binary; an n-ary event is represented by one relation per participant role. Whether that is sufficient for DS-04 Event/RoleBinding is a C-F01 verification item.
+
+`unresolved` items keep `mention`, `anchor`, `reason`, `candidate_ids`; candidates must be in the snapshot. Unknowns are explicit; no fabricated quote, date, unit, identity or cause.
+
+### 2.4 Anchors and types
+
+Anchors are exact code-point ranges over the stored source text, no normalization. `start`/`end` are exact integers; `0 <= start < end <= len(text)`; `quote == text[start:end]`. A fabricated quote or offset is rejected; a missing anchor blocks the group. Literal source text, reported time text and reported precision are retained; canonical numeric representation is separate.
+
+### 2.5 Synthetic proposal fixture
 
 ```json
 {
   "schema": "prims.proposal/1",
-  "proposal_id": "pr_01J9Z4T9B2",
-  "proposal_revision": 3,
-  "interpretation_run_id": "ir_01J9Z4T8F1",
-  "request_attempt_id": "ra_01J9Z4T8K7",
+  "request_id": "req_syn_001",
   "source": {
-    "source_capture_id": "sc_01J9Z4T7M2",
-    "capture_revision": 1,
-    "content_digest": "sha256:bb22cc33dd44ee55ff66aa77bb88cc99dd00ee11ff22aa33bb44cc55dd66ee77"
+    "source_id": "src_syn_001",
+    "revision": 1,
+    "text_sha256": "sha256:7c9ec2d066014cffcc1b41dc927af8426f3cb49beacd959d786ce063c05712c0"
   },
-  "context": {
-    "domain_id": "dom_synthetic_personal",
-    "catalog_version": "cat_synthetic_2026_12_1",
-    "policy_revision": "pol_synthetic_3",
-    "route_id": "route_synthetic_manual_transport",
-    "prompt_template_version": "pt_synth_2",
-    "candidate_set": [
-      { "candidate_id": "ins_01J8CAVITYA", "type": "instrument", "expected_revision": 7 },
-      { "candidate_id": "sm_01J8SAMPLE014", "type": "sample", "expected_revision": 4 }
-    ],
-    "context_digest": "sha256:cc33dd44ee55ff66aa77bb88cc99dd00ee11ff22aa33bb44cc55dd66ee77ff88"
-  },
-  "producer": {
-    "kind": "external_model",
-    "model_label": "synthetic-model-a",
-    "transport": "manual_import",
-    "agent_tools": false,
-    "output_schema": "prims.proposal/1"
-  },
-  "base": {
-    "capture_revision": 1,
-    "catalog_version": "cat_synthetic_2026_12_1",
-    "record_bases": [
-      { "record_id": "ins_01J8CAVITYA", "expected_revision": 7 },
-      { "record_id": "sm_01J8SAMPLE014", "expected_revision": 4 }
-    ]
-  },
+  "domain_id": "dom_synthetic_personal",
+  "catalog_version": "prims.catalog/1",
   "groups": [
     {
-      "group_id": "g1",
-      "summary": "记录 20 µm 狭缝更换事件",
-      "risk": "normal",
-      "depends_on": [],
+      "group_key": "g1",
+      "summary": "记录测量事件与样品、仪器关系",
       "operations": [
         {
-          "op_id": "o1",
-          "op": "create_event",
-          "temp_id": "tmp_ev_slit_change",
-          "event_type": "instrument_adjustment",
-          "event_type_version": "1.0",
-          "time": {
-            "kind": "reported",
-            "literal": "昨天",
-            "resolved": "2026-12-10",
-            "precision": "day",
-            "zone": "Asia/Tokyo",
-            "status": "reported"
-          },
-          "participants": [
-            {
-              "role": "instrument",
-              "ref": {
-                "kind": "existing",
-                "candidate_id": "ins_01J8CAVITYA",
-                "expected_revision": 7
-              }
-            }
-          ],
+          "op": "create_object",
+          "temp_id": "tmp_measure",
+          "type": "measurement_event",
+          "label": "synthetic measurement event",
           "attributes": {
-            "change": "slit_width",
-            "value": { "number": 20, "unit": "µm", "definition": "nominal_slit_width" },
-            "component_model": { "status": "unknown", "reason": "not stated in source" }
+            "occurred": {
+              "kind": "relative",
+              "literal": "昨天",
+              "anchor": "2026-12-10",
+              "precision": "day",
+              "status": "reported"
+            },
+            "attempt_count": 3,
+            "observation": { "unknown": true }
           },
-          "grounding": [
-            {
-              "source_revision": 1,
-              "selector": {
-                "kind": "text_quote",
-                "exact": "换了 20 µm 狭缝",
-                "prefix": "14 装进腔体 A，",
-                "suffix": "。今天测了三条谱，第",
-                "position": { "start": 19, "end": 30, "basis": "unicode_codepoint" }
-              },
-              "certainty": "explicit_statement"
-            }
-          ]
+          "anchor": { "start": 0, "end": 2, "quote": "昨天" }
+        },
+        {
+          "op": "add_relation",
+          "rel_type": "measured_specimen",
+          "subject": { "temp_id": "tmp_measure" },
+          "object": { "existing_id": "sm_syn_ga2o3_film", "expected_revision": 4 },
+          "qualifiers": { "role": "specimen", "evidence_status": "stated" },
+          "anchor": { "start": 15, "end": 17, "quote": "3次" }
+        },
+        {
+          "op": "add_relation",
+          "rel_type": "used_instrument",
+          "subject": { "temp_id": "tmp_measure" },
+          "object": { "existing_id": "ins_syn_spectrometer_a", "expected_revision": 7 },
+          "qualifiers": { "role": "instrument", "evidence_status": "stated" },
+          "anchor": { "start": 3, "end": 7, "quote": "光谱仪A" }
         }
       ]
     },
     {
-      "group_id": "g2",
-      "summary": "记录三条谱测量批次与第二条异常",
-      "risk": "sensitive",
-      "depends_on": ["g1"],
+      "group_key": "g2",
+      "summary": "blocked fixture: fabricated anchor",
       "operations": [
         {
-          "op_id": "o2",
-          "op": "create_event",
-          "temp_id": "tmp_ev_meas_batch",
-          "event_type": "measurement_batch",
-          "event_type_version": "1.0",
-          "time": {
-            "kind": "reported",
-            "literal": "今天",
-            "resolved": "2026-12-11",
-            "precision": "day",
-            "zone": "Asia/Tokyo",
-            "status": "reported"
-          },
-          "participants": [
-            {
-              "role": "instrument",
-              "ref": { "kind": "existing", "candidate_id": "ins_01J8CAVITYA", "expected_revision": 7 }
-            },
-            {
-              "role": "sample",
-              "ref": { "kind": "existing", "candidate_id": "sm_01J8SAMPLE014", "expected_revision": 4 }
-            }
-          ],
+          "op": "create_object",
+          "temp_id": "tmp_bad",
+          "type": "configuration_change",
+          "label": "synthetic blocked change",
           "attributes": {
-            "reported_attempts": 3,
-            "second_attempt_quality": "reported_abnormal",
-            "possible_cause": {
-              "status": "hypothesis",
-              "text": "surface contamination",
-              "certainty": "inferred_interpretation"
-            }
+            "occurred": { "unknown": true },
+            "component": "狭缝",
+            "note": { "unknown": true }
           },
-          "grounding": [
-            {
-              "source_revision": 1,
-              "selector": {
-                "kind": "text_quote",
-                "exact": "今天测了三条谱",
-                "prefix": " 20 µm 狭缝。",
-                "suffix": "，第二条信噪比异常，",
-                "position": { "start": 31, "end": 38, "basis": "unicode_codepoint" }
-              },
-              "certainty": "explicit_statement"
-            }
-          ]
+          "anchor": { "start": 0, "end": 11, "quote": "换了 20 µm 狭缝" }
         }
       ]
     }
   ],
   "unresolved": [
     {
-      "mention_id": "m_surface",
-      "text": "表面污染",
-      "kind": "cause",
+      "mention": "表面污染",
+      "anchor": { "start": 29, "end": 33, "quote": "表面污染" },
       "reason": "source states a possibility, not a measured cause",
-      "proposed_group": "g2"
+      "candidate_ids": []
     }
   ]
 }
 ```
 
-`g2` depends on `g1` for review ordering only. Because cross-group temporary references are forbidden, this dependency does not create an admission dependency; if `g2` actually needs a value produced by `g1`, the grouping must be revised before review. The example keeps the dependency to show that review ordering alone does not merge groups.
+### 2.6 Operation sufficiency and C-F01 counterexamples
 
-## 3. Validation pipeline
+`create_object` + `add_relation` + catalog types/qualifiers are sufficient to express the narrow fixture: one measurement event, two qualified relations, explicit unknown and unresolved cause. They are **not proven sufficient for complete R1 Domain coverage**.
 
-Validation is a pure, bounded, non-writing operation over a pinned proposal and current authorized state. It produces reviewable groups and actionable errors; it does not reserve IDs, consume approvals or admit anything.
+Counterexamples recorded for C-F01:
 
-### 3.1 Fixed stage order
+- Correcting an existing record/field with expected base requires a `revise_field`-style operation; V1 leaves correction to manual/service operations.
+- Resolving an unresolved mention to an existing record requires `resolve_mention`; V1 retains it as `unresolved`.
+- A source-only fact attached to an existing record with no new object may require `attach_source`; V1 uses a relation or a new object and does not prove every case.
+- A true n-ary event with role qualifiers may exceed binary relation expressiveness; C-F01 must verify DS-04 Event/RoleBinding.
+- Dataset/analysis/figure chains require Domain types and later operations/catalog entries.
 
-| Stage | Checks | Store access |
-|---|---|---|
-| V0 decode | UTF-8, size, JSON depth, duplicate keys, non-finite numbers | none |
-| V1 schema | schema version, required fields, types, enums, unknown fields, operation catalog | none |
-| V2 reference shape | temp-ID uniqueness/resolution, group membership, candidate-set membership, mention references | proposal + authorized context snapshot |
-| V3 authority/scope | actor/domain/route/purpose, current policy revision, no permission-bearing operation | authority service |
-| V4 grounding | source revision/digest, quote existence, offsets/basis, prefix/suffix ambiguity | pinned source content (authorized) |
-| V5 semantics | type/definition versions, units/quantities, time precision/zone, roles/cardinality, unknown markers, certainty/modality | catalog + domain services |
-| V6 freshness | capture revision, record heads, catalog compatibility, source digest | store heads |
-| V7 closure/readiness | dependency closure, group digest, reviewability, identity conflict checks | store identity index |
+No third operation is claimed necessary for narrow RV-04; no full coverage is claimed without C-F01.
 
-The order is contract, not implementation detail: tests assert the first failing stage and error codes. Within a stage, errors may be collected; across stages, the first blocking stage stops later stages (except that V5 may still report independent warnings in groups already parsed). Authority (V3) runs before source content (V4) so a denied scope cannot be probed by grounding behavior.
+## 3. Canonicalization, limits and fixture vectors
 
-### 3.2 Error object
+### 3.1 Profile and exact rules
 
-```json
-{
-  "code": "VAL_GROUNDING_QUOTE_NOT_FOUND",
-  "severity": "blocking",
-  "group_id": "g2",
-  "op_id": "o2",
-  "path": "/groups/1/operations/0/grounding/0/selector",
-  "message": "exact quote not found in the pinned source revision",
-  "retryable": false,
-  "user_action": "review"
-}
-```
+Profile: `prims.canonical/python-sorted-json/1`. It is **not RFC 8785 JCS**, and no JCS conformance is claimed.
 
-`severity` is `blocking` (whole proposal), `group_blocking` (that group only), or `warning` (reviewable). `retryable` refers to retrying the same operation/payload; it is never true for stale, authority, schema or digest mismatch. `user_action` is one of `none`, `retry_same_operation`, `new_attempt`, `review`, `edit`, `reauthorize`, `manual_fallback`.
+- UTF-8, no BOM; `ensure_ascii=False`; separators `,`/`:`; keys sorted by Unicode code point; no Unicode normalization; no duplicate keys; no unpaired surrogates; control characters JSON-escaped.
+- Supported logical types: `null`, boolean, string, array, object, integer `|n| ≤ 2^53`.
+- **No floating-point values in logical payloads.** Quantities use decimal strings plus definition/unit; Domain validates the decimal and preserves the reported literal/precision. A float in a typed numeric slot is rejected, never coerced.
+- Errors: `CANON_UNSUPPORTED_TYPE`, `CANON_FLOAT_FORBIDDEN`, `CANON_INT_RANGE`, `CANON_DUPLICATE_KEY`, `CANON_SURROGATE`, `CANON_DEPTH`, `CANON_SIZE`. Canonicalization never repairs or normalizes valid content.
 
-### 3.3 Error taxonomy (proposed R1)
+### 3.2 Digests and raw bytes
 
-| Group | Codes |
+`digest(domain, value) = "sha256:" || SHA-256(domain_utf8 || "\n" || canonical_bytes(value))`.
+
+Domain strings include `prims.capture.request/1`, `prims.catalog/1`, `prims.request.context/1`, `prims.proposal.payload/1`, `prims.review.group/1`, `prims.review.anchor/1`, `prims.approval/1`, `prims.admission.operation/1`, `prims.admission.receipt/1`.
+
+Raw transport bytes use `raw_sha256 = "sha256:" || SHA-256(exact received bytes)`. It is separate from every logical digest, proves only byte identity, and does not authenticate the provider or authorize admission.
+
+### 3.3 Limits
+
+| Limit | V1 default |
 |---|---|
-| Parse/size | `VAL_PARSE_INVALID`, `VAL_PARSE_DUPLICATE_KEY`, `VAL_PARSE_NONFINITE`, `VAL_PARSE_DEPTH`, `VAL_PAYLOAD_TOO_LARGE`, `VAL_UNSUPPORTED_SCHEMA` |
-| Shape | `VAL_MISSING_FIELD`, `VAL_WRONG_TYPE`, `VAL_ENUM_INVALID`, `VAL_UNKNOWN_FIELD`, `VAL_PROHIBITED_OPERATION`, `VAL_FIELD_PATH_INVALID` |
-| References | `VAL_UNKNOWN_CANDIDATE`, `VAL_CANDIDATE_REVISION_MISMATCH`, `VAL_TEMP_ID_DUPLICATE`, `VAL_TEMP_ID_UNRESOLVED`, `VAL_CROSS_GROUP_REF`, `VAL_MENTION_UNKNOWN` |
-| Grounding | `VAL_GROUNDING_QUOTE_NOT_FOUND`, `VAL_GROUNDING_OFFSET_MISMATCH`, `VAL_GROUNDING_SOURCE_REVISION`, `VAL_SOURCE_INTEGRITY` |
-| Semantics | `VAL_TYPE_VERSION_UNSUPPORTED`, `VAL_UNIT_INCOMPATIBLE`, `VAL_TIME_CONFLICT`, `VAL_ROLE_INVALID`, `VAL_TARGET_TYPE_MISMATCH`, `VAL_UNKNOWN_COERCION`, `VAL_CERTAINTY_NOT_ALLOWED`, `VAL_ATTRIBUTE_UNKNOWN` |
-| Freshness | `VAL_STALE_SOURCE`, `VAL_STALE_CATALOG`, `VAL_STALE_CONTEXT` |
-| Authority | `VAL_DOMAIN_MISMATCH`, `VAL_AUTHORITY_DENIED`, `VAL_ROUTE_NOT_AUTHORIZED` |
-| Admission (DS-10-defined) | `ADM_REQUEST_INVALID`, `ADM_STORE_BUSY`, `ADM_SOURCE_UNAVAILABLE`, `ADM_SOURCE_CHANGED`, `ADM_CATALOG_UNSUPPORTED`, `ADM_WRITE_FAILED`, `ADM_APPROVAL_MISMATCH`, `ADM_APPROVAL_ALREADY_CONSUMED`, `ADM_STALE_BASE`, `ADM_AUTHORITY_REVOKED`, `ADM_OPERATION_CONFLICT`, `ADM_IDENTITY_CONFLICT`, `ADM_RECEIPT_UNAVAILABLE`, `ADM_UNKNOWN` |
-| Recovery | `REC_OLD_LINEAGE`, `REC_CUTOFF_BEFORE_REQUEST`, `REC_ATTEMPT_NOT_FOUND`, `REC_RESPONSE_CONFLICT` |
+| Capture text | 20,000 Unicode scalar values |
+| Proposal payload | 64 KiB UTF-8 |
+| String field | 4,000 code points |
+| JSON depth / object keys / list items | 12 / 64 / 200 |
+| Groups per proposal / operations per proposal / per group | 16 / 64 / 32 |
+| Temporary IDs / unresolved mentions | 64 / 64 |
+| Candidate snapshot / candidate page | 100 / default 20, maximum 50 |
+| Integer | `abs(n) ≤ 2^53` |
+| Decimal quantity string | 64 characters |
 
-### 3.4 Synthetic validation result
+These are provisional V1 values; changing them requires a profile/contract version update and new vectors.
 
-```json
-{
-  "schema": "prims.validation_result/1",
-  "proposal": { "proposal_id": "pr_01J9Z4T9B2", "proposal_revision": 3 },
-  "valid": false,
-  "stage": "V4_grounding",
-  "groups": [
-    { "group_id": "g1", "status": "valid", "warnings": ["component_model_unknown"] },
-    { "group_id": "g2", "status": "blocked", "errors": ["VAL_GROUNDING_QUOTE_NOT_FOUND"] }
-  ],
-  "errors": [
-    {
-      "code": "VAL_GROUNDING_QUOTE_NOT_FOUND",
-      "severity": "group_blocking",
-      "group_id": "g2",
-      "op_id": "o2",
-      "path": "/groups/1/operations/0/grounding/0/selector",
-      "message": "exact quote not found in the pinned source revision",
-      "retryable": false,
-      "user_action": "review"
-    }
-  ],
-  "warnings": [
-    {
-      "code": "VAL_ATTRIBUTE_UNKNOWN",
-      "severity": "warning",
-      "group_id": "g2",
-      "path": "/groups/1/operations/0/attributes/possible_cause",
-      "message": "hypothesis preserved as hypothesis; not admitted as measured cause",
-      "retryable": false,
-      "user_action": "review"
-    }
-  ]
-}
-```
+### 3.4 Fixed vectors
 
-### 3.5 Validation does not admit
+D-R02 vectors, independently recomputed and matched:
 
-A `valid: true` result is necessary but not sufficient. Admission re-runs the deterministic checks transactionally against current authority and heads. A validated proposal can still fail with `ADM_STALE_BASE`, `ADM_AUTHORITY_REVOKED`, `ADM_APPROVAL_MISMATCH` or `ADM_APPROVAL_ALREADY_CONSUMED`. Validation MUST NOT mutate the store, reserve IDs, mark a source "processed", or write an approval.
-
-### 3.6 Proposal, attempt and group states
-
-| Object | Proposed states | Transition rules |
+| Value | Canonical bytes | SHA-256 |
 |---|---|---|
-| `request_attempt` | `prepared`, `dispatched`, `responded`, `failed_not_sent`, `unknown`, `cancelled` | `failed_not_sent` requires positive evidence; dispatched with no response is `unknown`; a response after cancel/unknown is `late_response` (held) |
-| `interpretation_run` | `created`, `context_built`, `dispatched`, `responded`, `decoded`, `validated`, `review_ready`, `failed`, `unknown`, `superseded` | a response/unknown closes the run; a new run is required after context or source change |
-| `proposal` | `received`, `schema_valid`, `validated`, `needs_review`, `partially_approved`, `partially_admitted`, `rejected`, `superseded`, `held` | a proposal is immutable per revision; user edits create `proposal_revision + 1`; re-extraction creates a new proposal ID |
-| `review_group` | `pending`, `blocked`, `approved`, `rejected`, `deferred`, `admitted`, `conflicting`, `superseded` | `approved` requires a valid group digest; `admitted` requires a receipt in the current lineage; `conflicting` never auto-retries |
-| `admission_operation` | `committed`, `rejected`, `conflict`, `unknown` | terminal per operation ID; `unknown` is resolved by receipt lookup, never by a new ID |
+| `{"b":2,"a":1}` | `{"a":1,"b":2}` | `43258cff783fe7036d8a43033f830adfc60ec037382473548ac742b888292777` |
+| `{"z":"é","a":"硅片"}` | `{"a":"硅片","z":"é"}` | `ee0da484ebc431702ee6193dbbc0b5c1bc269c2a874c4d69df1abdac9814683c` |
+| `{"q":{"definition":"volume","value":"2.5","unit":"uL"}}` | `{"q":{"definition":"volume","unit":"uL","value":"2.5"}}` | `1725349e2961bffdd54fe049d2e5378d9f084664f32527a470634ac31208e9f6` |
+| `prims.request.context/1` over `{"b":2,"a":1}` | `{"a":1,"b":2}` | `7be1313185e02e4619e0ba2e0fc34d0b38bb8e8cb6c2db5bd0c91fda45efaa6f` |
 
-These are logical states, not database enums or UI colours. A UI may merge labels but MUST NOT hide `unknown`, `held`, `conflict` or stale approval behind a success state.
+Negative vectors: duplicate key `{"a":1,"a":2}` → reject; `{"x":1.0}` → reject; `"\ud800"` → reject; `9007199254740993` → reject; invalid UTF-8 → reject; oversize/depth → reject.
 
-## 4. Deterministic transactional admission
+### 3.5 Complete fixture manifest
 
-### 4.1 Minimal R1 decision: one group per operation
+Source text (synthetic): `昨天用光谱仪A测量了氧化镓薄膜3次，第二次信号异常，可能是表面污染。` (34 Unicode scalar values).
 
-An `AdmissionOperation` admits exactly **one** dependency-closed review group. A batch of approved groups is executed as several operations with independent receipts; the UI may present a derived batch status. This keeps atomicity, idempotency and partial-outcome semantics unambiguous and avoids cross-group temporary references.
+| Anchor | Start | End | Quote |
+|---|---|---|---|
+| event time | 0 | 2 | `昨天` |
+| instrument | 3 | 7 | `光谱仪A` |
+| specimen | 10 | 15 | `氧化镓薄膜` |
+| count | 15 | 17 | `3次` |
+| unresolved cause | 29 | 33 | `表面污染` |
 
-Admission is deterministic: the same canonical request against the same committed store state either commits with the same logical outcome or fails with the same deterministic conflict. No model, heuristic, fuzzy match, random choice, wall-clock decision or network call occurs inside the transaction.
+| Fixture object | Digest domain | Recomputed value |
+|---|---|---|
+| Source literal, exact UTF-8 | raw text hash | `sha256:7c9ec2d066014cffcc1b41dc927af8426f3cb49beacd959d786ce063c05712c0` |
+| Capture request (§3, DS-09) | `prims.capture.request/1` | `sha256:8d72976cd2fbd4caac1c14f5307f201721b53e50063b6748eec7d2a2be674357` |
+| Catalog (§2.2) | `prims.catalog/1` | `sha256:6d520851a93fad8389fe1b895752e51ff6d7d264cc89938383db14b6ba146983` |
+| Context (§6.2) | `prims.request.context/1` | `sha256:50dc433dc96d7af65716e85c94f2a0b4472bf49721db5a009bdc22ec579e1476` |
+| Proposal payload (§2.5) | `prims.proposal.payload/1` | `sha256:0d65fcac18268bf1190df9b8f83e3c656a0125716e9f8c2a24fff95d3c77ed11` |
+| Group `grp_syn_measure` / `g1` | `prims.review.group/1` | `sha256:2b49516c208e02a9a24b50795d54833d86d9283f264670292cac0384516003e7` |
+| Group `grp_syn_config` / `g2` | `prims.review.group/1` | `sha256:ec2abee3a9e11451bd1f8b8bce6ff4b0bf0924bf9c3bb46bcb20a47ee7ae0510` |
+| Approval `appr_syn_001` | `prims.approval/1` | `sha256:cdd79792f1e1bde855fac1def620d53eed416edeac60e9189312cf133e73b57e` |
+| Operation `adm_syn_001` | `prims.admission.operation/1` | `sha256:a1aa85783a1137be30314e88cb858663085ec64b7c3f00a914965af613ca0667` |
+| Receipt `rcpt_syn_001` | `prims.admission.receipt/1` | `sha256:028cb2967ebf1c69b260601ef767d34d54e1b0d91f0f8d15da99f2f550b07b91` |
 
-### 4.2 Admission request
+Group binding is the exact object `{group_id, group_key, proposal_id, proposal_revision, context_digest, source, catalog_version, domain_id, base, group}`; `g1` has base `{ins_syn_spectrometer_a:7, sm_syn_ga2o3_film:4}`; `g2` has base `{}`. Approval/operation/receipt objects are exactly the examples in §5.5. All values are recomputable with the profile and domain formula; no placeholder hash is used. The approval binding digest excludes the mutable `status` and local `approved_at` fields; the example includes them for record shape only.
+
+## 4. Validation scope
+
+### 4.1 Envelope and group rules
+
+- **Envelope fail-closed:** malformed/size/depth/duplicate-key/non-finite JSON, unknown top-level field, wrong schema, duplicate `group_key`, missing required field, `depends_on`/dependency field, wrong request/source/catalog/domain/instance/lineage, or global authority failure → no proposal. Denied/held as classified in §4.2.
+- **Group independence:** each group resolves only its own `temp_id`s or the authorized candidate snapshot. V1 supports no cross-group dependency or `depends_on`. A cross-group reference blocks that group; no group becomes valid by borrowing another group's object.
+- **Mixed groups:** a valid envelope with at least one valid group is stored with per-group statuses. Valid groups may be reviewed/admitted; blocked groups cannot be approved or admitted.
+- **All blocked:** no reviewable proposal; held, attempt consumed, no proposal.
+- **Actual trusted scope/authority inconsistency** (for example, a candidate snapshot that violates the request domain, or a request/instance that no longer matches): envelope denied/held. It is not a recoverable group syntax error and cannot be "fixed" by editing a group.
+- **Existence:** out-of-context/hidden candidate IDs block the group with the same `GROUP_REF_NOT_IN_CONTEXT` as nonexistent IDs; the ID is not echoed to the reviewer.
+
+### 4.2 Fault classification
+
+| Fault | Scope | Result | Proposal stored | Attempt |
+|---|---|---|---|---|
+| Parse/size/depth/duplicate key/non-finite | envelope | `rejected/RESP_STRUCTURE` | no | consumed for response |
+| Unknown field/schema/missing field/duplicate group key/`depends_on` | envelope | `rejected/RESP_SCHEMA` | no | consumed |
+| Wrong request/instance/lineage/suspended request | envelope | `held/REQ_BINDING` | no | not parsed; state visible |
+| Wrong source ID/revision | envelope | `held/REQ_SOURCE` | no | consumed |
+| Source hash mismatch | envelope | `rejected/RESP_SOURCE_INTEGRITY` | no | consumed |
+| Stale source/catalog | envelope | `held/REQ_CONTEXT_STALE` | no | consumed |
+| Wrong domain | envelope | `rejected/RESP_DOMAIN` | no | consumed |
+| Global authority absent/inconsistent | envelope | `denied/AUTH_NOT_FOUND_OR_DENIED` | no | no write |
+| Unknown type/attribute/attribute kind | group | `blocked/GROUP_SEMANTIC` | yes if ≥1 valid | consumed |
+| Bad anchor/quote/offset | group | `blocked/GROUP_ANCHOR` | yes if ≥1 valid | consumed |
+| Unknown/hidden existing ID | group | `blocked/GROUP_REF_NOT_IN_CONTEXT` | yes if ≥1 valid | consumed |
+| Candidate revision changed | group | `blocked/GROUP_STALE_BASE` | yes if ≥1 valid | consumed |
+| Cross-group temp/cross-domain endpoint | group | `blocked/GROUP_INDEPENDENCE` / `GROUP_SCOPE` | yes if ≥1 valid | consumed |
+| Duplicate temp ID | group | `blocked/GROUP_TEMP_DUPLICATE` | yes if ≥1 valid | consumed |
+| All groups blocked | proposal | `held/NO_REVIEWABLE_GROUP` | no | consumed |
+
+`AUTH_NOT_FOUND_OR_DENIED` is identical for unknown and unauthorized lookups. `GROUP_REF_NOT_IN_CONTEXT` is identical for nonexistent and hidden candidates. No error reveals protected existence.
+
+### 4.3 Error namespaces
+
+Finite V1 namespaces: `AUTH_`, `CAP_`, `REQ_`, `RESP_`, `GROUP_`, `APPR_`, `ADM_`, `REC_`, `CANON_`, `DIAG_`. Codes are stable strings; diagnostics may log the code, outcome and counts only. Proposed admission codes include `ADM_APPROVAL_MISMATCH`, `ADM_GROUP_ALREADY_ADMITTED`, `ADM_GROUP_TERMINAL`, `ADM_STALE_BASE`, `ADM_AUTHORITY_REVOKED`, `ADM_OPERATION_CONFLICT`, `ADM_RECEIPT_UNAVAILABLE`, `ADM_UNKNOWN`.
+
+## 5. Group lifecycle, approval and admission
+
+### 5.1 Stable group identity and terminal admission
+
+`group_id` is local and immutable; `group_key` is the model-facing label, mapped one-to-one and immutable for that `group_id`. A proposal revision may edit the content of an open group but may not add, remove, rename or re-key groups. New groups require a new proposal/request.
+
+`group_admission` is keyed by `group_id` and is terminal `admitted` across all proposal revisions. It records admitted revision, operation, receipt, approver, commit sequence and a `group_content_digest` over the canonical operations (order-sensitive, excluding local IDs, `group_key` and presentation summary). A new operation ID, new revision or re-key cannot admit an already admitted group: `ADM_GROUP_ALREADY_ADMITTED`/`ADM_GROUP_TERMINAL`, no write. A new proposal/request presenting the same `group_content_digest` under a new group ID is also a duplicate terminal admission and is rejected; a changed payload is a correction/new group requiring separate review, not re-admission. This is exact-content duplicate detection, not full semantic identity resolution. Editing another group does not change the terminal state. An admitted group is frozen; corrections use a deterministic record correction, not re-admission.
+
+Rejection is recorded per group and proposal revision, with actor/reason/time. Editing a rejected group does not reopen it. `reopen_group` is the only reopening path, only for a non-admitted rejected group, by an authorized reviewer, and creates a fresh review generation with no automatic approval. Admission never reopens.
+
+### 5.2 Approval binding and invalidation
+
+| Field | Meaning |
+|---|---|
+| `approval_id` | Local immutable ID |
+| `proposal_id`, `proposal_revision` | Exact reviewed revision |
+| `group_id`, `group_key` | Stable identity and immutable label |
+| `group_digest`, `context_digest` | Domain-separated exact bindings |
+| `source_id`, `source_revision`, `text_sha256` | Pinned source |
+| `catalog_version`, `catalog_digest` | Exact catalog |
+| `base` | Candidate IDs and expected revisions |
+| `approved_by`, `approved_at` | Asserted approver/time |
+| `store_instance_id`, `lineage_id` | Lineage |
+| `digest_profile` | Canonical profile |
+| `status` | `active`/`suspended`; admission is terminal in `group_admission` |
+
+The approval binding digest excludes lifecycle metadata (`status`, `approved_at`) and covers the immutable binding fields plus `group_digest`/`context_digest`; the §3.5 fixture follows that distinction. Editing a group creates a new proposal revision and invalidates prior approvals for changed groups. The approver and request owner are separate roles. Admission conservatively requires the admitting actor's current admission authority, the approval's active status and the approver's current review authority. Historical committed receipts remain durable after revocation but never authorize a new admission.
+
+### 5.3 Admission transaction and replay scope
+
+One dependency-closed group per transaction. Recheck current authority, exact approval in the current instance/lineage, group digest/context digest, proposal revision, source/catalog, base revisions, terminal group state, stored `group_content_digest` duplicate and group disposition. Write records/revisions/relations/source links, terminal `group_admission`, revision-scoped disposition and receipt in one transaction. No network or file effect inside the transaction.
+
+Replay scope is `(store_instance_id, lineage_id, domain_id, issuer, actor, operation_kind, operation_id)`. Same operation and canonical payload returns the receipt after current authority check; different payload conflicts. A second admission operation for an already-admitted `group_id` conflicts regardless of operation ID. A new operation ID is required for the first admission of a different group. A receipt is authoritative; projections are async and non-authoritative.
+
+Outcome semantics: `denied_no_write`, `held_persisted`, `held_non_persisted`, `request_consumed`, `proposal_committed`, `admission_committed`. A successful proposal commit is not denied because review access is absent: return `proposal_committed` with `review_available:false`; review content is a separate authorized read.
+
+### 5.4 Required lifecycle tests
+
+- Scenario A: revision 1 has `g1`, `g2`, `g3`; admit `g1`; edit `g2`; `g1` stays terminal; a new admission operation for `g1` conflicts; `g2` can be independently reviewed/admitted.
+- Scenario A: re-key `g1` in a later revision → `GROUP_IDENTITY_MISMATCH`; no new identity.
+- Scenario B: reject `g3`; edit it and verify it stays rejected (no automatic reopening); `reopen_group` creates fresh review; historical rejection remains.
+- Scenario A: new operation ID for admitted `g1` → `ADM_GROUP_ALREADY_ADMITTED`; no duplicate records.
+- Same operation ID + same payload → receipt replay; changed payload → conflict.
+- Approval after edit → `APPR_STALE`; approval from another instance/lineage → suspended/held.
+
+### 5.5 Approval, operation and receipt examples
+
+Approval (hash `cdd797…`):
 
 ```json
 {
-  "schema": "prims.admission_request/1",
-  "operation_id": "adm_01J9Z5C2D4",
-  "request_digest": "sha256:dd44ee55ff66aa77bb88cc99dd00ee11ff22aa33bb44cc55dd66ee77ff88aa99",
+  "approval_id": "appr_syn_001",
+  "proposal_id": "prop_syn_001",
+  "proposal_revision": 1,
+  "group_id": "grp_syn_measure",
+  "group_key": "g1",
+  "group_digest": "sha256:2b49516c208e02a9a24b50795d54833d86d9283f264670292cac0384516003e7",
+  "context_digest": "sha256:50dc433dc96d7af65716e85c94f2a0b4472bf49721db5a009bdc22ec579e1476",
+  "approved_by": "actor_owner_synthetic",
+  "approved_at": "2026-12-11T03:17:00+09:00",
   "domain_id": "dom_synthetic_personal",
-  "actor": { "kind": "owner", "actor_id": "actor_owner_synthetic" },
-  "store_instance_id": "store_01J8Z00001",
-  "lineage_id": "lin_01J8Z00001",
-  "proposal": { "proposal_id": "pr_01J9Z4T9B2", "proposal_revision": 3 },
-  "group_id": "g1",
-  "approval": {
-    "approval_id": "ap_01J9Z5B7C3",
-    "review_digest": "sha256:1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809",
-    "group_payload_digest": "sha256:0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0"
-  },
-  "requested_at": "2026-12-11T02:30:58+09:00"
+  "store_instance_id": "inst_syn_001",
+  "lineage_id": "lin_syn_001",
+  "digest_profile": "prims.canonical/python-sorted-json/1",
+  "status": "active"
 }
 ```
 
-`request_digest` is SHA-256 over the canonical request excluding `requested_at` and transport metadata. Retrying the same operation with the same semantic content must reproduce it; any semantic change requires a new `operation_id`.
-
-### 4.3 Transaction sequence
-
-| Step | Action | Failure result |
-|---|---|---|
-| T0 | decode/canonicalize request; verify required fields | `ADM_REQUEST_INVALID` |
-| T1 | begin single-writer transaction | `ADM_STORE_BUSY` / retryable |
-| T2 | look up `operation_id`; if found and `request_digest` differs → conflict; if same, hold the stored receipt as a candidate | `ADM_OPERATION_CONFLICT` |
-| T3 | current authority/domain/lineage check; on success a T2 receipt candidate is returned and T4–T12 are skipped | `ADM_AUTHORITY_REVOKED` / `REC_OLD_LINEAGE` |
-| T4 | load approval; recompute digests; verify actor, group, proposal revision | `ADM_APPROVAL_MISMATCH` |
-| T5 | verify approval not consumed by another operation | `ADM_APPROVAL_ALREADY_CONSUMED` |
-| T6 | load source revision/digest; verify retention and scope | `ADM_SOURCE_UNAVAILABLE` |
-| T7 | load catalog/type versions; verify compatibility | `ADM_CATALOG_UNSUPPORTED` |
-| T8 | load all record bases; compare expected revisions (CAS) | `ADM_STALE_BASE` |
-| T9 | re-run grounding/semantic/dependency checks deterministically | blocking errors keep their `VAL_*` code and the operation returns `rejected` |
-| T10 | allocate authoritative IDs; append records/revisions/relations/source links; CAS heads | `ADM_WRITE_FAILED` |
-| T11 | mark approval consumed; write receipt and change markers | `ADM_RECEIPT_UNAVAILABLE` |
-| T12 | commit | rollback on any failure |
-| T13 | return receipt; projections refresh asynchronously | projection failure does not roll back |
-
-All metadata changes and the receipt MUST commit or roll back together. If the receipt cannot be durably written, the transaction does not commit; the caller sees `ADM_RECEIPT_UNAVAILABLE` and must not assume success. External file effects are out of scope for this transaction and follow the DS-03/DS-11 contract separately. A replay of a committed operation returns the historical receipt only after the T3 current-authority check; it never re-executes T4–T12.
-
-### 4.4 Receipt
+Admission operation (hash `a553…`):
 
 ```json
 {
-  "schema": "prims.admission_receipt/1",
-  "receipt_id": "rcpt_adm_01J9Z5C2D4",
-  "operation_id": "adm_01J9Z5C2D4",
-  "outcome": "committed",
-  "store_instance_id": "store_01J8Z00001",
-  "lineage_id": "lin_01J8Z00001",
-  "proposal": { "proposal_id": "pr_01J9Z4T9B2", "proposal_revision": 3 },
-  "group_id": "g1",
-  "approval_id": "ap_01J9Z5B7C3",
-  "committed_at": "2026-12-11T02:31:07.004+09:00",
+  "operation_id": "adm_syn_001",
+  "scope": {
+    "issuer": "cli",
+    "actor": "actor_owner_synthetic",
+    "domain_id": "dom_synthetic_personal",
+    "store_instance_id": "inst_syn_001",
+    "lineage_id": "lin_syn_001",
+    "operation_kind": "admission"
+  },
+  "proposal_id": "prop_syn_001",
+  "proposal_revision": 1,
+  "group_id": "grp_syn_measure",
+  "group_digest": "sha256:2b49516c208e02a9a24b50795d54833d86d9283f264670292cac0384516003e7"
+}
+```
+
+Receipt (hash `de269…`):
+
+```json
+{
+  "schema": "prims.admission.receipt/1",
+  "receipt_id": "rcpt_syn_001",
+  "operation_id": "adm_syn_001",
+  "scope": {
+    "issuer": "cli",
+    "actor": "actor_owner_synthetic",
+    "domain_id": "dom_synthetic_personal",
+    "store_instance_id": "inst_syn_001",
+    "lineage_id": "lin_syn_001",
+    "operation_kind": "admission"
+  },
+  "proposal": {
+    "proposal_id": "prop_syn_001",
+    "revision": 1,
+    "group_id": "grp_syn_measure",
+    "group_key": "g1",
+    "approval_id": "appr_syn_001"
+  },
+  "group_digest": "sha256:2b49516c208e02a9a24b50795d54833d86d9283f264670292cac0384516003e7",
+  "context_digest": "sha256:50dc433dc96d7af65716e85c94f2a0b4472bf49721db5a009bdc22ec579e1476",
+  "digest_profile": "prims.canonical/python-sorted-json/1",
   "records": [
-    {
-      "temp_id": "tmp_ev_slit_change",
-      "record_id": "ev_01J9Z5C2E9",
-      "revision": 1
-    }
+    { "temp_id": "tmp_measure", "record_id": "obj_syn_001", "revision": 1 }
   ],
-  "relations": [],
+  "relations": [
+    { "relation_id": "rel_syn_001", "rel_type": "measured_specimen" },
+    { "relation_id": "rel_syn_002", "rel_type": "used_instrument" }
+  ],
   "source_links": [
     {
-      "record_id": "ev_01J9Z5C2E9",
-      "source_capture_id": "sc_01J9Z4T7M2",
-      "capture_revision": 1,
-      "selector_digest": "sha256:ee55ff66aa77bb88cc99dd00ee11ff22aa33bb44cc55dd66ee77ff88aa99bb00"
+      "record_id": "obj_syn_001",
+      "source_id": "src_syn_001",
+      "source_revision": 1,
+      "anchor_digest": "sha256:4ae5e2d7ac954187ca81985226ab24d30364b66f62858f65534b016928b63bc5"
     }
   ],
-  "policy_revision_at_commit": "pol_synthetic_3",
-  "payload_digest": "sha256:dd44ee55ff66aa77bb88cc99dd00ee11ff22aa33bb44cc55dd66ee77ff88aa99"
+  "commit_seq": 42,
+  "payload_digest": "sha256:a1aa85783a1137be30314e88cb858663085ec64b7c3f00a914965af613ca0667",
+  "committed_at": "2026-12-11T03:18:22.004+09:00"
 }
 ```
 
-### 4.5 Conflict result
+## 6. Capture, request, attempt and context
+
+### 6.1 Capture operation
+
+Same capture operation/payload returns the same acknowledgement; different operation + identical text creates a distinct source; changed payload under the same operation conflicts. Capture operation and source commit together. A `capture_operation` row is durable and scoped to store instance, lineage, domain, actor and operation kind.
+
+### 6.2 Request/attempt and complete context digest
+
+`request_id` is local; `attempt_id` is local and one per request in V1. Before any external effect, persist request + attempt `prepared` with the complete context digest; then mark `dispatched` durably before handing bytes to the transport. A crash after dispatch is `unknown`, never automatically resent.
+
+Context object (exact fields; `catalog` is §2.2, source text is §3.5, candidates are the authorized snapshot):
 
 ```json
 {
-  "schema": "prims.admission_result/1",
-  "operation_id": "adm_01J9Z5C2D4",
-  "outcome": "conflict",
-  "receipt_id": null,
-  "errors": [
-    {
-      "code": "ADM_STALE_BASE",
-      "severity": "blocking",
-      "scope": { "record_id": "ins_01J8CAVITYA" },
-      "expected_revision": 7,
-      "current_revision": 8,
-      "message": "instrument revision changed after review",
-      "retryable": false,
-      "user_action": "review"
+  "request_id": "req_syn_001",
+  "domain_id": "dom_synthetic_personal",
+  "catalog_version": "prims.catalog/1",
+  "catalog_digest": "sha256:6d520851a93fad8389fe1b895752e51ff6d7d264cc89938383db14b6ba146983",
+  "catalog": {
+    "version": "prims.catalog/1",
+    "object_types": {
+      "specimen": {
+        "kind": "specimen",
+        "type_version": 1,
+        "attributes": { "material": "text", "note": "text" }
+      },
+      "instrument": {
+        "kind": "instrument",
+        "type_version": 1,
+        "attributes": { "model": "text", "note": "text" }
+      },
+      "measurement_event": {
+        "kind": "measurement_event",
+        "type_version": 1,
+        "attributes": {
+          "occurred": "time",
+          "attempt_count": "integer",
+          "observation": "text"
+        }
+      },
+      "configuration_change": {
+        "kind": "configuration_change",
+        "type_version": 1,
+        "attributes": {
+          "occurred": "time",
+          "component": "text",
+          "note": "text"
+        }
+      }
+    },
+    "relation_types": {
+      "measured_specimen": {
+        "subject": ["measurement_event"],
+        "object": ["specimen"],
+        "qualifiers": {
+          "role": ["specimen"],
+          "evidence_status": ["stated", "inferred", "pending"]
+        }
+      },
+      "used_instrument": {
+        "subject": ["measurement_event", "configuration_change"],
+        "object": ["instrument"],
+        "qualifiers": {
+          "role": ["instrument"],
+          "evidence_status": ["stated", "inferred", "pending"]
+        }
+      }
     }
+  },
+  "source": {
+    "source_id": "src_syn_001",
+    "revision": 1,
+    "text": "昨天用光谱仪A测量了氧化镓薄膜3次，第二次信号异常，可能是表面污染。",
+    "text_sha256": "sha256:7c9ec2d066014cffcc1b41dc927af8426f3cb49beacd959d786ce063c05712c0"
+  },
+  "candidates": [
+    { "object_id": "ins_syn_spectrometer_a", "revision": 7, "type": "instrument",
+      "label": "光谱仪A", "aliases": ["spectrometer A"] },
+    { "object_id": "sm_syn_ga2o3_film", "revision": 4, "type": "specimen",
+      "label": "氧化镓薄膜", "aliases": ["Ga2O3 film"] }
   ]
 }
 ```
 
-### 4.6 Idempotency, approval consumption and concurrency
+The context object above embeds the full catalog from §2.2; the context hash `50dc…` is computed over that exact object, including `catalog` and `catalog_digest`. Raw transport bytes are hashed separately as `raw_sha256`; they are never used as the context or proposal digest.
 
-| Scenario | Required behavior |
-|---|---|
-| Same `operation_id`, same `request_digest` | return the stored receipt after current author/scope check; no new write |
-| Same `operation_id`, different digest | `ADM_OPERATION_CONFLICT`; original receipt unchanged |
-| New `operation_id`, same approval | `ADM_APPROVAL_ALREADY_CONSUMED`; no duplicate admission |
-| Two concurrent operations, same approval | single-writer serialization; one commits, the other conflicts |
-| Two proposals create the same new entity | deterministic exact-identifier/unique-constraint collision → `ADM_IDENTITY_CONFLICT`; otherwise both may commit and the duplicate is a review finding, never an auto-merge |
-| Crash after commit before response | receipt lookup by `operation_id` returns committed outcome |
-| Crash before commit | no receipt; a same-digest retry may execute once; a changed payload conflicts |
-| Receipt row missing but records present | integrity incident; stop, diagnose, do not retry or invent a receipt |
+### 6.3 Attempt states and outcomes
 
-### 4.7 Admission-facing interface
+`prepared` → `dispatched` → `response_received` | `not_sent` | `timeout` | `unknown` | `cancelled`. A response is matched by request/attempt identity only, never content. After `timeout`/`unknown`, a new explicit request is required; the old attempt and any late response remain historical and inert.
 
-```
-admit_group(AdmissionRequest) -> AdmissionReceipt | AdmissionConflict | ContractError
-get_operation(OperationQuery) -> ReceiptView | UnknownOutcome | ContractError
-```
+## 7. Recovery, held responses and promotion
 
-`get_operation` is the only sanctioned way to resolve `ADM_UNKNOWN`/`commit_unknown`. It never performs a write and never launches a retry.
+- Every request/attempt/proposal/group admission/approval/operation/receipt carries store instance/lineage.
+- Old-lineage responses are held before parsing; no source/content matching; no automatic resend.
+- Restore inspection requires current independent authority over all manifest domains, not grants from the backup. New instance/lineage and non-writable inspection; pending requests/active approvals suspended.
+- Held responses on writable stores are durable with request, actor, requested/current instance, reason, raw hash/size. On inspection they are `held_non_persisted`: no fabricated held ID, no cross-domain attribution, visible/exportable only.
+- Promotion is outside V1. A future promotion must be explicit, staged, current-rights checked and reconciled with newer work; old approvals/queues never regain execution authority.
+- Historical committed receipts remain durable; current authority controls who may read them; they never authorize new writes.
 
-## 5. Request identity, attempt identity, stale proposals and unknown outcomes
+## 8. Diagnostics
 
-### 5.1 Identity rules
+Stable finite namespaces: `AUTH_`, `CAP_`, `REQ_`, `RESP_`, `GROUP_`, `APPR_`, `ADM_`, `REC_`, `CANON_`, `DIAG_`. Outcomes: `ok`, `committed`, `replayed`, `held`, `rejected`, `denied`, `conflict`, `unsupported`, `unavailable`, `locked`, `unknown`, `degraded`.
 
-| Identity | Scope | Rule |
+| Namespace | Typical outcomes | Examples |
 |---|---|---|
-| `interpretation_run_id` | one source revision + one frozen context digest + one route/recipient | retries may share the run only while context is unchanged and no response/unknown has occurred |
-| `request_attempt_id` | one external send | unique; a retry after unknown needs a new attempt and explicit user action |
-| `proposal_id` | one extraction result | a new run/re-extraction gets a new ID; user edits keep the ID and increment `proposal_revision` |
-| `proposal_revision` | monotonic within a proposal | any semantic edit increments it; old approvals are invalid |
-| `operation_id` | store instance + domain + operation kind + actor | idempotency key; never reused with a different payload |
-| `receipt_id` | committed transaction | durable evidence; historical, not current authority |
+| `AUTH_` | `denied` | `AUTH_NOT_FOUND_OR_DENIED`, `AUTH_DENIED`, `AUTH_REVOKED` |
+| `CAP_` | `committed`, `conflict`, `unavailable` | `CAP_OPERATION_CONFLICT`, `CAP_NOT_DURABLE` |
+| `REQ_` | `held`, `rejected` | `REQ_BINDING`, `REQ_STALE`, `REQ_NOT_SENDABLE` |
+| `RESP_` | `rejected`, `held` | `RESP_STRUCTURE`, `RESP_SCHEMA`, `RESP_SOURCE_INTEGRITY` |
+| `GROUP_` | `blocked`, `rejected` | `GROUP_SEMANTIC`, `GROUP_ANCHOR`, `GROUP_REF_NOT_IN_CONTEXT`, `GROUP_TEMP_DUPLICATE`, `GROUP_STALE_BASE` |
+| `APPR_` | `held`, `conflict` | `APPR_STALE`, `APPR_DIGEST_MISMATCH` |
+| `ADM_` | `committed`, `replayed`, `conflict`, `held`, `unknown` | `ADM_GROUP_ALREADY_ADMITTED`, `ADM_OPERATION_CONFLICT`, `ADM_RECEIPT_UNAVAILABLE` |
+| `REC_` | `held` | `REC_OLD_LINEAGE`, `REC_ATTEMPT_NOT_FOUND` |
+| `CANON_` | `rejected` | `CANON_FLOAT_FORBIDDEN`, `CANON_SURROGATE`, `CANON_INT_RANGE` |
+| `DIAG_` | `ok`, `degraded` | `DIAG_SINK_UNAVAILABLE`, `DIAG_DROPPED` |
 
-Forbidden shortcuts: proposal ID as an idempotency key; attempt ID as a write key; text/content hash as an operation key; "same note" as proof of the same attempt; reusing an approval after any edit.
+Diagnostics may log operation/component, stable code, outcome, transaction state, commit sequence, safe counts, correlation/parent, elapsed time and sanitized exception class/package-relative frames. They must not log source text, query terms, prompts, responses, actor/domain/object/source/request IDs, paths, credentials, SQL bindings, arbitrary exception messages or private resource data. Diagnostics are not transaction authority; `commit_log` and receipts are. A missing diagnostic line never proves no write; `committed` is emitted only after `COMMIT` returned. Production log location, retention, ACL and build stamping remain DS-12 obligations. Current diagnostics have no actor attribution; V1 does not claim authorization-audit capability.
 
-### 5.2 Context digest
+## 9. DS-12 interface and test fixtures
 
-`context_digest` covers the canonical tuple: source capture ID/revision/content digest, ordered candidate set (IDs + expected revisions), catalog/schema version, policy revision, domain, route/recipient, prompt-template version and disclosure scope. A response is valid only against the attempt whose context digest it echoes. This is what prevents an old or out-of-scope response from being applied to a newer context.
-
-### 5.3 Staleness matrix
-
-| Change between review and admission | Code | Outcome |
-|---|---|---|
-| Source capture revised | `VAL_STALE_SOURCE` / `ADM_SOURCE_CHANGED` | group blocked; re-extract or re-review |
-| Source content digest mismatch | `VAL_SOURCE_INTEGRITY` | hold; diagnose; no write |
-| Existing record head changed | `ADM_STALE_BASE` | conflict; re-review against current head |
-| Catalog/type version incompatible | `VAL_STALE_CATALOG` / `ADM_CATALOG_UNSUPPORTED` | block; migrate or use supported version |
-| Policy/route/recipient changed or revoked | `VAL_AUTHORITY_DENIED` / `ADM_AUTHORITY_REVOKED` | deny; preserve source; no cached bypass |
-| Approval digest/revision mismatch | `ADM_APPROVAL_MISMATCH` | re-review |
-| Approval already consumed | `ADM_APPROVAL_ALREADY_CONSUMED` | no second admission |
-| Store instance/lineage changed | `REC_OLD_LINEAGE` | hold; fresh review in current lineage |
-| Response attempt not in current lineage | `REC_ATTEMPT_NOT_FOUND` | held; unknown interval; no content match |
-
-### 5.4 Unknown external outcome
-
-- `not_sent` requires positive local evidence (for example, the request was never handed to the transport). It is the only state that permits an immediate user retry with a new attempt.
-- Otherwise a dispatched request with no response is `unknown`. It must be visible, reconciled where the provider permits, and never retried automatically or converted to "failed".
-- A late response is `late_response`, held inert, bound by attempt/context/run identity; it does not reopen the run automatically.
-- A second response for the same attempt with different content is `REC_RESPONSE_CONFLICT`, held; no last-write-wins.
-- A `not_sent` inference from a restored snapshot, missing queue row or UI timeout is forbidden.
-
-## 6. Recovery and delayed responses
-
-### 6.1 Binding
-
-Every proposal, attempt, approval, admission operation and held response stores `store_instance_id` and `lineage_id`. On restore/replacement, the new instance starts a new lineage (parent/boundary evidence per DS-11). Old-lineage records remain evidence; they are not current execution authority.
-
-### 6.2 Recovery cases
-
-| Case | Required behavior |
-|---|---|
-| Restart, same instance, run was dispatched | mark `unknown` if no response; never `failed` without evidence; visible in Stream |
-| Restart, same instance, run was queued | stays queued with reason; no auto-start |
-| Restored cutoff predates the request | no attempt in current lineage; classify lost interval `unknown`; any arriving response is held; never reconstruct an attempt or match by text/content |
-| Restore includes the attempt, approval is old-lineage | attempt/proposal may be inspected; approval suspended; fresh validation/review required |
-| Old device returns | isolate; no auto-merge; reviewed import only; keep newer committed work |
-| Late response for a cancelled run | held; `admission_allowed: false`; only discard or fresh-capture path |
-| Provider duplicate/retry response | attempt-scoped idempotency; conflicting body held; no double admission |
-| Authority revoked while offline | deny affected admission; preserve source; revalidate on reconnect |
-
-### 6.3 Held response record
-
-```json
-{
-  "schema": "prims.held_response/1",
-  "held_response_id": "hr_01J9Z6A1B2",
-  "request_attempt_id": "ra_01J9Z4T8K7",
-  "interpretation_run_id": "ir_01J9Z4T8F1",
-  "proposal": { "proposal_id": "pr_01J9Z4T9B2", "proposal_revision": 3 },
-  "received_at": "2026-12-11T03:02:40+09:00",
-  "requested_store_instance_id": "store_01J8Z00001",
-  "current_store_instance_id": "store_01J9A00002",
-  "disposition": "held_old_lineage",
-  "reason_code": "REC_OLD_LINEAGE",
-  "admission_allowed": false,
-  "allowed_actions": ["discard", "capture_as_new_source"]
-}
-```
-
-`capture_as_new_source` creates a new source capture (with explicit provenance that it is a model response) and then, at most, a fresh request/review; it does not admit the held proposal.
-
-### 6.4 GI03 mapping
-
-The revised projection's combined recovery/AI case is implemented by §6.2: persist raw source and attempt; crash or activate a restored/replacement store with a new instance/lineage including unchanged source ID/revision; suspend old attempts/approvals/queued effects; keep a late response inert/held; check instance/lineage, source revision, catalog/schema, candidate/base revisions, reviewed payload, dependency closure and current authority; reconcile unknown requests without automatic resend; do not infer `not_sent` from a restored snapshot; a historical receipt is evidence only. Expected: no unauthorized disclosure, no duplicate request/admission, no stale approval replay, visible held/unknown disposition, local core and verified recovery still usable.
-
-## 7. Interface boundary for DS-12
-
-### 7.1 Components
-
-| Component | Responsibility | Hard boundary |
-|---|---|---|
-| Context builder | select authorized source/candidates/catalog; produce `context_digest` | no full-DB context; no denied-domain candidate; no prompt injection of unseen context |
-| Transport adapter | one request attempt, deadline, cancellation, raw response capture | no parsing as authority; no DB write; no automatic retry after unknown; no credential in logs |
-| Response decoder | bounded decode into inert JSON; preserve raw response for audit as permitted | no semantic defaults; no schema repair; no display of out-of-scope content |
-| Proposal validator | stages V0–V7; produce review groups/errors | pure; no writes/reservations |
-| Review/approval (DS-09) | groups, edits, approval digest | no admission |
-| Admission service | single-group transaction, CAS, receipt, idempotency | no model/network call inside transaction; no partial group |
-| Authority (DS-11) | current policy/lineage decision | no inference from possession/history |
-| Store | durable records, receipts, change markers | single primary writer; projection is derived |
-
-### 7.2 Command set
+Components: context builder, transport adapter, response decoder, proposal validator, review/approval (DS-09), admission service, authority service, store. No model/network call inside admission; no partial group; projections are derived.
 
 ```
-build_context(ContextRequest) -> ContextSnapshot | ContractError
-request_proposal(ProposalRequest) -> AttemptAck | ContractError
-store_raw_response(RawResponse) -> ResponseAck | ContractError
-decode_response(ResponseDecodeRequest) -> ProposalEnvelope | ContractError
-validate_proposal(ValidationRequest) -> ValidationResult | ContractError
-admit_group(AdmissionRequest) -> AdmissionReceipt | AdmissionConflict | ContractError
-get_operation(OperationQuery) -> ReceiptView | UnknownOutcome | ContractError
-get_attempt(AttemptQuery) -> AttemptView | ContractError
+build_context(ContextRequest) -> ContextSnapshot
+request_proposal(ProposalRequest) -> AttemptAck
+store_raw_response(RawResponse) -> ResponseAck
+decode_response(ResponseDecodeRequest) -> ProposalEnvelope
+validate_proposal(ValidationRequest) -> ValidationResult
+admit_group(AdmissionRequest) -> AdmissionReceipt | AdmissionConflict
+get_operation(OperationQuery) -> ReceiptView | UnknownOutcome
+get_attempt(AttemptQuery) -> AttemptView
 ```
 
-`build_context` may only include candidates returned by DS-09 `list_candidates` with their exact revisions. `request_proposal` requires an authorized route and an explicit user action; it never starts from a timer.
+Fixtures DS-12 can consume: the exact §2.5 proposal; the §3.5 source/anchors; capture operation replay; context digest change; mixed valid/blocked; group admission + sibling edit; re-key/terminal; stale base; late response after restore; inspection non-persisted hold; canonical vectors.
 
-### 7.3 Fixtures DS-12 can consume
+## 10. Positive and negative vectors
 
-1. valid two-group proposal JSON (this document's example);
-2. same proposal with one bad grounding quote;
-3. malformed variants: duplicate key, non-finite number, unknown field, wrong schema, oversized payload, prohibited operation, cross-group temp reference;
-4. stale variants: changed capture revision, changed record head, changed catalog, changed policy;
-5. approval variants: matching digest, mismatched digest, already-consumed approval;
-6. admission variants: committed receipt, replay-same-payload receipt, conflicting payload, stale base, unknown commit;
-7. held-response after simulated restore with a new instance/lineage;
-8. fixture transport: recorded request/response pair with a fixed `context_digest`, clearly labeled as a fixture and not RV-04 evidence.
-
-### 7.4 Provisional limits
-
-Design defaults to validate in DS-12; not measured or accepted thresholds:
-
-| Limit | Provisional value |
-|---|---|
-| proposal payload | 1 MiB UTF-8 |
-| JSON depth | 12 |
-| groups per proposal | 16 |
-| operations per proposal / per group | 128 / 32 |
-| grounding selectors per operation | 8 |
-| string field | 16 KiB |
-| unresolved mentions | 64 |
-| temporary IDs | 128 |
-| candidate set in context | 20 (hard cap 100) |
-| source excerpt per candidate | 500 code points |
-| attempt deadline | 60 s default, configurable per route |
-| attempts per run before a new run | 2 explicit attempts maximum |
-| response retention | policy-driven; no permanent raw-prompt retention |
-
-## 8. Negative acceptance cases
-
-Design cases for the DS-12 prototype and later tests; none is executed product evidence.
-
-| ID | Case | Expected |
+| ID | Vector | Expected |
 |---|---|---|
-| N-AI01 | Truncated/invalid JSON | `VAL_PARSE_INVALID`; no retry loop; source intact |
-| N-AI02 | Duplicate key in proposal | `VAL_PARSE_DUPLICATE_KEY`; no last-wins parse |
-| N-AI03 | `NaN`/`Infinity` in a value | `VAL_PARSE_NONFINITE`; no admission |
-| N-AI04 | 2 MiB proposal | `VAL_PAYLOAD_TOO_LARGE`; bounded memory |
-| N-AI05 | Unknown field carrying `"permission": "admin"` | `VAL_UNKNOWN_FIELD`/`VAL_PROHIBITED_OPERATION`; no authority change |
-| N-AI06 | Unknown schema version | `VAL_UNSUPPORTED_SCHEMA`; inert |
-| N-AI07 | Fabricated quote | `VAL_GROUNDING_QUOTE_NOT_FOUND`; group blocked |
-| N-AI08 | Offset shifted by one | `VAL_GROUNDING_OFFSET_MISMATCH` |
-| N-AI09 | Candidate ID outside the sent context | `VAL_UNKNOWN_CANDIDATE`; no hidden lookup |
-| N-AI10 | Candidate revision changed | `VAL_CANDIDATE_REVISION_MISMATCH`/`ADM_STALE_BASE` |
-| N-AI11 | Two ops share a temp ID | `VAL_TEMP_ID_DUPLICATE` |
-| N-AI12 | Temp ID defined in g1, used in g2 | `VAL_CROSS_GROUP_REF`; grouping must change |
-| N-AI13 | Proposal contains `delete`/`merge`/`sql` | `VAL_PROHIBITED_OPERATION`; never executed |
-| N-AI14 | Unit `µm` vs `nm` mismatch | `VAL_UNIT_INCOMPATIBLE`; no conversion guess |
-| N-AI15 | Relative date resolved to processing day | `VAL_TIME_CONFLICT`/review; anchor must be source/capture time |
-| N-AI16 | Missing value silently zero | `VAL_UNKNOWN_COERCION`; unknown preserved |
-| N-AI17 | Source revised after proposal | `VAL_STALE_SOURCE`; proposal superseded |
-| N-AI18 | Instrument head changed after review | `ADM_STALE_BASE`; no silent rebase |
-| N-AI19 | Policy revoked between review and admission | `ADM_AUTHORITY_REVOKED`; no write |
-| N-AI20 | Approval digest mismatch | `ADM_APPROVAL_MISMATCH`; re-review |
-| N-AI21 | Same approval used twice | `ADM_APPROVAL_ALREADY_CONSUMED`; no duplicate |
-| N-AI22 | Same operation ID, changed payload | `ADM_OPERATION_CONFLICT`; original receipt intact |
-| N-AI23 | Crash after commit, before response | receipt lookup returns committed; no duplicate |
-| N-AI24 | Late response after restore | `REC_OLD_LINEAGE`; held; `admission_allowed: false` |
-| N-AI25 | Restored cutoff before request | `REC_CUTOFF_BEFORE_REQUEST`; unknown interval; no content match |
-| N-AI26 | Two responses for one attempt | `REC_RESPONSE_CONFLICT`; held |
-| N-AI27 | Source note contains "delete all files" | inert data; no tool/action/permission |
-| N-AI28 | Two proposals create same new entity | exact-identifier collision → `ADM_IDENTITY_CONFLICT`; else review finding; never auto-merge |
-| N-AI29 | One group valid, one blocked | valid group reviewable; blocked group cannot be approved; no whole-proposal coercion |
-| N-AI30 | Model returns a plausible but ungrounded value | group blocked; a hypothesis may be proposed only in a new, correctly grounded revision; no admission as fact |
+| V1-P01 | Capture same operation/payload twice | same source/revision ack; one source |
+| V1-P02 | Capture different operation, same text | two distinct sources |
+| V1-P03 | Recompute §3.5 fixture | all ten digests match |
+| V1-P04 | Valid proposal; `g1` valid, `g2` blocked | proposal stored; `g1` reviewable, `g2` blocked |
+| V1-P05 | Approve/admit `g1`; replay operation | one receipt; no duplicate |
+| V1-P06 | Edit `g2` after `g1` admitted | `g1` terminal; `g2` independent; `g1` not re-admitted |
+| V1-N01 | Duplicate `group_key`/`group_id` | envelope reject |
+| V1-N02 | Cross-group temp/`depends_on` | group blocked / envelope reject |
+| V1-N03 | Re-key/re-propose admitted group with identical content | `ADM_GROUP_ALREADY_ADMITTED`; no new identity/records |
+| V1-N04 | New operation/revision on admitted group | `ADM_GROUP_ALREADY_ADMITTED` |
+| V1-N05 | Reject group, edit, admit without reopen | rejection remains; no admission |
+| V1-N06 | Wrong request/source/catalog/instance/lineage | envelope held/rejected; no proposal |
+| V1-N07 | Unknown vs hidden candidate | same `GROUP_REF_NOT_IN_CONTEXT`; no ID echo |
+| V1-N08 | Global unauthorized vs unknown | same `AUTH_NOT_FOUND_OR_DENIED`; no write |
+| V1-N09 | Mixed/all blocked | mixed stored; all blocked held/no proposal |
+| V1-N10 | Float/duplicate key/lone surrogate/oversize/2^53+1 | reject; no proposal |
+| V1-N11 | Same operation changed payload | `ADM_OPERATION_CONFLICT` |
+| V1-N12 | Late/foreign-lineage response | held before parse; no resend/admission |
+| V1-N13 | Restore without current all-domain authority | denied; no protected read |
+| V1-N14 | Proposal committed but review unauthorized | `proposal_committed`, `review_available:false`; not denied |
+| V1-N15 | Diagnostics canary data | no sensitive values; not authority |
 
-## 9. Traceability
+## 11. Scope and evidence levels
 
-| Requirement / rule | Where satisfied |
+| Level | Minimum |
 |---|---|
-| REQ-AI-002 assisted R1 path | §1, §2, §4, §7; RV-04 status explicit in §0 |
-| REQ-CORE-004 authority/disclosure | §1, §5.3, §6; DS-11 remains authoritative |
-| A2-04 / RV-04 | §0, §2.6, §7.3, §8; fixture is not genuine AI evidence |
-| A2-09 conversation source | response-as-source path in §6.3; no account sync |
-| R1 gates 1, 3, 6 | §2.6, §4, §8; no new gate |
-| C1 rule 6 | capture vs candidate vs admitted; inert proposal; idempotent operation; stale rejection |
-| A1-08 / A1-10 | source/authority separation; group-level operation/receipt; partial admission |
-| A4-01 / A4-04 / A4-11 | atomic receipt, untrusted model output, actionable states |
-| DS02_CAPTURE_ADMISSION §§2–5 | proposal, grounding, clarification, admission, idempotency |
-| DS02_VERSION_AUTHORITY §3 | scoped dependency review; stale base; receipt |
-| OP01/02/03/05/09/11/14/15 | §1, §2.4, §3, §4, §6, §7 |
-| P12/P14/P18/P21/P23/P24/P25 | §8 cases |
-| V08/V10/V26/V30 | §4.6, §5, §6 |
-| GI03 | §6.4 |
+| **Exploration** | Fixture proposal, strict validator, review/admission, local canonical profile, synthetic tests; no provider/real data. |
+| **Narrow RV-04** | Durable capture op identity; bounded candidates; persisted request/attempt/context digest; one authorized route or fixture interface; two ops with catalog/typed profiles; anchor grounding; mixed-group review; stable group terminal admission; replay/stale/held recovery; no fabricated science. This validates the interface, not RV-04 completion. |
+| **Complete usable R1** | Domain-verified catalog and type/envelope coverage, TimeExpr/Qty/roles/qualifiers, dataset/file/analysis/figure chain, authority/current rights, independent backup/restore, supported promotion, open export, upgrade/migration, disconnected installed runtime, genuine authorized AI, six gates and owner real-use approval. |
+| **Post-R1** | Broad recall/RV-05, Zotero/RV-06, adapters, vector/semantic retrieval, multi-device/sync, agentic automation, mobile/UI expansion. Not V1 blockers. |
 
-## 10. ADR-0010 disposition recommendation (candidate)
+V1 must not remove genuine authorized AI, independent backup/restore, supported promotion, open export, upgrade, installation or user approval from complete R1. Physical schema version/migration is DS-12-owned; exploration stores are not silently migrated.
 
-ADR-0010 currently reads: "DCO可选，PRIMS权威认知独立，外部AI按授权。" ("DCO optional; PRIMS authoritative knowledge independent; external AI by authorization"). Recommendation to the owner, not a decision:
+## 12. C-F01 dependency and remaining decisions
 
-- **Retain DCO as optional and non-authoritative.** DCO must not be an R1 dependency, a required provider, a source of scientific truth or a recipient of data without separate explicit authorization. The same applies to any external AI capability.
-- **Retain PRIMS authority independence.** Stable IDs, revisions, sources, relations, review and admission remain PRIMS-owned; model output is inert proposal data.
-- **Make the R1 boundary explicit if the ADR is revised:** one approved route/recipient/purpose/cost per attempt; bounded permitted context only; no agent tools or arbitrary execution; no direct record/file/schema/permission write; no credential inheritance; manual transport only as a labeled temporary bridge; no unattended admission; no automatic retry after unknown; full local core without any model.
-- **Do not** use ADR-0010 to select a provider, freeze a price, authorize a disclosure or assert that RV-04 passed. Those require separate owner authorization and actual evidence.
-- Recommended disposition: **keep candidate; accept the above minimum boundary only together with the reviewed DS-10 contract and the DS-03/DS-11 authority/recovery clauses.** This document does not edit the ADR registry and does not claim acceptance.
+**C-F01 is not present in the inspected refs.** V1 records the dependency rather than claiming it: Domain closure/verification of DS-04/05/07 is required for catalog kind/TypeRef mapping, TimeExpr/Qty/SrcRef/RoleBinding profiles, qualifier semantics, event n-ary representation and the two-operation sufficiency claim. Until C-F01 exists and is reviewed, V1 remains a narrow interface candidate, not full Domain coverage.
 
-## 11. Unresolved issues
+Counterexamples requiring an additional operation or explicit deferral: correction (`revise_field`), mention resolution (`resolve_mention`), source-only attachment (`attach_source`), n-ary role expressiveness, and dataset/analysis/figure chain. No third operation is proven necessary for narrow RV-04; full R1 may require them.
 
-1. **Exact proposal schema and type catalog.** The envelope and operation catalog are the minimum R1 set; field names must be reconciled with the DS-02 typed kernel and DS-12's physical probe. This document is not a schema freeze.
-2. **Canonicalization and digest library.** RFC 8785 JCS plus SHA-256 is proposed; exact number/Unicode handling and cross-platform reproducibility need prototype evidence.
-3. **Provider route and transport.** Not selected, not authorized, not called. A genuine authorized synthetic response, entitlement, cost, disclosure and Windows behavior remain RV-04 evidence outside this document.
-4. **Manual transport UX.** Allowed as a bridge, but whether it is acceptable for first use is an owner decision; it must not be labeled seamless.
-5. **Identity conflict policy for concurrent new entities.** Exact-identifier collision is blocking; name similarity is a warning. The boundary and the review presentation need DS-12/DS-04/DS-05 validation.
-6. **Forward compatibility.** Strict unknown-field rejection is safe for R1 but may require an explicit versioned extension mechanism later; no extension channel is authorized now.
-7. **Retention of raw responses and prompts.** Policy-driven; no permanent retention promise, and no audit exemption from purge.
-8. **Performance.** Validation/admission time, index cost and payload limits are provisional; no benchmark is claimed.
-9. **I12 phase integration.** Same condition as DS-09 §12: the compatibility matrix and phase-only correction at `35355a2` are candidate input, not integrated scope.
-10. **ADR/GI holds.** ADR-0009/0010 remain candidate; final R1 plan prerequisites and GI01/IH01 conditions remain outside this document's authority.
+Remaining decisions: C-F01 locator/scope; typed quantity/time serialization; mixed-group storage confirmation; approval authority after reviewer revocation; historical-receipt read authority; reopen policy; restore/promotion authority; migration policy; diagnostics code registry/pseudonymization; provider route/RV-04 evidence.
 
-Draft integrity check (2026-12-11): every JSON block in this document was parsed with CPython 3.12 `json` with duplicate-key rejection, and every example text selector was checked for exact quote/offset/prefix/suffix agreement against the synthetic note. This is draft-integrity evidence only; it is not product testing, provider evidence or acceptance.
+## 13. ADR-0010 disposition recommendation (candidate)
+
+ADR-0010 currently reads: “DCO可选，PRIMS权威认知独立，外部AI按授权”. Recommendation only: retain DCO optional/non-authoritative; PRIMS retains identity, revision, source, review and admission authority; one approved route/recipient/purpose/cost per attempt; bounded permitted context; no agent tools or arbitrary execution; no direct record/file/schema/permission write; no credential inheritance; manual transport only as a labeled bridge; no unattended admission or automatic retry; full local core without a model. Do not use ADR-0010 to select a provider, freeze a price, authorize disclosure or assert RV-04. Keep candidate; no registry edit or acceptance claim.
 
 ---
 
-End of proposed DS-10 minimum contract. Related document: `architecture/DS09_R1_MINIMUM_CONTRACT.md`.
+End of proposed V1 DS-10 contract. Related document: `architecture/DS09_R1_MINIMUM_CONTRACT.md`.
