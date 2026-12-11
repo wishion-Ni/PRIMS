@@ -735,6 +735,40 @@ def search_sources(store: Store, actor: str, domain_id: str, term: str, limit: i
                          "truncated": len(rows) > limit}}
 
 
+def recent_sources(store: Store, actor: str, domain_id: str, limit: int = 50, offset: int = 0) -> dict:
+    """Paged list of latest source revisions, newest first (Research Stream view)."""
+    require_grant(store, actor, domain_id, "query")
+    limit = max(1, min(int(limit), 100))
+    rows = store.conn.execute(
+        """SELECT s.source_id, s.revision, s.text, s.captured_literal, s.recorded_utc FROM source_capture s
+           WHERE s.domain_id=? AND s.revision=(SELECT max(revision) FROM source_capture t
+                                               WHERE t.source_id=s.source_id)
+           ORDER BY s.created_seq DESC LIMIT ? OFFSET ?""",
+        (domain_id, limit + 1, offset)).fetchall()
+    return {"items": [dict(r) for r in rows[:limit]],
+            "coverage": {"limit": limit, "offset": offset, "more": len(rows) > limit}}
+
+
+def source_status(store: Store, actor: str, source_id: str) -> dict:
+    """Durable disposition of a source: requests, proposals and group outcomes."""
+    src = current_source(store, source_id)
+    require_grant(store, actor, src["domain_id"], "query")
+    reqs = store.conn.execute(
+        "SELECT request_id, source_revision, status FROM proposal_request WHERE source_id=? ORDER BY created_seq",
+        (source_id,)).fetchall()
+    out = []
+    for r in reqs:
+        props = store.conn.execute(
+            "SELECT proposal_id, max(revision) AS revision FROM proposal WHERE request_id=? GROUP BY proposal_id",
+            (r["request_id"],)).fetchall()
+        held = store.conn.execute("SELECT count(*) FROM held_response WHERE claimed_request_id=?",
+                                  (r["request_id"],)).fetchone()[0]
+        out.append({"request_id": r["request_id"], "source_revision": r["source_revision"],
+                    "status": r["status"], "held_responses": held,
+                    "proposals": [dict(p) for p in props]})
+    return {"source_id": source_id, "current_revision": src["revision"], "requests": out}
+
+
 def source_view(store: Store, actor: str, source_id: str) -> dict:
     src = current_source(store, source_id)
     require_grant(store, actor, src["domain_id"], "query")

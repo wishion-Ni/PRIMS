@@ -1,6 +1,6 @@
 # DS-12-A01 — first checkpoint evidence (implementer record, not review or acceptance)
 
-Status: the CLI vertical slice works and its automated tests pass on one Windows host. This is an implementer claim; independent review has not run. DS-12 remains `proposed`, `final_r1_plan` stays HELD, and nothing here is self-accepted.
+Status: the CLI vertical slice and the optional minimal Tk screen work, and their automated tests pass on one Windows host. The Tk screen was added after the first checkpoint, and both live on the same branch. This is an implementer claim; independent review has not run. DS-12 remains `proposed`, `final_r1_plan` stays HELD, and nothing here is self-accepted.
 
 ## Identity and authority
 - Task/attempt: DS-12 / DS-12-A01, package B (Claude Core). Branch: `task/DS-12-A01-exploration`.
@@ -29,7 +29,8 @@ Windows 11 host, uv-managed CPython 3.12.16, bundled SQLite 3.54.1, `-X utf8 -B`
 | Command (from repo root unless noted) | Exit | Result |
 |---|---|---|
 | `uv python find 3.12 --managed-python --no-cache` | 0 | interpreter found |
-| (in `experiments/ds12`) `python -X utf8 -B -m unittest discover -s tests -t tests -v` with `PRIMS_DS12_RUNTIME` set | 0 | 72/72 pass, 0 skipped (final run) |
+| (in `experiments/ds12`) `python -X utf8 -B -m unittest discover -s tests -t tests -v` with `PRIMS_DS12_RUNTIME` set | 0 | 72/72 pass, 0 skipped (CLI checkpoint, commit 53a2776) |
+| same, after adding the Tk screen | 0 | 82/82 pass, 0 skipped (10 Tk tests; hidden root plus a real `ui` subprocess launch) |
 | same, with `PRIMS_DS12_RUNTIME` unset (system temp fallback) | 0 | 71/71 pass (run before the raw-note search test was added) |
 | (in `experiments/ds12`) `python -X utf8 -B -m prims_ds12 demo --runtime <external>` | 0 | demo_complete |
 | per-command CLI sequence (init, add-object, capture, candidates, request, fixture-respond, approve, admit ×3, query, search-notes, backup, restore-inspect, status), each a separate process | 0 except the deliberate conflict, which returned 3 | as expected |
@@ -65,14 +66,16 @@ Windows 11 host, uv-managed CPython 3.12.16, bundled SQLite 3.54.1, `-X utf8 -B`
 | Isolated restore, new instance/lineage, no promotion | native_recovery :: test_restore_is_isolated_with_new_instance_and_lineage, test_restore_never_overwrites_target, test_old_approval_not_reusable_in_restore |
 | Delayed/unmatched fixture response after restore, incl. request after cutoff; no replay/resend | native_recovery :: test_delayed_response_after_restore_never_admitted_or_replayed, test_request_after_cutoff_unknown_in_restore_held; proposal_validation :: test_late_duplicate_and_unmatched_responses_held, test_response_after_rejection_is_not_accepted_as_retry |
 | Local core usable after inspection | native_recovery :: test_primary_remains_usable_after_inspection |
+| Optional Tk screen over the same service | ui_tk :: test_save_note_persists_and_clears_draft, test_failed_save_keeps_draft_and_says_not_saved, test_review_approve_admit_retry_uses_same_operation, test_reject_keeps_note_and_blocks_admission, test_pending_proposal_visible_after_restart, test_inspection_store_disables_writes, test_ui_has_no_direct_database_access, test_cli_ui_launch_smoke |
 
 ## Failures and rework (actual)
 1. The first suite run had 69/71 pass. Both failures were wrong test expectations, not code defects: restore suspends *all* historical approvals, consumed ones included, which is the conservative contract reading. The expected counts were corrected and the code was unchanged.
 2. Before the first run, fixture keyword regexes were made case-insensitive, and native relative paths are now stored in POSIX form for portability.
 3. A self-review against C1 §6 / RV-01 found that raw-note retrieval was missing. `search_sources` was added with a test (72 tests).
+4. For the Tk screen, two read-only service queries were added: `recent_sources` and `source_status`. All 10 Tk tests passed on the first run, with no rework.
 
 ## Elapsed effort (host clock observations, +09:00)
-The implementation phase ran from 11:19:09, after preflight and contract reading, to the final suite at 11:30:24. Preflight and reading were not separately timed. Model active time against waiting time is not measurable from inside the session. No installation or dependency cost was incurred. Suite runtime was about 4.3 s for the prototype and about 7.3 s for governance. These small timings are not benchmarks.
+The CLI implementation phase ran from 11:19:09, after preflight and contract reading, to the final suite at 11:30:24. The Tk screen followed, with its full suite run at 11:35:44–11:36:06. Preflight and reading were not separately timed. Model active time against waiting time is not measurable from inside the session. No installation or dependency cost was incurred. Suite runtime was about 4.3 s for the prototype and about 7.3 s for governance. These small timings are not benchmarks.
 
 ## Limitations (measured or known; do not read as R1 evidence)
 - **Fixture only.** No actual AI, provider route, entitlement, cost or disclosure was exercised. Fixture output is not RV-04 or gate-1 assisted evidence.
@@ -83,7 +86,8 @@ The implementation phase ran from 11:19:09, after preflight and contract reading
 - **Lookup scale.** Candidate and note search use a `LIKE` scan within one domain. Behaviour at 10k–500k records, warm/cold latency and Chinese tokenization quality were not measured. The fixture surface match is exact-string and deterministic, which is not recall.
 - **Authority model.** Domains and grants are a minimal local table with no policy versioning or external-rights evidence. Grants are created at genesis with no separate setup intent record.
 - **Schema and catalog.** This is an exploration DDL and catalog. Migration and upgrade (gate 5) and open export were not implemented.
-- **Untested.** No UI (Tk optional; not started), installed-runtime test, clean-machine install, long-path or UNC positive support, or concurrent multi-process write contention under load.
+- **Tk screen.** Tests drive the handlers on a hidden root, plus one real window launch. No human or visual usability review, screenshot, keyboard or IME check, or high-DPI check has been done. Work runs synchronously on the UI thread, so A3-03 bounded workers and cancellation are not shown. Admission operation IDs live in memory: after a crash, a retry gets a new ID and is refused as `group_already_disposed`. That refusal is safe (no duplicate), but the original receipt is not looked up automatically.
+- **Untested.** No installed-runtime test, clean-machine install, long-path or UNC positive support, or concurrent multi-process write contention under load.
 
 ## Outstanding R1 evidence (six gates unchanged; none satisfied here)
 1. Actual authorized AI proposal/review/admission path (RV-04) with a genuine synthetic response. Fuller scientific scenario (sample, configuration, experiment, dataset, analysis, figure).
@@ -95,4 +99,4 @@ The implementation phase ran from 11:19:09, after preflight and contract reading
 Before the final R1 plan: GI01 phase inputs (DS-03/04/05/07/09/10/11, ADR-0010 and others) stay held.
 
 ## Recommendation (implementer view; for independent review)
-A standard-library Python/SQLite/native-filesystem core is a workable basis for the capture → proposal → review → admission → query → backup/restore slice. It added no dependency, and all the required negative cases were expressible as fast deterministic tests. No alternate prototype is warranted by this evidence. The next bounded steps are an independent critical review of this commit, then the optional minimal Tk screen over the same service, then measured scale probes, as separately authorized. No stack freeze, ADR-0007 decision or production implementation is claimed.
+A standard-library Python/SQLite/native-filesystem core is a workable basis for the capture → proposal → review → admission → query → backup/restore slice. It added no dependency, and all the required negative cases were expressible as fast deterministic tests. No alternate prototype is warranted by this evidence. The minimal Tk screen layered onto the same service with no service changes beyond two read-only queries. That supports keeping the UI technology open (ADR-0007), because the core does not depend on it. The next bounded steps are independent critical review of this branch, then measured scale probes and a comparison against a second UI candidate, as separately authorized. No stack freeze, ADR-0007 decision or production implementation is claimed.

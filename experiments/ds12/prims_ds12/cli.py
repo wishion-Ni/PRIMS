@@ -39,6 +39,9 @@ def run(args) -> dict:
         return recovery.restore_inspect(Path(args.backup), Path(args.dest))
     if cmd == "demo":
         return demo(Path(args.runtime))
+    if cmd == "ui":
+        from . import ui_tk  # optional; imported only when requested
+        return ui_tk.run(Path(args.store), args.actor, args.domain, args.close_after_ms)
     with Store.open(Path(args.store)) as s:
         dom = (lambda: service.domain_by_label(s, args.domain))
         if cmd == "status":
@@ -227,6 +230,8 @@ def build_parser():
     sp = cmd("restore-inspect", store=False, actor=False)
     sp.add_argument("--backup", required=True)
     sp.add_argument("--dest", required=True)
+    sp = cmd("ui", domain=True)
+    sp.add_argument("--close-after-ms", type=int, help="smoke test: close the window automatically")
     sp = cmd("demo", store=False, actor=False)
     sp.add_argument("--runtime", required=True, help="existing external synthetic runtime root")
     return p

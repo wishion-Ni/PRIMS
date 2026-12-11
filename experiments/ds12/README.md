@@ -6,7 +6,8 @@ uses only invented synthetic data. The fixture "model" is a deterministic local 
 It provides no RV-04, provider, Windows-installer or independent-recovery evidence.
 
 Stack under test: Python 3.12 standard library, bundled SQLite and the native filesystem. It has no
-dependencies, makes no network calls and has no UI. A CLI driver sits over a UI-independent service.
+dependencies and makes no network calls. A CLI driver sits over a UI-independent service, and an optional
+minimal Tk screen (`ui`) calls that same service.
 
 ## Layout
 | Path | Role |
@@ -20,6 +21,7 @@ dependencies, makes no network calls and has no UI. A CLI driver sits over a UI-
 | `prims_ds12/native.py` | Non-copying native file reference inside a narrow path envelope |
 | `prims_ds12/recovery.py` | Consistent SQLite backup, verification, isolated restore inspection |
 | `prims_ds12/cli.py` | CLI driver and `demo` scenario |
+| `prims_ds12/ui_tk.py` | Optional minimal Tk screen (Stream, Review, Records, System tabs); service calls only |
 | `fixtures/synthetic_scenario.json` | Invented scenario data |
 | `tests/` | unittest suites; all generated files go outside the repository |
 | `EVIDENCE.md` | First checkpoint evidence, limitations, open items |
@@ -32,6 +34,7 @@ commands from `experiments/ds12/`:
 <python> -X utf8 -B -m unittest discover -s tests -t tests -v
 <python> -X utf8 -B -m prims_ds12 demo --runtime <existing external synthetic directory>
 <python> -X utf8 -B -m prims_ds12 --help
+<python> -X utf8 -B -m prims_ds12 ui <existing store> --actor <actor> --domain <domain label>
 ```
 
 Tests create a fresh directory per test under `$PRIMS_DS12_RUNTIME`, or under the system temp directory
@@ -77,3 +80,9 @@ runs manually when they are no longer needed.
   a new directory and assigns a new StoreInstanceID and a distinct lineage whose parent is the original
   lineage, cutoff included. The copy is set to role `restore_inspection`, which refuses ordinary writes
   and admission (no promotion). Pending requests and historical approvals are suspended.
+- **Tk screen (optional).** It shows only service results and runs no SQL itself. A note shows as
+  saved only after the commit, and a failed save keeps the draft. Approval sends exactly the digest
+  on screen. Each shown group keeps one operation ID, so retrying returns the stored receipt. A
+  source's request and proposal state survives restart. On an inspection store the write buttons are
+  disabled, and the service refuses writes anyway. Work runs on the Tk thread, which is only
+  acceptable at fixture scale.
