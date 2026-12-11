@@ -121,6 +121,7 @@ _SPECS = [
     # WP01 manual records / values / catalog / query
     _spec("MAN_INVALID", REJECTED, False, "edit", "wp01"),
     _spec("MAN_OPERATION_CONFLICT", CONFLICT, False, "none", "wp01"),
+    _spec("MAN_STALE_BASE", CONFLICT, False, "review", "wp01"),
     _spec("VAL_INVALID", REJECTED, False, "edit", "wp01"),
     _spec("CAT_INVALID", REJECTED, False, "edit", "wp01"),
     _spec("CAT_DEFINITION_CONFLICT", CONFLICT, False, "edit", "wp01"),
@@ -132,6 +133,7 @@ _SPECS = [
     _spec("OP_UNKNOWN_OUTCOME", UNKNOWN, False, "reconcile", "wp01"),
     _spec("OP_HELD", HELD, False, "reconcile", "wp01"),
     _spec("OP_FAILED_NO_EFFECT", FAILED, False, "none", "wp01"),
+    _spec("OP_CONFLICT", CONFLICT, False, "none", "wp01"),
     # WP01 integrity
     _spec("INT_INCIDENT_OPEN", HELD, False, "reconcile", "wp01"),
     # Typed stub
@@ -144,7 +146,7 @@ CODES: Mapping[str, CodeSpec] = {s.code: s for s in _SPECS}
 SAFE_DETAIL_KEYS = frozenset({
     "field", "path", "limit", "count", "state", "owner_package", "checkpoint",
     "expected_revision", "current_revision_known", "reconciliation_required",
-    "operation_kind", "scope", "stage", "outcome_code", "durability",
+    "operation_kind", "scope", "stage", "outcome_code", "durability", "rule", "mode",
 })
 
 

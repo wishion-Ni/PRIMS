@@ -1211,7 +1211,7 @@ BEGIN
   {_abort('SOURCE_BASE_NOT_LATEST')} WHERE NEW.base_revision IS NOT NULL AND NEW.base_revision IS NOT
     (SELECT max(revision) FROM source_capture WHERE source_id = NEW.source_id);
   {_abort('SOURCE_ID_REUSE')} WHERE NEW.revision = 1 AND EXISTS (SELECT 1 FROM source_capture WHERE source_id = NEW.source_id);
-  {_abort('SOURCE_CLOCK_REGRESSION')} WHERE NEW.clock_status = 'device_clock' AND EXISTS (
+  {_abort('SOURCE_CLOCK_REGRESSION')} WHERE NEW.revision = 1 AND NEW.clock_status = 'device_clock' AND EXISTS (
     SELECT 1 FROM source_capture WHERE domain_id = NEW.domain_id AND clock_status = 'device_clock'
       AND captured_at_us > NEW.captured_at_us);
   {_abort('SOURCE_MANUAL_CHANNEL')} WHERE (SELECT operation_kind FROM operation WHERE operation_pk = NEW.operation_pk)
