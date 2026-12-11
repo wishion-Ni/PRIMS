@@ -147,3 +147,75 @@ This task constructed and verified an integration candidate. It did not independ
 **READY FOR INDEPENDENT INTEGRATION DELTA REVIEW.** The fourteen CD-R02 conditions, the three A-F01 corrections, the B-R02 typo and the context-routing updates are applied and verified within the isolated candidate. The candidate is not self-accepted; independent delta review and owner approval-to-integrate remain required. If any frozen ref, scope rule or verification result is rejected, the candidate returns to HOLD.
 
 Final candidate HEAD is reported in the delivery message after the commit, not in this record.
+
+## Appendix A — I-A02 condition closure (C1/C2)
+
+This appendix is additive. Sections 1–8 above remain the historical I-A01 checkpoint and are not rewritten. I-R01 independently verified that checkpoint (ancestry, 55 governance tests, 156 exploration tests, eight context packets, eleven canonical digests) with verdict **PASS WITH SPECIFIC CONDITIONS**. This appendix closes only C1 and C2.
+
+### A.1 Starting state and scope
+
+| Item | Value |
+|---|---|
+| Starting HEAD | `f635cb5139c1e2a052929cabf4c69078c7d6d94e` |
+| Branch | `integration/r1-design-candidate` |
+| Worktree at start | clean; exact remote ref matched |
+| Frozen refs | unchanged (`main` `80fc6ef`, coordination `c59e811`, A–E task tips unchanged) |
+| Changed files in this closure | `architecture/DS10_R1_MINIMUM_CONTRACT.md`; `tasks/registry.json` (DS-12 wording only); this evidence record (appendix only) |
+| Not changed | prototype code/tests, Domain contracts, historical acceptance, ADR registry, governance policy, task state/prerequisites |
+
+### A.2 C1 — complete disclosure binding
+
+- The authority `disclosure_scope` is now the exact disclosed-context field inventory: `request_id`, `domain_id`, `catalog_version`, `catalog_digest`, `catalog`, `source.source_id`, `source.revision`, `source.captured_at`, `source.text`, `source.text_sha256`, `candidates`, `trusted_context`.
+- DS-10 §6.2 now maps every scope entry to its exact context field and states that every disclosed context field is covered exactly once. Local-only authority fields (`store_instance_id`, `lineage_id`, `route_id`, `recipient`, `policy_revision`, `prompt_template_version`, lifecycle/grants) are not disclosed and are not added to the scope.
+- No context field was added or removed; actual provider disclosure was not expanded. Only the binding description was corrected to match the existing disclosed context.
+- The §3.2 `prims.request.authority/1` preimage is unchanged in shape. Because `disclosure_scope` is part of that preimage, its corrected value changes the authority digest; the context digest and the independent context/authority bindings remain separate and jointly bound.
+- Exact-match validation now applies uniformly to every `TrustedContextRef`, including `TimeExpr.reference_time` and `FieldEvidence.context_ref`. Unknown, unauthorized, invented, missing or mismatched references block the affected group with `GROUP_TRUSTED_CONTEXT`, without hidden-data disclosure or fallback.
+- Static negative vector added: `V1-N23b` — a resolved `reference_time` whose value mismatches the disclosed `trusted_context` blocks the group.
+
+New C1 digest values (complete eleven-digest manifest republished in DS-10 §3.5):
+
+| Object | Recomputed |
+|---|---|
+| Authority binding | `sha256:3f1c82933b5360a0f99506f03bae60a03a145a85e0cbd746c8c43fa6656dfbbd` |
+| Approval binding | `sha256:6d3b3ef55e36a74af18b5ec199c4dc93115228b655845194cbfdcd4234a41ffe` |
+| Admission operation | `sha256:bc9e45f5557cbb0797d21ab4fe8077bd86aec0f41682e01797e5e79f45b79f70` (unchanged; group/context unchanged) |
+| Receipt payload | `sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9` |
+
+The other seven manifest values are unchanged: source `7c9ec2d0…`, capture `8d72976c…`, catalog `6d520851…`, context `c73cb74a…`, proposal `0df721d0…`, g1 `5504dac1…`, g2 `877dc4c2…`.
+
+Historical I-A01 values (authority `cbd9de86…`, approval `c0d17f1d…`, receipt `ff6b1fb4…`) remain historical checkpoint evidence in section 5 above and in DS-10 §3.2/§3.5 notes. They are not the current fixture and are not silently reinterpreted.
+
+### A.3 C2 — optional calibration references
+
+- DS-10 now aligns with DS-04 §3.9: `calibration_refs` is optional, not a required reference slot.
+- No calibration edge means only that no calibration reference is established. It does not assert valid calibration, unnecessary calibration or that no calibration was used.
+- An explicit `unknowns` entry for `calibration_refs` with a reason and `FieldEvidence` may be supplied, but is not required.
+- Present calibration references are exact authorized pins (`binding_uses_calibration`); no template, latest or adjacent-run fallback.
+- Required `plan_ref` and `configuration_ref` keep the existing reference-or-explicit-unknown rule. Mandatory `binding_of_attempt` and `binding_uses_instrument` edges remain mandatory.
+- Actual-use evidence and derived calibration validity remain separate.
+- Both cf01 bindings (`tmp_b1`/`tmp_b2`) carry the mandatory attempt, instrument and configuration edges and no calibration edge. Under the corrected optionality that is valid and does not imply anything about calibration validity; the ambiguous `11:30` interval remains `GROUP_ACTUAL_USE_OVERLAP_UNKNOWN`.
+- Vectors added/corrected: `V1-P11` (no calibration edge is valid), `V1-P12` (explicit optional calibration unknown), `V1-N28` (a present calibration edge must be an exact authorized pin).
+
+### A.4 Documentation cleanup
+
+- DS-10 §11.3 trace row `V08/V10/V26/V30` no longer points to the nonexistent §4.6; it points to §4.2, §4.4, §5 and §6.
+- DS-12 design-source purposes now distinguish the current **proposed candidate** input from the requirement to retrieve the exact **approved** source text from its pinned commit before final R1 planning. They remain `reference` locators; no prerequisite or task state changed.
+
+### A.5 Verification
+
+| Check | Result |
+|---|---|
+| DS-10 strict JSON parse with duplicate-key rejection | 9/9 blocks valid; all affected contract fixtures 20/20 valid |
+| C1/C2 semantic verifier | 0 errors: scope completeness, every `TrustedContextRef` exact match, authority/approval/operation/receipt digests, cf01 mandatory edges, optional calibration absence, negative vectors, §4.6 absence |
+| Governance `context.py validate` | exit 0 (30 requirements, 12 decisions, 13 tasks) |
+| Governance tests | 55/55 pass |
+| Relevant context builds | DS-10 and final-candidate packets exit 0; helper reports no truncation; committed-source evidence pinned to the final HEAD with all blobs verified |
+| `final_r1_plan` | still HOLD: seven task holds and nine ADR holds |
+| Prototype behavior | no prototype source/test file changed since I-R01; the independent 156/156 result is reused, not re-executed, and is not claimed as new evidence |
+| Production validator | none exists; these are static contract checks, not a V1 validator |
+
+### A.6 Stop state
+
+No main merge, acceptance, ADR change, task-state/prerequisite change, provider call, real data, spending, dependency installation, DCO activation, host/ACL/global Git change or product implementation occurred. The historical locator scope exception and existing commit-email metadata remain owner-confirmation items and are not presumed approved.
+
+Recommendation: **READY FOR NARROW I-R02 CONFIRMATION.** Final candidate HEAD is reported separately after the correction commit.

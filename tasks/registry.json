@@ -3130,27 +3130,27 @@
       {
         "path": "architecture/DS04_R1_MINIMUM_CONTRACT.md",
         "load": "reference",
-        "purpose": "Read exact approved text before final R1 planning; direct pinned retrieval, not ordinary packet content. Minimum DS-04 design input."
+        "purpose": "Current proposed minimum DS-04 candidate input; not yet approved and not ordinary packet content. Before final R1 planning, retrieve the exact approved source text from its pinned commit."
       },
       {
         "path": "architecture/DS05_R1_MINIMUM_CONTRACT.md",
         "load": "reference",
-        "purpose": "Read exact approved text before final R1 planning; direct pinned retrieval, not ordinary packet content. Minimum DS-05 design input."
+        "purpose": "Current proposed minimum DS-05 candidate input; not yet approved and not ordinary packet content. Before final R1 planning, retrieve the exact approved source text from its pinned commit."
       },
       {
         "path": "architecture/DS07_R1_MINIMUM_CONTRACT.md",
         "load": "reference",
-        "purpose": "Read exact approved text before final R1 planning; direct pinned retrieval, not ordinary packet content. Minimum DS-07 design input."
+        "purpose": "Current proposed minimum DS-07 candidate input; not yet approved and not ordinary packet content. Before final R1 planning, retrieve the exact approved source text from its pinned commit."
       },
       {
         "path": "architecture/DS09_R1_MINIMUM_CONTRACT.md",
         "load": "reference",
-        "purpose": "Read exact approved text before final R1 planning; direct pinned retrieval, not ordinary packet content. Minimum DS-09 design input."
+        "purpose": "Current proposed minimum DS-09 candidate input; not yet approved and not ordinary packet content. Before final R1 planning, retrieve the exact approved source text from its pinned commit."
       },
       {
         "path": "architecture/DS10_R1_MINIMUM_CONTRACT.md",
         "load": "reference",
-        "purpose": "Read exact approved text before final R1 planning; direct pinned retrieval, not ordinary packet content. Minimum DS-10 design input."
+        "purpose": "Current proposed minimum DS-10 candidate input; not yet approved and not ordinary packet content. Before final R1 planning, retrieve the exact approved source text from its pinned commit."
       }
     ],
     "applicability": "current",
