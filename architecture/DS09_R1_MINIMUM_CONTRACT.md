@@ -1,19 +1,21 @@
 # DS-09 R1 minimum contract — Research Stream, capture identity, review and V1 group lifecycle
 
-Status: **proposed V1 candidate design contract (DS-09-A01)**, not accepted architecture, not an implementation, not task acceptance and not an ADR disposition. Public-synthetic only. Revised from the D-R02 finding set and the CD-01–CD-05 bounded amendment; starting HEAD `f9bcdacb9608a8203ec1af73f16e4631a36f6f2c`.
+Status: **proposed V1 candidate design contract (DS-09-A01)**, not accepted architecture, not an implementation, not task acceptance and not an ADR disposition. Public-synthetic only. Revised from the D-R02 finding set, the CD-01–CD-05 bounded amendment and the CD-R02 integration corrections IC-01–IC-14; starting HEAD `f9bcdacb9608a8203ec1af73f16e4631a36f6f2c`. The final integrated tree containing these corrections is the candidate source of truth for current cross-contract use; older pinned inputs remain historical evidence.
 
 | Basis | Exact value |
 |---|---|
 | Starting contract HEAD | `f9bcdacb9608a8203ec1af73f16e4631a36f6f2c` |
 | Core reviewed input | `f3524f21ebe8b430a2fefb89333d6d7532d647f5` (DS-12-A01 B-F02 final; 123-test checkpoint plus 33 B-F02 tests reported by the implementer) |
-| Domain reviewed input | `d3ae1a9c2935f83f7b291711691cc24c0680ba88` (C-F01 DS-04/05/07 closure; predecessor `ac5f559`) |
+| Domain reviewed input (current) | `835ccfb084dc7d83bcd53b85b12b5464bd133c75` (C-F02; CD-R01 B3–B7 corrections) |
+| Domain reviewed input (historical C-F01) | `d3ae1a9c2935f83f7b291711691cc24c0680ba88` (read at review time; retained as history) |
 | Engineering candidate | `a61ec439f12e57ae707fdfbfd3a00b7ebcdbe8cd` (context-helper evidence binding) |
-| IH01 repair | `35355a2bc2b7f811e3b7887ff0df8f748e264859` (compatibility matrix and revised projection) |
+| IH01 repair | `35355a2bc2b7f811e3b7887ff0df8f748e264859` (compatibility matrix and revised projection, integrated in this candidate) |
+| Raw integration head | `e935504f4624736274048a837bb9ba221f91ebdc` (before the bounded corrections) |
 | Coordination | `c59e811068694ba61d91e1cb442d040a43986aa8` |
 | Claim | `development/ACTIVE_CLAIMS.json` at `7caf97293e1a2c52d05f0b074c105878eaef0d28`, Package D, DS-09-A01 / DS-10-A01, state `reserved_authorized` |
-| Authorized paths | `architecture/DS09_R1_MINIMUM_CONTRACT.md`, `architecture/DS10_R1_MINIMUM_CONTRACT.md` only |
+| Authorized paths | `architecture/DS09_R1_MINIMUM_CONTRACT.md`, `architecture/DS10_R1_MINIMUM_CONTRACT.md` plus bounded CD-R02 correction paths |
 
-The authorization claim and both paths were rechecked before editing. C-F01 was read at `d3ae1a9` as a **static contract closure**: its three Domain documents state that no executable tests were run. C-F01 provides normative typed-profile coverage, not runtime evidence. The revised I12 projection at `35355a2` remains unmerged relative to the Domain branch baseline projection; that dependency is recorded, not claimed as integrated. Final cross-contract compatibility is not claimed until the actual final C-F02 revision is reconciled.
+The authorization claim and paths were rechecked before editing. C-F02 is applied at `835ccfb`; the earlier C-F01 reading at `d3ae1a9` and the frozen Intelligence input at `aca75b06` remain historical evidence. The Domain input is a **static contract closure**: its three Domain documents state that no executable tests were run. It provides normative typed-profile coverage, not runtime evidence. The revised I12 projection integrated from `35355a2` is present in this candidate. Cross-contract compatibility is claimed only for this integrated candidate, subject to independent delta review; it is not product acceptance, ADR approval or runtime evidence.
 
 ## 0. V1 decisions and status
 
@@ -45,7 +47,7 @@ V1 decisions carried into this contract:
 14. Do not silently freeze a physical schema or migrate exploration stores.
 15. Content equality is not identity: stable group terminal/idempotency govern; equal content may produce only a bounded authorized duplicate-review candidate.
 16. Every new proposal revision invalidates all previously unconsumed approvals; a rejected group is locked until explicit reopening; admitted groups remain terminal.
-17. C-F01 typed semantic mapping (actual-use binding, `TypeRef`/`Qty`/`TimeExpr`/`SrcRef`/`RoleBinding`) is in DS-10 §2.7–§2.8, static coverage only.
+17. C-F02 typed semantic mapping (actual-use binding, `TypeRef`/`Qty`/`TimeExpr`/`SrcRef`/`RoleBinding`) is in DS-10 §2.7–§2.8, static coverage only.
 
 The normative e10b775-to-V1 disposition matrix is DS-10 §11.1; no old DS-09 requirement is silently dropped by the shorter V1 contract.
 
@@ -67,7 +69,7 @@ Out of scope: production UI, mobile capture, a vector/embedding database, a broa
 - **I-S08 — Scope before ranking.** Authorized domain scope is applied before candidate matching, counts, labels or ranking. Denied/hidden scope contributes nothing.
 - **I-S09 — Candidate is evidence, not identity.** No name, hash, score, context or last-used value auto-merges or silently binds a mention.
 - **I-S10 — Stable group identity.** A logical group has an immutable local `group_id` and an immutable model-facing `group_key`; review and approval are revision-scoped, but admission is terminal across all revisions of that `group_id`.
-- **I-S11 — Approval binds exact content.** Approval binds proposal revision, stable group, group digest, context digest, source/catalog, base revisions, approver, store instance/lineage and canonical profile. **Every new proposal revision invalidates all previously unconsumed approvals for that proposal**, including groups whose content did not change. Admitted groups remain terminal and historical receipts remain intact. There is no automatic approval transfer, re-signing or revision rebinding.
+- **I-S11 — Approval binds exact content.** Approval binds proposal revision, stable group, `review_generation`, group digest, complete context digest, the local `authority_binding_digest` (exact `prims.request.authority/1` preimage per DS-10 §3.2), source/catalog, base revisions, approver, store instance/lineage and canonical profile. **Every new proposal revision invalidates all previously unconsumed approvals for that proposal**, including groups whose content did not change. Admitted groups remain terminal and historical receipts remain intact. There is no automatic approval transfer, re-signing or revision rebinding. `base` is the disclosed historical-evidence pin set, never a mutation CAS base.
 - **I-S12 — Request/attempt/operation separation.** A model request, transport attempt, proposal, approval and admission operation are distinct identities. An admission operation is never keyed by a proposal or attempt ID.
 - **I-S13 — Unknown stays unknown.** A dispatched transport or commit outcome with no decisive evidence is visible as unknown. It is never automatically resent, classified as failed, or matched to a later source by text/content.
 - **I-S14 — Fail closed.** Envelope structure, duplicate group identity, request/source/catalog/instance/lineage mismatch and global authority failures reject or hold the whole response. Only proven-independent group faults may block a group.
@@ -182,7 +184,7 @@ No provider call, network fetch or background paid action occurs while offline o
 
 ### 4.3 Request and attempt dispatch
 
-1. Persist the request metadata and attempt in `prepared` state, including the complete context digest, authority binding digest (route, recipient, policy revision, prompt-template version, disclosure scope), before external effects.
+1. Persist the request metadata and attempt in `prepared` state, including the complete context digest and the authority binding digest computed over the exact `prims.request.authority/1` preimage in DS-10 §3.2 (route, recipient, policy revision, prompt-template version, disclosure scope), before external effects. The two digests are separate bindings; local authority metadata is not disclosed merely to support either.
 2. Commit, then mark the attempt `dispatched` durably before handing bytes to the transport; recheck current disclosure authority immediately before send.
 3. Send; store the raw response digest and attempt outcome separately from the logical proposal.
 4. A crash after `dispatched` but before a decisive response leaves the attempt `unknown`, not failed and not safe to resend.
@@ -213,7 +215,7 @@ Candidate lookup supports normalization, not recall. V1 uses deterministic local
 - Authorize scope before matching/counting/labels.
 - Enforce a hard page limit and stable cursor; declare truncation and complete-within-scope.
 - "No candidates" means none in the declared bounded scope, never "does not exist".
-- A denied or hidden object contributes no ID, label, count, score or differentiated error. The same `GROUP_REF_NOT_IN_CONTEXT` result applies to nonexistent and unauthorized references at validation time.
+- A denied or hidden object contributes no ID, label, count, score or differentiated error. The single outward code `GROUP_REF_UNAVAILABLE` applies to nonexistent, hidden, unauthorized, undisclosed and unavailable references at validation time; internal diagnostics may distinguish the cause only where the actor is authorized to know it.
 - Short CJK terms use an escaped substring fallback with declared coverage; LIKE metacharacters are escaped.
 
 ### 5.4 Candidate fixture
@@ -313,6 +315,8 @@ State transitions: `valid|blocked → pending_review → approved|rejected|defer
 | `digest_profile` | `prims.canonical/python-sorted-json/1` |
 | `status` | `active`, `invalidated` (new proposal revision), `suspended` (restore/lineage) or `consumed` (admission committed); admission terminal is in `group_admission` |
 
+The Domain `field_provenance` map is carried on the wire as `field_evidence` under DS-10 §2.3.1; there is no second provenance model, and minimum per-field certainty is restored while only rich certainty is deferred.
+
 The approving actor and the requesting actor are separate **capability roles**, not necessarily separate natural persons or principals; one local owner may hold both, but the authority checks remain distinct. The admission actor may differ only if it holds current admission authority and the approval remains valid. Admission conservatively rechecks the approver's current review authority and the approval's active/generation status. Review content, source quotes and historical receipts are visible only under current review/evidence authority; revocation removes viewer access without erasing authorized history.
 
 ### 6.5 Review interface
@@ -374,9 +378,10 @@ No model-owned payload field may assert any of these trusted IDs, approvals, rec
 | Capture revised after request | envelope | `REQ_CONTEXT_STALE`; response held |
 | Source hash mismatch | envelope | `RESP_SOURCE_INTEGRITY`; response rejected |
 | Catalog version/digest mismatch | envelope | `REQ_CONTEXT_STALE`; response held |
-| Store instance/lineage mismatch | envelope | `REC_OLD_LINEAGE`; held, no parse/admission |
+| Request/attempt cannot bind to current instance/lineage before dispatch | envelope | `REQ_BINDING`; held; state visible |
+| Response or hold row from another lineage after restore/replacement | recovery | `REC_OLD_LINEAGE`; held before parse, no admission |
 | Historical pinned revision older than current revision | group | accepted when the exact pair is disclosed/authorized; no stale-base |
-| Undisclosed/unavailable/unauthorized exact pin | group | `GROUP_REF_NOT_IN_CONTEXT`; no latest retarget |
+| Undisclosed/unavailable/unauthorized exact pin | group | `GROUP_REF_UNAVAILABLE`; no latest retarget |
 | Mutation base expected revision changed | mutation | `ADM_STALE_BASE`; CAS only for the mutation |
 | Group admitted | terminal | `ADM_GROUP_ALREADY_ADMITTED`; no write |
 | Approval digest/revision/generation mismatch | admission | `APPR_STALE`/`APPR_DIGEST_MISMATCH`; re-review |
@@ -469,7 +474,7 @@ get_held(domain_id, request_id) -> HeldView
 dispose_held(HeldDecision) -> DispositionAck
 ```
 
-DS-12 fixtures: valid two-group proposal with mixed blocked group; capture operation replay; context digest change; group admission + sibling edit with all-approval invalidation; re-key rejection; terminal re-admission conflict; rejected-group lock/reopen; duplicate-review candidate cases; C-F01 complete group (DS-10 §2.8); late response after restore; inspection non-persisted hold; canonical vectors from DS-10.
+DS-12 fixtures: valid two-group proposal with mixed blocked group; capture operation replay; context digest change; group admission + sibling edit with all-approval invalidation; re-key rejection; terminal re-admission conflict; rejected-group lock/reopen; duplicate-review candidate cases; C-F02 complete group (DS-10 §2.8); late response after restore; inspection non-persisted hold; canonical vectors from DS-10.
 
 Limits are owned by DS-10 §3.3; capture text 20,000 scalar values, candidate page 20/50, stream page 50/200.
 
@@ -519,21 +524,23 @@ Limits are owned by DS-10 §3.3; capture text 20,000 scalar values, candidate pa
 | DS02_VERSION_AUTHORITY V08/V10/V23/V26/V30 | §7, §8 |
 | GI03 | §8.5 |
 
-## 12. C-F01 coverage and unresolved issues
+## 12. C-F02 coverage and unresolved issues
 
-**C-F01 read at `d3ae1a9`** (DS-04/05/07 closure). It is static typed-contract coverage, not executable evidence: the Domain documents state that no tests were run. C-F01 fixes the authoritative actual-use `ConfigurationUseBinding` (DS-04), the derived inverse views and configuration/calibration definition/validity ownership (DS-05), and the separate `AnalysisInputBinding` (DS-07). V1's typed mapping and complete C-F01 group are in DS-10 §2.7–§2.8; approval/identity/group rules remain DS-09 responsibilities.
+**C-F02 applied at `835ccfb`** (DS-04/05/07); the earlier C-F01 reading at `d3ae1a9` remains historical review evidence. It is static typed-contract coverage, not executable evidence: the Domain documents state that no tests were run. C-F02 fixes the authoritative actual-use `ConfigurationUseBinding` (DS-04), the derived inverse views and configuration/calibration definition/validity ownership (DS-05), and the separate `AnalysisInputBinding` (DS-07). V1's typed mapping and complete synthetic group are in DS-10 §2.7–§2.8; approval/identity/group rules remain DS-09 responsibilities.
 
-The revised I12 projection at `35355a2` remains unmerged relative to the Domain branch baseline projection; this is an unresolved cross-lane integration dependency, not a V1 execution authority.
+The revised I12 projection integrated from `35355a2` is present in this candidate; the older pinned projection remains historical evidence.
 
 Counterexamples that may require an additional operation (recorded, not implemented):
 
 - Correcting an existing record/field with expected base: V1 has no AI `revise_field`; corrections remain manual/service operations.
 - Resolving a mention to an existing record or a merged identity: V1 keeps `unresolved`; no AI `resolve_mention`.
 - Source-only facts attached to an existing record with no new object: V1 may require a relation/source link; no separate `attach_source` operation.
-- True n-ary events where multiple participant roles cannot be represented by one binary relation per role: C-F01 role/participant semantics must be checked; no new operation is introduced before that exact counterexample is established.
+- True n-ary events where multiple participant roles cannot be represented by one binary relation per role: C-F02 role/participant semantics must be checked; no new operation is introduced before that exact counterexample is established.
 - Dataset/analysis/figure chain: DS-07 and later scope; not this narrow group.
 
-Other unresolved issues: exact interval algebra for overlap/validity; `TimeExpr`/`Qty` serialization under the canonical profile; approval authority after reviewer revocation; historical-receipt read authority; reopen policy; schema migration; restore/promotion; diagnostics actor attribution; provider/RV-04 evidence.
+Settled by this candidate and not reopened here: reopen policy and review generations (§6.3–§6.4); approval authority after reviewer revocation and historical-receipt read authority (§6.4, §7.3); the `prims.request.authority/1` preimage (DS-10 §3.2); and minimum per-field certainty with wire `field_evidence` (DS-10 §2.3.1).
+
+Other unresolved issues: residual interval algebra for coarse/unknown overlap and validity; rich `TimeExpr`/`Qty` serialization beyond the V1 encoding; schema migration; restore/promotion beyond V1; diagnostics actor attribution; provider/RV-04 evidence. These are implementation obligations, not permission to weaken settled rules.
 
 ## 13. ADR-0009 disposition recommendation (candidate)
 

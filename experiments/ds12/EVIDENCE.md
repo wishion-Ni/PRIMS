@@ -45,7 +45,7 @@ Windows 11 host, uv-managed CPython 3.12.16, bundled SQLite 3.54.1, `-X utf8 -B`
 | governance `validate` / `check DS-12` / `check DS-12 --phase final_r1_plan` / governance unittest, after hardening | 0 / 0 / 1 / 0 | unchanged; final R1 plan still HELD; 29/29 |
 | prototype suite after the diagnostics supplement, `PRIMS_DS12_RUNTIME` set, `-v` | 0 | 123/123 pass, 0 skipped (103 previous + 18 `test_diagnostics` + 2 Tk diagnostics) |
 | same, `PRIMS_DS12_RUNTIME` unset (system temp fallback) | 0 | 123/123 pass |
-| `--log-level DEBUG demo --runtime <external>` | 0 | demo_complete; 115 events in one per-run file (73 DEBUG, 51 INFO, 1 WARNING) |
+| `--log-level DEBUG demo --runtime <external>` | 0 | demo_complete; 115 events in one per-run file (73 DEBUG, 41 INFO, 1 WARNING) |
 | `--log-dir <external>/logs ui <demo store> --close-after-ms 1500` (real Tk window) | 0 | ui_closed; `ui.started` / `ui.closed` events correlated to the CLI command |
 | governance `validate` / `check DS-12` / `check DS-12 --phase final_r1_plan` / governance unittest, after the supplement | 0 / 0 / 1 / 0 | unchanged; final R1 plan still HELD; 29/29 |
 | B-F02 reproduction script on an exported copy of frozen `4262fbb`, then on the repaired tree (fresh synthetic stores) | 0 / 0 | before/after table in the B-F02 section |

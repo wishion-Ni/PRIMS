@@ -1422,12 +1422,17 @@
       {
         "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
         "load": "reference",
-        "purpose": "GI01 / I12 candidate: Minimum sample/event/experiment typed interfaces (§§1–2,5,7). Retrieve exact task-packet SHA-256 or pinned Git source before affected design; not accepted implementation authority."
+        "purpose": "GI01 / I12 candidate: Minimum sample/event/experiment typed interfaces (§§1–2 and §5; gate 1; gates 3/6 where authority/approval applies). Retrieve exact task-packet SHA-256 or pinned Git source before affected design; not accepted implementation authority."
       },
       {
         "path": "architecture/DS03_DS11_I12_COMPATIBILITY.md",
         "load": "reference",
         "purpose": "IH01 candidate: explicit I12 historical phase replacements and ADR scope; read applicable original and replacement clauses before affected design/planning."
+      },
+      {
+        "path": "architecture/DS04_R1_MINIMUM_CONTRACT.md",
+        "load": "required",
+        "purpose": "Current minimum DS-04 sample/specimen, plan/attempt/event, observation and authoritative actual-use binding contract; read exact clauses before design, review or planning. Proposed candidate, not accepted implementation authority."
       }
     ],
     "applicability": "current"
@@ -1563,12 +1568,22 @@
       {
         "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
         "load": "reference",
-        "purpose": "GI01 / I12 candidate: Minimum instrument/configuration/calibration versions and evidence (§§1–2,5,7). Retrieve exact task-packet SHA-256 or pinned Git source before affected design; not accepted implementation authority."
+        "purpose": "GI01 / I12 candidate: Minimum instrument/configuration/calibration versions and evidence (§§1–2 and §5; gates 1/3; gate 6 where approval applies). Retrieve exact task-packet SHA-256 or pinned Git source before affected design; not accepted implementation authority."
       },
       {
         "path": "architecture/DS03_DS11_I12_COMPATIBILITY.md",
         "load": "reference",
         "purpose": "IH01 candidate: explicit I12 historical phase replacements and ADR scope; read applicable original and replacement clauses before affected design/planning."
+      },
+      {
+        "path": "architecture/DS05_R1_MINIMUM_CONTRACT.md",
+        "load": "required",
+        "purpose": "Current minimum DS-05 instrument/component/configuration/calibration contract; read exact clauses before design, review or planning. Proposed candidate, not accepted implementation authority."
+      },
+      {
+        "path": "architecture/DS04_R1_MINIMUM_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Applicable actual-use interface only: ConfigurationUseBinding occurrence/role/time in DS-04 §3.9 and §5; DS-05 owns definitions/validity and derived inverse views. Do not duplicate actual-use endpoints."
       }
     ],
     "applicability": "current"
@@ -1841,12 +1856,27 @@
       {
         "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
         "load": "reference",
-        "purpose": "GI01 / I12 candidate: Minimum analysis/figure/evidence and qualified file/export interface (§§1–2,5,7). Retrieve exact task-packet SHA-256 or pinned Git source before affected design; not accepted implementation authority."
+        "purpose": "GI01 / I12 candidate: Minimum analysis/figure/evidence and qualified file/export interface (§§1–3 and §5; gates 1/5). Retrieve exact task-packet SHA-256 or pinned Git source before affected design; not accepted implementation authority."
       },
       {
         "path": "architecture/DS03_DS11_I12_COMPATIBILITY.md",
         "load": "reference",
         "purpose": "IH01 candidate: explicit I12 historical phase replacements and ADR scope; read applicable original and replacement clauses before affected design/planning."
+      },
+      {
+        "path": "architecture/DS07_R1_MINIMUM_CONTRACT.md",
+        "load": "required",
+        "purpose": "Current minimum DS-07 analysis/figure/manuscript/evidence-package contract; read exact clauses before design, review or planning. Proposed candidate, not accepted implementation authority."
+      },
+      {
+        "path": "architecture/DS04_R1_MINIMUM_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Applicable DS-04 actual-use binding and observation interface (§3.7, §3.9, §5) for separating experiment actual use from analysis input context."
+      },
+      {
+        "path": "architecture/DS05_R1_MINIMUM_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Applicable DS-05 configuration/calibration definition and validity interface (§3.6–§3.7, §5) used by analysis input bindings."
       }
     ],
     "applicability": "current"
@@ -2133,6 +2163,16 @@
         "path": "architecture/DS03_DS11_R1_AI_DELIVERY_AMENDMENT.md",
         "load": "reference",
         "purpose": "I12 candidate: narrow RV-04 delivery, offline fallback and approved route boundary; read with projection."
+      },
+      {
+        "path": "architecture/DS09_R1_MINIMUM_CONTRACT.md",
+        "load": "required",
+        "purpose": "Current minimum DS-09 Stream/capture/candidate/review contract; read exact clauses before design, review or planning. Proposed candidate, not accepted implementation authority."
+      },
+      {
+        "path": "architecture/DS10_R1_MINIMUM_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Applicable DS-10 proposal envelope, validation, approval and admission interface (§2–§5) for review handoff and group lifecycle."
       }
     ],
     "applicability": "current"
@@ -2283,6 +2323,26 @@
         "path": "architecture/DS03_DS11_R1_AI_DELIVERY_AMENDMENT.md",
         "load": "reference",
         "purpose": "I12 candidate: narrow RV-04 delivery, offline fallback and approved route boundary; read with projection."
+      },
+      {
+        "path": "architecture/DS10_R1_MINIMUM_CONTRACT.md",
+        "load": "required",
+        "purpose": "Current minimum DS-10 wire envelope, catalog-typed validation and admission contract; read exact clauses before design, review or planning. Proposed candidate, not accepted implementation authority."
+      },
+      {
+        "path": "architecture/DS09_R1_MINIMUM_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Applicable DS-09 review, approval, group lifecycle and recovery interface (§6–§8) consumed by DS-10 admission."
+      },
+      {
+        "path": "architecture/DS04_R1_MINIMUM_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Applicable Domain interface: typed attempt/observation/actual-use profiles and field_provenance (§2–§3.9, §5); map to wire field_evidence, do not duplicate Domain facts."
+      },
+      {
+        "path": "architecture/DS05_R1_MINIMUM_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Applicable Domain interface: configuration/calibration definitions, versions and validity (§3.6–§3.7, §5); DS-10 references exact pinned revisions only."
       }
     ],
     "applicability": "current"
@@ -3066,6 +3126,31 @@
         "path": "architecture/DS03_DS11_R1_AI_DELIVERY_AMENDMENT.md",
         "load": "reference",
         "purpose": "I12 candidate: narrow RV-04 delivery, offline fallback and approved route boundary; read with projection."
+      },
+      {
+        "path": "architecture/DS04_R1_MINIMUM_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Read exact approved text before final R1 planning; direct pinned retrieval, not ordinary packet content. Minimum DS-04 design input."
+      },
+      {
+        "path": "architecture/DS05_R1_MINIMUM_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Read exact approved text before final R1 planning; direct pinned retrieval, not ordinary packet content. Minimum DS-05 design input."
+      },
+      {
+        "path": "architecture/DS07_R1_MINIMUM_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Read exact approved text before final R1 planning; direct pinned retrieval, not ordinary packet content. Minimum DS-07 design input."
+      },
+      {
+        "path": "architecture/DS09_R1_MINIMUM_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Read exact approved text before final R1 planning; direct pinned retrieval, not ordinary packet content. Minimum DS-09 design input."
+      },
+      {
+        "path": "architecture/DS10_R1_MINIMUM_CONTRACT.md",
+        "load": "reference",
+        "purpose": "Read exact approved text before final R1 planning; direct pinned retrieval, not ordinary packet content. Minimum DS-10 design input."
       }
     ],
     "applicability": "current",

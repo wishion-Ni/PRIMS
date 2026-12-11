@@ -1,19 +1,21 @@
 # DS-10 R1 minimum contract — V1 wire envelope, catalog-typed semantics, validation and admission
 
-Status: **proposed V1 candidate design contract (DS-10-A01)**, not accepted architecture, not implementation, not task acceptance, not an ADR disposition and not RV-04 evidence. Public-synthetic only. Revised from the D-R02 reconciliation and CD-01–CD-05 bounded amendment; starting HEAD `f9bcdacb9608a8203ec1af73f16e4631a36f6f2c`.
+Status: **proposed V1 candidate design contract (DS-10-A01)**, not accepted architecture, not implementation, not task acceptance, not an ADR disposition and not RV-04 evidence. Public-synthetic only. Revised from the D-R02 reconciliation, CD-01–CD-05 bounded amendment and the CD-R02 integration corrections IC-01–IC-14; starting HEAD `f9bcdacb9608a8203ec1af73f16e4631a36f6f2c`. The final integrated tree containing these corrections is the candidate source of truth for current cross-contract use; older pinned inputs remain historical evidence, not silently reinterpreted.
 
 | Basis | Exact value |
 |---|---|
 | Starting contract HEAD | `f9bcdacb9608a8203ec1af73f16e4631a36f6f2c` |
 | Core reviewed input | `f3524f21ebe8b430a2fefb89333d6d7532d647f5` (B-F02 final; 156/156 implementer-reported tests) |
-| Domain reviewed input | `d3ae1a9c2935f83f7b291711691cc24c0680ba88` (C-F01 closure; predecessor `ac5f559`) |
+| Domain reviewed input (current) | `835ccfb084dc7d83bcd53b85b12b5464bd133c75` (C-F02; CD-R01 B3–B7 corrections) |
+| Domain reviewed input (historical C-F01) | `d3ae1a9c2935f83f7b291711691cc24c0680ba88` (read at review time; retained as history) |
 | Engineering candidate | `a61ec439f12e57ae707fdfbfd3a00b7ebcdbe8cd` |
 | IH01 repair | `35355a2bc2b7f811e3b7887ff0df8f748e264859` |
+| Raw integration head | `e935504f4624736274048a837bb9ba221f91ebdc` (A + E + C + D + B merge commits, before these bounded corrections) |
 | Coordination | `c59e811068694ba61d91e1cb442d040a43986aa8` |
 | Claim | Package D, DS-09-A01 / DS-10-A01, `reserved_authorized` |
-| Authorized paths | the two contract files only |
+| Authorized paths | the two contract files plus the bounded CD-R02 correction paths |
 
-C-F01 was read at `d3ae1a9` as a static typed-contract closure. It has no executable Domain tests; runtime evidence remains separate. The revised projection at `35355a2` remains unmerged on the Domain branch and is treated as candidate context only. Final cross-contract compatibility is **not** claimed until the actual final C-F02 revision is reconciled; this contract is a bounded candidate pending that review.
+C-F02 was applied at `835ccfb` as the current Domain typed-contract input; the earlier C-F01 reading at `d3ae1a9` and the frozen Intelligence input at `aca75b06` remain historical review references. The revised projection integrated from `35355a2` is present in this candidate. Runtime Domain evidence remains separate: no executable Domain tests exist. Cross-contract compatibility is claimed only for this integrated candidate, subject to independent delta review; it is not product acceptance or ADR approval.
 
 ## 0. V1 decisions and status
 
@@ -35,7 +37,7 @@ CD-01: content equality is not scientific identity and never blocks distinct gro
 
 A proposal is **inert untrusted data**. It is not a record, truth, permission, instruction or receipt. Only validated, exactly approved, transactionally admitted records exist. Model output is untrusted at every layer.
 
-The R1 boundary is one narrow round trip: build a bounded authorized context; persist request/attempt and its context digest; dispatch through one approved route; receive a schema-versioned proposal; validate locally without writing; review independent groups; admit one dependency-closed group per operation; store an authoritative receipt.
+The R1 boundary is one narrow round trip: build a bounded authorized context; persist request/attempt with both its complete context digest and its local authority binding digest before any external effect; dispatch through one approved route; receive a schema-versioned proposal; validate locally without writing; review independent groups; admit one dependency-closed group per operation; store an authoritative receipt.
 
 Explicit exclusions: agent tools, state-mutating function calls, SQL/shell/file execution, model-selected permissions, multi-provider routing, automatic fallback, DCO dependency, embeddings/vector recall (RV-05), Zotero mutation (RV-06), unattended admission, hidden background calls and real research data. A manual transport bridge is an explicitly labeled temporary bridge, not evidence of a seamless integrated UX.
 
@@ -118,7 +120,7 @@ The catalog is trusted local metadata. It maps a wire `type` key to Domain `kind
 }
 ```
 
-This is a **narrow fixture catalog**, not full Domain coverage. C-F01 (`d3ae1a9`) is read as a static typed-contract closure; §2.7 maps its `kind`, `TypeRef`, `TimeExpr`, `Qty`, `SrcRef` and `RoleBinding` requirements onto the wire profile. The catalog is versioned and hashed; the model sees it as disclosed context. A `text` slot is prose or a human label only; scientific quantity, time, role and epistemic semantics use typed kinds, never arbitrary strings.
+This is a **narrow fixture catalog**, not full Domain coverage. C-F02 (`835ccfb`) is the current static typed-contract closure; §2.7 maps its `kind`, `TypeRef`, `TimeExpr`, `Qty`, `SrcRef` and `RoleBinding` requirements onto the wire profile. The earlier C-F01 reading at `d3ae1a9` is historical evidence. The catalog is versioned and hashed; the model sees it as disclosed context. A `text` slot is prose or a human label only; scientific quantity, time, role and epistemic semantics use typed kinds, never arbitrary strings.
 
 ### 2.3 Operations
 
@@ -133,7 +135,8 @@ Only two operations are permitted in V1.
 | `type` | catalog key; no arbitrary type/version |
 | `label` | non-empty text; human label, not identity |
 | `attributes` | object keyed by catalog attributes; values use the §2.3.1 encoding |
-| `field_evidence` | map from field path to `FieldEvidence`; required for every model-supplied scientific value |
+| `unknowns` | optional list of `{slot, reason}` for required reference slots that are explicitly unknown; never an endpoint, ID or free-text identity; §2.3.1 |
+| `field_evidence` | map from field path to `FieldEvidence`; required for every model-supplied scientific value and for every `unknowns` entry |
 | `anchor` | `{start,end,quote}` exact code-point range in pinned source |
 
 The authoritative typed values are defined once in §2.3.1: `text`, `integer` (exact JSON int, `abs(n) ≤ 2^53`, bool/float rejected), `time` (`TimeExpr`), `quantity` (`Qty`), `enum` (declared catalog values), `ref` and `unknown` (explicit reason where required). A `time` never guesses a timezone or converts a relative literal to an absolute instant. A `quantity` never applies a default unit, definition or precision, and reported uncertainty/precision is not upgraded to a stronger statistical claim.
@@ -151,7 +154,7 @@ The authoritative typed values are defined once in §2.3.1: `text`, `integer` (e
 
 Endpoint reference classes are distinct:
 
-1. **Historical evidence pin** — `{existing_id, expected_revision}` for an AI V1 scientific endpoint. It must match an exact `(object_id, revision)` pair in the disclosed candidate snapshot. A newer current revision does **not** invalidate the pin; an unavailable, unauthorized or undisclosed exact pair is rejected (`GROUP_REF_NOT_IN_CONTEXT`/`GROUP_REF_UNAVAILABLE`) and is never retargeted to latest.
+1. **Historical evidence pin** — `{existing_id, expected_revision}` for an AI V1 scientific endpoint. It must match an exact `(object_id, revision)` pair in the disclosed candidate snapshot. A newer current revision does **not** invalidate the pin; an unavailable, unauthorized or undisclosed exact pair is rejected with the single outward code `GROUP_REF_UNAVAILABLE` and is never retargeted to latest.
 2. **Logical navigation reference** — `{existing_id}` without a revision. Allowed only where the catalog declares navigation semantics; never for actual-use, evidence, observation conditions, calibration/config pins or other scientific assertions.
 3. **Mutation base** — an expected revision used by a mutation operation (manual correction/revise). Stale-base/CAS checks apply only here, never to historical pins.
 
@@ -161,13 +164,14 @@ A `temp_id` must be created in the same group. No cross-group references. No `de
 
 #### 2.3.1 Authoritative typed encoding
 
-All V1 examples use the following one encoding; §2.7 maps C-F01 constructs onto it and does not define a second encoding.
+All V1 examples use the following one encoding; §2.7 maps C-F01/C-F02 constructs onto it and does not define a second encoding.
 
 ```
 TypeRef  = {"id": namespaced stable id, "version": integer}
 Ref      = {"existing_id": id, "expected_revision": int}   // historical evidence pin
          | {"existing_id": id}                              // logical navigation only
          | {"temp_id": group-local id}                       // created in this group
+ActorRef = {"actor_id": namespaced stable local actor id}   // resolved in authorized context
 Qty      = {"definition": TypeRef, "value": decimal string,
             "unit": string, "original_literal": string,
             "uncertainty": {"kind": "reported"|"standard"|"expanded"|"unknown",
@@ -175,27 +179,41 @@ Qty      = {"definition": TypeRef, "value": decimal string,
                             "coverage"?: string|"unknown"},
             "reported_precision": string|{"unknown":true,"reason":string},
             "status": "known"|"unknown", "qualifiers"?: object}
+TrustedContextRef = {"context_ref": string,
+                     "value": null|boolean|string|integer} // exact value at context.trusted_context[ref]
 TimeExpr = {"kind": "instant"|"interval"|"relative"|"unknown",
             "value"?: string, "start"?: TimeExpr, "end"?: TimeExpr,
             "timezone"?: offset|"unknown", "precision"?: "day"|"hour"|"minute"|...,
             "literal"?: string, "anchor"?: source anchor,
+            "reference_time"?: TrustedContextRef,
             "relative_anchor"?: source anchor, "uncertainty"?: object,
             "status"?: "reported"|"measured"|"unknown"}
 Enum     = declared catalog value; no free text outside the declared set
 Unknown  = {"unknown": true, "reason": string}  // reason required where the slot is required
+Unknowns = list<{"slot": string, "reason": string}>         // required reference slot, not an endpoint
+EvidenceStatus = "stated"|"inferred"|"pending"
 FieldEvidence = {"basis": "source_anchor"|"trusted_context"|"derived"|"unknown",
                  "anchor"?: {"start":int,"end":int,"quote":string},
-                 "context_ref"?: string, "derivation"?: string, "reason"?: string,
+                 "context_ref"?: TrustedContextRef,
+                 "derivation"?: string, "reason"?: string,
                  "certainty": "explicit_statement"|"deterministic_normalization"|
                               "contextual_resolution"|"inferred_interpretation"|
                               "generated_suggestion"|"unknown"|"conflict",
                  "epistemic_status": "reported"|"measured"|"derived"|"estimated"|
-                                     "assumed"|"unknown"}
+                                     "assumed"|"inferred"|"unknown"}
 ```
 
-`create_object` and `add_relation` carry `field_evidence` keyed by the asserted field path (`attributes.<name>`, `qualifiers.<name>`, or `$assertion` for the relation as a whole). This restores the minimum per-field provenance/derivation/certainty contract of DS02_CAPTURE_ADMISSION §2. Every model-supplied scientific value must have evidence; an operation-level `anchor` grounds the operation/relationship itself, not every field. Trusted local metadata may use `basis:"trusted_context"` with a stable `context_ref` and is not silently promoted to a source fact. `inferred_interpretation` must state its derivation and may not be rendered as explicit observation. `reported`, `measured`, `inferred`, `assumed` and `unknown` remain distinct; missing numerical precision or uncertainty type remains unknown.
+`create_object` and `add_relation` carry `field_evidence` keyed by the asserted field path (`attributes.<name>`, `qualifiers.<name>`, `unknowns.<slot>`, or `$assertion` for the relation as a whole). This restores the minimum per-field provenance/derivation/certainty contract of DS02_CAPTURE_ADMISSION §2; only richer D-R02 certainty/prefix–suffix grounding is deferred. Every model-supplied scientific value must have evidence; an operation-level `anchor` grounds the operation/relationship itself, not every field. `inferred_interpretation` must state its derivation and may not be rendered as explicit observation. `reported`, `measured`, `inferred`, `assumed` and `unknown` remain distinct; missing numerical precision or uncertainty type remains unknown.
 
-Intervals are half-open `[start,end)`. Adjacent intervals are non-overlapping only when the common boundary is explicitly established; minute precision does not justify seconds or finer precision. Unknown or coarse overlap is a review condition, never an assumed non-overlap. A `binding_status` (`active`/`superseded`/`withdrawn`) is lifecycle, separate from calibration validity or applicability; they are never collapsed into one status. The plan/realize relation uses a pinned plan ref and an intent qualifier (`actual`/`planned`); planned intent does not prove execution.
+Domain `field_provenance` (DS-04 §2; DS-05/DS-07 use the same envelope field) maps one-to-one to wire `field_evidence`: Domain `source_ref` becomes `basis`/`anchor`, `selector` becomes the field path, `derivation` maps directly, and `certainty` uses the same value set. The wire profile adds `epistemic_status`, explicit `unknown`, and the resolved `trusted_context` reference; it does not define a second provenance model.
+
+**Trusted context.** `basis:"trusted_context"` is valid only with a `context_ref` object whose `context_ref` names an entry in the disclosed, digest-bound `context.trusted_context` map and whose `value` exactly equals that entry's value. A model-supplied reference outside that permitted surface, an invented identifier, or a value mismatch is unresolved and blocks the group (`GROUP_TRUSTED_CONTEXT`); it never becomes trusted evidence and is never filled from local state. Local-only authority/lifecycle metadata (for example binding lifecycle, grants, route or policy) is not placed in `trusted_context` merely so a hash can be computed or the model can name it; if it must be bound, only its locally computed digest is used.
+
+**Evidence-status consistency.** `evidence_status` uses only `stated`, `inferred` or `pending`. A `stated` assertion requires explicit or deterministic support (a matching source anchor with `explicit_statement`/`deterministic_normalization`, or a resolved trusted context). An `inferred` assertion requires `basis:"derived"` and `certainty:"inferred_interpretation"`; it must not be rendered as `stated`. `pending` is used only for a declared unresolved/pending participant, never as a silent substitute for a stated or inferred association.
+
+**Unknown references.** A required reference slot is valid only when exactly one of (a) the corresponding typed edge/attribute is present, or (b) an `unknowns` entry with a non-empty reason and `field_evidence` at `unknowns.<slot>` exists. Both or neither is `GROUP_SEMANTIC`. An `unknowns` entry never carries an ID, revision or free-text identity, and it never duplicates an actual-use endpoint as an independently writable attribute. This applies to attempt `plan_ref` and binding `configuration_ref`/`calibration_refs`; the mandatory actual-use endpoints `binding_of_attempt` and `binding_uses_instrument` remain edges and cannot be replaced by an unknown.
+
+Intervals are half-open `[start,end)`. Adjacent intervals are non-overlapping only when (a) each interval carries explicit field evidence at `attributes.effective_scope.start` and `attributes.effective_scope.end`, and (b) a field-evidence entry at `attributes.effective_scope.boundary` anchors an actual source expression that states the common transition. Printed minute endpoints alone, even when the same minute text appears as one range's end and the next range's start, do not establish the common transition: the result is `GROUP_ACTUAL_USE_OVERLAP_UNKNOWN` and review, never an assumed disjoint interval. Seconds or finer precision are never invented. A `binding_status` (`active`/`superseded`/`withdrawn`) is trusted local lifecycle, separate from calibration validity or applicability; it is not model-writable and the three axes are never collapsed into one status. The plan/realize relation uses a pinned plan ref and an intent qualifier (`actual`/`planned`); planned intent does not prove execution.
 
 ### 2.4 Anchors and types
 
@@ -203,7 +221,7 @@ Anchors are exact code-point ranges over the stored source text, no normalizatio
 
 ### 2.5 Synthetic proposal fixture
 
-This narrow fixture uses §2.3.1 `field_evidence`; the operation anchor grounds the event/relation, while each asserted attribute carries its own anchor/unknown marker. `g2` is intentionally blocked by a fabricated anchor. The fixture is synthetic and not a claim of measured scientific truth.
+This narrow fixture uses §2.3.1 `field_evidence`; the operation anchor grounds the event/relation, while each asserted attribute carries its own anchor/unknown marker. The `occurred` relative literal is resolved against the disclosed capture reference time in `context.trusted_context`, with day precision and no invented time. `g2` is intentionally blocked by a fabricated operation anchor; its attributes are all explicit unknown and carry field evidence, so the deterministic primary error is `GROUP_ANCHOR` with no secondary field-evidence defect. The fixture is synthetic and not a claim of measured scientific truth.
 
 ```json
 {
@@ -230,8 +248,13 @@ This narrow fixture uses §2.3.1 `field_evidence`; the operation anchor grounds 
             "occurred": {
               "kind": "relative",
               "literal": "昨天",
-              "anchor": "2026-12-10",
+              "value": "2026-12-10",
+              "timezone": "+09:00",
               "precision": "day",
+              "reference_time": {
+                "context_ref": "ctx:source.captured_at",
+                "value": "2026-12-11T09:30:00+09:00"
+              },
               "status": "reported"
             },
             "attempt_count": 3,
@@ -241,8 +264,8 @@ This narrow fixture uses §2.3.1 `field_evidence`; the operation anchor grounds 
             "attributes.occurred": {
               "basis": "source_anchor",
               "anchor": { "start": 0, "end": 2, "quote": "昨天" },
-              "derivation": "relative day anchored to the source capture date, not the processing date",
-              "certainty": "explicit_statement",
+              "derivation": "relative day resolved deterministically against the disclosed capture reference time ctx:source.captured_at; date precision retained; no time invented",
+              "certainty": "deterministic_normalization",
               "epistemic_status": "reported"
             },
             "attributes.attempt_count": {
@@ -296,7 +319,7 @@ This narrow fixture uses §2.3.1 `field_evidence`; the operation anchor grounds 
     },
     {
       "group_key": "g2",
-      "summary": "blocked fixture: fabricated anchor",
+      "summary": "blocked fixture: fabricated operation anchor; all attributes explicit unknown",
       "operations": [
         {
           "op": "create_object",
@@ -305,8 +328,28 @@ This narrow fixture uses §2.3.1 `field_evidence`; the operation anchor grounds 
           "label": "synthetic blocked change",
           "attributes": {
             "occurred": { "unknown": true, "reason": "not stated in source" },
-            "component": "狭缝",
+            "component": { "unknown": true, "reason": "not stated in source" },
             "note": { "unknown": true, "reason": "not stated in source" }
+          },
+          "field_evidence": {
+            "attributes.occurred": {
+              "basis": "unknown",
+              "reason": "not stated in source",
+              "certainty": "unknown",
+              "epistemic_status": "unknown"
+            },
+            "attributes.component": {
+              "basis": "unknown",
+              "reason": "not stated in source",
+              "certainty": "unknown",
+              "epistemic_status": "unknown"
+            },
+            "attributes.note": {
+              "basis": "unknown",
+              "reason": "not stated in source",
+              "certainty": "unknown",
+              "epistemic_status": "unknown"
+            }
           },
           "anchor": { "start": 0, "end": 11, "quote": "换了 20 µm 狭缝" }
         }
@@ -324,29 +367,31 @@ This narrow fixture uses §2.3.1 `field_evidence`; the operation anchor grounds 
 }
 ```
 
-### 2.6 Operation sufficiency and C-F01 coverage
+### 2.6 Operation sufficiency and C-F01/C-F02 coverage
 
-C-F01 was read at `d3ae1a9` (DS-04/05/07 closure). It is a **static typed-contract closure**, not executable evidence; the Domain documents state that no tests were run. It fixes `ConfigurationUseBinding` as the authoritative actual-use occurrence, the DS-05 derived inverse views, and the separate DS-07 `AnalysisInputBinding`.
+C-F01 was read at `d3ae1a9` for the original DS-04/05/07 closure and C-F02 is applied at `835ccfb` (CD-R01 B3–B7 corrections); `aca75b06` remains the historical frozen-Intelligence reference. The Domain input is a **static typed-contract closure**, not executable evidence; the Domain documents state that no tests were run. It fixes `ConfigurationUseBinding` as the authoritative actual-use occurrence, the DS-05 derived inverse views, and the separate DS-07 `AnalysisInputBinding`.
 
-`create_object` + `add_relation` + catalog types/qualifiers can represent the C-F01 profiles in §2.7 without a third AI operation: a binding is one typed object plus its exact edges; an attempt/observation is a typed object plus qualified relations. This is a design-coverage claim only. No executable tests, Domain validation implementation or complete-R1 coverage is claimed.
+`create_object` + `add_relation` + catalog types/qualifiers can represent the C-F02 profiles in §2.7 without a third AI operation: a binding is one typed object plus its exact edges; an attempt/observation is a typed object plus qualified relations. This is a design-coverage claim only. No executable tests, Domain validation implementation or complete-R1 coverage is claimed.
+
+Minimum per-field certainty is **restored** in V1 by the §2.3.1 `field_evidence` map, including the `inferred` epistemic status, explicit unknowns, trusted-context resolution and stated/inferred consistency. Only the richer D-R02 certainty vocabulary (prefix/suffix grounding, generated alternative scoring and similar rich forms) remains deferred; minimum certainty is not deferred.
 
 Counterexamples that may require an additional operation (recorded, not implemented):
 
 - Correcting an existing record/field with expected base: V1 has no AI `revise_field`; corrections remain manual/service operations.
 - Resolving an unresolved mention to an existing record requires `resolve_mention`; V1 retains it as `unresolved`.
 - A source-only fact attached to an existing record with no new object may require `attach_source`; V1 uses a relation or a new object and does not prove every case.
-- A true n-ary event with participant roles not representable by one binary relation per role: C-F01 role/participant semantics must be checked; do not add an operation without an exact counterexample.
+- A true n-ary event with participant roles not representable by one binary relation per role: C-F01/C-F02 role/participant semantics must be checked; do not add an operation without an exact counterexample.
 - Dataset/analysis/figure chains require DS-07 types and later scope; they are not claimed here.
 
-### 2.7 C-F01 typed semantic mapping
+### 2.7 C-F01/C-F02 typed semantic mapping
 
-The C-F01 verification profile extends the narrow catalog with the entries below. Existing `specimen` and `instrument` resolve to `prims.specimen@1` and `prims.instrument@1`; the narrow catalog remains the digest-bound fixture in §2.2.
+The C-F01/C-F02 verification profile extends the narrow catalog with the entries below. Existing `specimen` and `instrument` resolve to `prims.specimen@1` and `prims.instrument@1`; the narrow catalog remains the digest-bound fixture in §2.2. Domain `field_provenance` (DS-04 §2) maps to wire `field_evidence` as defined in §2.3.1.
 
 | Type key | TypeRef | Attributes / declared enums |
 |---|---|---|
-| `experiment_attempt` | `prims.experiment_attempt@1` v1 | `status` enum `{reported,completed,failed,aborted,ongoing,unknown}`; `actual_start` time; `actual_end` time; `operator` text/unknown |
-| `configuration_use_binding` | `prims.configuration_use_binding@1` v1 | `role` enum `{pump_path,probe_path,analyzer_path,detector_chain,environment,other}`; `effective_scope` time; `applicability` enum `{actual,reported,assumed,unknown}`; `binding_status` enum `{active,superseded,withdrawn}` |
-| `observation` | `prims.observation@1` v1 | `quantity` quantity; `epistemic_status` enum `{reported,measured,derived,estimated,assumed,unknown}`; `observation_time` time |
+| `experiment_attempt` | `prims.experiment_attempt@1` v1 | `status` enum `{started,paused,resumed,completed,aborted,failed,unknown}` (exact DS-04 §3.6); `actual_start` time; `actual_end` time; `operator` `ActorRef`|unknown; reserved `unknowns` slot `plan_ref` when no `attempt_realizes_plan` edge exists |
+| `configuration_use_binding` | `prims.configuration_use_binding@1` v1 | `role` enum `{pump_path,probe_path,analyzer_path,detector_chain,environment,other}`; `effective_scope` time; `applicability` enum `{actual,reported,assumed,unknown}`; reserved `unknowns` slots `configuration_ref` and `calibration_refs` when the corresponding edge is absent. `binding_status` is trusted local lifecycle, not model-writable and not a wire attribute |
+| `observation` | `prims.observation@1` v1 | `quantity` quantity; `epistemic_status` enum `{observed,measured,derived,estimated,reported,unknown}` (exact DS-04 §3.7); `observation_time` time |
 | `configuration_revision` | `prims.configuration_revision@1` v1 | `label` text |
 | `calibration` | `prims.calibration@1` v1 | `label` text; validity is separate from binding lifecycle |
 | `experiment_plan` | `prims.experiment_plan@1` v1 | `label` text |
@@ -365,7 +410,7 @@ The C-F01 verification profile extends the narrow catalog with the entries below
 
 Minimum wire mappings:
 
-| C-F01 construct | V1 wire mapping | Validation |
+| C-F01/C-F02 construct | V1 wire mapping | Validation |
 |---|---|---|
 | `TypeRef` | `type` is a catalog key; trusted catalog resolves `{type_id, kind, version}` | Unknown key/version blocked; model cannot supply a type version |
 | pinned `Ref` | `{existing_id, expected_revision}` | Exact `(id, revision)` must be in the disclosed candidate snapshot; historical pinned revisions are valid even when a newer revision exists; missing/unauthorized pair blocked |
@@ -374,18 +419,21 @@ Minimum wire mappings:
 | `Qty` | the single §2.3.1 `Qty` shape | Definition/version/unit required or explicit unknown; decimal string, no binary float; original literal, reported precision and uncertainty type retained without upgrading |
 | `TimeExpr` | the single §2.3.1 `TimeExpr` shape | Interval endpoints may be unknown; half-open `[start,end)`; no normalization, interpolation or date-only-to-midnight; relative anchors to source; minute precision never implies finer precision |
 | `SrcRef` | proposal `source` + operation `anchor` + per-field `field_evidence` | Exact source revision and quote per asserted field; an operation anchor alone does not ground every value |
-| `FieldEvidence` | §2.3.1 `FieldEvidence` map on `create_object`/`add_relation` | Every model-supplied scientific value/qualifier; source anchor, trusted context, derived/inferred or explicit unknown; epistemic status distinct |
-| `RoleBinding` | `add_relation` endpoint qualifiers `{role, evidence_status, time?, quantity?, selection?, intent?}` with `field_evidence` | Role declared by relation catalog; one binary edge per role/participant; `intent` is `actual`/`planned`; no invented flattening |
-| `Plan/realize` | `attempt_realizes_plan` relation to a pinned plan ref with `intent` = `actual`/`planned` | Planned intent never proves execution; pinned plan ref resolution follows B1 |
-| `ConfigurationUseBinding` | `create_object` type `configuration_use_binding` plus `binding_of_attempt`, `binding_uses_instrument`, `binding_uses_configuration`, `binding_uses_calibration` edges with field evidence | Binding object is the only authoritative actual-use occurrence; config/calibration may be explicit `unknown` with reason, never latest fallback; `supersedes`/unknowns retain history; binding lifecycle is separate from calibration validity; no attempt-side configuration/calibration attribute or `attempt_used_configuration` relation; no duplicate representation |
+| `FieldEvidence` | §2.3.1 `FieldEvidence` map on `create_object`/`add_relation` | Every model-supplied scientific value/qualifier and every `unknowns` entry; source anchor, resolved trusted context, derived/inferred or explicit unknown; epistemic status distinct; minimum certainty restored, rich certainty still deferred |
+| `field_provenance` | Domain `{source_ref, selector, derivation, certainty}` maps to wire `{basis, anchor, derivation, certainty}` plus `field_evidence` path and `epistemic_status` | One provenance model; no second Domain/wire representation |
+| `ActorRef` | `{"actor_id": stable local actor id}` resolved in authorized context, or explicit `unknown` | Arbitrary actor-identity text is rejected; scientific operator identity is not application authorization |
+| `RoleBinding` | `add_relation` endpoint qualifiers `{role, evidence_status, time?, quantity?, selection?, intent?}` with `field_evidence` | Role declared by relation catalog; one binary edge per role/participant; `intent` is `actual`/`planned`; no invented flattening; `evidence_status` is `stated`/`inferred`/`pending` and must match the assertion evidence |
+| `Plan/realize` | `attempt_realizes_plan` relation to a pinned plan ref with `intent` = `actual`/`planned` | Planned intent never proves execution; pinned plan ref resolution follows B1; an attempt with no plan edge must carry an explicit `unknowns` entry for `plan_ref` |
+| `ConfigurationUseBinding` | `create_object` type `configuration_use_binding` plus `binding_of_attempt`, `binding_uses_instrument`, `binding_uses_configuration`, `binding_uses_calibration` edges with field evidence | Binding object is the only authoritative actual-use occurrence; config/calibration may be explicit `unknown` with reason, never latest fallback; `supersedes`/unknowns retain history; binding lifecycle is trusted local metadata separate from calibration validity; no attempt-side configuration/calibration attribute or `attempt_used_configuration` relation; no duplicate representation |
+| interval boundary | `attributes.effective_scope.start`/`.end` field evidence plus `attributes.effective_scope.boundary` anchor | Half-open `[start,end)`; adjacency accepted only with an actual source anchor for the common transition; printed minute endpoints alone yield `GROUP_ACTUAL_USE_OVERLAP_UNKNOWN` |
 
 Actual-use conflict rule: conflict key is `(logical attempt_id, instrument_id, role)` over active bindings, independent of the pinned attempt revision. Known overlapping intervals are blocking (`GROUP_ACTUAL_USE_CONFLICT`); unknown/coarse overlap yields `GROUP_ACTUAL_USE_OVERLAP_UNKNOWN` review candidate, never an assumed non-overlap. Superseded/withdrawn bindings remain historical but do not count as active. A binding correction creates a new revision with `revision_of`; it does not reset the conflict history, and attempt revision changes do not reset the key.
 
 Duplicate-representation rule: a binding's `configuration_ref`/`calibration_refs` exist only as edges; an attempt attribute or `attempt_used_configuration`/`attempt_used_calibration` relation that repeats actual use is `GROUP_DUPLICATE_ACTUAL_USE`, not an alternate fact. DS-05 inverse views are derived, never writable.
 
-### 2.8 Complete C-F01 synthetic group
+### 2.8 Complete C-F01/C-F02 synthetic group
 
-The source is intentionally ambiguous: it gives no timezone, operator, completion status, measurement method or uncertainty type. Those gaps remain explicit unknown/`reported` values; they are not filled from local conventions. `actual_start`/`actual_end` are printed-range boundaries with unknown timezone; the quantity `1240 ± 60` is a reported literal, not standard uncertainty, 1-sigma, or one-count precision. C2 and C3 are distinct configuration-state record identities, not envelope revisions. The `active` binding lifecycle is trusted local metadata, not a source fact.
+The source is intentionally ambiguous: it gives no timezone, operator, completion status, plan, measurement method or uncertainty type, and its two binding ranges print only minute-precision boundaries. Those gaps remain explicit unknown/`reported` values; they are not filled from local conventions. `actual_start`/`actual_end` are printed-range boundaries with unknown timezone; the quantity `1240 ± 60` is a reported literal, not standard uncertainty, 1-sigma, or one-count precision. C2 and C3 are distinct configuration-state record identities, not envelope revisions. The two binding ranges share the printed minute text `11:30`, but the source never states a common transition; the pair is therefore `GROUP_ACTUAL_USE_OVERLAP_UNKNOWN` and requires review, not an automatically admissible disjoint-interval example. The `active` binding lifecycle is trusted local metadata set by the service at admission, not a source fact and not model-writable.
 
 Synthetic source text (100 Unicode scalar values; UTF-8 SHA-256 `sha256:b6bf895a70f636ca71be80ccce3e8ef97f0dfd3ce67e0c5258425976853bc1e5`):
 
@@ -402,8 +450,12 @@ Exact anchors:
 | quantity literal | 45 | 54 | `1240 ± 60` |
 | binding role | 55 | 59 | `泵浦路径` |
 | binding b1 interval | 60 | 71 | `11:00-11:30` |
+| binding b1 start | 60 | 65 | `11:00` |
+| binding b1 end | 66 | 71 | `11:30` |
 | config C2 | 77 | 79 | `C2` |
 | binding b2 interval | 80 | 91 | `11:30-12:00` |
+| binding b2 start | 80 | 85 | `11:30` |
+| binding b2 end | 86 | 91 | `12:00` |
 | config C3 | 97 | 99 | `C3` |
 
 Disclosed pinned candidates (the snapshot may contain multiple exact revisions of one object):
@@ -418,7 +470,7 @@ Disclosed pinned candidates (the snapshot may contain multiple exact revisions o
 ```json
 {
   "group_key": "cf01",
-  "summary": "C-F01 attempt, two disjoint configuration-use bindings and a typed observation",
+  "summary": "C-F01 attempt, two configuration-use bindings with an ambiguous 11:30 boundary, and a typed observation",
   "operations": [
     {
       "op": "create_object",
@@ -443,6 +495,9 @@ Disclosed pinned candidates (the snapshot may contain multiple exact revisions o
         },
         "operator": { "unknown": true, "reason": "operator not stated in source" }
       },
+      "unknowns": [
+        { "slot": "plan_ref", "reason": "plan not stated in source" }
+      ],
       "field_evidence": {
         "attributes.status": {
           "basis": "unknown",
@@ -467,6 +522,12 @@ Disclosed pinned candidates (the snapshot may contain multiple exact revisions o
         "attributes.operator": {
           "basis": "unknown",
           "reason": "operator not stated",
+          "certainty": "unknown",
+          "epistemic_status": "unknown"
+        },
+        "unknowns.plan_ref": {
+          "basis": "unknown",
+          "reason": "plan not stated in source",
           "certainty": "unknown",
           "epistemic_status": "unknown"
         }
@@ -503,8 +564,7 @@ Disclosed pinned candidates (the snapshot may contain multiple exact revisions o
           "precision": "minute",
           "status": "reported"
         },
-        "applicability": "reported",
-        "binding_status": "active"
+        "applicability": "reported"
       },
       "field_evidence": {
         "attributes.role": {
@@ -516,7 +576,19 @@ Disclosed pinned candidates (the snapshot may contain multiple exact revisions o
         "attributes.effective_scope": {
           "basis": "source_anchor",
           "anchor": { "start": 60, "end": 71, "quote": "11:00-11:30" },
-          "derivation": "half-open interval from printed range",
+          "derivation": "half-open interval from printed range; no common-transition anchor",
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        },
+        "attributes.effective_scope.start": {
+          "basis": "source_anchor",
+          "anchor": { "start": 60, "end": 65, "quote": "11:00" },
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        },
+        "attributes.effective_scope.end": {
+          "basis": "source_anchor",
+          "anchor": { "start": 66, "end": 71, "quote": "11:30" },
           "certainty": "explicit_statement",
           "epistemic_status": "reported"
         },
@@ -525,12 +597,6 @@ Disclosed pinned candidates (the snapshot may contain multiple exact revisions o
           "anchor": { "start": 60, "end": 71, "quote": "11:00-11:30" },
           "certainty": "explicit_statement",
           "epistemic_status": "reported"
-        },
-        "attributes.binding_status": {
-          "basis": "trusted_context",
-          "context_ref": "local:binding_lifecycle",
-          "certainty": "deterministic_normalization",
-          "epistemic_status": "unknown"
         }
       },
       "anchor": { "start": 60, "end": 71, "quote": "11:00-11:30" }
@@ -540,7 +606,7 @@ Disclosed pinned candidates (the snapshot may contain multiple exact revisions o
       "rel_type": "binding_of_attempt",
       "subject": { "temp_id": "tmp_b1" },
       "object": { "temp_id": "tmp_attempt" },
-      "qualifiers": { "evidence_status": "stated" },
+      "qualifiers": { "evidence_status": "inferred" },
       "field_evidence": {
         "$assertion": {
           "basis": "derived",
@@ -556,13 +622,13 @@ Disclosed pinned candidates (the snapshot may contain multiple exact revisions o
       "rel_type": "binding_uses_instrument",
       "subject": { "temp_id": "tmp_b1" },
       "object": { "existing_id": "ins_syn_spectrometer_a", "expected_revision": 1 },
-      "qualifiers": { "evidence_status": "stated" },
+      "qualifiers": { "evidence_status": "inferred" },
       "field_evidence": {
         "$assertion": {
-          "basis": "source_anchor",
-          "anchor": { "start": 24, "end": 28, "quote": "光谱仪A" },
-          "certainty": "explicit_statement",
-          "epistemic_status": "reported"
+          "basis": "derived",
+          "derivation": "the source states the instrument for the measurement event, not separately for this binding; the binding inherits the instrument for the same attempt",
+          "certainty": "inferred_interpretation",
+          "epistemic_status": "inferred"
         }
       },
       "anchor": { "start": 24, "end": 28, "quote": "光谱仪A" }
@@ -597,8 +663,7 @@ Disclosed pinned candidates (the snapshot may contain multiple exact revisions o
           "precision": "minute",
           "status": "reported"
         },
-        "applicability": "reported",
-        "binding_status": "active"
+        "applicability": "reported"
       },
       "field_evidence": {
         "attributes.role": {
@@ -610,7 +675,19 @@ Disclosed pinned candidates (the snapshot may contain multiple exact revisions o
         "attributes.effective_scope": {
           "basis": "source_anchor",
           "anchor": { "start": 80, "end": 91, "quote": "11:30-12:00" },
-          "derivation": "half-open interval from printed range",
+          "derivation": "half-open interval from printed range; no common-transition anchor",
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        },
+        "attributes.effective_scope.start": {
+          "basis": "source_anchor",
+          "anchor": { "start": 80, "end": 85, "quote": "11:30" },
+          "certainty": "explicit_statement",
+          "epistemic_status": "reported"
+        },
+        "attributes.effective_scope.end": {
+          "basis": "source_anchor",
+          "anchor": { "start": 86, "end": 91, "quote": "12:00" },
           "certainty": "explicit_statement",
           "epistemic_status": "reported"
         },
@@ -619,12 +696,6 @@ Disclosed pinned candidates (the snapshot may contain multiple exact revisions o
           "anchor": { "start": 80, "end": 91, "quote": "11:30-12:00" },
           "certainty": "explicit_statement",
           "epistemic_status": "reported"
-        },
-        "attributes.binding_status": {
-          "basis": "trusted_context",
-          "context_ref": "local:binding_lifecycle",
-          "certainty": "deterministic_normalization",
-          "epistemic_status": "unknown"
         }
       },
       "anchor": { "start": 80, "end": 91, "quote": "11:30-12:00" }
@@ -634,7 +705,7 @@ Disclosed pinned candidates (the snapshot may contain multiple exact revisions o
       "rel_type": "binding_of_attempt",
       "subject": { "temp_id": "tmp_b2" },
       "object": { "temp_id": "tmp_attempt" },
-      "qualifiers": { "evidence_status": "stated" },
+      "qualifiers": { "evidence_status": "inferred" },
       "field_evidence": {
         "$assertion": {
           "basis": "derived",
@@ -650,13 +721,13 @@ Disclosed pinned candidates (the snapshot may contain multiple exact revisions o
       "rel_type": "binding_uses_instrument",
       "subject": { "temp_id": "tmp_b2" },
       "object": { "existing_id": "ins_syn_spectrometer_a", "expected_revision": 1 },
-      "qualifiers": { "evidence_status": "stated" },
+      "qualifiers": { "evidence_status": "inferred" },
       "field_evidence": {
         "$assertion": {
-          "basis": "source_anchor",
-          "anchor": { "start": 24, "end": 28, "quote": "光谱仪A" },
-          "certainty": "explicit_statement",
-          "epistemic_status": "reported"
+          "basis": "derived",
+          "derivation": "the source states the instrument for the measurement event, not separately for this binding; the binding inherits the instrument for the same attempt",
+          "certainty": "inferred_interpretation",
+          "epistemic_status": "inferred"
         }
       },
       "anchor": { "start": 24, "end": 28, "quote": "光谱仪A" }
@@ -793,19 +864,21 @@ Historical-pin fixture (independent of the C2/C3 actual-state example):
 }
 ```
 
-The pinned revision 2 remains valid while revision 3 is current. A mutation using expected revision 2 when current is 3 is the only stale-CAS case; revision 1, not disclosed, is `GROUP_REF_NOT_IN_CONTEXT` and is never retargeted to 3.
+The pinned revision 2 remains valid while revision 3 is current. A mutation using expected revision 2 when current is 3 is the only stale-CAS case; revision 1, not disclosed, is `GROUP_REF_UNAVAILABLE` and is never retargeted to 3.
 
 Resolution and atomic validation for this group:
 
 1. `tmp_attempt` resolves to a new attempt revision 1; `tmp_b1`/`tmp_b2` resolve to new binding revision 1 records; `tmp_obs` resolves to a new observation revision 1.
 2. `cfg_syn_pump_c2` and `cfg_syn_pump_c3` are **distinct configuration-state record identities**, each revision 1. They are not envelope revisions of one configuration object. The separate historical-pin fixture above pins `cfg_syn_pump_700` revisions 2 and 3; revision 2 remains valid while 3 is current, and only a mutation using 2 as a CAS base becomes stale.
 3. All operations are one dependency-closed group and one admission transaction; any unresolved ref, type/attribute/qualifier error, anchor mismatch, field-evidence failure or actual-use conflict blocks the whole group. No partial attempt/binding/observation records are admitted.
-4. The two binding intervals `[11:00,11:30)` and `[11:30,12:00)` are disjoint for the same attempt/instrument/role; the shared 11:30 boundary is printed, and minute precision is not extended. Known overlap is `GROUP_ACTUAL_USE_CONFLICT`; unknown/coarse overlap is `GROUP_ACTUAL_USE_OVERLAP_UNKNOWN` (review candidate), never an assumed non-overlap.
-5. Only `configuration_use_binding` plus its edges represent actual use. An attempt-side `configuration_ref`/`calibration_refs` attribute, `attempt_used_configuration` relation or duplicate binding edge set is `GROUP_DUPLICATE_ACTUAL_USE`, not a second fact. DS-05 inverse views are derived; binding lifecycle is separate from calibration validity.
-6. Field evidence is required for every asserted attribute/qualifier: status/operator are explicit unknown, times retain literal `unknown` timezone and minute precision, quantity uncertainty is `reported` with `coverage:"unknown"` and no invented precision, and `observation_uses_condition` is `inferred_interpretation` from the printed interval. `reported`, `measured`, `inferred` and `unknown` are not collapsed.
+4. The two binding intervals `[11:00,11:30)` and `[11:30,12:00)` are **not established as disjoint**. Each interval now carries explicit `attributes.effective_scope.start`/`.end` anchors, but no `attributes.effective_scope.boundary` entry anchors a source expression stating the common transition; the repeated printed minute text is not such a transition statement. The result is `GROUP_ACTUAL_USE_OVERLAP_UNKNOWN`, requiring review; it is not an automatically admissible disjoint-interval example. Known overlap remains `GROUP_ACTUAL_USE_CONFLICT`; unknown/coarse overlap is never an assumed non-overlap. Minute precision is not extended.
+5. Only `configuration_use_binding` plus its edges represent actual use. An attempt-side `configuration_ref`/`calibration_refs` attribute, `attempt_used_configuration` relation or duplicate binding edge set is `GROUP_DUPLICATE_ACTUAL_USE`, not a second fact. The binding `active` lifecycle is trusted local metadata set at admission, not model input; DS-05 inverse views are derived; binding lifecycle is separate from calibration validity.
+6. Field evidence is required for every asserted attribute/qualifier and for the attempt's explicit `unknowns.plan_ref` slot: status/operator/plan are explicit unknown, times retain literal `unknown` timezone and minute precision, quantity uncertainty is `reported` with `coverage:"unknown"` and no invented precision, `binding_of_attempt` and `binding_uses_instrument` are `inferred` with matching inferred evidence, and `observation_uses_condition` is `inferred_interpretation` from the printed interval. `reported`, `measured`, `inferred` and `unknown` are not collapsed.
 7. Conflict detection uses the stable logical attempt ID, instrument ID and role, so a later attempt revision does not reset an existing active binding conflict. A binding correction uses `revision_of` and retains history; it does not overwrite or re-key the binding.
 
-This C-F01 group is shown without the outer §2.1 envelope for brevity; it is wrapped with the C-F01 source ID/revision and the source hash above. It is a semantic-profile fixture, not part of the digest-bound narrow fixture manifest in §3.5; the corrected narrow fixture digest chain is recorded there. It is validated for JSON shape, exact anchors and the semantic rules above, not admitted by any production implementation.
+Positive boundary-evidence shape (static, separate from the digest fixture): an interval pair is accepted as non-overlapping only when both intervals carry `attributes.effective_scope.start`/`.end` evidence and `attributes.effective_scope.boundary` anchors a source expression that states the common transition, for example a printed `11:30 切换至配置 C3`. The anchor is that transition expression; the intervals remain half-open at printed minute precision, and no seconds or finer precision are introduced. The cf01 source above has no such transition expression, so it remains `GROUP_ACTUAL_USE_OVERLAP_UNKNOWN`.
+
+This C-F01/C-F02 group is shown without the outer §2.1 envelope for brevity; it is wrapped with the source ID/revision and the source hash above. It is a semantic-profile fixture, not part of the digest-bound narrow fixture manifest in §3.5; the corrected narrow fixture digest chain is recorded there. It is validated for JSON shape, exact anchors, explicit unknowns, inferred/stated consistency and the semantic rules above; it is a review candidate for the overlap-unknown condition and is not admitted by any production implementation.
 
 ## 3. Canonicalization, limits and fixture vectors
 
@@ -824,7 +897,25 @@ Profile: `prims.canonical/python-sorted-json/1`. It is **not RFC 8785 JCS**, and
 
 Domain strings include `prims.capture.request/1`, `prims.catalog/1`, `prims.request.context/1`, `prims.request.authority/1`, `prims.proposal.payload/1`, `prims.review.group/1`, `prims.review.anchor/1`, `prims.approval/1`, `prims.admission.operation/1`, `prims.admission.receipt/1`.
 
-`anchor_digest = digest("prims.review.anchor/1", {start, end, quote})`; it binds one exact source locator, not a group or proposal. A group digest binds the group payload plus source/context/base; an approval binding digest binds the reviewed group/context/authority/generation; a receipt payload digest binds the admission operation. Labels in §3.5 name the exact object whose digest is shown.
+**Authority binding preimage.** `authority_binding_digest = digest("prims.request.authority/1", AuthorityPreimage)` over exactly:
+
+```
+AuthorityPreimage = {
+  "request_id": string,
+  "store_instance_id": string,
+  "lineage_id": string,
+  "domain_id": string,
+  "route_id": string,
+  "recipient": string|null,
+  "policy_revision": string,
+  "prompt_template_version": string,
+  "disclosure_scope": list<string>
+}
+```
+
+The preimage deliberately excludes the `authority_binding_digest` field itself and `disclosure_context_digest`. This is the reviewed reproduction `sha256:cbd9de86…`: it binds route, recipient, policy revision, prompt-template version and disclosure scope, while the separate complete-context digest binds the actually disclosed bytes. The two digests are kept separate and are **jointly** bound in the approval, and the receipt carries both, so neither the authority metadata nor the disclosed content can be substituted independently. Local-only authority metadata is never added to the disclosed context merely to support the hash. The authority preimage is local authority evidence; it may be bound into an approval without being disclosed to the model.
+
+`anchor_digest = digest("prims.review.anchor/1", {start, end, quote})`; it binds one exact source locator, not a group or proposal. A group digest binds the group payload plus source/context/base; an approval binding digest binds the reviewed group/context/authority/generation plus source/catalog/base; a receipt payload digest binds the admission operation. Labels in §3.5 name the exact object whose digest is shown.
 
 Raw transport bytes use `raw_sha256 = "sha256:" || SHA-256(exact received bytes)`. It is separate from every logical digest, proves only byte identity, and does not authenticate the provider or authorize admission.
 
@@ -875,15 +966,16 @@ Source text (synthetic): `昨天用光谱仪A测量了氧化镓薄膜3次，第�
 | Source literal, exact UTF-8 | raw SHA-256 of bytes (not a canonical object digest) | `sha256:7c9ec2d066014cffcc1b41dc927af8426f3cb49beacd959d786ce063c05712c0` |
 | Capture request (§3, DS-09) | `prims.capture.request/1` | `sha256:8d72976cd2fbd4caac1c14f5307f201721b53e50063b6748eec7d2a2be674357` |
 | Catalog (§2.2) | `prims.catalog/1` | `sha256:6d520851a93fad8389fe1b895752e51ff6d7d264cc89938383db14b6ba146983` |
-| Context (§6.2) | `prims.request.context/1` | `sha256:50dc433dc96d7af65716e85c94f2a0b4472bf49721db5a009bdc22ec579e1476` |
-| Proposal payload (§2.5) | `prims.proposal.payload/1` | `sha256:4b412cf346f200273bcf1b42d69bca60fe8c6eb52a2afdf08580763970c4c60d` |
-| Group `grp_syn_measure` / `g1` | `prims.review.group/1` | `sha256:14084a44591dd9ece5557d3e9b420a4ec610b55904b4534dd4e90a5df5f2af7e` |
-| Group `grp_syn_config` / `g2` | `prims.review.group/1` | `sha256:a4447ad0fc6de633d0fd9c452a37fa84054b66f10c2a8175fb201dfdef026adf` |
-| Approval binding `appr_syn_001` (excludes mutable status/approved_at) | `prims.approval/1` | `sha256:291b204ac185470c747e9c83833fbe0c2a2e2344896117789a25732a58ba2d1a` |
-| Admission operation `adm_syn_001` | `prims.admission.operation/1` | `sha256:cf255ac4df4255cce41f7e650d1488df7276c757b39d5046c310b4bc871be480` |
-| Receipt payload `rcpt_syn_001` | `prims.admission.receipt/1` | `sha256:fd6df78437b51a44eafd1a1575a08d0d2c9f6fb0f9375fe6b9e9be903fba0b3b` |
+| Context (§6.2) | `prims.request.context/1` | `sha256:c73cb74a320a23bf0eb64f24e0ef0b063013224393a7d78929db9c745c4afcd8` |
+| Authority binding (§6.2) | `prims.request.authority/1` | `sha256:cbd9de86aec6c629601a6a963186fba8099065ba4091c768d81ffbd002ddd445` |
+| Proposal payload (§2.5) | `prims.proposal.payload/1` | `sha256:0df721d07caebac42aa9b2eb4ad2b04fc9480ee2d147912313828fe465774a51` |
+| Group `grp_syn_measure` / `g1` | `prims.review.group/1` | `sha256:5504dac190510b60153b1d678b693c02c00a26d307f9ea99403b5e4afbd1bec3` |
+| Group `grp_syn_config` / `g2` | `prims.review.group/1` | `sha256:877dc4c276665ab490873645ca8036d098a8668bfd99c25e1d7ecdb4347ceb0a` |
+| Approval binding `appr_syn_001` (excludes mutable status/approved_at) | `prims.approval/1` | `sha256:c0d17f1da4ea749613492e1a701300c6a407a4f7f35243f724f8d31dee8cbe44` |
+| Admission operation `adm_syn_001` | `prims.admission.operation/1` | `sha256:bc9e45f5557cbb0797d21ab4fe8077bd86aec0f41682e01797e5e79f45b79f70` |
+| Receipt payload `rcpt_syn_001` | `prims.admission.receipt/1` | `sha256:ff6b1fb4e3113a77601e03d20d7c3ed2d3b0f00e748333a55f624c40c9efbb61` |
 
-Group binding is the exact object `{group_id, group_key, proposal_id, proposal_revision, context_digest, source, catalog_version, domain_id, base, group}`; `g1` has base `{ins_syn_spectrometer_a:7, sm_syn_ga2o3_film:4}`; `g2` has base `{}`. Approval/operation/receipt objects are exactly the examples in §5.5. All values are recomputable with the profile and domain formula; no placeholder hash is used. The approval binding digest excludes the mutable `status` and local `approved_at` fields; the example includes them for record shape only. These values replace the earlier f9bcdac fixture values for the corrected §2.5 grounding; previously published digests remain historical evidence and are not silently reinterpreted or rewritten in place.
+Group binding is the exact object `{group_id, group_key, proposal_id, proposal_revision, context_digest, source, catalog_version, domain_id, base, group}`; `g1` has base `{ins_syn_spectrometer_a:7, sm_syn_ga2o3_film:4}`; `g2` has base `{}`. Approval/operation/receipt objects are exactly the examples in §5.5. All eleven values are recomputable with the profile and domain formula; no placeholder hash is used. The approval binding digest excludes the mutable `status` and local `approved_at` fields; the example includes them for record shape only, and it now covers source, catalog and base explicitly. The authority digest uses the §3.2 preimage that excludes both its own field and `disclosure_context_digest`. These values replace the earlier f9bcdac and CD-R01 fixture values for the corrected §2.5/§3.5 grounding; previously published digests remain historical evidence and are not silently reinterpreted or rewritten in place.
 
 ## 4. Validation scope
 
@@ -895,7 +987,7 @@ Group binding is the exact object `{group_id, group_key, proposal_id, proposal_r
 - **All blocked:** no reviewable proposal; held, attempt consumed, no proposal.
 - **Actual trusted scope/authority inconsistency** (for example, a candidate snapshot that violates the request domain, or a request/instance that no longer matches): envelope denied/held. It is not a recoverable group syntax error and cannot be "fixed" by editing a group.
 - **Authority before content.** Trusted authority/scope is checked before content-dependent lookup, validation or disclosure. Structural parsing remains bounded and must not reveal hidden data; a parse failure is not a substitute for an authority decision.
-- **Existence:** out-of-context/hidden candidate IDs block the group with the same `GROUP_REF_NOT_IN_CONTEXT` as nonexistent IDs; the ID is not echoed to the reviewer. Exact identifier collisions are `GROUP_IDENTITY_CONFLICT`/`ADM_IDENTITY_CONFLICT`, distinct from advisory content similarity; no semantic merge is performed.
+- **Existence:** out-of-context, hidden, unauthorized, unavailable or nonexistent candidate IDs block the group with the single outward code `GROUP_REF_UNAVAILABLE`; the ID is not echoed to the reviewer. Internal diagnostics may distinguish nonexistent/hidden/unauthorized/unavailable only for an actor authorized to know that distinction, and never leak it in the outward error. Exact identifier collisions are `GROUP_IDENTITY_CONFLICT`/`ADM_IDENTITY_CONFLICT`, distinct from advisory content similarity; no semantic merge is performed.
 - **Outcome honesty:** deferred, blocked, unknown or not-executed states are never reported as success or as "no facts found".
 
 ### 4.2 Fault classification
@@ -904,7 +996,8 @@ Group binding is the exact object `{group_id, group_key, proposal_id, proposal_r
 |---|---|---|---|---|
 | Parse/size/depth/duplicate key/non-finite | envelope | `rejected/RESP_STRUCTURE` | no | consumed for response |
 | Unknown field/schema/missing field/duplicate group key/`depends_on` | envelope | `rejected/RESP_SCHEMA` | no | consumed |
-| Wrong request/instance/lineage/suspended request | envelope | `held/REQ_BINDING` | no | not parsed; state visible |
+| Wrong request/instance/lineage/suspended request before dispatch | envelope | `held/REQ_BINDING` | no | not parsed; state visible |
+| Response or hold row from another lineage after restore/replacement | recovery | `held/REC_OLD_LINEAGE` | no | held before parse |
 | Wrong source ID/revision | envelope | `held/REQ_SOURCE` | no | consumed |
 | Source hash mismatch | envelope | `rejected/RESP_SOURCE_INTEGRITY` | no | consumed |
 | Stale source/catalog | envelope | `held/REQ_CONTEXT_STALE` | no | consumed |
@@ -912,10 +1005,12 @@ Group binding is the exact object `{group_id, group_key, proposal_id, proposal_r
 | Global authority absent/inconsistent | envelope | `denied/AUTH_NOT_FOUND_OR_DENIED` | no | no write |
 | Unknown type/attribute/attribute kind | group | `blocked/GROUP_SEMANTIC` | yes if ≥1 valid | consumed |
 | Bad anchor/quote/offset | group | `blocked/GROUP_ANCHOR` | yes if ≥1 valid | consumed |
-| Unknown/hidden existing ID | group | `blocked/GROUP_REF_NOT_IN_CONTEXT` | yes if ≥1 valid | consumed |
+| Unknown/hidden/unauthorized existing ID | group | `blocked/GROUP_REF_UNAVAILABLE` | yes if ≥1 valid | consumed |
+| Unresolved/unauthorized trusted `context_ref` | group | `blocked/GROUP_TRUSTED_CONTEXT` | yes if ≥1 valid | consumed |
 | Mutation base expected revision changed (not a historical pin) | mutation | `ADM_STALE_BASE` | not a proposal group fault | consumed |
 | Historical pin older than current, but exact pair disclosed | group | accepted; no stale check | yes | not a fault |
-| Undisclosed/unavailable historical pin | group | `blocked/GROUP_REF_NOT_IN_CONTEXT` | yes if ≥1 valid | consumed |
+| Undisclosed/unavailable/unauthorized historical pin | group | `blocked/GROUP_REF_UNAVAILABLE` | yes if ≥1 valid | consumed |
+| Missing mandatory reference with no explicit unknown reason | group | `blocked/GROUP_SEMANTIC` | yes if ≥1 valid | consumed |
 | Cross-group temp/cross-domain endpoint | group | `blocked/GROUP_INDEPENDENCE` / `GROUP_SCOPE` | yes if ≥1 valid | consumed |
 | Duplicate temp ID | group | `blocked/GROUP_TEMP_DUPLICATE` | yes if ≥1 valid | consumed |
 | Rejected group edited/approved before reopen | group | `blocked/GROUP_REJECTED_LOCKED` | existing proposal only | no new revision/write |
@@ -925,11 +1020,11 @@ Group binding is the exact object `{group_id, group_key, proposal_id, proposal_r
 | Duplicate actual-use representation | group | `blocked/GROUP_DUPLICATE_ACTUAL_USE` | yes if ≥1 valid | consumed |
 | All groups blocked | proposal | `held/NO_REVIEWABLE_GROUP` | no | consumed |
 
-`AUTH_NOT_FOUND_OR_DENIED` is identical for unknown and unauthorized lookups. `GROUP_REF_NOT_IN_CONTEXT` is identical for nonexistent and hidden candidates. No error reveals protected existence.
+`AUTH_NOT_FOUND_OR_DENIED` is identical for unknown and unauthorized lookups. `GROUP_REF_UNAVAILABLE` is the single outward code for nonexistent, hidden, unauthorized, undisclosed or unavailable references; no error reveals protected existence, and internal distinctions are bounded to authorized diagnostics. `REQ_BINDING` is a pre-dispatch request/attempt binding failure; `REC_OLD_LINEAGE` is a received response or hold row from another lineage after restore/replacement. They are distinct lifecycle points, not two names for one fault.
 
 ### 4.3 Error namespaces
 
-Finite V1 namespaces: `AUTH_`, `CAP_`, `REQ_`, `RESP_`, `GROUP_`, `APPR_`, `ADM_`, `REC_`, `CANON_`, `DIAG_`. Codes are stable strings; diagnostics may log the code, outcome and counts only. Proposed admission codes include `ADM_APPROVAL_MISMATCH`, `ADM_GROUP_ALREADY_ADMITTED`, `ADM_STALE_BASE`, `ADM_AUTHORITY_REVOKED`, `ADM_OPERATION_CONFLICT`, `ADM_RECEIPT_UNAVAILABLE`, `ADM_UNKNOWN`. Group-level codes include `GROUP_REJECTED_LOCKED`, `GROUP_IDENTITY_MISMATCH`, `GROUP_IDENTITY_CONFLICT`, `GROUP_DUPLICATE_CANDIDATE` (advisory, nonblocking), `GROUP_ACTUAL_USE_CONFLICT`, `GROUP_ACTUAL_USE_OVERLAP_UNKNOWN`, `GROUP_DUPLICATE_ACTUAL_USE`, `GROUP_REF_NOT_IN_CONTEXT`, `GROUP_REF_UNAVAILABLE`, `GROUP_INDEPENDENCE`, `GROUP_SCOPE`. Admission-level identity/receipt codes include `ADM_IDENTITY_CONFLICT` and `ADM_RECEIPT_INTEGRITY`.
+Finite V1 namespaces: `AUTH_`, `CAP_`, `REQ_`, `RESP_`, `GROUP_`, `APPR_`, `ADM_`, `REC_`, `CANON_`, `DIAG_`. Codes are stable strings; diagnostics may log the code, outcome and counts only. Proposed admission codes include `ADM_APPROVAL_MISMATCH`, `ADM_GROUP_ALREADY_ADMITTED`, `ADM_STALE_BASE`, `ADM_AUTHORITY_REVOKED`, `ADM_OPERATION_CONFLICT`, `ADM_RECEIPT_UNAVAILABLE`, `ADM_UNKNOWN`. Group-level codes include `GROUP_REJECTED_LOCKED`, `GROUP_IDENTITY_MISMATCH`, `GROUP_IDENTITY_CONFLICT`, `GROUP_DUPLICATE_CANDIDATE` (advisory, nonblocking), `GROUP_ACTUAL_USE_CONFLICT`, `GROUP_ACTUAL_USE_OVERLAP_UNKNOWN`, `GROUP_DUPLICATE_ACTUAL_USE`, `GROUP_REF_UNAVAILABLE` (single outward reference code; no separate `GROUP_REF_NOT_IN_CONTEXT` outward code), `GROUP_TRUSTED_CONTEXT`, `GROUP_INDEPENDENCE`, `GROUP_SCOPE`. Admission-level identity/receipt codes include `ADM_IDENTITY_CONFLICT` and `ADM_RECEIPT_INTEGRITY`.
 
 ### 4.4 Error actionability and non-disclosure
 
@@ -955,17 +1050,16 @@ Rejection is recorded per group, proposal revision and immutable review generati
 | `proposal_id`, `proposal_revision` | Exact reviewed revision |
 | `review_generation` | Immutable review generation; only explicit reopen advances it |
 | `group_id`, `group_key` | Stable identity and immutable label |
-| `review_generation` | Immutable review generation; only explicit reopen advances it |
-| `group_digest`, `context_digest`, `authority_binding_digest` | Domain-separated exact bindings |
+| `group_digest`, `context_digest`, `authority_binding_digest` | Domain-separated exact bindings; complete-context and authority metadata are separately and jointly bound |
 | `source_id`, `source_revision`, `text_sha256` | Pinned source |
 | `catalog_version`, `catalog_digest` | Exact catalog |
-| `base` | Candidate IDs and expected revisions |
+| `base` | Disclosed candidate IDs and expected revisions used as historical evidence pins; not a mutation CAS base. A mutation operation uses its own expected revision (§2.3) |
 | `approved_by`, `approved_at` | Asserted approver/time |
 | `store_instance_id`, `lineage_id` | Lineage |
 | `digest_profile` | Canonical profile |
 | `status` | `active`/`invalidated` (new revision)/`suspended` (restore)/`consumed` (admission); admission terminal is in `group_admission` |
 
-The approval binding digest excludes mutable lifecycle metadata (`status`, `approved_at`) and covers the immutable binding fields, `review_generation`, `group_digest`, `context_digest` and `authority_binding_digest`; the §3.5 fixture follows that distinction. **Every new proposal revision invalidates all previously unconsumed approvals for that proposal**, including unchanged groups. There is no automatic approval transfer, re-signing or revision rebinding; each remaining group requires fresh review and a fresh approval. Previously admitted groups remain terminal and their historical receipts remain intact. The approver and request owner are separate capability roles, not necessarily separate principals; the authority checks remain distinct. Admission conservatively requires the admitting actor's current admission authority, the approval's active status, the current approval authority and the approver's current review authority. Review content and historical receipts are visible only under current review/evidence authority; revocation removes viewer access without erasing authorized history. Admission atomically consumes the exact approval (`status=consumed`), writes records, sets terminal `group_admission` and writes the receipt in one transaction. A replay returns authorized historical evidence; it never creates a new write or renews an approval. Historical committed receipts remain durable after revocation but never authorize a new admission.
+The approval binding digest excludes mutable lifecycle metadata (`status`, `approved_at`) and covers the immutable binding fields, `review_generation`, `group_digest`, `context_digest`, `authority_binding_digest`, source, catalog and `base`; the §5.5 fixture follows that distinction. `base` is the set of disclosed historical evidence pins used by the reviewed group, not a mutation base: a historical pin older than current is valid, and only a mutation operation's own expected revision is subject to stale-CAS. **Every new proposal revision invalidates all previously unconsumed approvals for that proposal**, including unchanged groups. There is no automatic approval transfer, re-signing or revision rebinding; each remaining group requires fresh review and a fresh approval. Previously admitted groups remain terminal and their historical receipts remain intact. The approver and request owner are separate capability roles, not necessarily separate principals; the authority checks remain distinct. Admission conservatively requires the admitting actor's current admission authority, the approval's active status, the current approval authority and the approver's current review authority. Review content and historical receipts are visible only under current review/evidence authority; revocation removes viewer access without erasing authorized history. Admission atomically consumes the exact approval (`status=consumed`), writes records, sets terminal `group_admission` and writes the receipt in one transaction. A replay returns authorized historical evidence; it never creates a new write or renews an approval. Historical committed receipts remain durable after revocation but never authorize a new admission.
 
 ### 5.3 Admission transaction and replay scope
 
@@ -990,7 +1084,7 @@ Outcome semantics: `denied_no_write`, `held_persisted`, `held_non_persisted`, `r
 
 ### 5.5 Approval, operation and receipt examples
 
-Approval (binding hash `291b20…`; excluding mutable status/approved_at):
+Approval (binding hash `c0d17f…`; excluding mutable status/approved_at, including source/catalog/base):
 
 ```json
 {
@@ -1000,9 +1094,15 @@ Approval (binding hash `291b20…`; excluding mutable status/approved_at):
   "review_generation": 1,
   "group_id": "grp_syn_measure",
   "group_key": "g1",
-  "group_digest": "sha256:14084a44591dd9ece5557d3e9b420a4ec610b55904b4534dd4e90a5df5f2af7e",
-  "context_digest": "sha256:50dc433dc96d7af65716e85c94f2a0b4472bf49721db5a009bdc22ec579e1476",
+  "group_digest": "sha256:5504dac190510b60153b1d678b693c02c00a26d307f9ea99403b5e4afbd1bec3",
+  "context_digest": "sha256:c73cb74a320a23bf0eb64f24e0ef0b063013224393a7d78929db9c745c4afcd8",
   "authority_binding_digest": "sha256:cbd9de86aec6c629601a6a963186fba8099065ba4091c768d81ffbd002ddd445",
+  "source_id": "src_syn_001",
+  "source_revision": 1,
+  "text_sha256": "sha256:7c9ec2d066014cffcc1b41dc927af8426f3cb49beacd959d786ce063c05712c0",
+  "catalog_version": "prims.catalog/1",
+  "catalog_digest": "sha256:6d520851a93fad8389fe1b895752e51ff6d7d264cc89938383db14b6ba146983",
+  "base": { "ins_syn_spectrometer_a": 7, "sm_syn_ga2o3_film": 4 },
   "approved_by": "actor_owner_synthetic",
   "approved_at": "2026-12-11T03:17:00+09:00",
   "domain_id": "dom_synthetic_personal",
@@ -1013,7 +1113,7 @@ Approval (binding hash `291b20…`; excluding mutable status/approved_at):
 }
 ```
 
-Admission operation (hash `cf255a…`):
+Admission operation (hash `bc9e45…`):
 
 ```json
 {
@@ -1029,11 +1129,11 @@ Admission operation (hash `cf255a…`):
   "proposal_id": "prop_syn_001",
   "proposal_revision": 1,
   "group_id": "grp_syn_measure",
-  "group_digest": "sha256:14084a44591dd9ece5557d3e9b420a4ec610b55904b4534dd4e90a5df5f2af7e"
+  "group_digest": "sha256:5504dac190510b60153b1d678b693c02c00a26d307f9ea99403b5e4afbd1bec3"
 }
 ```
 
-Receipt (hash `fd6df7…`):
+Receipt (hash `ff6b1f…`):
 
 ```json
 {
@@ -1051,12 +1151,14 @@ Receipt (hash `fd6df7…`):
   "proposal": {
     "proposal_id": "prop_syn_001",
     "revision": 1,
+    "review_generation": 1,
     "group_id": "grp_syn_measure",
     "group_key": "g1",
     "approval_id": "appr_syn_001"
   },
-  "group_digest": "sha256:14084a44591dd9ece5557d3e9b420a4ec610b55904b4534dd4e90a5df5f2af7e",
-  "context_digest": "sha256:50dc433dc96d7af65716e85c94f2a0b4472bf49721db5a009bdc22ec579e1476",
+  "group_digest": "sha256:5504dac190510b60153b1d678b693c02c00a26d307f9ea99403b5e4afbd1bec3",
+  "context_digest": "sha256:c73cb74a320a23bf0eb64f24e0ef0b063013224393a7d78929db9c745c4afcd8",
+  "authority_binding_digest": "sha256:cbd9de86aec6c629601a6a963186fba8099065ba4091c768d81ffbd002ddd445",
   "digest_profile": "prims.canonical/python-sorted-json/1",
   "records": [
     { "temp_id": "tmp_measure", "record_id": "obj_syn_001", "revision": 1 }
@@ -1066,18 +1168,28 @@ Receipt (hash `fd6df7…`):
     { "relation_id": "rel_syn_002", "rel_type": "used_instrument" }
   ],
   "source_links": [
-    {
-      "record_id": "obj_syn_001",
-      "source_id": "src_syn_001",
-      "source_revision": 1,
-      "anchor_digest": "sha256:4ae5e2d7ac954187ca81985226ab24d30364b66f62858f65534b016928b63bc5"
-    }
+    { "target_kind": "record", "target_id": "obj_syn_001", "path": "$operation",
+      "anchor_digest": "sha256:fcf9724dbea72983b4fd6d7bb409b9374a515da5625f60fa18f2176a823c7cd4" },
+    { "target_kind": "record", "target_id": "obj_syn_001", "path": "attributes.occurred",
+      "anchor_digest": "sha256:4ae5e2d7ac954187ca81985226ab24d30364b66f62858f65534b016928b63bc5" },
+    { "target_kind": "record", "target_id": "obj_syn_001", "path": "attributes.attempt_count",
+      "anchor_digest": "sha256:cb6d12fa57275c2d2c4736149e04068652372489ea9298899dc7570af39a05a5" },
+    { "target_kind": "relation", "target_id": "rel_syn_001", "path": "$assertion",
+      "anchor_digest": "sha256:fcf9724dbea72983b4fd6d7bb409b9374a515da5625f60fa18f2176a823c7cd4" },
+    { "target_kind": "relation", "target_id": "rel_syn_002", "path": "$assertion",
+      "anchor_digest": "sha256:109042dd6cde1145b4852fcbb107bc5ba11d1847e7e1d18108fadb945fa15c8a" }
+  ],
+  "unanchored_evidence": [
+    { "target_kind": "record", "target_id": "obj_syn_001", "path": "attributes.observation",
+      "basis": "unknown", "reason": "no observation value stated" }
   ],
   "commit_seq": 42,
-  "payload_digest": "sha256:cf255ac4df4255cce41f7e650d1488df7276c757b39d5046c310b4bc871be480",
+  "payload_digest": "sha256:bc9e45f5557cbb0797d21ab4fe8077bd86aec0f41682e01797e5e79f45b79f70",
   "committed_at": "2026-12-11T03:18:22.004+09:00"
 }
 ```
+
+**Receipt evidence links.** The receipt and each admitted record/relation retain exactly the source locators that grounded the accepted scientific assertions. `$operation` links the `create_object` operation anchor; `$assertion` links an `add_relation` assertion anchor; `attributes.<name>`/`qualifiers.<name>` link the corresponding field-evidence anchor; `unknowns.<slot>` has no anchor. Every anchored operation and field-evidence path admitted in the group appears exactly once in `source_links`, with the Domain-separated `anchor_digest`. Evidence with `basis:"unknown"` or `basis:"derived"` and no anchor has no source-link row; its basis/reason remains in the admitted record's field evidence and is listed in `unanchored_evidence`. This keeps accepted provenance traceable without treating an operation anchor as grounding every field.
 
 ## 6. Capture, request, attempt and context
 
@@ -1087,7 +1199,7 @@ Same capture operation/payload returns the same acknowledgement; different opera
 
 ### 6.2 Request/attempt and complete context digest
 
-`request_id` is local; `attempt_id` is local and one per request in V1. Before any external effect, persist request + attempt `prepared` with the complete context digest; then mark `dispatched` durably before handing bytes to the transport. A crash after dispatch is `unknown`, never automatically resent.
+`request_id` is local; `attempt_id` is local and one per request in V1. Before any external effect, persist request + attempt `prepared` with both the complete context digest and the local authority binding digest (§3.2 preimage); then mark `dispatched` durably before handing bytes to the transport. A crash after dispatch is `unknown`, never automatically resent.
 
 Context object (exact fields; `catalog` is §2.2, source text is §3.5, candidates are the authorized snapshot):
 
@@ -1151,6 +1263,7 @@ Context object (exact fields; `catalog` is §2.2, source text is §3.5, candidat
   "source": {
     "source_id": "src_syn_001",
     "revision": 1,
+    "captured_at": "2026-12-11T09:30:00+09:00",
     "text": "昨天用光谱仪A测量了氧化镓薄膜3次，第二次信号异常，可能是表面污染。",
     "text_sha256": "sha256:7c9ec2d066014cffcc1b41dc927af8426f3cb49beacd959d786ce063c05712c0"
   },
@@ -1159,11 +1272,17 @@ Context object (exact fields; `catalog` is §2.2, source text is §3.5, candidat
       "label": "光谱仪A", "aliases": ["spectrometer A"] },
     { "object_id": "sm_syn_ga2o3_film", "revision": 4, "type": "specimen",
       "label": "氧化镓薄膜", "aliases": ["Ga2O3 film"] }
-  ]
+  ],
+  "trusted_context": {
+    "ctx:source.captured_at": {
+      "type": "instant",
+      "value": "2026-12-11T09:30:00+09:00"
+    }
+  }
 }
 ```
 
-The context object above embeds the full catalog from §2.2; the context hash `50dc…` is computed over that exact object, including `catalog` and `catalog_digest`. A candidate snapshot may contain multiple exact revisions of one object (`object_id`, `revision` pairs); each pair is separately authorized and disclosed. A pinned historical pair is valid even when a newer revision exists; a logical ref resolves current only under its catalog rule. Raw transport bytes are hashed separately as `raw_sha256`; they are never used as the context or proposal digest.
+The context object above embeds the full catalog from §2.2; the context hash `c73cb7…` is computed over that exact object, including `catalog`, `catalog_digest`, `source.captured_at` and `trusted_context`. `trusted_context` is the complete model-usable trusted reference surface: every entry is non-authority capture metadata, disclosed and digest-bound; a `FieldEvidence.context_ref` must name one of these entries and carry its exact value. A candidate snapshot may contain multiple exact revisions of one object (`object_id`, `revision` pairs); each pair is separately authorized and disclosed. A pinned historical pair is valid even when a newer revision exists; a logical ref resolves current only under its catalog rule. Raw transport bytes are hashed separately as `raw_sha256`; they are never used as the context or proposal digest.
 
 Trusted request authority metadata (local; never sent merely to be hashed):
 
@@ -1178,12 +1297,12 @@ Trusted request authority metadata (local; never sent merely to be hashed):
   "policy_revision": "pol_synthetic_3",
   "prompt_template_version": "pt_syn_2",
   "disclosure_scope": ["source.text", "catalog", "candidates"],
-  "disclosure_context_digest": "sha256:50dc433dc96d7af65716e85c94f2a0b4472bf49721db5a009bdc22ec579e1476",
+  "disclosure_context_digest": "sha256:c73cb74a320a23bf0eb64f24e0ef0b063013224393a7d78929db9c745c4afcd8",
   "authority_binding_digest": "sha256:cbd9de86aec6c629601a6a963186fba8099065ba4091c768d81ffbd002ddd445"
 }
 ```
 
-The authority metadata digest covers provider route, recipient, current policy revision, prompt-template version and disclosure scope. It is local authority evidence and may be bound into an approval digest without being disclosed to the model. The context digest covers only actually disclosed content; `raw_sha256` covers the exact transport bytes. Before send, current disclosure authority is rechecked; before a new admission, the current relevant policy revision is rechecked. A local-only value is never added to the disclosed context merely to appear in a digest.
+The authority binding digest is computed over exactly the §3.2 `AuthorityPreimage`: provider route, recipient, current policy revision, prompt-template version and disclosure scope. It deliberately excludes its own field and `disclosure_context_digest`; those are kept as separate bindings and are jointly bound in the approval and receipt. It is local authority evidence and may be bound into an approval digest without being disclosed to the model. The context digest covers only actually disclosed content, including the permitted `trusted_context` surface; `raw_sha256` covers the exact transport bytes. Before send, current disclosure authority is rechecked; before a new admission, the current relevant policy revision is rechecked. A local-only value is never added to the disclosed context merely to appear in a digest.
 
 ### 6.3 Attempt states and outcomes
 
@@ -1208,7 +1327,7 @@ Stable finite namespaces: `AUTH_`, `CAP_`, `REQ_`, `RESP_`, `GROUP_`, `APPR_`, `
 | `CAP_` | `committed`, `conflict`, `unavailable` | `CAP_OPERATION_CONFLICT`, `CAP_NOT_DURABLE` |
 | `REQ_` | `held`, `rejected` | `REQ_BINDING`, `REQ_SOURCE`, `REQ_CONTEXT_STALE`, `REQ_NOT_SENDABLE`, `REQ_ALREADY_RESPONDED`, `REQ_ATTEMPT_UNKNOWN` |
 | `RESP_` | `rejected`, `held` | `RESP_STRUCTURE`, `RESP_SCHEMA`, `RESP_SOURCE_INTEGRITY` |
-| `GROUP_` | `blocked`, `rejected`, `conflict`, `warning` | `GROUP_SEMANTIC`, `GROUP_ANCHOR`, `GROUP_REF_NOT_IN_CONTEXT`, `GROUP_REF_UNAVAILABLE`, `GROUP_TEMP_DUPLICATE`, `GROUP_INDEPENDENCE`, `GROUP_SCOPE`, `GROUP_REJECTED_LOCKED`, `GROUP_IDENTITY_MISMATCH`, `GROUP_IDENTITY_CONFLICT`, `GROUP_DUPLICATE_CANDIDATE`, `GROUP_ACTUAL_USE_CONFLICT`, `GROUP_ACTUAL_USE_OVERLAP_UNKNOWN`, `GROUP_DUPLICATE_ACTUAL_USE` |
+| `GROUP_` | `blocked`, `rejected`, `conflict`, `warning` | `GROUP_SEMANTIC`, `GROUP_ANCHOR`, `GROUP_REF_UNAVAILABLE`, `GROUP_TRUSTED_CONTEXT`, `GROUP_TEMP_DUPLICATE`, `GROUP_INDEPENDENCE`, `GROUP_SCOPE`, `GROUP_REJECTED_LOCKED`, `GROUP_IDENTITY_MISMATCH`, `GROUP_IDENTITY_CONFLICT`, `GROUP_DUPLICATE_CANDIDATE`, `GROUP_ACTUAL_USE_CONFLICT`, `GROUP_ACTUAL_USE_OVERLAP_UNKNOWN`, `GROUP_DUPLICATE_ACTUAL_USE` |
 | `APPR_` | `held`, `conflict` | `APPR_STALE`, `APPR_DIGEST_MISMATCH` |
 | `ADM_` | `committed`, `replayed`, `conflict`, `held`, `unknown` | `ADM_GROUP_ALREADY_ADMITTED`, `ADM_STALE_BASE`, `ADM_IDENTITY_CONFLICT`, `ADM_RECEIPT_INTEGRITY`, `ADM_OPERATION_CONFLICT`, `ADM_RECEIPT_UNAVAILABLE` |
 | `REC_` | `held` | `REC_OLD_LINEAGE`, `REC_ATTEMPT_NOT_FOUND` |
@@ -1232,7 +1351,7 @@ get_operation(OperationQuery) -> ReceiptView | UnknownOutcome
 get_attempt(AttemptQuery) -> AttemptView
 ```
 
-Fixtures DS-12 can consume: the exact §2.5 proposal; the §3.5 source/anchors; the §2.8 complete C-F01 group; capture operation replay; context digest change; mixed valid/blocked; group admission + sibling edit with all-approval invalidation; duplicate-review candidate cases; rejected-group lock/reopen; re-key/terminal; stale base; actual-use conflict/duplicate representation; late response after restore; inspection non-persisted hold; canonical vectors.
+Fixtures DS-12 can consume: the exact §2.5 proposal; the §3.5 source/anchors; the §2.8 complete C-F01/C-F02 group; capture operation replay; context digest change; mixed valid/blocked; group admission + sibling edit with all-approval invalidation; duplicate-review candidate cases; rejected-group lock/reopen; re-key/terminal; stale base; actual-use conflict/duplicate representation; late response after restore; inspection non-persisted hold; canonical vectors.
 
 ## 10. Positive and negative vectors
 
@@ -1240,12 +1359,14 @@ Fixtures DS-12 can consume: the exact §2.5 proposal; the §3.5 source/anchors; 
 |---|---|---|
 | V1-P01 | Capture same operation/payload twice | same source/revision ack; one source |
 | V1-P02 | Capture different operation, same text | two distinct sources |
-| V1-P03 | Recompute §3.5 fixture | all ten digests match |
+| V1-P03 | Recompute §3.5 fixture | all eleven digests match |
 | V1-P04 | Valid proposal; `g1` valid, `g2` blocked | proposal stored; `g1` reviewable, `g2` blocked |
 | V1-P05 | Approve/admit `g1`; replay operation | one receipt; no duplicate |
 | V1-P06 | Edit `g2` after `g1` admitted | `g1` terminal; `g2` requires fresh review; all unconsumed approvals invalidated |
 | V1-P07 | Approve `g1`/`g3`, then edit `g2` | both unconsumed approvals invalid; no old-approval admission |
-| V1-P08 | Complete C-F01 group with two disjoint bindings | atomic admission; both bindings accepted; typed observation resolved |
+| V1-P08 | Complete C-F01/C-F02 group with ambiguous 11:30 boundary | `GROUP_ACTUAL_USE_OVERLAP_UNKNOWN` review candidate; not an automatically admissible disjoint-interval example; both bindings admitted only after explicit review records the uncertainty; typed observation resolved |
+| V1-P09 | Binding with no configuration edge but explicit `unknowns` entry `configuration_ref` with reason | admitted with explicit unknown; no latest/template fallback; no duplicate endpoint attribute |
+| V1-P10 | Separate static positive vector: two printed ranges plus an anchor on an explicit shared-transition expression | `[start,end)` accepted as non-overlapping with boundary evidence; no seconds/finer precision invented |
 | V1-N01 | Duplicate `group_key`/`group_id` | envelope reject |
 | V1-N02 | Cross-group temp/`depends_on` | group blocked / envelope reject |
 | V1-N03a | Re-key admitted group inside its proposal | `GROUP_IDENTITY_MISMATCH`; no new identity |
@@ -1253,12 +1374,12 @@ Fixtures DS-12 can consume: the exact §2.5 proposal; the §3.5 source/anchors; 
 | V1-N04 | New operation/revision on same admitted group | `ADM_GROUP_ALREADY_ADMITTED` |
 | V1-N05 | Reject group, edit/approve without reopen | `GROUP_REJECTED_LOCKED`; historical rejection remains |
 | V1-N06 | Wrong request/source/catalog/instance/lineage | envelope held/rejected; no proposal |
-| V1-N07 | Unknown vs hidden candidate | same `GROUP_REF_NOT_IN_CONTEXT`; no ID echo |
+| V1-N07 | Unknown vs hidden vs unauthorized candidate | same `GROUP_REF_UNAVAILABLE`; no ID echo; internal distinction only in authorized diagnostics |
 | V1-N08 | Global unauthorized vs unknown | same `AUTH_NOT_FOUND_OR_DENIED`; no write |
 | V1-N09 | Mixed/all blocked | mixed stored; all blocked held/no proposal |
 | V1-N10 | Float/duplicate key/lone surrogate/oversize/2^53+1 | reject; no proposal |
 | V1-N11 | Same operation changed payload | `ADM_OPERATION_CONFLICT` |
-| V1-N12 | Late/foreign-lineage response | held before parse; no resend/admission |
+| V1-N12 | Late/foreign-lineage response after restore | `REC_OLD_LINEAGE`; held before parse; no resend/admission; distinct from pre-dispatch `REQ_BINDING` |
 | V1-N13 | Restore without current all-domain authority | denied; no protected read |
 | V1-N14 | Proposal committed but review unauthorized | `proposal_committed`, `review_available:false`; not denied |
 | V1-N15 | Diagnostics canary data | no sensitive values; not authority |
@@ -1268,6 +1389,12 @@ Fixtures DS-12 can consume: the exact §2.5 proposal; the §3.5 source/anchors; 
 | V1-N19 | Attempt revision changes, existing active binding remains | conflict key persists by stable attempt ID; no reset |
 | V1-N20 | Same source/distinct group equal content; different sources identical text; repeated experiments | distinct identities; candidate only; no merge/block |
 | V1-N21 | Cross-domain equal-content probe | no comparison/count/ID disclosure |
+| V1-N22 | `field_evidence` uses `basis:"trusted_context"` with an invented/unauthorized `context_ref` | `GROUP_TRUSTED_CONTEXT`; no fallback; identifier not echoed |
+| V1-N23 | `context_ref` resolves but supplied value differs from `context.trusted_context` | `GROUP_TRUSTED_CONTEXT`; no coercion |
+| V1-N24 | Attempt has neither `attempt_realizes_plan` edge nor `unknowns` entry for `plan_ref` | `GROUP_SEMANTIC`; missing mandatory reference without unknown reason |
+| V1-N25 | Binding has neither `binding_uses_configuration` edge nor `unknowns` entry for `configuration_ref` | `GROUP_SEMANTIC`; no template/latest fallback |
+| V1-N26 | An `unknowns` entry carries an object ID, revision or free-text identity | `GROUP_SEMANTIC`; unknown is not an endpoint |
+| V1-N27 | Pre-dispatch request/instance/lineage mismatch vs post-restore response from old lineage | `REQ_BINDING` vs `REC_OLD_LINEAGE`; different lifecycle points, no shared alias |
 
 ## 11. Scope and evidence levels
 
@@ -1298,20 +1425,20 @@ This matrix accounts for every substantive section of the two e10b775 contracts.
 | DS-09 §10 negative cases | retained/replaced/expanded | DS-09 §10 |
 | DS-09 §11 trace, §12 unresolved, §13 ADR-0009 | retained/updated | DS-09 §11–§13 |
 | DS-10 §1 authority/disclosure | retained; asserted-actor and final R1 authority made explicit | DS-10 §1, DS-09 §7.4 |
-| DS-10 §2 envelope, group, seven ops, grounding/certainty, unknowns | replaced: small envelope, two ops, typed catalog, anchors; five ops and rich certainty deferred | DS-10 §2, §2.7 |
+| DS-10 §2 envelope, group, seven ops, grounding/certainty, unknowns | replaced: small envelope, two ops, typed catalog, anchors, explicit unknowns; minimum per-field certainty restored; five extra ops and rich certainty deferred | DS-10 §2, §2.3.1, §2.7 |
 | DS-10 §3 validation pipeline, error object/taxonomy, states | replaced by V1 envelope/group fault scopes and namespaces; detailed stage/error-object fields delegated to DS-12 implementation | DS-10 §4 |
 | DS-10 §4 admission, determinism, receipts, idempotency | retained/expanded with terminal group and all-approval invalidation | DS-10 §5 |
 | DS-10 §5 identity, context digest, stale, unknown | retained/expanded; request/attempt represented 1:1 in V1 | DS-10 §6, DS-09 §7 |
 | DS-10 §6 recovery, held responses, GI03 | retained/expanded | DS-10 §7 |
 | DS-10 §7 interface, commands, fixtures, limits | retained/reduced to V1 | DS-10 §9, §3.3 |
 | DS-10 §8 negative cases | retained/replaced/expanded | DS-10 §10 |
-| DS-10 §9 trace, §10 ADR-0010, §11 unresolved | retained/updated | DS-10 §10, §13, §12 |
+| DS-10 §9 trace, §10 ADR-0010, §11 unresolved | retained/updated | DS-10 §11.3, §13, §12 |
 | JCS canonicalization, payload proposal/run/attempt IDs, seven-op catalog | replaced | local canonical profile, trusted local IDs, two ops + deferred catalog |
-| Scientific `TypeRef`/`Qty`/`TimeExpr`/`RoleBinding`/actual-use semantics | delegated to C-F01 and mapped | DS-04/05/07 `d3ae1a9`, DS-10 §2.7–§2.8 |
+| Scientific `TypeRef`/`Qty`/`TimeExpr`/`RoleBinding`/actual-use semantics | delegated to C-F02 and mapped | DS-04/05/07 `835ccfb`, DS-10 §2.7–§2.8 |
 | File/dataset identity, authority, backup/restore/promotion | delegated to owning contracts | DS-03/DS-11 |
 | Physical schema and migration | delegated | DS-12 |
-| IH01/I12 phase compatibility | delegated to Project Control/coordinator; revised projection unmerged | `35355a2`, coordination record |
-| Rich certainty/prefix-suffix grounding, five extra operations, JCS, raw held-response retention, diagnostics actor attribution | explicitly deferred from V1; reasons and counterexamples retained | DS-10 §2.6, §3, §12; DS-09 §8 |
+| IH01/I12 phase compatibility | integrated from Project Control candidate; historical evidence retained | `35355a2` (integrated in this candidate), coordination record |
+| Rich certainty/prefix-suffix grounding, five extra operations, JCS, raw held-response retention, diagnostics actor attribution | explicitly deferred from V1; minimum certainty is restored, rich certainty is deferred; reasons and counterexamples retained | DS-10 §2.6, §3, §12; DS-09 §8 |
 | Genuine authorized AI, independent backup, promotion, export, upgrade, installation, user approval | retained as complete-R1 obligations | DS-10 §11, DS-09 §2 |
 
 ### 11.2 CD-R01 clause closure map
@@ -1328,16 +1455,39 @@ This matrix accounts for every substantive section of the two e10b775 contracts.
 | E3 receipt integrity | §5.3 |
 | E4 authority before content lookup | §4.1 |
 | E5 identity conflict vs content similarity | §4.1, §4.3 |
-| E6 requirement traceability | §11.1, this table |
-| E7 unknown/deferred honesty | §4.4; DS-09 §7.5 |
+| E6 requirement traceability | §11.1, §11.3, this table |
+| E7 unknown/deferred honesty | §4.4, §11.3; DS-09 §7.5 |
 
-## 12. C-F01 coverage and remaining decisions
+### 11.3 Restored requirement trace
 
-**C-F01 was read at `d3ae1a9`** (DS-04/05/07). It is static contract coverage only: the Domain documents state that no executable tests were run. C-F01 establishes the typed actual-use binding, exact pinned references, `Qty`/`TimeExpr`/`RoleBinding` semantics, DS-05 derived inverse views and DS-07 analysis-input separation. DS-10 §2.7–§2.8 maps these onto the two-operation wire and provides a complete synthetic group; runtime Domain implementation and full R1 coverage are not claimed.
+This restores the e10b775 requirement trace that the shorter V1 draft had omitted. It is a locator, not a claim that the implementation exists.
 
-The revised I12 projection at `35355a2` remains unmerged relative to the Domain branch baseline projection; this is an unresolved cross-lane integration dependency. Counterexamples requiring an additional operation or explicit deferral: correction (`revise_field`), mention resolution (`resolve_mention`), source-only attachment (`attach_source`), exact n-ary role cases not representable by binary edges, and dataset/analysis/figure chains. No third AI operation is introduced without an exact counterexample; report such a blocker rather than changing the operation catalog independently.
+| Requirement / rule | Where satisfied |
+|---|---|
+| REQ-AI-002 assisted R1 path | §0, §1, §2, §5; RV-04 status explicit in §0; synthetic fixture is not genuine-AI evidence |
+| REQ-CORE-004 authority/disclosure | §1, §4.1, §5.3, §6.2; DS-11 remains authoritative |
+| A2-04 / RV-04 | §0, §2.6, §2.7, §8, §10; fixture is not genuine AI evidence |
+| A2-09 conversation source | DS-09 §3.2 (`conversation_source` channel only if separately authorized), §8.4; no account sync |
+| R1 gates 1, 3, 6 | §2.6, §4, §5, §10; no new gate |
+| C1 rule 6 | §2.3, §4.1, §5.3: capture vs candidate vs admitted; inert proposal; idempotent operation; stale rejection |
+| A1-08 / A1-10 | §1, §2.3, §5.1, §5.3: source/authority separation, group-level operation/receipt, no partial admission |
+| A4-01 / A4-04 / A4-11 | §4.4, §5.3, §6.3: atomic receipt, untrusted output, actionable/unknown states |
+| DS02_CAPTURE_ADMISSION §§2–5 | §2, §4, §5: proposal, grounding, clarification, admission, idempotency |
+| DS02_VERSION_AUTHORITY §3 | §2.3, §5.3, §6.2: scoped dependency review, stale base, receipt |
+| OP01/02/03/05/09/11/14/15 | §1, §2.4, §3, §4, §6, §7 |
+| P12/P14/P18/P21/P23/P24/P25 | §10 cases |
+| V08/V10/V26/V30 | §4.6, §5, §6 |
+| GI03 | §7; DS-09 §8.5 |
 
-Remaining decisions: exact interval algebra for actual-use overlap/validity; `TimeExpr`/`Qty` serialization details under Domain review; candidate-snapshot representation for multiple exact revisions of one object; per-field evidence storage/indexing and UI presentation; mixed-group storage confirmation; approval authority after reviewer revocation; historical-receipt read authority; reopen policy; restore/promotion authority; migration policy; diagnostics code registry/pseudonymization; provider/RV-04 evidence.
+## 12. C-F02 coverage and remaining decisions
+
+**C-F02 is applied at `835ccfb`** (DS-04/05/07); the earlier C-F01 reading at `d3ae1a9` remains historical review evidence. It is static contract coverage only: the Domain documents state that no executable tests were run. C-F02 establishes the typed actual-use binding, exact pinned references, `Qty`/`TimeExpr`/`RoleBinding` semantics, DS-05 derived inverse views and DS-07 analysis-input separation. DS-10 §2.7–§2.8 maps these onto the two-operation wire and provides a complete synthetic group; runtime Domain implementation and full R1 coverage are not claimed.
+
+The revised I12 projection integrated from `35355a2` is present in this candidate; the older pinned projection remains historical evidence. Counterexamples requiring an additional operation or explicit deferral: correction (`revise_field`), mention resolution (`resolve_mention`), source-only attachment (`attach_source`), exact n-ary role cases not representable by binary edges, and dataset/analysis/figure chains. No third AI operation is introduced without an exact counterexample; report such a blocker rather than changing the operation catalog independently.
+
+Settled by this candidate and not reopened here: half-open intervals with explicit boundary evidence (§2.3.1); typed `TimeExpr`/`Qty` and relative-date resolution through trusted capture metadata (§2.3.1, §6.2); multiple exact revisions per object in the candidate snapshot (§6.2); mixed-group independence (§4.1); approval generation/consumption, reopen and historical-receipt read authority (§5.1–§5.3, DS-09 §6–§8); authority digest preimage (§3.2); and receipt source-link provenance (§5.5).
+
+Remaining decisions: residual interval algebra for coarse/unknown overlap and validity evaluation; per-field evidence storage/indexing and UI presentation; restore/promotion authority beyond V1; migration policy; diagnostics code registry/pseudonymization; and provider/RV-04 evidence. These are implementation obligations for DS-12/later scopes, not permission to weaken the settled rules above.
 
 ## 13. ADR-0010 disposition recommendation (candidate)
 
