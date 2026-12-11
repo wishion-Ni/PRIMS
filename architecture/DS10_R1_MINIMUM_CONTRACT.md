@@ -74,7 +74,7 @@ Unknown fields at any level are rejected (`VAL_UNKNOWN_FIELD`) rather than ignor
 
 ### 2.2 Group
 
-A group is the unit of review and admission. Fields: `group_id`, `summary`, `risk` (`normal`/`sensitive`), `depends_on` (review ordering only), `operations`, optional `unresolved_refs`. The group must be dependency-closed for admission: every reference resolves to an existing record/definition with expected revision, or to a temporary ID created inside the same group. Cross-group temporary references are invalid (`VAL_CROSS_GROUP_REF`); if two facts genuinely depend on each other, they belong in one group.
+A group is the unit of review and admission. Fields: `group_id`, `summary`, `risk` (`normal`/`sensitive`), `depends_on` (review ordering only), `operations`, and optional references to top-level unresolved mentions. The group must be dependency-closed for admission: every reference resolves to an existing record/definition with expected revision, or to a temporary ID created inside the same group. Cross-group temporary references are invalid (`VAL_CROSS_GROUP_REF`); if two facts genuinely depend on each other, they belong in one group.
 
 ### 2.3 Operation catalog (closed for R1)
 

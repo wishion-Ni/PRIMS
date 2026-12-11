@@ -182,6 +182,8 @@ list_stream(StreamQuery) -> Page<StreamItemView> | ContractError
 
 `pending_reason` (when not ready) is a code, not free text: `offline_no_approved_route`, `no_route_authorized`, `queued_behind_resource_limit`, `awaiting_user_clarification`, `held_old_lineage`, `authority_unknown`, `proposal_invalid`, `attachment_unavailable`.
 
+These axes are a Stream projection, not a second state machine: `proposal_ready` corresponds to the DS-10 `interpretation_run` state `review_ready`, and Stream `failed`/`held`/`cancelled` label the DS-10 attempt/run outcome that caused them.
+
 ### 4.2 Offline rules
 
 - No provider call, no network fetch and no background paid action occurs while offline or while no route is authorized. Pending work stays `queued`/`held` with a visible reason.
