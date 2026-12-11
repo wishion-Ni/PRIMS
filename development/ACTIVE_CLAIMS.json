@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "authority": "Owner approved batch A–E on 2026-12-11; Project Control serialized reservation. This coordination record is the shared claim source for this batch under WORKFLOW. Accepted registry is unchanged until reviewed integration; no branch-local competing claims.",
+  "coordination_branch": "coordination/r1-development-bootstrap",
+  "accepted_main": "80fc6efb1973846e0d8ba87d97daa20f38aaeace",
+  "reviewed_input": "3cf7b9ff9e0607f3b931bda4646af8ddbd37c388",
+  "common_boundaries": [
+    "Public-safe code/design and synthetic fixtures only",
+    "No real data, additional paid spend, actual product AI/provider call, DCO activation, system or ACL/sandbox/global Git changes, dependency install, merge, acceptance or self-approval",
+    "Explicit task-level local source/test write authority only within allowlist; branch-only commits; non-force push of cleared task branch if supported and authorized; if blocked report local commit, no privilege escalation",
+    "No independent claim edits by executors; one writer per branch and contract; preserve old worktrees and frozen review snapshot"
+  ],
+  "existing_claims": {
+    "source": "coordination/DS-03-DS-11 @ 5d1879c5319047c5787529da6b1d42dfb7948814",
+    "package": "A",
+    "owner": "Project Control",
+    "tasks": [
+      "DS-03",
+      "DS-11"
+    ],
+    "attempts": [
+      "DS-03-A01",
+      "DS-11-A01"
+    ],
+    "original_baseline": "2656e7fec81d7022098de097f63ba63d59335e4e",
+    "branch": "task/DS-03-DS-11",
+    "reviewed_parent": "3cf7b9ff9e0607f3b931bda4646af8ddbd37c388",
+    "authorized_delta": "I12 clause compatibility matrix, ADR-0002/4/5/8 text/scope notes, GI01 evidence/blocker reconciliation, bounded P3 design routing and recovery clarification; no merge or status acceptance. Central coordinator only writes task/ADR registries."
+  },
+  "new_claims": [
+    {
+      "package": "B",
+      "task_ids": [
+        "DS-12"
+      ],
+      "attempts": [
+        "DS-12-A01"
+      ],
+      "owner": "Claude Core",
+      "branch": "task/DS-12-A01-exploration",
+      "model": "Opus 5.5 High (if eligible and actual quota permits; otherwise coordinator reassigns)",
+      "risk": "critical mechanisms within bounded research exploration",
+      "paths": [
+        "experiments/ds12/"
+      ],
+      "purpose": "Isolated synthetic stdlib prototype; no final R1 plan or product authority.",
+      "baseline": "3cf7b9ff9e0607f3b931bda4646af8ddbd37c388",
+      "initial_head": "3cf7b9ff9e0607f3b931bda4646af8ddbd37c388",
+      "claim_state": "reserved_authorized",
+      "activation": "Executor must verify exact remote ref, current coordination claim, clean prepared worktree, effective permissions, eligible model route and scope before starting. Report actual start; no state acceptance."
+    },
+    {
+      "package": "C",
+      "task_ids": [
+        "DS-04",
+        "DS-05",
+        "DS-07"
+      ],
+      "attempts": [
+        "DS-04-A01",
+        "DS-05-A01",
+        "DS-07-A01"
+      ],
+      "owner": "DSH Domain",
+      "branch": "task/DS-04-DS-05-DS-07-r1-contracts",
+      "model": "DeepSeek Flash; higher effort if actually available",
+      "risk": "standard design; critical boundaries require separate review",
+      "paths": [
+        "architecture/DS04_R1_MINIMUM_CONTRACT.md",
+        "architecture/DS05_R1_MINIMUM_CONTRACT.md",
+        "architecture/DS07_R1_MINIMUM_CONTRACT.md"
+      ],
+      "purpose": "One grouped branch and one writer; sequential minimum contracts, no shared schema or product code.",
+      "baseline": "3cf7b9ff9e0607f3b931bda4646af8ddbd37c388",
+      "initial_head": "3cf7b9ff9e0607f3b931bda4646af8ddbd37c388",
+      "claim_state": "reserved_authorized",
+      "activation": "Executor must verify exact remote ref, current coordination claim, clean prepared worktree, effective permissions, eligible model route and scope before starting. Report actual start; no state acceptance."
+    },
+    {
+      "package": "D",
+      "task_ids": [
+        "DS-09",
+        "DS-10"
+      ],
+      "attempts": [
+        "DS-09-A01",
+        "DS-10-A01"
+      ],
+      "owner": "DSH Intelligence",
+      "branch": "task/DS-09-DS-10-r1-contracts",
+      "model": "DeepSeek Flash; higher effort if actually available",
+      "risk": "critical design at admission and disclosure boundaries",
+      "paths": [
+        "architecture/DS09_R1_MINIMUM_CONTRACT.md",
+        "architecture/DS10_R1_MINIMUM_CONTRACT.md"
+      ],
+      "purpose": "One grouped branch and one writer; RV01/RV04 narrow contracts, no provider activation.",
+      "baseline": "3cf7b9ff9e0607f3b931bda4646af8ddbd37c388",
+      "initial_head": "3cf7b9ff9e0607f3b931bda4646af8ddbd37c388",
+      "claim_state": "reserved_authorized",
+      "activation": "Executor must verify exact remote ref, current coordination claim, clean prepared worktree, effective permissions, eligible model route and scope before starting. Report actual start; no state acceptance."
+    },
+    {
+      "package": "E",
+      "task_ids": [],
+      "attempts": [
+        "DEV-CONTEXT-A01"
+      ],
+      "owner": "DSH Engineering",
+      "branch": "task/DEV-CONTEXT-A01",
+      "model": "DeepSeek Flash",
+      "risk": "standard maintenance with critical evidence integrity review",
+      "paths": [
+        "scripts/context.py",
+        "tests/test_context.py"
+      ],
+      "purpose": "Authorized auxiliary maintenance claim; not a reopened DS-00/02 or new design task registry identity; preserve existing packet semantics.",
+      "baseline": "3cf7b9ff9e0607f3b931bda4646af8ddbd37c388",
+      "initial_head": "3cf7b9ff9e0607f3b931bda4646af8ddbd37c388",
+      "claim_state": "reserved_authorized",
+      "activation": "Executor must verify exact remote ref, current coordination claim, clean prepared worktree, effective permissions, eligible model route and scope before starting. Report actual start; no state acceptance."
+    }
+  ],
+  "notes": [
+    "This record reserves claims before work; no claim of actual local start or acceptance. DS-06/08 remain unclaimed.",
+    "E is an auxiliary development claim under explicit owner scope, not a new DS task or historical acceptance rewrite.",
+    "Current candidate is input, not final accepted architecture. B does not depend on final_r1_plan; no production implementation. Reconcile specialist interfaces and revised A before promotion.",
+    "Model choice is conditional on current entitlement and resource state; personal usage observations remain private."
+  ]
+}
