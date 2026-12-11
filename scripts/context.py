@@ -13,6 +13,7 @@ STATES = {'proposed','ready','in_progress','review','revision','accepted','block
 CLAIMED = {'in_progress','review','revision'}
 APPLICABILITY = {'current','review_required','superseded'}
 ERRORS = (ValueError, KeyError, OSError, TypeError, AttributeError)
+_UNSET = object()
 
 
 def checked_path(name):
@@ -226,8 +227,209 @@ def git(*args):
         return None
 
 
-def snapshot():
-    head = git('rev-parse', 'HEAD')
+def git_bytes(*args, stdin=None):
+    """Run Git with binary stdout capture; None when unavailable.
+
+    Blob bytes are never decoded or newline-normalized here, so committed
+    content is compared exactly as stored by Git.
+    """
+    try:
+        r = subprocess.run(['git', '-C', str(ROOT), *args], input=stdin, capture_output=True, timeout=5)
+        return r.stdout if r.returncode == 0 else None
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def committed_tree(revision):
+    """Map blob paths at one exact revision to OIDs; None when unavailable."""
+    if not sha(revision):
+        return None
+    raw = git_bytes('ls-tree', '-r', '-z', revision)
+    if raw is None:
+        return None
+    entries = {}
+    for record in raw.split(b'\0'):
+        if not record:
+            continue
+        try:
+            meta, path = record.split(b'\t', 1)
+            _, kind, oid = meta.split(b' ', 2)
+            name = path.decode('utf-8')
+        except (ValueError, UnicodeDecodeError):
+            continue
+        if kind == b'blob':
+            try:
+                oid_text = oid.decode('ascii')
+            except UnicodeDecodeError:
+                return None
+            if not sha(oid_text):
+                return None
+            entries[name] = oid_text
+    return entries
+
+
+def committed_blobs(oids):
+    """Return {oid: bytes} from one binary `git cat-file --batch` call, or None.
+
+    Each record's header must name the requested object as a blob, its declared
+    size must fit, and its terminating newline must be present. A clearly
+    reported `missing` record is left out so that one source can be marked
+    unavailable without discarding the others.
+    """
+    if not oids:
+        return {}
+    try:
+        payload = b''.join(oid.encode('ascii') + b'\n' for oid in oids)
+    except (UnicodeEncodeError, AttributeError):
+        return None
+    raw = git_bytes('cat-file', '--batch', stdin=payload)
+    if raw is None:
+        return None
+    blobs = {}
+    pos = 0
+    for oid in oids:
+        end = raw.find(b'\n', pos)
+        if end < 0:
+            return None
+        header = raw[pos:end].split(b' ')
+        pos = end + 1
+        expected = oid.encode('ascii')
+        if len(header) == 2 and header[0] == expected and header[1] == b'missing':
+            continue
+        if len(header) != 3 or header[0] != expected or header[1] != b'blob':
+            return None
+        try:
+            size = int(header[2])
+        except ValueError:
+            return None
+        if size < 0:
+            return None
+        end = pos + size
+        if end >= len(raw) or raw[end:end + 1] != b'\n':
+            return None
+        blobs[oid] = raw[pos:end]
+        pos = end + 1
+    return blobs
+
+
+def text_like(raw):
+    """Conservative text test so line-ending reasoning is not applied to opaque binary."""
+    if b'\x00' in raw:
+        return False
+    try:
+        raw.decode('utf-8')
+        return True
+    except UnicodeDecodeError:
+        return False
+
+
+def byte_relation(committed, checkout):
+    """Classify the exact relation between committed and checkout bytes.
+
+    The comparison never rewrites either side in place. A CRLF/LF-only
+    difference is labeled as a representation difference, not equality.
+    """
+    if committed == checkout:
+        return 'identical'
+    if text_like(committed) and text_like(checkout):
+        if committed.replace(b'\r\n', b'\n') == checkout.replace(b'\r\n', b'\n'):
+            return 'crlf_only'
+    return 'content_modified'
+
+
+def resolve_revision():
+    """Resolve HEAD once to an immutable commit id, or None when unavailable."""
+    raw = git_bytes('rev-parse', '--verify', 'HEAD')
+    if raw is None:
+        return None
+    try:
+        candidate = raw.decode('ascii').strip()
+    except UnicodeDecodeError:
+        return None
+    return candidate if sha(candidate) else None
+
+
+def committed_evidence(names, data, revision=_UNSET):
+    """Labeled pinned-commit evidence for packet sources; diagnostic, not authority.
+
+    Existing working-tree SHA-256 values are preserved elsewhere and repeated
+    here only as explicitly labeled checkout evidence. One exact revision is
+    used for the tree and every blob; HEAD is re-resolved afterwards so callers
+    can detect revision drift instead of silently mixing revisions. Missing,
+    untracked, modified or unavailable source states are reported instead of
+    raising or inventing a committed digest.
+    """
+    names = list(dict.fromkeys(names))
+    if revision is _UNSET:
+        revision = resolve_revision()
+    elif not sha(revision):
+        revision = None
+    tree = committed_tree(revision) if revision is not None else None
+    sources = {}
+    tracked = []
+    for name in names:
+        work = data.get(name)
+        item = {
+            'git_state': 'unavailable',
+            'blob_oid': None,
+            'blob_oid_verified': None,
+            'committed_bytes': None,
+            'committed_sha256': None,
+            'checkout_bytes': None if work is None else len(work),
+            'checkout_sha256': None if work is None else hashlib.sha256(work).hexdigest(),
+            'representation': 'not_compared',
+        }
+        sources[name] = item
+        if revision is None or tree is None:
+            continue
+        found = tree.get(name)
+        if found is None:
+            item['git_state'] = 'untracked' if work is not None else 'missing'
+            continue
+        item['git_state'] = 'tracked'
+        item['blob_oid'] = found
+        tracked.append(name)
+    blobs = committed_blobs([sources[name]['blob_oid'] for name in tracked]) if tracked else {}
+    if blobs is None:
+        blobs = {}
+        for name in tracked:
+            sources[name]['git_state'] = 'unavailable'
+    for name in tracked:
+        item = sources[name]
+        committed = blobs.get(item['blob_oid'])
+        if committed is None:
+            item['git_state'] = 'unavailable'
+            continue
+        item['blob_oid_verified'] = hashlib.sha1(
+            b'blob ' + str(len(committed)).encode('ascii') + b'\0' + committed).hexdigest() == item['blob_oid']
+        if not item['blob_oid_verified']:
+            item['git_state'] = 'unavailable'
+            continue
+        item['committed_bytes'] = len(committed)
+        item['committed_sha256'] = hashlib.sha256(committed).hexdigest()
+        work = data.get(name)
+        if work is None:
+            item['git_state'] = 'missing'
+        else:
+            item['representation'] = byte_relation(committed, work)
+    observed = resolve_revision() if revision is not None else None
+    if revision is None or tree is None:
+        state = 'unavailable'
+    elif observed != revision:
+        state = 'unstable'
+    else:
+        state = 'available'
+    return {
+        'pinned_revision': revision,
+        'revision_ref': 'HEAD',
+        'observed_revision': observed,
+        'git_evidence': state,
+        'sources': sources,
+    }
+
+
+def snapshot(revision=_UNSET):
+    head = git('rev-parse', 'HEAD') if revision is _UNSET else revision
     if not head:
         return {'head': None, 'branch': None, 'working_tree': 'unknown/uninitialized', 'remote_freshness': 'not_checked'}
     status = git('status', '--porcelain')
@@ -236,6 +438,7 @@ def snapshot():
 
 def render(task_id):
     req, adr, tasks, idx = validate(task_id)
+    revision = resolve_revision()
     task = tasks[task_id]
     selected = list(idx['mandatory_sources'])
     for topic in sorted({req[r]['topic'] for r in task['requirements']}):
@@ -263,9 +466,17 @@ def render(task_id):
             raise ValueError(f'registry changed during context build: {name}')
     if json.loads(data['context/index.json']) != idx:
         raise ValueError('context index changed during build')
+    snap = snapshot(revision)
+    if revision is not None and snap.get('head') != revision:
+        raise ValueError(f'snapshot revision mismatch during context build: {snap.get("head")} != {revision}')
     def dump(obj):
         return json.dumps(obj, ensure_ascii=False, indent=2, sort_keys=True)
     manifest = [{**e, 'sha256': digests[e['path']], 'included': e['path'] in selected} for e in entries]
+    # Committed evidence is additive; the working-tree digests above keep their existing meaning.
+    evidence = committed_evidence(names, data, revision)
+    if evidence.get('git_evidence') == 'unstable':
+        raise ValueError('Git revision changed or could not be confirmed during context build: '
+                         f'{evidence.get("pinned_revision")} -> {evidence.get("observed_revision")}')
     phase_holds = {}
     for ph in task.get('phase_prerequisites', {}):
         try:
@@ -275,7 +486,8 @@ def render(task_id):
             phase_holds[ph] = [f'phase validation failed: {exc}']
     parts = [f'# PRIMS task context: {task_id}',
         'Generated view, not approval. Structural checks scoped to this task and ordinary dependencies; remote freshness not checked. Do not start/integrate held work. Read-only review/repair may continue under separate scope. Retrieve non-included relevant references and verify their SHA-256 before relying on them; without access, context is incomplete for that operation.',
-        '## Snapshot\n' + dump(snapshot()), '## Source fingerprints\n' + dump(digests),
+        '## Snapshot\n' + dump(snap), '## Source fingerprints\n' + dump(digests),
+        '## Committed source evidence\n' + dump(evidence),
         '## Current prerequisite holds\n' + dump(prerequisites(task_id, tasks, adr)),
         '## Phase prerequisite holds\n' + dump(phase_holds),
         '## Current task\n' + dump(task),
