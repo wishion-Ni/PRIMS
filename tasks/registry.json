@@ -1073,9 +1073,10 @@
       }
     ],
     "blockers": [
-      "Overall review GI01 (P1): unresolved phase-specific source routing; close before affected formal acceptance; see architecture/DS03_DS11_OVERALL_REVIEW_HANDOFF.md"
+      "GI01 (P1): candidate routing repair present; exact checkout packet/build/check verification pending.",
+      "IH01: HOLD_INTEGRATION pending independent critical review, scoped I12 compatibility/ADR dispositions, exact full-checkout governance smoke and owner approval. No acceptance or merge."
     ],
-    "next_action": "Next session: verify refs/claims and read overall review; obtain/execute scoped GI01–03 repairs and exact-head review; IH01 independent critical review, complete checkout governance smoke, I12 compatibility and ADR/owner approval then verified integration. No repeat broad audit; separately authorized minimum specialist and DS-12 early exploration may overlap.",
+    "next_action": "GI01–03 candidate bounded repair and coordinator static re-review recorded in architecture/DS03_DS11_GI_CLOSEOUT.md. Complete exact checkout and independent review, then seek scoped owner approval-to-integrate; preserve historical acceptance. Separate claims/authorization for other specialist tasks and early DS-12.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -1257,6 +1258,11 @@
         "path": "architecture/DS03_DS11_OVERALL_REVIEW_HANDOFF.md",
         "load": "reference",
         "purpose": "Exact overall review and next-session closeout; GI01–03, IH01 integration hold; source locator, not independent acceptance."
+      },
+      {
+        "path": "architecture/DS03_DS11_GI_CLOSEOUT.md",
+        "load": "reference",
+        "purpose": "GI01–03 bounded candidate closeout, targeted review and IH01 remaining evidence; not independent approval."
       }
     ],
     "applicability": "current"
@@ -1398,6 +1404,11 @@
         "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
         "load": "reference",
         "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
+      },
+      {
+        "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
+        "load": "reference",
+        "purpose": "GI01 / I12 candidate: Minimum sample/event/experiment typed interfaces (§§1–2,5,7). Retrieve exact task-packet SHA-256 or pinned Git source before affected design; not accepted implementation authority."
       }
     ],
     "applicability": "current"
@@ -1528,6 +1539,11 @@
         "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
         "load": "reference",
         "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
+      },
+      {
+        "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
+        "load": "reference",
+        "purpose": "GI01 / I12 candidate: Minimum instrument/configuration/calibration versions and evidence (§§1–2,5,7). Retrieve exact task-packet SHA-256 or pinned Git source before affected design; not accepted implementation authority."
       }
     ],
     "applicability": "current"
@@ -1795,6 +1811,11 @@
         "path": "architecture/DS02_ACCEPTANCE_BASELINE.md",
         "load": "reference",
         "purpose": "Overall logical architecture acceptance locator, source precedence, existing gates and task/phase routes; proposed until exact reviewed integration."
+      },
+      {
+        "path": "architecture/DS03_DS11_R1_IMPLEMENTATION_PROJECTION.md",
+        "load": "reference",
+        "purpose": "GI01 / I12 candidate: Minimum analysis/figure/evidence and qualified file/export interface (§§1–2,5,7). Retrieve exact task-packet SHA-256 or pinned Git source before affected design; not accepted implementation authority."
       }
     ],
     "applicability": "current"
@@ -2110,11 +2131,11 @@
       "保留关联需求和未决事项",
       "给出可验证设计及风险",
       "标记候选与已批准决策",
-      "A2-02/04：RV-04/05 分别验证来源支持的提取/审核/登记及自然语言回溯，保留歧义、范围、离线降级；辅助不可用时离线核心继续，但 RV-04 未通过不得宣称 AI-first R1 完成，不把手动路径标作 AI 完成；RV-06 与 DS-08 协作。",
+      "A2-02/04：本次设计验收仅审查 R1 RV-04 来源支持的提取、实体匹配、结构化提案、校验、集中审核/登记和离线降级契约；实际授权路线、真实合成 AI 响应及运行验证属于另行授权的 DS-12 探索/实施证据，模拟或手动路径不满足 AI-first R1；RV-05 广泛自然语言回溯及 RV-06（与 DS-08 协作）后续独立评估。",
       "A2-03/09：记录审核纠错成本、候选选定对话来源（具体集成待确认），不得自动披露/认定科学真值。",
       "A3-07/09/10：普通索引、手动上下文/提案回传、规则及实际授权接口；DCO、向量服务非 R1 依赖。",
       "A4-02/04/06/11：当前授权与恢复后外部效果协调，AI 数据/提案与独立执行授权，外部能力最小化、人工降级。",
-      "I12 候选：本任务首个设计验收仅限 R1 RV-04 的实际授权单一 AI 路线、结构化提案、校验、审核/登记及离线降级，评审 ADR-0010 最小边界；RV-05/06 和其他高级能力保留后续，非本次验收前置。"
+      "I12/GI02 候选：本任务首个设计验收限 R1 RV-04 单一 AI 路线的最小接口、实际授权/费用/披露边界设计、结构化提案、校验、审核/登记及离线降级，并评审 ADR-0010 最小边界；不要求已选定或启用真实提供方、实际调用、运行通过、真实数据或产品发布。实际路线及权限与真实合成响应/故障测试在 DS-12 探索或授权实施完成，RV-05/06 和其他高级能力非本次设计验收前置。"
     ],
     "owner": null,
     "attempt": null,
@@ -2618,9 +2639,10 @@
       }
     ],
     "blockers": [
-      "Overall review GI01 (P1): unresolved phase-specific source routing; close before affected formal acceptance; see architecture/DS03_DS11_OVERALL_REVIEW_HANDOFF.md"
+      "GI01 (P1): candidate routing repair present; exact checkout packet/build/check verification pending.",
+      "IH01: HOLD_INTEGRATION pending independent critical review, scoped I12 compatibility/ADR dispositions, exact full-checkout governance smoke and owner approval. No acceptance or merge."
     ],
-    "next_action": "Next session: verify refs/claims and read overall review; obtain/execute scoped GI01–03 repairs and exact-head review; IH01 independent critical review, complete checkout governance smoke, I12 compatibility and ADR/owner approval then verified integration. No repeat broad audit; separately authorized minimum specialist and DS-12 early exploration may overlap.",
+    "next_action": "GI01–03 candidate bounded repair and coordinator static re-review recorded in architecture/DS03_DS11_GI_CLOSEOUT.md. Complete exact checkout and independent review, then seek scoped owner approval-to-integrate; preserve historical acceptance. Separate claims/authorization for other specialist tasks and early DS-12.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -2816,6 +2838,11 @@
         "path": "architecture/DS03_DS11_OVERALL_REVIEW_HANDOFF.md",
         "load": "reference",
         "purpose": "Exact overall review and next-session closeout; GI01–03, IH01 integration hold; source locator, not independent acceptance."
+      },
+      {
+        "path": "architecture/DS03_DS11_GI_CLOSEOUT.md",
+        "load": "reference",
+        "purpose": "GI01–03 bounded candidate closeout, targeted review and IH01 remaining evidence; not independent approval."
       }
     ],
     "applicability": "current"
@@ -2852,7 +2879,8 @@
       "ADR-0005",
       "ADR-0008",
       "ADR-0009",
-      "ADR-0011"
+      "ADR-0011",
+      "ADR-0010"
     ],
     "scope": [
       "architecture/",
@@ -2869,7 +2897,8 @@
       "A2-04/11：维护 RV-01..12 分期证据/交付计划，RV-13 候选；R1 含 RV-04，优先后续 RV-05/06，不要求完整 R2/3，不把 R1+ 或 DS-08/10 的完整设计作为 R1 前置条件；延期明确原因与复查节点。",
       "A3-01..11：全新实现，科学分类与混合类型化逻辑推荐，物理方案及受控扩展实测；1–2个有界合成原型，UI/语言开放，按同源基准、许可、部署、性能、维护确定技术路线；统一资源预算与上下文，原六门槛及原 final_r1_plan 前置条件保留；I12 候选仅增加 DS-10 最小 RV-04 设计及 ADR-0010 边界，不改变探索阶段准入。",
       "A4-01..11：选用最小可测的事务/文件/备份/当前授权/路径/输入/迁移及隔离机制；F01–12 代表性故障测试按既有六门槛或对应功能激活，平台与实际保障明确，不增加企业权限/分布式服务。",
-      "I12 候选：七日目标，前24–48小时授权合成纵向原型实测后重新估算；实际 AI 路线/授权/成本、Windows 安装、独立恢复及现有六门槛证据不可省略。"
+      "I12 候选：七日目标，前24–48小时授权合成纵向原型实测后重新估算；实际 AI 路线/授权/成本、Windows 安装、独立恢复及现有六门槛证据不可省略。",
+      "GI01：最终 R1 计划前，除 final_r1_plan readiness 检查外，从受审的确切 Git 提交及验收记录读取 DS-03/04/05/07/09/10/11 最小已批准接口与该阶段全部 ADR 的实际文本（包括 ADR-0010），核验来源 SHA-256 或直接按固定提交检出/读取并记录证据、适用性及范围；仅状态/摘要不够。普通探索不依赖这些阶段验收，也不因此获授权。"
     ],
     "owner": null,
     "attempt": null,
@@ -2989,7 +3018,7 @@
           "ADR-0011",
           "ADR-0010"
         ],
-        "note": "I12 candidate: minimal R1 contract acceptance only, including DS-10 narrow RV-04 design and ADR-0010 minimum boundary; ADR-0007 decided with DS-12 plan; no self-dependency. Advanced DS-10/DS-08 and R2/R3 not prerequisites. Early synthetic exploration separately authorized, not subject to final plan phase."
+        "note": "I12 candidate: minimal R1 contract acceptance only, including DS-10 narrow RV-04 design and ADR-0010 minimum boundary; ADR-0007 decided with DS-12 plan; no self-dependency. Advanced DS-10/DS-08 and R2/R3 not prerequisites. Early synthetic exploration separately authorized, not subject to final plan phase. GI01: Read exact approved minimal interfaces and actual decision text from all listed phase tasks/ADRs; record reviewed commit and source fingerprints or direct pinned retrieval, reconcile current applicability/holds. Ordinary render is a locator, not phase content completeness. ADR-0010 is relevant text, not an ordinary check prerequisite."
       }
     }
   }
