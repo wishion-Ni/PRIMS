@@ -86,6 +86,11 @@ def main():
     dirs = [safe_path(lab / name) for name in ("fixtures", "runtime", "databases", "backups", "restore", "exports", "benchmarks", "test-logs")]
     dirs += [safe_path(lab / "runtime" / name) for name in SLOTS]
     dirs += [safe_path(private / name) for name in ("operations", "resource-usage", "local-reviews", "handoffs")]
+    for p in (wt, lab, private, *dirs):
+        for item in (p, *p.parents):
+            marker = item / ".git"
+            if marker.exists() or marker.is_symlink():
+                raise RuntimeError(f"Non-source directory overlaps a Git worktree: {item}")
     common = verify_repo(repo) if repo.exists() else None
     if common is None and not args.allow_clone:
         raise RuntimeError("No repository at chosen location. Verify no existing checkout, then use --allow-clone explicitly.")
