@@ -2,6 +2,8 @@
 
 Status: candidate DS-07-A01 design proposal, 2026-12-11. Branch `task/DS-04-DS-05-DS-07-r1-contracts`, baseline `3cf7b9ff9e0607f3b931bda4646af8ddbd37c388`. Read with `DS02_CORE_MODEL`, `DS02_IDENTITY`, `DS02_TEMPORAL_MODEL`, `DS02_RELATION_MODEL`, `DS02_DATA_SEMANTICS`, `DS02_ASSERTION_EVIDENCE`, `DS02_CAPTURE_ADMISSION`, `DS02_VERSION_AUTHORITY`, `IMPLEMENTATION_CORE_CONTRACT`, `RESEARCH_WORKFLOW_ACCEPTANCE` A2-02/08/10/11 and RV-10/RV-11, `ENGINEERING_IMPLEMENTATION_CONTRACT` A3-01/06, `RESILIENCE_IMPLEMENTATION_CONTRACT` A4-05/08/09, and `DS03_DS11_R1_IMPLEMENTATION_PROJECTION` §§1–2/5/7. ADR-0006 logical kernel is accepted at its recorded baseline; all other cited ADRs remain candidate. Logical, code-facing planning contract only: no production code, physical schema, figure renderer, publication system or product acceptance. Examples are synthetic. No executable tests were run. Authorized by package C claim at `7caf97293e1a2c52d05f0b074c105878eaef0d28`; independent review and owner approval-to-integrate are required before any integration.
 
+Scope correction (C-F01, 2026-12-11): the narrow genuine RV-04 assisted path is required for R1, subject to reviewed integration; individual inputs may use offline/manual fallback. Actual authorized AI, independent backup, supported recovery/promotion, open export, upgrade and installation remain complete-R1 obligations even where implementation is outside Domain responsibility; they are not reclassified as post-R1 enhancements. The revised I12 projection at `35355a2` (`b7a1b4b7…`) is candidate context only; this branch still carries the baseline projection (`379c2c33…`), so the delta remains an unresolved integration dependency. A2-11 is the increment-ledger locator in `RESEARCH_WORKFLOW_ACCEPTANCE.md` §8, not a standalone clause.
+
 ## 1. Purpose, scope and non-goals
 
 Define the smallest typed record set needed to answer: which analysis attempt produced which result from exactly which inputs, which figure revision a manuscript used, which claim an evidence item supports or opposes under which scope, what was shared in an authorized portable package, and what changed after a correction — without rewriting published or pinned history.
@@ -27,7 +29,11 @@ DS-07 is a boundary slice of the same typed kernel and logical record envelope u
 
 Notation and requiredness follow `DS04_R1_MINIMUM_CONTRACT` §2: opaque `ID`, immutable `RevID`, logical/pinned `Ref`, `TimeExpr`, `Qty`, `SrcRef`, `TypeRef`, `DomainID`, `AttrMap`; **R** required at admission, **R?** slot present but may be explicit `unknown`, **C** conditional, **O** optional. Unknown is explicit, never fabricated.
 
-Common envelope for every admitted DS-07 record: `record_id`, `revision_id`, `revision_of`, `kind`, `type`, `domain`, `source`, `recorded_at`, `actor`, `record_status`, `completeness`, `attributes` — same semantics as DS-04. Domain lifecycle/status fields are separate. `kind` here is one of `analysis_attempt`, `derived_value`, `figure`, `manuscript_work`, `manuscript_version`, `evidence_link`, `evidence_package`.
+Minimum kernel use in DS-07: every analysis/figure/manuscript/claim/package profile is `TypeRef`-versioned; scientific evidence uses pinned `Ref` endpoints; derived quantities use `Qty` with definition/unit/uncertainty or explicit unknown; analysis/figure/publication dates use `TimeExpr`; source attribution uses `SrcRef`; analysis input roles use `RoleBinding`-style qualifiers; every correction uses `Revision`; claims/evidence assessments use `Assertion`. Dataset membership, artifact identity and selection remain owned by DS-02.5/DS-03/DS-11; DS-07 only pins exact revisions. No separate physical tables are prescribed.
+
+Dataset/selection alignment: `dataset_ref`/`artifact_refs`/`selection_ref` are DS-02.5/DS-03 references, never copies or redefinitions. A dataset revision pins membership and roles; a selection revision pins the exact window/mask; an artifact revision pins native bytes or an explicit unavailable reference. Evidence packages reuse the DS-03/DS-11 checkpoint/manifest/authority interface and are not a second preservation system.
+
+Common envelope for every admitted DS-07 record: `record_id`, `revision_id`, `revision_of`, `kind`, `type`, `domain`, `source`, `recorded_at`, `actor`, `record_status`, `completeness`, `attributes` — same semantics as DS-04. Domain lifecycle/status fields are separate. `kind` here is one of `analysis_attempt`, `analysis_input_binding`, `derived_value`, `figure`, `manuscript_work`, `manuscript_version`, `evidence_link`, `evidence_package`.
 
 ## 3. Minimum type contracts
 
@@ -51,7 +57,6 @@ Rules: identical bytes do not merge scientific identity; a live query is not a f
 |---|---|---|---|
 | `method` | TypeRef/str | R | Analysis method/procedure; versioned where defined. |
 | `tool` | `{name: str, version: str\|unknown, code_ref?: str, environment?: AttrMap}` | R? | Tool/code/environment; unknown is valid and limits reproducibility claims. |
-| `inputs` | list<InputBinding> | R | At least one exact input; references/background/calibration are explicit roles. |
 | `parameters` | list<Setting> | R? | Fit range, model, weights, thresholds etc.; unknown allowed. |
 | `operator` | ActorRef\|unknown | R? | Who ran the analysis. |
 | `occurrence_time` | TimeExpr | R? | When executed; may differ from data acquisition. |
@@ -59,7 +64,26 @@ Rules: identical bytes do not merge scientific identity; a live query is not a f
 | `alternative_of` | Ref | O | Explicit alternative to another attempt; both retained. |
 | `unknowns` | list<`{slot: str, reason: str}`> | O | Missing method details/dependencies; reproducibility limitation exposed. |
 
-`InputBinding`: `{role, dataset_ref, selection_ref?, artifact_refs?, quantity_refs?}`. Exact input selection and calibration are part of the analysis identity; same inputs do not make two calculations the same execution.
+Actual inputs are recorded as separate `AnalysisInputBinding` records (§3.2.1) that carry `analysis_ref`; an attempt-side list of inputs is a derived navigation view, not a second authority.
+
+#### 3.2.1 AnalysisInputBinding
+
+A separate record of what an analysis actually consumed. It is not a DS-04 experiment actual-use binding and must not be stored as one.
+
+| Field | Type | Req | Semantics |
+|---|---|---|---|
+| `analysis_ref` | Ref (pinned) | R | Exact analysis attempt revision that consumed the input. |
+| `role` | enum | R | `signal`, `reference`, `background`, `calibration`, `configuration`, `mask`, `auxiliary`, `metadata`. |
+| `dataset_ref` | Ref (pinned)\|unknown | R? | Exact dataset revision; unknown only with reason. |
+| `selection_ref` | Ref (pinned)\|unknown | O | Exact frozen selection revision used. |
+| `artifact_refs` | list<Ref (pinned)> | O | Exact native artifact revisions/members used. |
+| `configuration_ref` | Ref (pinned)\|unknown | O | Configuration revision the analysis assumed/used, not necessarily the experiment's actual use. |
+| `calibration_refs` | list<Ref (pinned)> | O | Exact calibration revisions applied. |
+| `applicability` | enum | R | `actual`, `reported`, `assumed`, `unknown`, interpreted for the analysis context only. |
+| `evidence_ref` | Ref/SrcRef\|unknown | O | Evidence for the input/selection. |
+| `unknowns` | list<`{slot: str, reason: str}`> | O | Missing selection/params/environment; no defaults. |
+
+Rules: an analysis may consume a reprocessed configuration or a superseded calibration; the input binding records that with applicability and exact revisions. It does not claim the experiment actually used them. A change to the analysis input set creates a new analysis attempt or a new input binding revision with `revision_of`; prior analysis/figure/manuscript pins remain.
 
 ### 3.3 DerivedValue
 
@@ -71,7 +95,7 @@ A typed scientific value produced by an analysis, distinct from the attempt and 
 | `quantity` | Qty | R | Definition, value/unit, uncertainty convention or explicit unknown. |
 | `selection_ref` | Ref\|unknown | R? | Exact selection the value depends on. |
 | `method_ref` | Ref/str | O | Fit/model/estimator and version. |
-| `conditions_ref` | list<Ref> | O | Calibration/config/conditions affecting comparability. |
+| `input_binding_refs` | list<Ref> | O | Analysis input bindings (configuration/calibration/selection/conditions) affecting comparability. |
 | `epistemic_status` | enum | R | derived, fitted, estimated, simulated; never promoted to observed. |
 
 ### 3.4 Figure
@@ -146,6 +170,7 @@ Rules: only permitted content; no hidden IDs, forbidden counts, restricted membe
 ## 4. Identity and revision semantics
 
 - Analysis attempts are never reused: a rerun, a changed parameter or a corrected input creates a new attempt; alternative analyses from the same data coexist with explicit `alternative_of`.
+- Analysis input bindings are separate from DS-04 experiment actual-use bindings. An analysis records what it consumed (including a reprocessed configuration or superseded calibration) with its own `applicability`; it does not claim the experiment actually used it. Input binding corrections use `revision_of`; prior analysis/figure/manuscript pins remain.
 - Dataset/selection/artifact pins are exact revisions. A pinned unavailable target remains unavailable; a logical ref never substitutes the latest revision for historical evidence.
 - Figure identity persists across revisions; the artifact bytes, editable source and representation are separate. A figure revision pins its panel sources; a manuscript version pins figure revisions.
 - Manuscript work identity persists across versions; version status is a lifecycle, not truth. Published versions are immutable; corrections create new versions.
@@ -158,7 +183,13 @@ Rules: only permitted content; no hidden IDs, forbidden counts, restricted membe
 
 | Relation | Endpoints | Cardinality | Required qualification | Constraint |
 |---|---|---|---|---|
-| `analysis_used` | attempt → dataset/selection/calibration | many-to-many | role, exact revision | No live/latest substitution for evidence. |
+| `binding_of_analysis` | input binding → analysis attempt | many-to-one | role | Authoritative occurrence; attempt-side views are derived. |
+| `analysis_input_binding` (derived) | analysis attempt → input binding | one-to-many | role | Derived inverse of `binding_of_analysis`; no independent write. |
+| `input_uses_dataset` | input binding → dataset revision | many-to-one | exact pinned revision | No live/latest substitution. |
+| `input_uses_selection` | input binding → selection revision | many-to-one | exact pinned revision | Frozen selection; no re-evaluation as evidence. |
+| `input_uses_configuration` | input binding → configuration revision | many-to-one | applicability | Analysis context only; not experiment actual use. |
+| `input_uses_calibration` | input binding → calibration record | many-to-one | applicability | Validity evaluated by DS-05; superseded calibration retained. |
+| `analysis_used` (derived) | analysis → dataset/selection/calibration view | many-to-many | role, exact revision | Derived from input bindings; never independently writable. |
 | `analysis_generated` | attempt → derived value/dataset/figure | one-to-many | role | Outputs explicit; failed attempt may have none. |
 | `alternative_of` | attempt → attempt | many-to-many | reason/scope | Symmetric presentation only; no ranking as truth. |
 | `figure_panel_uses` | figure revision → result/selection/representation | many-to-many | panel id, role | Quantitative panels pin selections; representations disclose limits. |
@@ -172,13 +203,13 @@ Rules: only permitted content; no hidden IDs, forbidden counts, restricted membe
 | `contributed_to` | actor → work | many-to-many | role, order? | R2/RV-10; not a rights claim. |
 | `cites` | manuscript version → external work | many-to-many | locator | Citation ≠ support/endorsement; DS-08 later. |
 
-Global rules: missing evidence is unknown, not negative; a claim may be retrievable without its full evidence package; permission checks apply at query/export, including counts and explanations; no automatic cross-domain linkage; relation corrections supersede with provenance.
+Global rules: missing evidence is unknown, not negative; a claim may be retrievable without its full evidence package; permission checks apply at query/export, including counts and explanations; no automatic cross-domain linkage; relation corrections supersede with provenance. An analysis input binding is never a substitute for a DS-04 actual-use binding, and a DS-04 binding is never an analysis input.
 
 ## 6. Source, time, unit and authority requirements
 
 Source: every record has an attributable source. Analysis provenance includes tool/code version and exact inputs where known; manual recipes are valid but must expose missing dependencies. Manuscript source records the native file/version. Returned feedback is attributed to the recipient and time; it does not silently replace local content.
 
-Time: analysis occurrence time, figure revision/freeze time, manuscript version/publication/correction dates and assessment time are distinct. Date-only or unknown publication metadata is explicit; no invented timestamps. As-of queries expose record/admission cutoff separately from event time.
+Time: analysis occurrence time, figure revision/freeze time, manuscript version/publication/correction dates and assessment time are distinct. Date-only or unknown publication metadata is explicit; no invented timestamps. As-of queries expose record/admission cutoff separately from event time. Analysis input bindings carry exact dataset/selection/config/calibration revisions; an input binding may use a reprocessed configuration or superseded calibration, with applicability and correction history explicit.
 
 Units and quantities: figure axes, derived values and package content carry quantity definitions and units or explicit unknown. Plot scale, normalization, smoothing and crop are display transformations. Raster figures are representations with limited quantitative recovery, not numeric data.
 
@@ -191,10 +222,27 @@ Epistemic separation: measured/derived/estimated/simulated values, figure displa
 Example A — alternative analyses, figure and manuscript:
 
 1. Dataset revision `ds_syn_900-r2` has two frozen selections `sel_syn_11-r1` and `sel_syn_12-r1`.
-2. Alternative analyses `ana_syn_01` (fit range A) and `ana_syn_02` (fit range B) use the same selection with different parameters; both are `completed`, both produce derived values; `ana_syn_02.alternative_of = ana_syn_01`.
-3. Figure `fig_syn_10-r1` has panel P1 using `ana_syn_01`'s derived value and a second panel P2 showing the alternative fit as a representation. `figure_status: frozen`.
-4. Manuscript work `ms_syn_01` version v1 (submitted) pins `fig_syn_10-r1` and claim revision `clm_syn_5-r3`; an evidence link records `supports` under a stated condition, plus a competing evidence item with role `challenges`.
-5. A later calibration correction affects `ds_syn_900`. Review candidates name `ana_syn_01`, `ana_syn_02`, `fig_syn_10-r1` and `ms_syn_01-v1`. Nothing is invalidated automatically; the researcher may create `fig_syn_10-r2` and manuscript `v2`, while the submitted v1 stays pinned.
+2. Analysis input bindings `aib_syn_01-r1` and `aib_syn_02-r1` record the exact dataset/selection/configuration/calibration each analysis consumed. They are separate from the DS-04 experiment actual-use binding; analysis 1 may use a reprocessed configuration with `applicability: assumed`.
+3. Alternative analyses `ana_syn_01` (fit range A) and `ana_syn_02` (fit range B) use the same selection with different parameters; both are `completed`, both produce derived values; `ana_syn_02.alternative_of = ana_syn_01`.
+4. Figure `fig_syn_10-r1` has panel P1 using `ana_syn_01`'s derived value and a second panel P2 showing the alternative fit as a representation. `figure_status: frozen`.
+5. Manuscript work `ms_syn_01` version v1 (submitted) pins `fig_syn_10-r1` and claim revision `clm_syn_5-r3`; an evidence link records `supports` under a stated condition, plus a competing evidence item with role `challenges`.
+6. A later calibration correction affects `ds_syn_900`. Review candidates name `aib_syn_01-r1`, `ana_syn_01`, `ana_syn_02`, `fig_syn_10-r1` and `ms_syn_01-v1`. Nothing is invalidated automatically; the researcher may create `fig_syn_10-r2` and manuscript `v2`, while the submitted v1 stays pinned.
+
+Minimal analysis-input slice:
+
+```json
+{"record_id": "aib_syn_01", "revision_id": "aib_syn_01-r1", "kind": "analysis_input_binding",
+ "type": {"id": "prims.analysis_input_binding@1", "version": 1}, "domain": "synthetic-pilot",
+ "analysis_ref": {"mode": "pinned", "id": "ana_syn_01", "revision": "ana_syn_01-r1"},
+ "role": "signal",
+ "dataset_ref": {"mode": "pinned", "id": "ds_syn_900", "revision": "ds_syn_900-r2"},
+ "selection_ref": {"mode": "pinned", "id": "sel_syn_11", "revision": "sel_syn_11-r1"},
+ "configuration_ref": {"mode": "pinned", "id": "cfg_syn_700", "revision": "cfg_syn_700-r2"},
+ "calibration_refs": [{"mode": "pinned", "id": "cal_syn_401", "revision": "cal_syn_401-r1"}],
+ "applicability": "assumed",
+ "source": [{"kind": "manual_entry", "actor": "owner", "captured_at": "2026-02-02T09:00:00+09:00"}],
+ "recorded_at": "2026-02-02T09:00:00+09:00", "record_status": "admitted"}
+```
 
 Example B — authorized portable package without PRIMS:
 
@@ -236,6 +284,8 @@ Example C — scope-sensitive evidence: claim `clm_syn_9-r1` ("treatment X incre
 | D7-P10 | Retracted external work | Status/review recorded; prior local claim/evidence history retained. |
 | D7-P11 | Claim wording narrowed | New claim revision with scope; old wording/use pinned. |
 | D7-P12 | Raster-only historical figure | Representation recorded with quantitative limitation; no invented raw data. |
+| D7-P13 | Analysis uses a reprocessed configuration distinct from experiment actual use | Analysis input binding records the config with applicability; DS-04 binding remains unchanged. |
+| D7-P14 | Figure/manuscript chain pins exact selection and revisions | Later dataset/figure revision does not relink historical manuscript. |
 | D7-N01 | Manuscript auto-relinked to latest figure | Reject; pinned revision required. |
 | D7-N02 | Reanalysis overwrites prior analysis | Reject; new attempt with `alternative_of`/derivation. |
 | D7-N03 | Plot/thumbnail treated as numeric dataset | Reject as quantitative source; representation-only record. |
@@ -248,12 +298,14 @@ Example C — scope-sensitive evidence: claim `clm_syn_9-r1` ("treatment X incre
 | D7-N10 | Publication status treated as scientific truth | Reject; axes independent. |
 | D7-N11 | Cross-domain evidence leaks through package/search/explanation | Deny without count/ID leak. |
 | D7-N12 | Automatic publication or website update | Out of scope; separate authorized action (RV-11). |
+| D7-N13 | Analysis input binding reuses a DS-04 actual-use binding as its input | Reject; analysis context is separate and must state applicability. |
+| D7-N14 | Evidence package treated as backup/restore | Reject; package is not a backup; backup/restore contract remains DS-11. |
 
 ## 9. Service-interface and requirement mapping
 
 | Contract need | Common R1 service surface (planning names) |
 |---|---|
-| Analysis/result/figure/manuscript capture | Domain service commands over the common admission transaction: `record_analysis_attempt`, `record_derived_value`, `register_figure`, `freeze_figure`, `register_manuscript_version`, `link_claim_evidence` |
+| Analysis/result/figure/manuscript capture | Domain service commands over the common admission transaction: `record_analysis_input_binding`, `record_analysis_attempt`, `record_derived_value`, `register_figure`, `freeze_figure`, `register_manuscript_version`, `link_claim_evidence` |
 | Source/proposal path | `capture_source`, `list_candidates`, `build_context`/`request_proposal`, `validate_proposal`, `admit_proposal` |
 | Native manuscript/figure files | `preview_intake`/`commit_intake`, `locate`/`open`/`checkpoint`; native tools remain authoritative |
 | Query | `query` by dataset/analysis/figure/manuscript/claim/evidence with pinned history and coverage |
@@ -267,11 +319,13 @@ Example C — scope-sensitive evidence: claim `clm_syn_9-r1` ("treatment X incre
 | REQ-PUB-002 (collaboration and outcomes) | Minimal contribution/status fields now; RV-10 contribution and RV-11 website remain later increments. |
 | REQ-CORE-005 (extensible types) | Versioned figure/manuscript/evidence types without a separate publication database. |
 | A2-02/08 | Retrieval reaches exact sources/versions; recipient-readable authorized package with limitations; feedback does not overwrite. |
-| A2-10/11 | Questions/decisions and outcomes tracked separately; RV-10/RV-11 deferred increments. |
+| A2-10/11 | Questions/decisions and outcomes tracked separately; A2-11 is the §8 increment-ledger locator (not a separate clause); RV-10/RV-11 deferred increments. |
 | A3-01/06 | Minimal typed core; selective authorized checkpoints; reuse common services, no separate export engine. |
 | A4-05/08/09 | Fixed evidence versions, scoped impact review, scientific interpretability of packages, local correction of wrong links. |
 
 ## 10. Deferred functionality
+
+Mandatory R1 semantics in this contract: analysis input bindings, derived values with quantity/time/unknown, frozen figure revisions with panel sources, manuscript version pins, claim/evidence links, and authorized portable evidence packages. Optional specialist features: public website/contributions, manuscript authoring/submission, DOI/Crossref synchronization, figure rendering/plot digitization, automated evidence extraction, collaborative editing and package encryption/DRM.
 
 Contribution/author-order and public-profile tracking (RV-10, R2); public website draft/preview/publish (RV-11, R3, separately authorized); manuscript authoring, reference managers and journal submission; DOI/Crossref/PubMed synchronization; figure rendering, image editing and plot digitization; automated claim/evidence extraction beyond RV-04; literature/Zotero workflows (DS-08); collaborative editing; automated impact propagation; package encryption/DRM; public release automation.
 
@@ -286,11 +340,12 @@ Contribution/author-order and public-profile tracking (RV-10, R2); public websit
 | Alternative analyses collapse into one preferred result | Explicit `alternative_of` and retained outputs; no forced ranking. |
 | Correction scope sprawls into blanket invalidation | Scoped review candidates name exact dependents; unrelated evidence remains valid. |
 | R1 drifts into a publication system | Manuscript authoring/submission/website explicitly deferred; native tools authoritative. |
+| Analysis context is confused with experiment actual use | Separate `AnalysisInputBinding`; no reuse of DS-04 binding; applicability explicit. |
 
 Unresolved: figure/panel granularity and whether figures are first-class or figures-by-reference; manuscript version model versus venue-specific versions (preprint/accepted/published); package serialization, digest coverage and reader-index format; evidence-assessment vocabulary and group/argument representation; contributor/author rights and order (RV-10); publisher metadata and external identifier verification; permissions/retention for packages after sharing; linkage to DS-08 literature; how much figure provenance is R1-required. Routed to DS-12, DS-11, DS-08 and later increments.
 
-Provisional cross-lane assumptions (not integrated; for coordinator conflict check): (a) dataset/artifact/selection and native-file identity come from DS-02.5 and the candidate DS-03/DS-11 projection; this document references, but does not redefine, them; (b) evidence-package manifests depend on DS-03 preservation/checkpoint and DS-11 authority/export boundaries, both in review; (c) DS-04/DS-05 own experiment/attempt and configuration/calibration identities used as analysis context; (d) the I12/RV-04 phase assumption is taken from candidate `35355a2` and not merged, so any assisted evidence extraction remains optional/candidate; (e) DS-08 owns literature/Zotero citation identity — `cites` here is a placeholder link only; (f) identity, time/unit serialization and package format remain DS-12 decisions, so fields are logical, not encodings.
+Provisional cross-lane assumptions (not integrated; for coordinator conflict check): (a) dataset/artifact/selection and native-file identity come from DS-02.5 and the candidate DS-03/DS-11 projection; this document references, but does not redefine, them; (b) evidence-package manifests depend on DS-03 preservation/checkpoint and DS-11 authority/export boundaries, both in review; (c) DS-04 owns actual-use `ConfigurationUseBinding`; DS-05 owns configuration/calibration definitions/versions/validity; DS-07 uses separate `AnalysisInputBinding` records for analysis context; (d) narrow genuine RV-04 is required for R1, subject to reviewed integration; individual inputs may use offline/manual fallback; actual authorized AI, independent backup, supported recovery/promotion, open export, upgrade and installation remain complete-R1 obligations even outside Domain; (e) DS-08 owns literature/Zotero citation identity — `cites` here is a placeholder link only; (f) identity, time/unit serialization and package format remain DS-12 decisions, so fields are logical, not encodings; (g) revised projection `35355a2` (`b7a1b4b7…`) is unmerged; this branch carries baseline `379c2c33…`, so dependencies on the revised text remain provisional; (h) A2-11 is the `RESEARCH_WORKFLOW_ACCEPTANCE.md` §8 ledger locator, not a standalone clause.
 
 ## 12. Trace
 
-Sources read at baseline `3cf7b9ff9e0607f3b931bda4646af8ddbd37c388` and matched to the DS-07 context packet fingerprints: `DS02_CORE_MODEL` `6487f29f…`, `DS02_IDENTITY` `8b9e93f7…`, `DS02_TEMPORAL_MODEL` `88cea7d2…`, `DS02_RELATION_MODEL` `3601af10…`, `DS02_DATA_SEMANTICS` `87dc885e…`, `DS02_ASSERTION_EVIDENCE` `b42fcdff…`, `DS02_CAPTURE_ADMISSION` `fa1bb142…`, `DS02_VERSION_AUTHORITY` `7d12868f…`, `IMPLEMENTATION_CORE_CONTRACT` `cd392a1a…`, `RESEARCH_WORKFLOW_ACCEPTANCE` `6eb05ab9…`, `ENGINEERING_IMPLEMENTATION_CONTRACT` `6f057c63…`, `RESILIENCE_IMPLEMENTATION_CONTRACT` `bc5a8e45…`, `DS03_DS11_R1_IMPLEMENTATION_PROJECTION` `379c2c33…`, plus `PROJECT_SCOPE`, `CORE_CONTRACT_AMENDMENTS`, `DS02_INTEGRATED_REVIEW`, `DS02_ACCEPTANCE_BASELINE` and `SCIENTIFIC_WORKFLOW_STRESS_TEST`. Supplementary (not merged, not rebased): candidate `35355a2bc2b7f811e3b7887ff0df8f748e264859` `architecture/DS03_DS11_I12_COMPATIBILITY.md` and revised `DS03_DS11_R1_IMPLEMENTATION_PROJECTION`; only the I12 phase assumption (narrow RV-04 in R1, RV-05/RV-06 later) is used, provisionally. Task acceptance IDs: A2-02/08/10/11, A3-01/06, A4-05/08/09. Scenario routes: M04/M06, S05/S06/S08/S10, E07/E08/E17/E21/E23/E24, Q39/Q45, V05, L13/L24/L29–L31. No production code, shared schema, registry edit, provider call, real data or executable test occurred.
+Sources read at baseline `3cf7b9ff9e0607f3b931bda4646af8ddbd37c388` and matched to the DS-07 context packet fingerprints: `DS02_CORE_MODEL` `6487f29f…`, `DS02_IDENTITY` `8b9e93f7…`, `DS02_TEMPORAL_MODEL` `88cea7d2…`, `DS02_RELATION_MODEL` `3601af10…`, `DS02_DATA_SEMANTICS` `87dc885e…`, `DS02_ASSERTION_EVIDENCE` `b42fcdff…`, `DS02_CAPTURE_ADMISSION` `fa1bb142…`, `DS02_VERSION_AUTHORITY` `7d12868f…`, `IMPLEMENTATION_CORE_CONTRACT` `cd392a1a…`, `RESEARCH_WORKFLOW_ACCEPTANCE` `6eb05ab9…`, `ENGINEERING_IMPLEMENTATION_CONTRACT` `6f057c63…`, `RESILIENCE_IMPLEMENTATION_CONTRACT` `bc5a8e45…`, `DS03_DS11_R1_IMPLEMENTATION_PROJECTION` `379c2c33…`, plus `PROJECT_SCOPE`, `CORE_CONTRACT_AMENDMENTS`, `DS02_INTEGRATED_REVIEW`, `DS02_ACCEPTANCE_BASELINE` and `SCIENTIFIC_WORKFLOW_STRESS_TEST`. Supplementary candidate read only: revised projection at `35355a2` (`b7a1b4b7…`) and `DS03_DS11_I12_COMPATIBILITY.md` (`f8e5cf30…`); not merged, not rebased. Task acceptance IDs: A2-02/08/10/11, A3-01/06, A4-05/08/09. Scenario routes: M04/M06, S05/S06/S08/S10, E07/E08/E17/E21/E23/E24, Q39/Q45, V05, L13/L24/L29–L31. No production code, shared schema, registry edit, provider call, real data or executable test occurred.
