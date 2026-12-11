@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "stage": "R1 synthetic implementation — first dispatch wave",
+  "authority": "Owner Engineering Plan Approval 2026-12-12 JST; limited DS-12 plan acceptance, ADR-0007 acceptance and authorization to register and phase-dispatch WP01–WP06 synthetic implementation tasks.",
+  "accepted_plan": "402cc5b933bae3e9b18356e88a51f3c4ee0f94e8",
+  "registration_commit": "9430790fd8232ded9b7a2646d14ba6e99d6b9c51",
+  "registration_main": "9430790fd8232ded9b7a2646d14ba6e99d6b9c51",
+  "claim_record": "development/R1_IMPLEMENTATION_CLAIMS.json",
+  "rules": [
+    "This is the single coordinator-managed shared claim record for the implementation stage. Historical A–E claims are not reused or amended.",
+    "Registration, implementation claim, interface freeze, integration, external activation, installed verification and release acceptance are separate states.",
+    "Only the claims listed here are authorized. Unregistered or unclaimed work remains unauthorized.",
+    "No unattended dispatch: the owner submits the actual execution prompt for each claim. Owner labels identify execution lines, not personal identities.",
+    "WP01 is the sole schema, migration and common service-interface writer. Other packages must not write DDL or shared service signatures.",
+    "All work is synthetic-only. No real research data, provider call, new expenditure, unapproved dependency, host/ACL/global Git change or release claim.",
+    "No unavailable model quota is assumed as capacity; quota state unknown permits only owner-approved manual use.",
+    "Every claim records an exact baseline, attempt, path scope, dependencies, current status, checkpoint and stop criteria."
+  ],
+  "claims": [
+    {
+      "claim_id": "R1-I01-A01",
+      "task_id": "R1-I01",
+      "owner": "Claude Core",
+      "attempt": "R1-I01-A01",
+      "baseline": "9430790fd8232ded9b7a2646d14ba6e99d6b9c51",
+      "status": "reserved_authorized",
+      "scope": "Full WP01 ownership and first checkpoint I-1. Foundation store, canonicalization, catalog engine, capture/records/candidates/query and shared service facade.",
+      "allowed_paths": [
+        "product/prims/__init__.py",
+        "product/prims/core/",
+        "product/prims/store/",
+        "product/prims/service/facade.py",
+        "product/prims/service/capture.py",
+        "product/prims/service/records.py",
+        "product/prims/service/candidates.py",
+        "product/prims/service/query.py",
+        "product/prims/catalog/engine.py",
+        "product/prims/cli/",
+        "product/tests/support/",
+        "product/tests/wp01/",
+        "product/fixtures/core/"
+      ],
+      "dependencies": [
+        "DS-12",
+        "I-1 produced by this claim",
+        "I-2 produced after the 24–48 h slice"
+      ],
+      "checkpoint": "I-1 first checkpoint. DC-02 and DC-04 must be implemented and negatively tested on actual DDL before I-1 freeze; DS-10 vectors/digests and V1-P13/N29 must reproduce.",
+      "stop_criteria": [
+        "P0 or contract contradiction.",
+        "Any SC ambiguity that changes a key or foreign key.",
+        "Any needed out-of-scope path.",
+        "Third failed revision of a critical package."
+      ],
+      "not_authorized": [
+        "Provider or network operation.",
+        "Real data.",
+        "Release acceptance.",
+        "I-2 file/recovery/migration implementation before the 24–48 h slice."
+      ]
+    },
+    {
+      "claim_id": "R1-I02-A01",
+      "task_id": "R1-I02",
+      "owner": "DSH Intelligence",
+      "attempt": "R1-I02-A01",
+      "baseline": "9430790fd8232ded9b7a2646d14ba6e99d6b9c51",
+      "status": "reserved_authorized",
+      "scope": "Early pure V1 parsing, canonical fixture consumers and validator tests within WP02-owned paths only. No request/approval schema writes, provider operation or integration against unfrozen service signatures. Full WP02 implementation requires an explicit next-stage claim update after I-1.",
+      "allowed_paths": [
+        "product/prims/ai/",
+        "product/tests/wp02/",
+        "product/fixtures/ai/"
+      ],
+      "dependencies": [
+        "DS-12",
+        "I-1 for integration only; early pure modules may start before I-1"
+      ],
+      "checkpoint": "Early pure validator/typed-value/context-builder checkpoint; stop before request/attempt/ingest persistence or provider adapter integration until I-1 and a next-stage claim.",
+      "stop_criteria": [
+        "Any need to write request/approval DDL or shared service signatures.",
+        "Any provider operation or network effect.",
+        "Any duplication of WP01 canonicalization or catalog-engine implementation.",
+        "Contract contradiction or P0."
+      ],
+      "not_authorized": [
+        "Request/approval schema writes.",
+        "Provider operation or activation.",
+        "Integration against unfrozen service signatures.",
+        "RV-04 evidence or real data."
+      ]
+    },
+    {
+      "claim_id": "R1-I04-A01",
+      "task_id": "R1-I04",
+      "owner": "DSH Domain",
+      "attempt": "R1-I04-A01",
+      "baseline": "9430790fd8232ded9b7a2646d14ba6e99d6b9c51",
+      "status": "reserved_authorized",
+      "scope": "Early versioned scientific catalog definition drafts and pure synthetic validation fixtures only. No DDL, shared catalog engine, native file effects or I-2-dependent work. Full WP04 implementation requires an explicit next-stage claim update.",
+      "allowed_paths": [
+        "product/prims/catalog/definitions/",
+        "product/tests/wp04/",
+        "product/fixtures/science/"
+      ],
+      "dependencies": [
+        "DS-12",
+        "I-1 for catalog-engine interface; early definitions and pure fixtures may start before I-1"
+      ],
+      "checkpoint": "Versioned DS-04/05/07 catalog definition drafts plus pure synthetic fixtures. Stop before files/, service/files.py, native file effects or I-2-dependent work.",
+      "stop_criteria": [
+        "Any need to write DDL or the shared catalog engine.",
+        "Any native file effect or I-2 dependency.",
+        "Any PIN-02..04 assumption that is not confirmed before an interface freeze.",
+        "Contract contradiction or P0."
+      ],
+      "not_authorized": [
+        "DDL or shared catalog engine.",
+        "Native file effects.",
+        "I-2-dependent work.",
+        "Real data or file paths."
+      ]
+    }
+  ],
+  "ui01_continuation": {
+    "evidence_commit": "beccfab5026963b47be5029e774d78d4895f2a5b",
+    "status": "independent evidence; not merged",
+    "allowed": "Existing UI01 owner test and isolated spike evidence may continue under O-2 without a product task claim.",
+    "not_authorized": "Formal WP06 product work requires a separate claim. UI01 files must not be merged. PySide6 activation requires S-UI1 completion and licence inventory."
+  },
+  "notes": [
+    "Other registered packages remain unclaimed until the coordinator issues a scope.",
+    "The owner submits execution prompts; this file is reservation evidence, not dispatch.",
+    "No claim is an interface freeze, integration, activation, installed verification or release acceptance."
+  ]
+}
