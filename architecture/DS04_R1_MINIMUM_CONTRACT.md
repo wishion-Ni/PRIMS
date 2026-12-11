@@ -1,0 +1,347 @@
+# DS-04 R1 minimum contract — samples, specimens, experiments, events and batches
+
+Status: candidate DS-04-A01 design proposal, 2026-12-11. Branch `task/DS-04-DS-05-DS-07-r1-contracts`, baseline `3cf7b9ff9e0607f3b931bda4646af8ddbd37c388`. Read with `DS02_CORE_MODEL`, `DS02_IDENTITY`, `DS02_TEMPORAL_MODEL`, `DS02_RELATION_MODEL`, `DS02_DATA_SEMANTICS`, `DS02_ASSERTION_EVIDENCE`, `DS02_CAPTURE_ADMISSION`, `DS02_VERSION_AUTHORITY`, `IMPLEMENTATION_CORE_CONTRACT`, `RESEARCH_WORKFLOW_ACCEPTANCE` A2-01/06/10/11 and RV-07, `ENGINEERING_IMPLEMENTATION_CONTRACT` A3-01/05, `RESILIENCE_IMPLEMENTATION_CONTRACT` A4-05/08, and `DS03_DS11_R1_IMPLEMENTATION_PROJECTION` §§1–2/5/7. ADR-0006 logical kernel is accepted at its recorded baseline; all other cited ADRs remain candidate. This is a logical, code-facing contract for planning, not production code, a physical schema, an inventory system, an instrument adapter, or product acceptance. No executable tests were run. Authorized by package C claim at `7caf97293e1a2c52d05f0b074c105878eaef0d28`; independent review and owner approval-to-integrate are required before any integration.
+
+## 1. Purpose, scope and non-goals
+
+Define the smallest typed record set that lets a researcher record what a specimen is, what happened to it, which reusable plan an execution followed, what was actually done and observed, and which consumable batch was used — while keeping stable identity separate from revisions, plans separate from executions, and observations separate from plans, interpretations and analyses.
+
+In scope: specimen/sample identity, parent/fragment and state history; reusable experiment plan versus actual attempt; typed events with participant roles; actual observations and their evidence links; minimal consumable batch and actual-use relation; explicit unknown conditions and provenance.
+
+Out of scope: full reagent/consumable inventory, stock levels or stocktaking (RV-07, later increment), SOP/protocol execution engine, instrument control, image registration and segmentation, statistical analysis, automated data capture, sample registration with external authorities (e.g. IGSN/DataCite), barcode workflows, retention/GC policy, multi-writer synchronization, and any physical database design. Domain catalogs and requiredness for specific techniques remain open.
+
+## 2. Reused kernel and notation
+
+DS-04, DS-05 and DS-07 are boundary slices of one typed kernel and one logical record envelope, not three physical databases or three competing schemas. Reuse DS-02 contracts; do not create a parallel model.
+
+| DS-04 contract | Kernel contract | Governing DS-02 source |
+|---|---|---|
+| Specimen (sample) | Entity/Record with stable identity | CORE_MODEL §2; IDENTITY §§1–2 |
+| SpecimenState | State assertion scoped to subject/aspect/time | TEMPORAL_MODEL §3 |
+| Event, derivation, treatment, transfer | Event with typed participant roles | TEMPORAL_MODEL §2; RELATION_MODEL §3 |
+| ExperimentPlan | Versioned definition/intention, not an event | CORE_MODEL §3; TEMPORAL_MODEL §2 |
+| ExperimentAttempt | Event specialization (actual execution) | TEMPORAL_MODEL §2 |
+| Observation | Assertion plus optional quantity/dataset link | ASSERTION_EVIDENCE §1; DATA_SEMANTICS §3 |
+| ConsumableBatch | Entity distinct from product, lot, container and use | IDENTITY §2; CORE_MODEL §5 |
+| Provenance/correction | Revision, source and supersession | VERSION_AUTHORITY §2 |
+
+Type notation (illustrative names; catalog IDs are not frozen):
+
+| Notation | Meaning |
+|---|---|
+| `ID` | Opaque stable identifier; never derived from name, path, time or hash. |
+| `RevID` | Immutable revision identifier; a correction creates a new revision. |
+| `Ref` | `{mode: logical\|pinned, id: ID, revision?: RevID}`. Pinned refs never silently retarget; unavailable pinned targets stay unavailable. |
+| `TimeExpr` | Instant, interval, coarse/relative or explicit `unknown`, carrying original text, zone/offset, precision and uncertainty where known. |
+| `Qty` | `{definition: TypeRef, value?: number, unit?: str, uncertainty?: …, status?: known\|unknown}`; no default unit or definition. |
+| `SrcRef` | Source capture/revision plus optional locator; `{kind: manual_entry\|source_capture\|instrument_export\|import, …}`. |
+| `TypeRef` | `{id: namespaced stable type id, version: int}`. |
+| `DomainID` | Authorized authority domain; cross-domain references are deny-by-default. |
+| `AttrMap` | Schema-validated extension attributes; core fields are not buried here. |
+
+Requiredness legend: **R** = must be present at admission; **R?** = slot must be present but may be an explicit `unknown` with reason; **C** = required when the stated condition holds; **O** = optional. "Present" means the slot exists and validates. Required does *not* mean the science is known: unknown time, unknown lot or pending participant role is a valid explicit value, never a fabricated one.
+
+Common envelope for every admitted DS-04 record:
+
+| Field | Type | Req | Semantics |
+|---|---|---|---|
+| `record_id` | ID | R | Stable across revisions and renames; collision rejected. |
+| `revision_id` | RevID | R | Identity of this exact admitted revision. |
+| `revision_of` | Ref | C | Predecessor revision when the same record's content is corrected; absent on initial revision. |
+| `kind` | enum | R | `specimen`, `specimen_state`, `plan`, `attempt`, `event`, `observation`, `batch`, `material`. |
+| `type` | TypeRef | R | Versioned domain definition; old revisions remain interpretable with their pinned version. |
+| `domain` | DomainID | R | Authority boundary for disclosure and linkage. |
+| `source` | list<SrcRef> | R | At least one attributable source; direct manual entry is itself a recorded source kind. |
+| `recorded_at` | TimeExpr | R | Admission time; not the event time. |
+| `actor` | ActorRef | R? | Responsible recorder/owner; `unknown` allowed only when the record documents that gap. |
+| `record_status` | enum | R | `admitted`, `superseded`, `withdrawn`; admission is not scientific truth. Domain lifecycle/status fields are separate. |
+| `completeness` | `{level: recorded\|partial\|unknown, pending: list<str>}` | O | Explicit partial capture; pending items are unresolved, not defaults. |
+| `attributes` | AttrMap | O | Extension attributes validated by the pinned type definition. |
+
+## 3. Minimum type contracts
+
+### 3.1 Material (optional referent)
+
+A material concept (composition, phase/structure, surface treatment class) is not a physical specimen and is not required in R1. When recorded, it is a normal entity.
+
+| Field | Type | Req | Semantics |
+|---|---|---|---|
+| `label` | str | R | Human label; not an identifier. |
+| `composition` | AttrMap/str | R? | Formula/elements/stoichiometry as reported; no invented purity. |
+| `structure` | AttrMap | O | Phase, orientation, polymorph, surface class; each claim source-linked. |
+| `external_ids` | list<IdentifierClaim> | O | Scoped scheme/issuer/value; verification status required. |
+
+A specimen may instead carry `material_text` and `material_ref: unknown`; this is valid and must not force material-catalog entry.
+
+### 3.2 Specimen (sample)
+
+One physical sample specimen or a defined fragment/region carrier. "Sample" is a UI synonym; do not create a second identity class.
+
+| Field | Type | Req | Semantics |
+|---|---|---|---|
+| `label` | str | R | Local display label, may repeat across projects/sessions. |
+| `material_ref` | Ref\|unknown | R? | Link to material concept if known. |
+| `parent_specimen` | Ref\|unknown | R? | Direct parent for fragments/cut pieces; `unknown` if not established. |
+| `origin` | `{kind: synthesized\|acquired\|derived\|unknown, event_ref?: Ref}` | R? | How the specimen came to exist; synthesis/acquisition details may be a linked event. |
+| `external_ids` | list<IdentifierClaim> | O | Scoped external identifiers with provenance and verification status. |
+| `lifecycle_status` | `{state: available\|transferred\|consumed\|destroyed\|lost\|unknown, effective_time: TimeExpr}` | R | Physical availability only; data and identity survive consumption. |
+| `location_ref` | Ref\|unknown | O | Current or historical location via DS-03 location reference; not a storage inventory. |
+| `attributes` | AttrMap | O | Technique-specific attributes, validated by type. |
+
+Invariants: stable ID across treatment, location change, renaming and consumption; cutting creates *child* specimens plus a derivation event, never an alias; treatment changes state unless physical identity changes; same label, material, model or coordinate does not prove identity.
+
+### 3.3 SpecimenState
+
+A scoped, source-linked assertion about one aspect of a specimen at an effective time. State is evidence, not global mutable truth.
+
+| Field | Type | Req | Semantics |
+|---|---|---|---|
+| `subject` | Ref | R | Specimen (or region/target ref when defined). |
+| `aspect` | TypeRef/str | R | e.g. composition, structure, surface, treatment, location, custody, quantity, mounting. |
+| `value` | Qty\|str\|enum\|Ref\|unknown | R | Typed by aspect definition; unknown must be explicit. |
+| `effective_time` | TimeExpr | R? | When the assertion is claimed to hold; unknown interval allowed. |
+| `epistemic_status` | enum | R | `reported`, `measured`, `derived`, `estimated`, `assumed`, `unknown`. |
+| `method_ref` | Ref\|unknown | O | Measurement/treatment method and its revision when known. |
+| `region_ref` | Ref\|unknown | O | ROI/region when the aspect is spatially scoped. |
+| `supersedes` | Ref | O | Prior state record explicitly superseded; old record remains queryable. |
+
+Constraints: aspect definitions declare exclusive vs multi-valued and allowed value types; exclusive aspects cannot have two accepted overlapping known intervals without an explicit conflict/unresolved record; missing state is not "unchanged"; persistence/last-known rules are optional and must be labelled inferred.
+
+### 3.4 Event and participant roles
+
+A typed occurrence with n-ary participation. Events are not inferred from file timestamps or UI activity.
+
+| Field | Type | Req | Semantics |
+|---|---|---|---|
+| `event_type` | TypeRef/enum | R | Small catalog: `derivation` (cut/split), `treatment`, `acquisition`, `measurement`, `transfer`, `custody_change`, `acquisition_of_consumable`, `other`. |
+| `occurrence_time` | TimeExpr | R? | Actual/reported time; planned events use an explicit plan record instead. |
+| `participants` | list<RoleBinding> | R | At least the roles required by the event type; incomplete roles may be `pending`. |
+| `conditions` | list<`{parameter: TypeRef, value: Qty\|str\|unknown, source?}`> | O | Actual conditions as reported; no defaults. |
+| `status` | `{execution: completed\|partial\|aborted\|failed\|ongoing\|unknown, evidence_ref?}` | R? | Execution status separate from record admission and scientific quality. |
+| `parent_event` | Ref\|unknown | O | Organizational grouping only; not proof of temporal containment. |
+
+`RoleBinding` fields: `role` (input, output, target, specimen, operator, instrument_configuration, calibration, consumable_batch, reference, location, other), `participant` (Ref\|unresolved), `qualifiers` (quantity, selection, time, actual/planned, evidence), `evidence_status` (`stated`, `inferred`, `pending`).
+
+Constraints: outputs are expressed as participant bindings with role `output` (or as observations referencing the attempt); there is no separate authoritative output list to drift. Do not flatten a multi-input/multi-output event into invented pairwise derivations; every output is not automatically derived from every input; explicit contribution or unknown mapping is required where it matters.
+
+### 3.5 ExperimentPlan
+
+A reusable, versioned intention. The plan revision is the record's envelope `revision_id`; attempts pin it. Plans may be reused; their observations never are.
+
+| Field | Type | Req | Semantics |
+|---|---|---|---|
+| `title` | str | R | Human title. |
+| `research_question_ref` | Ref\|unknown | O | Reused question/decision reference (A2-10). |
+| `intended_specimen` | `{criteria?: str, specimen_refs?: list<Ref>, unknown?: bool}` | R? | Intended material/specimen; no placeholder specimens. |
+| `intended_parameters` | list<`{parameter: TypeRef, target: Qty\|str\|unknown, tolerance?}`> | R | Intended factors and settings; values may be unknown. |
+| `protocol` | list<`{step: str, intended_time?: TimeExpr, note?}`> or text | O | Lightweight procedure description; not an SOP engine. |
+| `configuration_template_ref` | Ref\|unknown | O | Reusable instrument configuration template from DS-05. |
+| `expected_outputs` | list<str> | O | Expected observations/datasets; not evidence of execution. |
+
+### 3.6 ExperimentAttempt
+
+An actual execution. Every attempt has its own identity, including repeated, failed and aborted attempts.
+
+| Field | Type | Req | Semantics |
+|---|---|---|---|
+| `plan_ref` | Ref\|unknown | R? | Pinned plan revision realized by this attempt; unplanned execution allowed with `unknown`. |
+| `series_ref` | Ref\|unknown | O | Optional campaign/session grouping; organizational only. |
+| `operator` | ActorRef\|unknown | R? | Person/actor responsible for execution. |
+| `actual_start` / `actual_end` | TimeExpr | R? | Actual occurrence; `unknown` rather than derived from file mtime. |
+| `status` | enum | R | `started`, `paused`, `resumed`, `completed`, `aborted`, `failed`, `unknown`. A not-yet-started intention is a plan, not an attempt. |
+| `deviations` | list<`{from: Ref/str, description: str, reason?: str}`> | O | Explicit departures from plan; no silent editing of the plan revision. |
+| `configuration_binding` | `{config_ref: Ref\|unknown, calibration_refs: list<Ref>, applicability: actual\|reported\|assumed\|unknown, evidence_ref?}` | R | Actual/reported instrument state; must not be inferred from a template or time adjacency. |
+| `participants` | list<RoleBinding> | R | Specimens/targets, batches, operator, configuration, outputs with roles. |
+| `unknowns` | list<`{slot: str, reason: str, evidence_ref?}`> | O | Explicit missing conditions/settings; not filled with nominal values. |
+
+Invariants: repeated execution under the same plan is a new attempt with new observations; a failed attempt is retained beside a later successful one; changing a plan creates a new plan revision, not a rewrite of the old attempt's plan reference. A produced observation references the attempt; no separate mutable output list is authoritative.
+
+### 3.7 Observation
+
+An actual measurement/observation record. Distinct from the plan, from the event that produced it, and from later interpretation.
+
+| Field | Type | Req | Semantics |
+|---|---|---|---|
+| `subject` | Ref\|unresolved | R | Specimen/target/region observed; unresolved target allowed with scope. |
+| `measurement_event_ref` | Ref\|unknown | R? | Attempt/event that produced the observation. |
+| `quantity` | Qty\|unknown | R? | Measured value and definition/unit, or explicit unknown. |
+| `result_ref` | Ref\|unknown | O | Dataset/artifact revision (DS-03/DS-07) holding the evidence. |
+| `conditions_ref` | list<Ref> | O | Pinned configuration/calibration/condition records. |
+| `epistemic_status` | enum | R | `observed`, `measured`, `derived`, `estimated`, `reported`, `unknown`. |
+| `quality` | `{status: valid\|suspect\|excluded\|unknown, reason?}` | O | Quality flag is not deletion; excluded data remains available. |
+| `observation_time` | TimeExpr | R? | When observed; may differ from attempt interval. |
+
+### 3.8 ConsumableBatch
+
+Minimum record for a consumable/reagent batch and its use in experiments. Full stock/inventory behaviour is RV-07, later.
+
+| Field | Type | Req | Semantics |
+|---|---|---|---|
+| `product` | `{name: str, material_ref?: Ref, manufacturer?: str, model?: str}` | R | Product type; not a physical batch. |
+| `manufacturer_lot` | str\|unknown | R? | Vendor lot text; unknown is valid. |
+| `local_batch_label` | str | R | Local acquisition batch identity; may repeat across vendors. |
+| `quantity` | Qty\|unknown | R? | Amount as acquired/reported; no automatic stock arithmetic. |
+| `acquisition_event_ref` | Ref\|unknown | R? | Acquisition event; procurement is not proof of possession/use. |
+| `storage_location_ref` | Ref\|unknown | O | Location reference; not a full inventory. |
+| `opened` / `expiry` | TimeExpr\|unknown | O | Reported only; not an automatic safety determination. |
+
+Use is a relation to an attempt/event with `role: input`, optional amount and time. `planned_use` and `actual_use` are distinct relation types. A batch may be referenced by many attempts.
+
+## 4. Identity and revision semantics
+
+- All domain records use opaque stable IDs. Display labels, plan titles and local batch labels may repeat; duplicates become candidates, never automatic merges.
+- A record's logical ID persists across corrections, state changes, renames and location moves. `revision_id` identifies exact content; `revision_of` corrects that same record's content, while domain `supersedes` (where present) links a new domain version record to a prior one. They are not interchangeable, and prior records stay queryable as permitted.
+- Specimen lineage: a cut/split creates new child specimen IDs plus a derivation event; treatment creates a state unless the physical identity actually changes (consumed/destroyed).
+- Experiment identity: plan identity/version is separate from attempt identity. Attempts are never reused, and their observations are never inherited by a later attempt.
+- Observation identity: every distinct measurement is a distinct observation. Reprocessing or reanalysis is a new derived record (DS-07), not a new observation.
+- Batch identity: product type, manufacturer lot, local acquisition batch and individual container are distinct levels. R1 may stop at local batch; it must not claim more granularity than recorded.
+- References declare `logical` or `pinned` mode. Evidence, corrections and publication evidence use pinned revisions; navigation may use logical refs under current authority.
+- Identity resolution: verified scoped external identifiers may link; name/serial/label similarity alone never merges. Incorrect resolution is superseded, not deleted, and affected references are reviewed.
+
+## 5. Relationship roles and constraints
+
+| Relation | Endpoints | Cardinality | Required qualification | Constraint |
+|---|---|---|---|---|
+| `derived_from` | child specimen → parent specimen | many-to-one/one-to-many | derivation event ref | Acyclic at specimen lineage; event must exist. |
+| `state_of` | state → specimen | many-to-one | aspect, effective time | Exclusive aspects: no overlapping accepted conflicting values without unresolved conflict. |
+| `realizes` | attempt → plan revision | many-to-one | none | Plan pinned; attempt may be unplanned (`unknown`). |
+| `participates_in` | participant ref → event/attempt | many-to-many | role, actual/planned | Role semantics from catalog; no invented pairwise flattening. |
+| `planned_for` | batch → attempt/plan | many-to-many | intended amount/time | Does not authorize, prove or date actual use. |
+| `actually_used_in` | batch → attempt/event | many-to-many | amount, time, evidence | Requires execution evidence; procurement alone insufficient. |
+| `observed_on` | observation → specimen/target/region | many-to-one | role, selection/ROI if known | Subject may be unresolved with scope. |
+| `produced` | attempt/event → observation/dataset | one-to-many | role | Outputs are explicit; no inference from co-location. |
+| `part_of_series` | attempt → series | many-to-one | none | Organizational; no temporal containment guarantee. |
+| `located_at` | specimen/state → location | many-to-many over time | effective time | Location is not identity and not custody permission. |
+| `custody_of` | actor/state → specimen | many-to-many over time | effective time | Custody does not imply ownership or access rights. |
+| `supersedes` | domain version record → prior version | one-to-one/one-to-many | reason | No cascade deletion of unrelated evidence. |
+
+Global rules: missing edges mean unknown, not negative; no transitivity or causal inference; relation changes create new assertions; an event's participant set may be partial with explicit pending roles; relation assertions carry source and admission status.
+
+## 6. Source, time, unit and authority requirements
+
+Source: every admitted record has at least one `SrcRef`; a manual structured entry records the user action/time as its source. AI-origin values remain proposals until reviewed admission (RV-04), and the source capture survives rejection. Original literal text is never replaced by normalized values.
+
+Time: store capture time, event/occurrence time, state effective interval and admission time separately. Preserve original timezone/precision/relative expression; date-only input is not midnight; relative dates anchor to the source capture. Unknown or coarse intervals are explicit; no interpolation, carry-forward or clock fabrication. Plan time is intention and never proves execution.
+
+Units and quantities: every numeric scientific value carries a quantity definition and compatible unit, or explicit unknown. No default unit, reference or precision. Unit conversion is not scientific equivalence; derived values record method and inputs.
+
+Authority: `domain` is mandatory. Cross-domain specimen, batch or dataset references are deny-by-default and must not leak existence through counts, suggestions or errors. Permission is checked at query/export time against current authority; historical records do not bypass revocation. Instrument and institutional data remain governed by `PUBLICATION_POLICY`; public examples here are synthetic only.
+
+Epistemic separation: intended/planned, reported, measured, derived, estimated and unknown are distinct and never upgraded implicitly. Record admission does not make a report true; a completed attempt does not make its data usable; an excluded observation remains evidence of what was observed.
+
+## 7. Representative synthetic examples
+
+Example A — cut, treat, repeat, fail, observe:
+
+1. Specimen `spc_syn_041` (`label: "S-041"`) is created with `material_ref: unknown`, `origin: {kind: synthesized}` and an explicit unknown synthesis time.
+2. Derivation event `evt_syn_110` splits it into `spc_syn_041a` and `spc_syn_041b`; both carry `derived_from` and the event.
+3. Treatment event `evt_syn_111` records a surface treatment; a new `SpecimenState` record records `aspect: surface`, `value: "treated"`, `epistemic_status: reported`, effective time unknown.
+4. Plan `plan_syn_220` v1 sets intended parameters (excitation power 5 mW, delay range) and a configuration template.
+5. Attempt `att_syn_301` runs on `spc_syn_041a`, realizes plan v1, status `failed`, configuration binding `unknown`; attempt `att_syn_302` repeats the same plan on the same specimen, status `completed`, configuration binding actual.
+6. Observation `obs_syn_501` references `att_syn_302`, specimen `spc_syn_041a`, a measured quantity and dataset revision `ds_syn_900-r1`.
+
+The failed attempt and the observation of the first specimen remain; nothing is overwritten or re-used.
+
+Minimal JSON slices (synthetic, illustrative field values only; one record per block):
+
+```json
+{"record_id": "spc_syn_041a", "revision_id": "spc_syn_041a-r1", "kind": "specimen",
+ "type": {"id": "prims.specimen@1", "version": 1}, "domain": "synthetic-pilot",
+ "label": "S-041-A", "parent_specimen": {"mode": "pinned", "id": "spc_syn_041", "revision": "spc_syn_041-r1"},
+ "origin": {"kind": "derived", "event_ref": {"mode": "pinned", "id": "evt_syn_110", "revision": "evt_syn_110-r1"}},
+ "lifecycle_status": {"state": "available", "effective_time": {"kind": "unknown", "reason": "not recorded"}},
+ "source": [{"kind": "manual_entry", "actor": "owner", "captured_at": "2026-01-05T10:02:00+09:00"}],
+ "recorded_at": "2026-01-05T10:02:00+09:00", "record_status": "admitted"}
+```
+
+```json
+{"record_id": "att_syn_302", "revision_id": "att_syn_302-r1", "kind": "attempt",
+ "type": {"id": "prims.experiment_attempt@1", "version": 1}, "domain": "synthetic-pilot",
+ "plan_ref": {"mode": "pinned", "id": "plan_syn_220", "revision": "plan_syn_220-v1"},
+ "status": "completed", "actual_start": {"kind": "instant", "value": "2026-01-05T11:00:00+09:00", "precision": "minute"},
+ "configuration_binding": {"config_ref": {"mode": "pinned", "id": "cfg_syn_700", "revision": "cfg_syn_700-r2"},
+   "calibration_refs": [], "applicability": "reported"},
+ "participants": [{"role": "specimen", "participant": {"mode": "pinned", "id": "spc_syn_041a", "revision": "spc_syn_041a-r1"}}],
+ "source": [{"kind": "manual_entry", "actor": "owner", "captured_at": "2026-01-05T12:10:00+09:00"}],
+ "recorded_at": "2026-01-05T12:10:00+09:00", "record_status": "admitted"}
+```
+
+Example B — batch plan versus actual use: batch `bat_syn_012` records `manufacturer_lot: unknown`; `planned_for` links it to `plan_syn_220`; only `att_syn_302` carries `actually_used_in` with `{amount: {value: 2, unit: "uL"}}` and evidence. A query for actual use returns `att_syn_302` only; it does not return the plan, and it does not infer possession from the acquisition event.
+
+Example C — ambiguous specimen reference: a note says "the sample from yesterday" and two candidates exist. The observation is admitted with `subject: unresolved` plus candidate refs and scope; no specimen is chosen automatically, and no state/actual-use link is created until reviewed.
+
+## 8. Positive and negative acceptance cases
+
+Desk-based contract cases; expected outcomes are design requirements, not executed tests.
+
+| ID | Case | Expected outcome |
+|---|---|---|
+| D4-P01 | Register a specimen with unknown material, origin time and lot | Admitted with explicit unknowns; no placeholder values. |
+| D4-P02 | Split a specimen | Child IDs plus derivation event; parent unchanged; lineage queryable. |
+| D4-P03 | Repeat an experiment under the same plan | Two attempt IDs; new observations; plan revision unchanged. |
+| D4-P04 | First attempt fails, second succeeds | Both retained; failure not overwritten; observations separate. |
+| D4-P05 | Reuse a plan with changed parameter | New plan revision; old attempts still pin the old revision. |
+| D4-P06 | Record a state correction | New state record supersedes the prior one; a content correction to either record uses `revision_of`; old state queryable; affected observations flagged for review. |
+| D4-P07 | Plan a batch use, then actually use it | Only the actual-use relation appears in actual-use queries. |
+| D4-P08 | Batch lot unknown | Admitted; product model does not merge it with another lot. |
+| D4-P09 | Event participant unknown | Pending role retained; no fabricated specimen/batch/config ID. |
+| D4-P10 | Specimen consumed | Lifecycle status changes; data/identity remain accessible under authority. |
+| D4-P11 | Manual offline entry, no AI | Same validation and admission as assisted path. |
+| D4-P12 | Two independent observations of the same specimen | Two observation IDs; repeat measurement not deduplicated. |
+| D4-N01 | Later attempt auto-inherits the prior attempt's observation | Reject; observations must be explicit per attempt. |
+| D4-N02 | Procurement implies possession/use | Reject inference; plan/actual use require their own evidence. |
+| D4-N03 | Same label "S-1" in two projects merged | Reject; distinct scoped candidates. |
+| D4-N04 | Treatment silently creates a new specimen | Reject unless physical split/identity change is evidenced. |
+| D4-N05 | Timestamp fabricated from filename or import time | Reject; unknown or source-reported time only. |
+| D4-N06 | Unknown condition replaced by nominal/default value | Reject; explicit unknown retained. |
+| D4-N07 | Quantity stored without definition/unit | Reject admission of the numeric fact; preserve source text. |
+| D4-N08 | Automatic stock decrement treated as authoritative | Reject for R1; RV-07 may add reviewed stock events later. |
+| D4-N09 | Multi-output preparation flattened into all-to-all derivation | Reject; explicit contribution or unknown mapping. |
+| D4-N10 | Correction overwrites prior revision | Reject; superseding revision required. |
+| D4-N11 | Cross-domain reference exposes hidden specimen existence | Deny without count/ID leak. |
+| D4-N12 | Completed status inferred from presence of files | Reject; status must be recorded/evidenced. |
+
+## 9. Service-interface and requirement mapping
+
+| Contract need | Common R1 service surface (planning names) |
+|---|---|
+| Source capture and manual record | `capture_source`; direct structured entry through the same domain service |
+| Candidate matching and proposal | `list_candidates`, `build_context`/`request_proposal`, `validate_proposal`, `admit_proposal` (RV-04); proposals inert until review |
+| Specimen/plan/attempt/event/observation/state write | Domain service commands mapped onto the common admission transaction: `register_specimen`, `record_plan_revision`, `record_event`, `start_attempt`, `bind_plan`, `record_observation`, `record_state`, `record_batch_use` |
+| Correction | `revise` with expected base revision; no overwrite of admitted revisions |
+| Query | `query` by specimen, plan, attempt, time, batch, state with coverage; no false absence |
+| Files/datasets | `preview_intake`/`commit_intake`, `locate`/`open`/`checkpoint` for referenced native data |
+| Export | `export` of permitted IDs/revisions/definitions; no hidden or unauthorized members |
+
+| Requirement / clause | Contribution |
+|---|---|
+| REQ-ELN-001 (sample lifecycle) | Specimen identity, state, location/custody, lineage and lifecycle status. |
+| REQ-ELN-002 (experiment record) | Plan/attempt separation, participants, conditions, observations, dataset links. |
+| REQ-CORE-005 (extensible types) | Versioned type refs plus validated attributes; new batch/event types need no core rewrite. |
+| REQ-AI-002 (assisted capture) | Proposals target these contracts; source-linked, reviewed admission; manual fallback. |
+| A2-01/06 | Shared context/defaults are scoped, exceptions explicit; plan reuse does not inherit observations. |
+| A2-10/11 | Question/decision refs reused; batch actual use tracked as an independent increment (RV-07 later). |
+| A3-01/05 | Minimal typed core, no legacy code; one shared service boundary. |
+| A4-05/08 | Semantic migration preserves pinned revisions; bulk mis-association needs preview/compensation and evidence review. |
+
+## 10. Deferred functionality
+
+Full reagent/consumable inventory, stock levels, barcode scanning, safety data, purchase workflows (RV-07); SOP/protocol execution engine and deviation automation; instrument control or automatic run creation; image registration/segmentation and spatial statistics; automatic sample registration or external persistent identifiers; automated extraction beyond the narrow RV-04 path; retention/GC and multi-writer sync; domain-specific requiredness and catalogs for particular techniques.
+
+## 11. Design risks and unresolved decisions
+
+| Risk | Mitigation in this contract |
+|---|---|
+| Over-required forms recreate the burden PRIMS avoids | Two-level rule: structural minimum at admission, scientific closures may remain explicit unknown/pending. |
+| "Plan reuse" silently becomes observation reuse | Separate plan/attempt/observation identities and a negative case (D4-N01). |
+| Batch tracking expands into an inventory system | Minimal batch plus two distinct use relations; stock arithmetic deferred to RV-07. |
+| Unknown conditions get replaced by defaults during normalization | Explicit unknown slots, source literals preserved, no default unit/time. |
+| Cross-lane configuration binding drifts from DS-05 | Binding is a typed qualified ref; DS-05 owns the referenced config/calibration contract. |
+
+Unresolved: exact specimen/material type catalog and per-technique required fields; region/ROI identity model; whether location and custody are state aspects or relations in the physical schema; batch quantity/stock event model for RV-07; campaign/series semantics; time-expression serialization and precision algebra; unit registry; cross-domain rules; how much observation metadata is R1-required versus optional. These are routed to DS-12, DS-05/07 and later increments, not decided here.
+
+Provisional cross-lane assumptions (not integrated; for coordinator conflict check): (a) DS-03/DS-11 file, location, backup and export interfaces are candidate/in review, so this contract treats native file/dataset refs as pinned external references only; (b) the I12 phase assumption that narrow RV-04 assisted capture is R1 comes from candidate `35355a2` and is not merged, so assisted paths here remain optional and candidate; (c) DS-09/DS-10 own proposal review UX and provider transport — this contract constrains only the target types and admission invariants; (d) DS-05 owns the referenced configuration/calibration contract; the binding field here must not duplicate it; (e) the identity algorithm and time/unit serialization remain DS-12 decisions, so fields are logical, not encodings.
+
+## 12. Trace
+
+Sources read at baseline `3cf7b9ff9e0607f3b931bda4646af8ddbd37c388` and matched to the DS-04 context packet fingerprints: `DS02_CORE_MODEL` `6487f29f…`, `DS02_IDENTITY` `8b9e93f7…`, `DS02_TEMPORAL_MODEL` `88cea7d2…`, `DS02_RELATION_MODEL` `3601af10…`, `DS02_DATA_SEMANTICS` `87dc885e…`, `DS02_ASSERTION_EVIDENCE` `b42fcdff…`, `DS02_CAPTURE_ADMISSION` `fa1bb142…`, `DS02_VERSION_AUTHORITY` `7d12868f…`, `IMPLEMENTATION_CORE_CONTRACT` `cd392a1a…`, `RESEARCH_WORKFLOW_ACCEPTANCE` `6eb05ab9…`, `ENGINEERING_IMPLEMENTATION_CONTRACT` `6f057c63…`, `RESILIENCE_IMPLEMENTATION_CONTRACT` `bc5a8e45…`, `DS03_DS11_R1_IMPLEMENTATION_PROJECTION` `379c2c33…`, plus `PROJECT_SCOPE`, `CORE_CONTRACT_AMENDMENTS`, `DS02_INTEGRATED_REVIEW`, `DS02_ACCEPTANCE_BASELINE` and `SCIENTIFIC_WORKFLOW_STRESS_TEST`. Task acceptance IDs: A2-01/06/10/11, A3-01/05, A4-05/08. Scenario routes: M03–M06/M09, S01/S02/S04/S06/S08, Q01–Q90 relevant subset, T01–T45 relevant subset. No production code, shared schema, registry edit, provider call, real data or executable test occurred.
