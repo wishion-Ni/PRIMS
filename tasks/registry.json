@@ -670,7 +670,7 @@
   {
     "id": "DS-03",
     "title": "文件与存储架构",
-    "status": "in_progress",
+    "status": "accepted",
     "risk": "standard",
     "dependencies": [
       "DS-00",
@@ -1079,12 +1079,33 @@
         "scope": "Owner-authorized Batch A; reported Claude/DSH exact input smoke 29/29, 49 text source blob comparisons CRLF only. Explicit historical phase replacement matrix, four candidate ADR clarifications, P3 routing and restore cutoff; new HEAD tests and independent delta review NOT_RUN. No product tests, provider or data authority.",
         "source": "architecture/DS03_DS11_I12_COMPATIBILITY.md",
         "coordination": "coordination/r1-development-bootstrap @ 7caf97293e1a2c52d05f0b074c105878eaef0d28"
+      },
+      {
+        "kind": "ih01_blocker_closure",
+        "date": "2026-12-11",
+        "reviewed_head": "9538dd03c712c257542000ca0a70e083682a7138",
+        "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+        "decision": "IH01 integration blocker closed after owner-approved, verified, non-force fast-forward integration of exact candidate 9538dd0 into main.",
+        "historical_blocker": "IH01: HOLD_INTEGRATION; GI01 exact input routing/build/check/fingerprint evidence verified at 3cf7b9ff9e0607f3b931bda4646af8ddbd37c388; revised I12 clause matrix and ADR text require targeted independent delta review, fresh exact checkout smoke and owner approval-to-integrate. No acceptance or merge.",
+        "scope": "Historical blocker and audit evidence retained in this record. Closure is design integration only; no product implementation, actual data, recovery execution, provider activation or R1 release."
+      },
+      {
+        "kind": "owner_design_acceptance",
+        "date": "2026-12-11",
+        "reviewed_head": "9538dd03c712c257542000ca0a70e083682a7138",
+        "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+        "decision": "Owner approved limited R1 design acceptance of DS-03 and integration of exact reviewed candidate 9538dd0 into main.",
+        "scope": "Limited historical design acceptance of the DS-03 file identity, storage, lifecycle and preservation design integrated at 9538dd0. This accepts the logical design only; it does not freeze a physical schema, storage engine, filesystem layout, retention automation, actual data operation, product implementation or R1 release.",
+        "remaining_obligations": [
+          "Physical schema and store implementation remain DS-12 work.",
+          "Actual intake, location, custody, retention and recovery operations remain unexecuted and require separate authorization.",
+          "Six complete-R1 release gates remain unpassed."
+        ],
+        "approval_source": "Project Control owner approval 2026-12-11; exact approved candidate 9538dd03c712c257542000ca0a70e083682a7138"
       }
     ],
-    "blockers": [
-      "IH01: HOLD_INTEGRATION; GI01 exact input routing/build/check/fingerprint evidence verified at 3cf7b9ff9e0607f3b931bda4646af8ddbd37c388; revised I12 clause matrix and ADR text require targeted independent delta review, fresh exact checkout smoke and owner approval-to-integrate. No acceptance or merge."
-    ],
-    "next_action": "Batch A bounded candidate repair: read architecture/DS03_DS11_I12_COMPATIBILITY.md. GI01 input verification complete; targeted independent re-review and actual checkout tests on new exact candidate, scoped owner integration approval, then verified integration and historical acceptance bookkeeping. B–E separate shared claims.",
+    "blockers": [],
+    "next_action": "Accepted limited design at 9538dd0. Handoff to DS-12 final R1 planning under unchanged phase prerequisites; no product implementation, real-data or release authority.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -1278,12 +1299,18 @@
         "purpose": "IH01 candidate: explicit I12 historical phase replacements and ADR scope; read applicable original and replacement clauses before affected design/planning."
       }
     ],
-    "applicability": "current"
+    "applicability": "current",
+    "acceptance_record": {
+      "reviewed_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "approval_kind": "owner_design_acceptance",
+      "note": "Limited historical design acceptance at the exact integrated design commit; not product implementation, real-use approval or R1 release."
+    }
   },
   {
     "id": "DS-04",
     "title": "实验及样品工作流",
-    "status": "proposed",
+    "status": "accepted",
     "risk": "standard",
     "dependencies": [
       "DS-00",
@@ -1320,12 +1347,27 @@
       "A4-05/08：样品身份、数量/单位/状态迁移及固定关系，批量误关联预览/补偿和受影响科研证据复查。",
       "IH01 P3: 最小 R1 专项契约显式映射 DS03_DS11_R1_IMPLEMENTATION_PROJECTION §§1–5 中适用接口和代表性测试；保留原始科学语义/来源/版本/授权边界，不冻结物理实现。"
     ],
-    "owner": null,
-    "attempt": null,
-    "baseline": null,
-    "evidence": [],
+    "owner": "DSH Domain",
+    "attempt": "DS-04-A01",
+    "baseline": "3cf7b9ff9e0607f3b931bda4646af8ddbd37c388",
+    "evidence": [
+      {
+        "kind": "owner_design_acceptance",
+        "date": "2026-12-11",
+        "reviewed_head": "9538dd03c712c257542000ca0a70e083682a7138",
+        "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+        "decision": "Owner approved limited R1 design acceptance of DS-04 and integration of exact reviewed candidate 9538dd0 into main.",
+        "scope": "Limited historical design acceptance of the DS-04 minimum specimen, event, attempt, observation and actual-use binding contract integrated at 9538dd0. This accepts the logical minimum contract only; it does not accept executable Domain validation, a physical schema, product code, real data or R1 release.",
+        "remaining_obligations": [
+          "No executable Domain validator or product implementation exists.",
+          "Physical schema, indexing and migration remain DS-12 work.",
+          "Six complete-R1 release gates remain unpassed."
+        ],
+        "approval_source": "Project Control owner approval 2026-12-11; exact approved candidate 9538dd03c712c257542000ca0a70e083682a7138"
+      }
+    ],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权",
+    "next_action": "Accepted limited design at 9538dd0. Handoff to DS-12 final R1 planning under unchanged phase prerequisites; no product implementation, real-data or release authority.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -1435,12 +1477,18 @@
         "purpose": "Current minimum DS-04 sample/specimen, plan/attempt/event, observation and authoritative actual-use binding contract; read exact clauses before design, review or planning. Proposed candidate, not accepted implementation authority."
       }
     ],
-    "applicability": "current"
+    "applicability": "current",
+    "acceptance_record": {
+      "reviewed_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "approval_kind": "owner_design_acceptance",
+      "note": "Limited historical design acceptance at the exact integrated design commit; not product implementation, real-use approval or R1 release."
+    }
   },
   {
     "id": "DS-05",
     "title": "仪器与光路管理",
-    "status": "proposed",
+    "status": "accepted",
     "risk": "standard",
     "dependencies": [
       "DS-00",
@@ -1474,12 +1522,27 @@
       "A4-05：配置、标定及测量语义定义演进；保持实际使用与固定历史版本，不静默重解释。",
       "IH01 P3: 最小 R1 专项契约显式映射 DS03_DS11_R1_IMPLEMENTATION_PROJECTION §§1–5 中适用接口和代表性测试；保留原始科学语义/来源/版本/授权边界，不冻结物理实现。"
     ],
-    "owner": null,
-    "attempt": null,
-    "baseline": null,
-    "evidence": [],
+    "owner": "DSH Domain",
+    "attempt": "DS-05-A01",
+    "baseline": "3cf7b9ff9e0607f3b931bda4646af8ddbd37c388",
+    "evidence": [
+      {
+        "kind": "owner_design_acceptance",
+        "date": "2026-12-11",
+        "reviewed_head": "9538dd03c712c257542000ca0a70e083682a7138",
+        "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+        "decision": "Owner approved limited R1 design acceptance of DS-05 and integration of exact reviewed candidate 9538dd0 into main.",
+        "scope": "Limited historical design acceptance of the DS-05 minimum instrument, configuration, calibration and actual-use design integrated at 9538dd0. This accepts the logical minimum contract only; it does not authorize instrument control, adapters, monitoring, a physical schema, real instrument data or R1 release.",
+        "remaining_obligations": [
+          "No instrument adapter, control path or executable Domain validator exists.",
+          "Calibration validity evaluation and physical persistence remain implementation work.",
+          "Six complete-R1 release gates remain unpassed."
+        ],
+        "approval_source": "Project Control owner approval 2026-12-11; exact approved candidate 9538dd03c712c257542000ca0a70e083682a7138"
+      }
+    ],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权",
+    "next_action": "Accepted limited design at 9538dd0. Handoff to DS-12 final R1 planning under unchanged phase prerequisites; no product implementation, real-data or release authority.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -1586,7 +1649,13 @@
         "purpose": "Applicable actual-use interface only: ConfigurationUseBinding occurrence/role/time in DS-04 §3.9 and §5; DS-05 owns definitions/validity and derived inverse views. Do not duplicate actual-use endpoints."
       }
     ],
-    "applicability": "current"
+    "applicability": "current",
+    "acceptance_record": {
+      "reviewed_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "approval_kind": "owner_design_acceptance",
+      "note": "Limited historical design acceptance at the exact integrated design commit; not product implementation, real-use approval or R1 release."
+    }
   },
   {
     "id": "DS-06",
@@ -1720,7 +1789,7 @@
   {
     "id": "DS-07",
     "title": "论文及成果管理",
-    "status": "proposed",
+    "status": "accepted",
     "risk": "standard",
     "dependencies": [
       "DS-00",
@@ -1755,12 +1824,27 @@
       "A4-05/08/09：科研证据与固定版本、影响复查、资料包科学可解释性；错误关联局部修正。",
       "IH01 P3: 最小 R1 专项契约显式映射 DS03_DS11_R1_IMPLEMENTATION_PROJECTION §§1–5 中适用接口和代表性测试；保留原始科学语义/来源/版本/授权边界，不冻结物理实现。"
     ],
-    "owner": null,
-    "attempt": null,
-    "baseline": null,
-    "evidence": [],
+    "owner": "DSH Domain",
+    "attempt": "DS-07-A01",
+    "baseline": "3cf7b9ff9e0607f3b931bda4646af8ddbd37c388",
+    "evidence": [
+      {
+        "kind": "owner_design_acceptance",
+        "date": "2026-12-11",
+        "reviewed_head": "9538dd03c712c257542000ca0a70e083682a7138",
+        "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+        "decision": "Owner approved limited R1 design acceptance of DS-07 and integration of exact reviewed candidate 9538dd0 into main.",
+        "scope": "Limited historical design acceptance of the DS-07 minimum analysis, figure, manuscript, claim/evidence and portable-package design integrated at 9538dd0. This accepts the logical minimum contract only; it does not authorize an analysis engine, figure renderer, manuscript system, publication, real data or R1 release.",
+        "remaining_obligations": [
+          "No analysis, figure, manuscript or package implementation exists.",
+          "Package serialization, reader index and permission enforcement remain DS-12 work.",
+          "Six complete-R1 release gates remain unpassed."
+        ],
+        "approval_source": "Project Control owner approval 2026-12-11; exact approved candidate 9538dd03c712c257542000ca0a70e083682a7138"
+      }
+    ],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权",
+    "next_action": "Accepted limited design at 9538dd0. Handoff to DS-12 final R1 planning under unchanged phase prerequisites; no product implementation, real-data or release authority.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -1879,7 +1963,13 @@
         "purpose": "Applicable DS-05 configuration/calibration definition and validity interface (§3.6–§3.7, §5) used by analysis input bindings."
       }
     ],
-    "applicability": "current"
+    "applicability": "current",
+    "acceptance_record": {
+      "reviewed_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "approval_kind": "owner_design_acceptance",
+      "note": "Limited historical design acceptance at the exact integrated design commit; not product implementation, real-use approval or R1 release."
+    }
   },
   {
     "id": "DS-08",
@@ -2013,7 +2103,7 @@
   {
     "id": "DS-09",
     "title": "客户端与交互",
-    "status": "proposed",
+    "status": "accepted",
     "risk": "standard",
     "dependencies": [
       "DS-00",
@@ -2052,12 +2142,27 @@
       "A3-01/03/05/07/11：开放 UI 选型，分页及可取消 IO，同源工作流、中英/公式检索、原生打开及离线部署。",
       "A4-03/04/06/08/11：原生打开边界、惰性安全展示、常规授权操作低摩擦、重要批量变更预览、局部异常及独立诊断。"
     ],
-    "owner": null,
-    "attempt": null,
-    "baseline": null,
-    "evidence": [],
+    "owner": "DSH Intelligence",
+    "attempt": "DS-09-A01",
+    "baseline": "3cf7b9ff9e0607f3b931bda4646af8ddbd37c388",
+    "evidence": [
+      {
+        "kind": "owner_design_acceptance",
+        "date": "2026-12-11",
+        "reviewed_head": "9538dd03c712c257542000ca0a70e083682a7138",
+        "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+        "decision": "Owner approved limited R1 design acceptance of DS-09 and integration of exact reviewed candidate 9538dd0 into main.",
+        "scope": "Limited historical design acceptance of the DS-09 minimum Research Stream, capture, candidate, review and group-lifecycle design integrated at 9538dd0. This accepts the logical minimum contract only; it does not select or activate a provider, authorize disclosure, accept UI implementation, establish RV-04 runtime evidence or approve R1 release.",
+        "remaining_obligations": [
+          "No Stream UI, transport, provider activation or real AI response exists.",
+          "Runtime capture/review/admission evidence and current authority enforcement remain implementation work.",
+          "Six complete-R1 release gates remain unpassed."
+        ],
+        "approval_source": "Project Control owner approval 2026-12-11; exact approved candidate 9538dd03c712c257542000ca0a70e083682a7138"
+      }
+    ],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权",
+    "next_action": "Accepted limited design at 9538dd0. Handoff to DS-12 final R1 planning under unchanged phase prerequisites; no product implementation, real-data or release authority.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -2175,12 +2280,18 @@
         "purpose": "Applicable DS-10 proposal envelope, validation, approval and admission interface (§2–§5) for review handoff and group lifecycle."
       }
     ],
-    "applicability": "current"
+    "applicability": "current",
+    "acceptance_record": {
+      "reviewed_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "approval_kind": "owner_design_acceptance",
+      "note": "Limited historical design acceptance at the exact integrated design commit; not product implementation, real-use approval or R1 release."
+    }
   },
   {
     "id": "DS-10",
     "title": "AI与自动化",
-    "status": "proposed",
+    "status": "accepted",
     "risk": "standard",
     "dependencies": [
       "DS-00",
@@ -2218,12 +2329,27 @@
       "A4-02/04/06/11：当前授权与恢复后外部效果协调，AI 数据/提案与独立执行授权，外部能力最小化、人工降级。",
       "I12/GI02 候选：本任务首个设计验收限 R1 RV-04 单一 AI 路线的最小接口、实际授权/费用/披露边界设计、结构化提案、校验、审核/登记及离线降级，并评审 ADR-0010 最小边界；不要求已选定或启用真实提供方、实际调用、运行通过、真实数据或产品发布。实际路线及权限与真实合成响应/故障测试在 DS-12 探索或授权实施完成，RV-05/06 和其他高级能力非本次设计验收前置。"
     ],
-    "owner": null,
-    "attempt": null,
-    "baseline": null,
-    "evidence": [],
+    "owner": "DSH Intelligence",
+    "attempt": "DS-10-A01",
+    "baseline": "3cf7b9ff9e0607f3b931bda4646af8ddbd37c388",
+    "evidence": [
+      {
+        "kind": "owner_design_acceptance",
+        "date": "2026-12-11",
+        "reviewed_head": "9538dd03c712c257542000ca0a70e083682a7138",
+        "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+        "decision": "Owner approved limited R1 design acceptance of DS-10 and integration of exact reviewed candidate 9538dd0 into main.",
+        "scope": "Limited historical design acceptance of the DS-10 narrow R1 RV-04 and Proposal V1 design integrated at 9538dd0, including the C1 complete disclosure binding and C2 optional calibration references. This accepts the logical design only; it does not activate a provider, authorize disclosure or spending, establish RV-04 evidence, provide a production validator or approve real-data use or R1 release.",
+        "remaining_obligations": [
+          "No production V1 validator or provider transport exists.",
+          "Actual authorized AI route, disclosure, cost and synthetic response evidence remain separately authorized DS-12 work.",
+          "Six complete-R1 release gates remain unpassed."
+        ],
+        "approval_source": "Project Control owner approval 2026-12-11; exact approved candidate 9538dd03c712c257542000ca0a70e083682a7138"
+      }
+    ],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权",
+    "next_action": "Accepted limited design at 9538dd0. Handoff to DS-12 final R1 planning under unchanged phase prerequisites; no product implementation, real-data or release authority.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -2345,12 +2471,18 @@
         "purpose": "Applicable Domain interface: configuration/calibration definitions, versions and validity (§3.6–§3.7, §5); DS-10 references exact pinned revisions only."
       }
     ],
-    "applicability": "current"
+    "applicability": "current",
+    "acceptance_record": {
+      "reviewed_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "approval_kind": "owner_design_acceptance",
+      "note": "Limited historical design acceptance at the exact integrated design commit; not product implementation, real-use approval or R1 release."
+    }
   },
   {
     "id": "DS-11",
     "title": "安全离线与迁移",
-    "status": "in_progress",
+    "status": "accepted",
     "risk": "standard",
     "dependencies": [
       "DS-00",
@@ -2756,12 +2888,33 @@
         "scope": "Owner-authorized Batch A; reported Claude/DSH exact input smoke 29/29, 49 text source blob comparisons CRLF only. Explicit historical phase replacement matrix, four candidate ADR clarifications, P3 routing and restore cutoff; new HEAD tests and independent delta review NOT_RUN. No product tests, provider or data authority.",
         "source": "architecture/DS03_DS11_I12_COMPATIBILITY.md",
         "coordination": "coordination/r1-development-bootstrap @ 7caf97293e1a2c52d05f0b074c105878eaef0d28"
+      },
+      {
+        "kind": "ih01_blocker_closure",
+        "date": "2026-12-11",
+        "reviewed_head": "9538dd03c712c257542000ca0a70e083682a7138",
+        "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+        "decision": "IH01 integration blocker closed after owner-approved, verified, non-force fast-forward integration of exact candidate 9538dd0 into main.",
+        "historical_blocker": "IH01: HOLD_INTEGRATION; GI01 exact input routing/build/check/fingerprint evidence verified at 3cf7b9ff9e0607f3b931bda4646af8ddbd37c388; revised I12 clause matrix and ADR text require targeted independent delta review, fresh exact checkout smoke and owner approval-to-integrate. No acceptance or merge.",
+        "scope": "Historical blocker and audit evidence retained in this record. Closure is design integration only; no product implementation, actual data, recovery execution, provider activation or R1 release."
+      },
+      {
+        "kind": "owner_design_acceptance",
+        "date": "2026-12-11",
+        "reviewed_head": "9538dd03c712c257542000ca0a70e083682a7138",
+        "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+        "decision": "Owner approved limited R1 design acceptance of DS-11 and integration of exact reviewed candidate 9538dd0 into main.",
+        "scope": "Limited historical design acceptance of the DS-11 local authority, designated writer, independent backup, recovery and migration design integrated at 9538dd0. This accepts the logical design only; it does not provide an actual independent backup target, execute restore or migration, authorize real data or claim R1 release.",
+        "remaining_obligations": [
+          "No actual independent backup target or verified restore execution exists.",
+          "Authority enforcement, writer coordination, migration and recovery implementation remain DS-12 work.",
+          "Six complete-R1 release gates remain unpassed."
+        ],
+        "approval_source": "Project Control owner approval 2026-12-11; exact approved candidate 9538dd03c712c257542000ca0a70e083682a7138"
       }
     ],
-    "blockers": [
-      "IH01: HOLD_INTEGRATION; GI01 exact input routing/build/check/fingerprint evidence verified at 3cf7b9ff9e0607f3b931bda4646af8ddbd37c388; revised I12 clause matrix and ADR text require targeted independent delta review, fresh exact checkout smoke and owner approval-to-integrate. No acceptance or merge."
-    ],
-    "next_action": "Batch A bounded candidate repair: read architecture/DS03_DS11_I12_COMPATIBILITY.md. GI01 input verification complete; targeted independent re-review and actual checkout tests on new exact candidate, scoped owner integration approval, then verified integration and historical acceptance bookkeeping. B–E separate shared claims.",
+    "blockers": [],
+    "next_action": "Accepted limited design at 9538dd0. Handoff to DS-12 final R1 planning under unchanged phase prerequisites; no product implementation, real-data or release authority.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -2969,7 +3122,13 @@
         "purpose": "IH01 candidate: explicit I12 historical phase replacements and ADR scope; read applicable original and replacement clauses before affected design/planning."
       }
     ],
-    "applicability": "current"
+    "applicability": "current",
+    "acceptance_record": {
+      "reviewed_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "approval_kind": "owner_design_acceptance",
+      "note": "Limited historical design acceptance at the exact integrated design commit; not product implementation, real-use approval or R1 release."
+    }
   },
   {
     "id": "DS-12",
@@ -3029,7 +3188,7 @@
     "baseline": null,
     "evidence": [],
     "blockers": [],
-    "next_action": "等待依赖验收及设计授权",
+    "next_action": "Accepted minimum R1 design baseline is integrated at 9538dd0. Prepare the DS-12 final R1 plan under the unchanged final_r1_plan prerequisites. DS-12 remains unaccepted; no product implementation, real-data, provider or release authority.",
     "design_sources": [
       {
         "path": "architecture/PROJECT_SCOPE.md",
@@ -3130,27 +3289,27 @@
       {
         "path": "architecture/DS04_R1_MINIMUM_CONTRACT.md",
         "load": "reference",
-        "purpose": "Current proposed minimum DS-04 candidate input; not yet approved and not ordinary packet content. Before final R1 planning, retrieve the exact approved source text from its pinned commit."
+        "purpose": "Accepted minimum DS-04 design at 9538dd0; retrieve the exact approved source text from that pinned commit before final R1 planning. Design acceptance only; no implementation authority."
       },
       {
         "path": "architecture/DS05_R1_MINIMUM_CONTRACT.md",
         "load": "reference",
-        "purpose": "Current proposed minimum DS-05 candidate input; not yet approved and not ordinary packet content. Before final R1 planning, retrieve the exact approved source text from its pinned commit."
+        "purpose": "Accepted minimum DS-05 design at 9538dd0; retrieve the exact approved source text from that pinned commit before final R1 planning. Design acceptance only; no implementation authority."
       },
       {
         "path": "architecture/DS07_R1_MINIMUM_CONTRACT.md",
         "load": "reference",
-        "purpose": "Current proposed minimum DS-07 candidate input; not yet approved and not ordinary packet content. Before final R1 planning, retrieve the exact approved source text from its pinned commit."
+        "purpose": "Accepted minimum DS-07 design at 9538dd0; retrieve the exact approved source text from that pinned commit before final R1 planning. Design acceptance only; no implementation authority."
       },
       {
         "path": "architecture/DS09_R1_MINIMUM_CONTRACT.md",
         "load": "reference",
-        "purpose": "Current proposed minimum DS-09 candidate input; not yet approved and not ordinary packet content. Before final R1 planning, retrieve the exact approved source text from its pinned commit."
+        "purpose": "Accepted minimum DS-09 design at 9538dd0; retrieve the exact approved source text from that pinned commit before final R1 planning. Design acceptance only; no implementation authority."
       },
       {
         "path": "architecture/DS10_R1_MINIMUM_CONTRACT.md",
         "load": "reference",
-        "purpose": "Current proposed minimum DS-10 candidate input; not yet approved and not ordinary packet content. Before final R1 planning, retrieve the exact approved source text from its pinned commit."
+        "purpose": "Accepted minimum DS-10 design at 9538dd0; retrieve the exact approved source text from that pinned commit before final R1 planning. Design acceptance only; no implementation authority."
       }
     ],
     "applicability": "current",

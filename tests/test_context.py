@@ -559,17 +559,29 @@ class PinnedCandidateTest(unittest.TestCase):
     def test_adr_0010_visibility_and_ordinary_versus_phase_holds(self):
         _, adr, tasks, _ = ctx.validate()
         self.assertIn('ADR-0010', tasks['DS-12']['decisions'])
-        self.assertEqual(adr['ADR-0010']['status'], 'candidate')
+
+        # Isolated synthetic pre-acceptance state; never mutate the live registries.
+        candidate_adr = copy.deepcopy(adr)
+        candidate_tasks = copy.deepcopy(tasks)
+        candidate_adr['ADR-0010']['status'] = 'candidate'
+        candidate_tasks['DS-10']['status'] = 'proposed'
+        candidate_tasks['DS-10']['blockers'] = ['synthetic pre-acceptance hold']
+        self.assertEqual(ctx.prerequisites('DS-12', candidate_tasks, candidate_adr), [])
+        candidate_phase = ctx.prerequisites('DS-12', candidate_tasks, candidate_adr, 'final_r1_plan')
+        self.assertIn('decision not accepted: ADR-0010', candidate_phase)
+        self.assertIn('dependency not currently applicable: DS-10', candidate_phase)
+
+        # Live accepted state and live packet/readiness output.
+        self.assertEqual(adr['ADR-0010']['status'], 'accepted')
+        self.assertEqual(tasks['DS-10']['status'], 'accepted')
         self.assertEqual(ctx.prerequisites('DS-12', tasks, adr), [])
-        phase_holds = ctx.prerequisites('DS-12', tasks, adr, 'final_r1_plan')
-        self.assertIn('decision not accepted: ADR-0010', phase_holds)
-        self.assertIn('dependency not currently applicable: DS-10', phase_holds)
+        self.assertEqual(ctx.prerequisites('DS-12', tasks, adr, 'final_r1_plan'), [])
         packet = ctx.render('DS-12')
         decisions = json.loads(packet_section(packet, 'Relevant decisions'))
         self.assertIn('ADR-0010', [d['id'] for d in decisions])
         self.assertEqual(json.loads(packet_section(packet, 'Current prerequisite holds')), [])
         holds = json.loads(packet_section(packet, 'Phase prerequisite holds'))
-        self.assertIn('decision not accepted: ADR-0010', holds['final_r1_plan'])
+        self.assertEqual(holds['final_r1_plan'], [])
 
     def test_actual_repository_byte_evidence_is_consistent(self):
         packet = ctx.render('DS-12')

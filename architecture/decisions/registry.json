@@ -3,36 +3,91 @@
     "id": "ADR-0001",
     "title": "软件与科研数据分离",
     "decision": "禁止真实科研文件进入代码仓库。",
-    "status": "candidate",
-    "responsible_task": "DS-11"
+    "status": "accepted",
+    "responsible_task": "DS-11",
+    "acceptance": {
+      "date": "2026-12-11",
+      "baseline": "9538dd03c712c257542000ca0a70e083682a7138",
+      "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "approval_kind": "owner_design_acceptance",
+      "scope": "Public-safe separation of application/software from real research data; logical design only; no actual data rights, transfer, retention or release approval.",
+      "exclusions": [
+        "Real data access, storage or transfer authority.",
+        "Any R1 release approval."
+      ]
+    }
   },
   {
     "id": "ADR-0002",
     "title": "本地优先",
     "decision": "核心与原始捕获可离线持久化、人工纠正/查询及恢复，不依赖互联网、机构网络或 AI。AI 不可用时保留原始记录及待处理状态；R1 仍需独立验证 RV-04 授权辅助流程，不以手动路径替代。",
-    "status": "candidate",
-    "responsible_task": "DS-11"
+    "status": "accepted",
+    "responsible_task": "DS-11",
+    "acceptance": {
+      "date": "2026-12-11",
+      "baseline": "9538dd03c712c257542000ca0a70e083682a7138",
+      "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "approval_kind": "owner_design_acceptance",
+      "scope": "Offline local-first core with manual capture/correction/query and recovery; R1 still requires independently verified RV-04 assisted flow. No provider activation, implementation or real-data authority.",
+      "exclusions": [
+        "Actual provider route or AI call.",
+        "Product implementation or R1 release."
+      ]
+    }
   },
   {
     "id": "ADR-0003",
     "title": "机构共享存储为外部数据源",
     "decision": "遵守组内规则，不依赖共享存储为个人核心存储。",
-    "status": "candidate",
-    "responsible_task": "DS-03"
+    "status": "accepted",
+    "responsible_task": "DS-03",
+    "acceptance": {
+      "date": "2026-12-11",
+      "baseline": "9538dd03c712c257542000ca0a70e083682a7138",
+      "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "approval_kind": "owner_design_acceptance",
+      "scope": "Institutional shared storage is an external data source and not a core-storage dependency; no institutional access or permission is implied.",
+      "exclusions": [
+        "Institutional access, credentials or sharing agreement.",
+        "Product implementation or R1 release."
+      ]
+    }
   },
   {
     "id": "ADR-0004",
     "title": "逻辑归档与物理存储分离",
     "decision": "保持稳定科研对象与资产版本身份，物理路径仅是位置证据，既不定义也不单独证明身份；引用不制造副本。",
-    "status": "candidate",
-    "responsible_task": "DS-03"
+    "status": "accepted",
+    "responsible_task": "DS-03",
+    "acceptance": {
+      "date": "2026-12-11",
+      "baseline": "9538dd03c712c257542000ca0a70e083682a7138",
+      "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "approval_kind": "owner_design_acceptance",
+      "scope": "Logical archive identity is separate from physical storage; a path is location evidence, not identity proof, and a reference does not create a copy. No physical schema or layout is frozen.",
+      "exclusions": [
+        "Physical filesystem/database design.",
+        "Product implementation or R1 release."
+      ]
+    }
   },
   {
     "id": "ADR-0005",
     "title": "引用/托管/缓存",
     "decision": "引用、托管保留、可替换缓存、版本副本及独立备份为正交维度而非互斥模式；托管承诺保存核验版本，副本不等同独立备份。遵守保留、授权与保护闭包，R1 不默认自动删除或转换。见 DS03_PRESERVATION_LIFECYCLE。",
-    "status": "candidate",
-    "responsible_task": "DS-03"
+    "status": "accepted",
+    "responsible_task": "DS-03",
+    "acceptance": {
+      "date": "2026-12-11",
+      "baseline": "9538dd03c712c257542000ca0a70e083682a7138",
+      "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "approval_kind": "owner_design_acceptance",
+      "scope": "Reference, custody, cache, replica and independent backup are orthogonal preservation axes, not mutually exclusive lifecycle modes; no destructive transition is automatic.",
+      "exclusions": [
+        "Retention automation or deletion.",
+        "Product implementation or R1 release."
+      ]
+    }
   },
   {
     "id": "ADR-0006",
@@ -58,29 +113,73 @@
     "id": "ADR-0008",
     "title": "数据库及同步",
     "decision": "每个权威 StoreID 一个指定主写者，支持一致快照及显式授权交接；禁止同步或共享正在使用的数据库及 sidecar；不声称分布式 fencing，多写者暂缓。具体数据库引擎由 ADR-0007 决定。",
-    "status": "candidate",
-    "responsible_task": "DS-11"
+    "status": "accepted",
+    "responsible_task": "DS-11",
+    "acceptance": {
+      "date": "2026-12-11",
+      "baseline": "9538dd03c712c257542000ca0a70e083682a7138",
+      "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "approval_kind": "owner_design_acceptance",
+      "scope": "One designated primary writer per authoritative StoreID with consistent handoff; no live database/sidecar sync and no distributed-fencing claim. No implementation or deployment is authorized.",
+      "exclusions": [
+        "Database/sync engine selection.",
+        "Deployment or R1 release."
+      ]
+    }
   },
   {
     "id": "ADR-0009",
     "title": "Research Inbox",
     "decision": "先捕获后整理；移动端实现待评估。",
-    "status": "candidate",
-    "responsible_task": "DS-09"
+    "status": "accepted",
+    "responsible_task": "DS-09",
+    "acceptance": {
+      "date": "2026-12-11",
+      "baseline": "9538dd03c712c257542000ca0a70e083682a7138",
+      "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "approval_kind": "owner_design_acceptance",
+      "scope": "Capture-first Research Inbox; mobile implementation remains to be evaluated. No notification policy, storage engine, sync, mobile platform or UI toolkit is selected.",
+      "exclusions": [
+        "Mobile/UI implementation.",
+        "Product implementation or R1 release."
+      ]
+    }
   },
   {
     "id": "ADR-0010",
     "title": "AI与DCO边界",
     "decision": "DCO可选，PRIMS权威认知独立，外部AI按授权。",
-    "status": "candidate",
-    "responsible_task": "DS-10"
+    "status": "accepted",
+    "responsible_task": "DS-10",
+    "acceptance": {
+      "date": "2026-12-11",
+      "baseline": "9538dd03c712c257542000ca0a70e083682a7138",
+      "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "approval_kind": "owner_design_acceptance",
+      "scope": "DCO remains optional and non-authoritative; PRIMS retains independent authority; external AI operates only under explicit authorization. No provider, price, disclosure or RV-04 evidence is authorized or asserted.",
+      "exclusions": [
+        "Provider selection or activation.",
+        "Actual disclosure, spending or RV-04 completion."
+      ]
+    }
   },
   {
     "id": "ADR-0011",
     "title": "备份恢复迁移",
     "decision": "独立版本化备份与恢复验证，授权迁移。",
-    "status": "candidate",
-    "responsible_task": "DS-11"
+    "status": "accepted",
+    "responsible_task": "DS-11",
+    "acceptance": {
+      "date": "2026-12-11",
+      "baseline": "9538dd03c712c257542000ca0a70e083682a7138",
+      "integrated_head": "9538dd03c712c257542000ca0a70e083682a7138",
+      "approval_kind": "owner_design_acceptance",
+      "scope": "Independent versioned backup, verified restore and authorized migration are required design directions; no actual backup target, restore execution, hardware or migration is authorized.",
+      "exclusions": [
+        "Actual backup/restore execution.",
+        "Migration or R1 release."
+      ]
+    }
   },
   {
     "id": "ADR-0012",
