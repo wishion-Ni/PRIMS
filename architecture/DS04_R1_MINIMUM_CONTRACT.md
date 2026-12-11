@@ -4,6 +4,8 @@ Status: candidate DS-04-A01 design proposal, 2026-12-11. Branch `task/DS-04-DS-0
 
 Scope correction (C-F01, 2026-12-11): the narrow genuine RV-04 assisted path is required for R1, subject to reviewed integration; individual inputs may use offline/manual fallback. Actual authorized AI, independent backup, supported recovery/promotion, open export, upgrade and installation remain complete-R1 obligations even where implementation is outside Domain responsibility; they are not reclassified as post-R1 enhancements. The revised I12 projection at `35355a2` (`b7a1b4b7…` content hash) is referenced only as candidate context; this branch still carries the baseline projection (`379c2c33…`), so the delta remains an unresolved integration dependency. A2-11 is the increment-ledger locator in `RESEARCH_WORKFLOW_ACCEPTANCE.md` §8, not a standalone clause.
 
+C-F02 corrections applied: configuration-state identity is distinct from envelope revision identity and template version; a real state change creates a new state record, a correction creates `revision_of`; binding lifecycle is separate from calibration validity; exact intervals are half-open with evidenced boundaries; admission rechecks uniqueness/overlap/validity/exact identity/dependency closure; field-level provenance/certainty is preserved; logical JSON is labelled as non-wire.
+
 ## 1. Purpose, scope and non-goals
 
 Define the smallest typed record set that lets a researcher record what a specimen is, what happened to it, which reusable plan an execution followed, what was actually done and observed, and which consumable batch was used — while keeping stable identity separate from revisions, plans separate from executions, and observations separate from plans, interpretations and analyses.
@@ -49,9 +51,9 @@ This contract does not prescribe physical tables. Every domain profile below is 
 |---|---|---|
 | `TypeRef` | Every typed record/profile and every catalog extension | Namespaced stable ID plus version. Unknown or incompatible versions are rejected or retained as explicit unknown/opaque, never silently interpreted. |
 | `Ref` | Attempt→plan, binding→configuration/calibration, observation→dataset/selection, correction references | Declares `logical` or `pinned`. Evidence, corrections and frozen scientific references use pinned exact revisions; pinned targets never retarget to latest; unavailable remains unavailable. |
-| `Qty` | Conditions, observations, batch quantities, calibration-related settings where used by DS-04 | Carries quantity definition/version, original value/literal, unit, uncertainty convention and status, or explicit unknown. No default unit, reference or precision. |
-| `TimeExpr` | Occurrence/effective/recorded/admitted times; binding effective scope; state intervals | Preserves original expression, zone/offset, precision and uncertainty, or explicit unknown. Date-only is not midnight; relative dates anchor to the source capture; no interpolation or fabricated boundaries. |
-| `SrcRef` | Every admitted record and every qualified relation that asserts a scientific fact | Source capture/revision plus locator/grounding where available; direct manual entry is a recorded source kind. AI-origin values remain proposals until reviewed admission. |
+| `Qty` | Conditions, observations, batch quantities, calibration-related settings where used by DS-04 | Carries quantity definition/version, original value/literal, unit, reported precision, uncertainty kind/value/coverage and status, or explicit unknown. No default unit, reference or precision; no uncertainty inferred from a bare ± value. |
+| `TimeExpr` | Occurrence/effective/recorded/admitted times; binding effective scope; state intervals | Preserves original expression, timezone/offset, precision and uncertainty, or explicit unknown. Date-only is not midnight; relative dates anchor to the source capture; no interpolation or fabricated boundaries. Missing timezone/precision remains unknown unless grounded in authorized evidence. |
+| `SrcRef` | Every admitted record and every qualified relation that asserts a scientific fact | Source capture/revision plus locator/grounding where available; direct manual entry is a recorded source kind. AI-origin values remain proposals until reviewed admission. Field-level provenance/certainty may be attached per field. |
 | `RoleBinding` | Event and attempt participants; binding instrument/role | Role, participant, qualifiers (selection, quantity, time, actual/planned), evidence status. An n-ary event is not flattened into invented unrelated pairwise facts. |
 | `Revision` | Every record; `revision_id`, `revision_of`, `record_status` | Immutable revision content; correction creates a successor revision; prior revisions and pins remain queryable as permitted. Non-destructive; no in-place history overwrite. |
 | `Assertion` | Observation and any reported/derived scientific statement | Attributed, source-linked content with scope/modality and epistemic status; admission is not scientific truth. Observation, interpretation and plan remain distinct. |
@@ -72,6 +74,7 @@ Common envelope for every admitted DS-04 record:
 | `recorded_at` | TimeExpr | R | Admission time; not the event time. |
 | `actor` | ActorRef | R? | Responsible recorder/owner; `unknown` allowed only when the record documents that gap. |
 | `record_status` | enum | R | `admitted`, `superseded`, `withdrawn`; admission is not scientific truth. Domain lifecycle/status fields are separate. |
+| `field_provenance` | map<str, `{source_ref: SrcRef, selector?: str, derivation?: str, certainty: explicit_statement\|deterministic_normalization\|contextual_resolution\|inferred_interpretation\|generated_suggestion\|unknown\|conflict}`> | O | Per-field source/derivation/certainty under DS-02. Absence of a field, or a missing operator/timezone/uncertainty kind/coverage/precision/status, remains unknown; no inferred default. |
 | `completeness` | `{level: recorded\|partial\|unknown, pending: list<str>}` | O | Explicit partial capture; pending items are unresolved, not defaults. |
 | `attributes` | AttrMap | O | Extension attributes validated by the pinned type definition. |
 
@@ -207,29 +210,42 @@ Use is a relation to an attempt/event with `role: input`, optional amount and ti
 
 ### 3.9 ConfigurationUseBinding (authoritative actual use)
 
-One occurrence of an attempt using a specific instrument/path under a specific configuration and calibration revision for an effective scope. DS-04 owns this occurrence identity, role and time semantics; DS-05 owns the referenced configuration/calibration definitions, versions and validity.
+One occurrence of an attempt using a specific instrument/path under a specific configuration-state revision and calibration revision for an effective scope. DS-04 owns this occurrence identity, role and time semantics; DS-05 owns the referenced configuration/calibration definitions, versions and validity. The logical endpoint fields below are the scientific semantics; DS-10 V1 realizes them as qualified edges (`binding_of_attempt`, `binding_uses_instrument`, `binding_uses_configuration`, `binding_uses_calibration`) and must not duplicate them as independent wire attributes.
 
 | Field | Type | Req | Semantics |
 |---|---|---|---|
-| `attempt_ref` | Ref (pinned) | R | Exact attempt revision that actually used the configuration. |
-| `instrument_ref` | Ref (pinned) | R | Instrument or structure group used in this binding. |
+| `attempt_ref` | Ref (pinned) | R | Exact attempt evidence revision; the conflict key uses the stable `attempt_id`, not this revision. |
+| `instrument_ref` | Ref (pinned) | R | Instrument or structure group used; the conflict key uses the stable `instrument_id`. |
 | `role` | enum/TypeRef | R | Small catalog: `pump_path`, `probe_path`, `analyzer_path`, `detector_chain`, `environment`, `other`. |
-| `effective_scope` | TimeExpr\|segment selector | R? | Interval/segment during which this use held; unknown boundaries allowed. Must be more precise than "same string" when possible. |
-| `configuration_ref` | Ref (pinned)\|unknown | R? | Exact configuration revision; `unknown` only with explicit reason. No template or latest fallback. |
-| `calibration_refs` | list<Ref (pinned)> | O | Exact calibration records used; validity is evaluated by DS-05 at the bound scope. |
+| `effective_scope` | TimeExpr\|segment selector | R? | Interval/segment during which this use held; exact supported intervals are half-open. Unknown boundaries allowed. |
+| `configuration_ref` | Ref (pinned)\|unknown | R? | Exact configuration-state record revision; a real configuration change is a new state record, a correction is a successor revision of that state. `unknown` only with explicit reason; no template or latest fallback. |
+| `calibration_refs` | list<Ref (pinned)> | O | Exact calibration records used; DS-05 evaluates validity at the bound scope. Expiry never removes or rewrites this evidence. |
 | `applicability` | enum | R | `actual`, `reported`, `assumed`, `unknown`. `actual` requires recorded evidence; reported/assumed/unknown are not silently promoted. |
 | `evidence_ref` | Ref/SrcRef\|unknown | O | Source/evidence for the binding; inherited envelope `source` remains mandatory. |
-| `binding_status` | enum | R | `active`, `superseded`, `withdrawn`. |
-| `supersedes` | Ref | O | Prior binding record/revision explicitly superseded; prior history remains. |
+| `binding_status` | enum | R | `active`, `superseded`, `withdrawn` — binding lifecycle only. Separate from calibration validity and from `applicability`. |
+| `supersedes` | Ref | O | Prior binding record explicitly replaced; history remains. A correction to the same binding uses `revision_of`, not `supersedes`. |
 | `unknowns` | list<`{slot: str, reason: str}`> | O | Missing role/interval/config/calibration details; not filled with template or last-known values. |
 
 Constraints:
 
-- Multiple bindings per attempt are legitimate: different roles (pump/probe/analyzer), disjoint time segments, or explicit point/segment selectors.
-- For the same `(attempt, instrument, role)`, active bindings must not overlap in *known* effective time. Overlap of known intervals is a blocking conflict. Unknown/coarse boundaries yield an explicit overlap-unknown review candidate, not an invented non-overlap.
-- A binding correction creates a successor revision with `revision_of`, reason and base; the prior revision and all evidence pins remain. Binding identity is stable across corrections.
-- A configuration or calibration reference is pinned. If the exact revision is unavailable, the binding records `unknown`/unavailable; it never falls back to the current revision.
+- Multiple bindings per attempt are legitimate: different roles (pump/probe/analyzer), disjoint half-open intervals, or explicit point/segment selectors.
+- Conflict key is `(stable attempt_id, stable instrument_id, role)` across attempt revisions. Pinned attempt/instrument refs are for evidence only; a new attempt or instrument revision does not reset the key. For the same key, active bindings must not overlap in known effective time.
+- Exact supported intervals are half-open `[start,end)`. Adjacent intervals are non-overlapping only when their common boundary is established by evidence. Minute precision alone does not establish second-level precision or an exact common boundary; without boundary evidence, `[..,11:30)` and `[11:30,..)` are `overlap_unknown` and require review. Unknown/coarse overlap remains explicit, never an invented non-overlap.
+- Binding lifecycle (`active`/`superseded`/`withdrawn`) is separate from calibration validity (`valid`/`expired`/`superseded`/`unknown`) and from `applicability`. A calibration may expire while the binding stays `active`; expiry does not erase, supersede or rewrite the actual-use evidence.
+- A correction to a previously recorded binding creates a successor revision with `revision_of`, reason and base; the prior revision and all evidence pins remain. Binding identity is stable across corrections.
+- A real configuration-state change creates a distinct configuration-state record; a correction to a previously recorded state creates a successor revision of that state record. Configuration-state identity, envelope revision identity and template version are distinct.
+- A configuration or calibration reference is pinned. If the exact revision is unavailable, the binding records `unknown`/unavailable; it never falls back to the current revision. A newer current revision alone does not invalidate authorized historical evidence.
+- The authoritative admission transaction rechecks actual-use uniqueness, interval overlap, calibration validity, exact identity/pinned references and dependency closure. Review-time checks are insufficient.
+- Reported invalid calibration use may be preserved as a reported fact (`applicability: reported`) but cannot be represented as valid calibration use. The derived calibration validity is `expired`/`unknown`; the binding remains.
 - The binding is not an analysis input. DS-07 records separate analysis input bindings; an analysis may reference a configuration/calibration revision that was not the experiment's actual use.
+
+Three independent axes (do not conflate):
+
+| Axis | Values | Owner |
+|---|---|---|
+| Binding lifecycle | `active`, `superseded`, `withdrawn` | DS-04 |
+| Evidence applicability | `actual`, `reported`, `assumed`, `unknown` | DS-04 |
+| Calibration validity | `valid`, `expired`, `superseded`, `unknown` | DS-05 (derived for the binding) |
 
 ## 4. Identity and revision semantics
 
@@ -237,7 +253,9 @@ Constraints:
 - A record's logical ID persists across corrections, state changes, renames and location moves. `revision_id` identifies exact content; `revision_of` corrects that same record's content, while domain `supersedes` (where present) links a new domain version record to a prior one. They are not interchangeable, and prior records stay queryable as permitted.
 - Specimen lineage: a cut/split creates new child specimen IDs plus a derivation event; treatment creates a state unless the physical identity actually changes (consumed/destroyed).
 - Experiment identity: plan identity/version is separate from attempt identity. Attempts are never reused, and their observations are never inherited by a later attempt.
-- Actual-use identity: a `ConfigurationUseBinding` is a stable record; its revision pins the attempt, instrument/role, effective scope, exact configuration/calibration references and applicability. Multiple bindings per attempt are allowed; overlapping known intervals for the same attempt/instrument/role are a conflict. A correction creates a new binding revision with `revision_of`; prior bindings and historical evidence pins remain.
+- Actual-use identity: a `ConfigurationUseBinding` is a stable record; its revision pins the attempt/instrument evidence revisions, effective scope, exact configuration/calibration references and applicability. Multiple bindings per attempt are allowed; the conflict key is `(stable attempt_id, stable instrument_id, role)` across attempt revisions, and overlapping known effective time is a conflict. A correction creates a new binding revision with `revision_of`; prior bindings and historical evidence pins remain.
+- Configuration-state identity: a real configuration-state change creates a distinct configuration-state record; a correction to a previously recorded state creates a successor revision of that record. Configuration-state identity, envelope revision identity and template version are distinct. A newer current revision alone does not invalidate an authorized historical pin.
+- Binding lifecycle (`active`/`superseded`/`withdrawn`), calibration validity (`valid`/`expired`/`superseded`/`unknown`) and `applicability` (`actual`/`reported`/`assumed`/`unknown`) are independent axes. Calibration expiry does not erase or rewrite actual-use evidence.
 - DS-05 inverse views (`configuration used by binding`, `calibration valid for binding`) are derived from DS-04 bindings and are never independently writable. No attempt-side configuration field or writable attempt→configuration relation duplicates the binding.
 - Observation identity: every distinct measurement is a distinct observation. Reprocessing or reanalysis is a new derived record (DS-07), not a new observation.
 - Batch identity: product type, manufacturer lot, local acquisition batch and individual container are distinct levels. R1 may stop at local batch; it must not claim more granularity than recorded.
@@ -257,8 +275,9 @@ Constraints:
 | `observed_on` | observation → specimen/target/region | many-to-one | role, selection/ROI if known | Subject may be unresolved with scope. |
 | `produced` | attempt/event → observation/dataset | one-to-many | role | Outputs are explicit; no inference from co-location. |
 | `binding_of_attempt` | configuration use binding → attempt | many-to-one | role, effective scope | Authoritative occurrence; attempt-side views are derived. |
-| `binding_uses_configuration` | binding → configuration revision | many-to-one | exact pinned revision | DS-05 owns definition/version/validity; no latest fallback. |
-| `binding_uses_calibration` | binding → calibration record | many-to-many | exact pinned revision, applicability | Validity evaluated by DS-05; no automatic validity outside boundary. |
+| `binding_uses_instrument` | binding → instrument | many-to-one | exact pinned revision | Conflict key uses the stable instrument ID, not the revision. |
+| `binding_uses_configuration` | binding → configuration-state record revision | many-to-one | exact pinned revision | DS-05 owns definition/version/validity; real change = new state ID, correction = revision_of; no latest fallback. |
+| `binding_uses_calibration` | binding → calibration record | many-to-many | exact pinned revision, applicability | DS-05 validity is derived; expiry does not rewrite the binding. |
 | `part_of_series` | attempt → series | many-to-one | none | Organizational; no temporal containment guarantee. |
 | `located_at` | specimen/state → location | many-to-many over time | effective time | Location is not identity and not custody permission. |
 | `custody_of` | actor/state → specimen | many-to-many over time | effective time | Custody does not imply ownership or access rights. |
@@ -266,17 +285,17 @@ Constraints:
 
 Global rules: missing edges mean unknown, not negative; no transitivity or causal inference; relation changes create new assertions; an event's participant set may be partial with explicit pending roles; relation assertions carry source and admission status.
 
-Actual-use uniqueness rule: one authoritative `ConfigurationUseBinding` occurrence is the only writable representation of actual configuration/calibration use. DS-05 relations are derived inverse views. For the same `(attempt, instrument, role)`, active bindings may not overlap in known effective time; a second independently writable attempt→configuration relation is a schema/contract violation, not an alternate view.
+Actual-use uniqueness rule: one authoritative `ConfigurationUseBinding` occurrence is the only writable representation of actual configuration/calibration use. DS-05 relations are derived inverse views. The conflict key is `(stable attempt_id, stable instrument_id, role)` across attempt revisions. For that key, active bindings may not overlap in known effective time; exact intervals are half-open `[start,end)`, and adjacency counts as non-overlapping only when the common boundary is established by evidence. A second independently writable attempt→configuration relation is a schema/contract violation, not an alternate view.
 
 ## 6. Source, time, unit and authority requirements
 
 Source: every admitted record has at least one `SrcRef`; a manual structured entry records the user action/time as its source. AI-origin values remain proposals until reviewed admission (RV-04), and the source capture survives rejection. Original literal text is never replaced by normalized values.
 
-Time: store capture time, event/occurrence time, state effective interval and admission time separately. Preserve original timezone/precision/relative expression; date-only input is not midnight; relative dates anchor to the source capture. Unknown or coarse intervals are explicit; no interpolation, carry-forward or clock fabrication. Plan time is intention and never proves execution. Binding `effective_scope` is occurrence/effective time; its conflict check uses interval semantics (half-open where exactly bounded, overlap/unknown where coarse), never equality of time strings.
+Time: store capture time, event/occurrence time, state effective interval and admission time separately. Preserve original timezone/precision/relative expression; date-only input is not midnight; relative dates anchor to the source capture. Unknown or coarse intervals are explicit; no interpolation, carry-forward or clock fabrication. Plan time is intention and never proves execution. Binding `effective_scope` is occurrence/effective time; exact supported intervals are half-open `[start,end)`. Adjacent intervals are non-overlapping only when the common boundary is established by evidence; minute precision alone does not establish second-level precision or an exact common boundary. The conflict check uses interval semantics, never equality of time strings.
 
-Units and quantities: every numeric scientific value carries a quantity definition and compatible unit, or explicit unknown. No default unit, reference or precision. Unit conversion is not scientific equivalence; derived values record method and inputs.
+Units and quantities: every numeric scientific value carries a quantity definition and compatible unit, reported precision, uncertainty kind/coverage where applicable, or explicit unknown. No default unit, reference, precision or uncertainty type. Unit conversion is not scientific equivalence; derived values record method and inputs.
 
-Evidence pins: configuration and calibration references in a binding are exact pinned revisions; dataset/selection/observation evidence references are pinned where the evidence is frozen. A pinned target that is unavailable remains unavailable; it is never replaced by the latest revision or by a same-named record.
+Evidence pins and field provenance: configuration and calibration references in a binding are exact pinned revisions; dataset/selection/observation evidence references are pinned where the evidence is frozen. A pinned target that is unavailable remains unavailable; it is never replaced by the latest revision or by a same-named record. Field-level provenance/derivation/certainty follows DS-02; a missing operator, timezone, uncertainty type/coverage, precision or status remains `unknown`, never a guessed default.
 
 Authority: `domain` is mandatory. Cross-domain specimen, batch or dataset references are deny-by-default and must not leak existence through counts, suggestions or errors. Permission is checked at query/export time against current authority; historical records do not bypass revocation. Instrument and institutional data remain governed by `PUBLICATION_POLICY`; public examples here are synthetic only.
 
@@ -290,12 +309,12 @@ Example A — cut, treat, repeat, fail, observe:
 2. Derivation event `evt_syn_110` splits it into `spc_syn_041a` and `spc_syn_041b`; both carry `derived_from` and the event.
 3. Treatment event `evt_syn_111` records a surface treatment; a new `SpecimenState` record records `aspect: surface`, `value: "treated"`, `epistemic_status: reported`, effective time unknown.
 4. Plan `plan_syn_220` v1 sets intended parameters (excitation power 5 mW, delay range) and a configuration template.
-5. Attempt `att_syn_301` runs on `spc_syn_041a`, realizes plan v1, status `failed`; a binding with `configuration_ref: unknown` and `applicability: unknown` records that actual configuration use is unresolved. Attempt `att_syn_302` repeats the same plan on the same specimen, status `completed`, with two authoritative bindings: `bnd_syn_701-r1` for pump path 11:00–11:30 using `cfg_syn_700-r2` and `cal_syn_401-r1`; `bnd_syn_702-r1` for pump path 11:30–12:00 using `cfg_syn_700-r3` and the same calibration. The intervals are disjoint; this is a legitimate mid-run configuration change. The second attempt is a repeated measurement, not a retry of the first; it gets new identity and does not reuse the failed attempt's observation.
+5. Attempt `att_syn_301` runs on `spc_syn_041a`, realizes plan v1, status `failed`; a binding with `configuration_ref: unknown` and `applicability: unknown` records that actual configuration use is unresolved. Attempt `att_syn_302` repeats the same plan on the same specimen, status `completed`, with two authoritative bindings: `bnd_syn_701-r1` for pump path `[11:00,11:30)` using configuration state `cfg_syn_700-r2` and `cal_syn_401-r1`; `bnd_syn_702-r1` for pump path `[11:30,12:00)` using **distinct configuration state** `cfg_syn_701-r1` and the same calibration. The intervals are disjoint only if the 11:30 boundary is established by evidence; if only minute precision is recorded, the pair is `overlap_unknown`. `cfg_syn_700-r3` would be a correction revision of `cfg_syn_700`, not the real C3 state. The second attempt is a repeated measurement, not a retry of the first; it gets new identity and does not reuse the failed attempt's observation.
 6. Observation `obs_syn_501` references `att_syn_302`, specimen `spc_syn_041a`, a measured quantity and dataset revision `ds_syn_900-r1`.
 
 The failed attempt and the observation of the first specimen remain; nothing is overwritten or re-used.
 
-Minimal JSON slices (synthetic, illustrative field values only; one record per block):
+Minimal logical JSON forms (not authoritative V1 wire encodings; DS-10 owns the shared wire):
 
 ```json
 {"record_id": "spc_syn_041a", "revision_id": "spc_syn_041a-r1", "kind": "specimen",
@@ -324,8 +343,8 @@ Minimal JSON slices (synthetic, illustrative field values only; one record per b
  "instrument_ref": {"mode": "pinned", "id": "ins_syn_01", "revision": "ins_syn_01-r1"},
  "role": "pump_path",
  "effective_scope": {"kind": "interval",
-   "start": {"kind": "instant", "value": "2026-01-05T11:00:00+09:00"},
-   "end": {"kind": "instant", "value": "2026-01-05T11:30:00+09:00"}},
+   "start": {"kind": "instant", "value": "2026-01-05T11:00:00+09:00", "timezone": "+09:00", "precision": "minute"},
+   "end": {"kind": "instant", "value": "2026-01-05T11:30:00+09:00", "timezone": "+09:00", "precision": "minute"}},
  "configuration_ref": {"mode": "pinned", "id": "cfg_syn_700", "revision": "cfg_syn_700-r2"},
  "calibration_refs": [{"mode": "pinned", "id": "cal_syn_401", "revision": "cal_syn_401-r1"}],
  "applicability": "reported", "binding_status": "active",
@@ -343,8 +362,9 @@ Minimal JSON slices (synthetic, illustrative field values only; one record per b
  "result_ref": {"mode": "pinned", "id": "ds_syn_900", "revision": "ds_syn_900-r1"},
  "conditions_ref": [{"mode": "pinned", "id": "bnd_syn_701", "revision": "bnd_syn_701-r1"}],
  "epistemic_status": "measured",
- "observation_time": {"kind": "instant", "value": "2026-01-05T11:20:00+09:00", "precision": "minute"},
- "unknowns": [{"slot": "pump_spot_diameter", "reason": "not recorded"}],
+ "observation_time": {"kind": "instant", "value": "2026-01-05T11:20:00+09:00", "timezone": "+09:00", "precision": "minute"},
+ "field_provenance": {"quantity.value": {"source_ref": {"kind": "manual_entry", "id": "src_syn_002"}, "certainty": "explicit_statement"}},
+ "unknowns": [{"slot": "pump_spot_diameter", "reason": "not recorded"}, {"slot": "operator", "reason": "not stated in source"}],
  "source": [{"kind": "manual_entry", "actor": "owner", "captured_at": "2026-01-05T12:15:00+09:00"}],
  "recorded_at": "2026-01-05T12:15:00+09:00", "record_status": "admitted"}
 ```
@@ -353,7 +373,7 @@ Example B — batch plan versus actual use: batch `bat_syn_012` records `manufac
 
 Example C — ambiguous specimen reference: a note says "the sample from yesterday" and two candidates exist. The observation is admitted with `subject: unresolved` plus candidate refs and scope; no specimen is chosen automatically, and no state/actual-use link is created until reviewed.
 
-Example D — actual-use overlap: bindings `bnd_a` (11:00–12:00) and `bnd_b` (11:30–12:30) are both `active` for the same attempt, instrument and role. They overlap in known time, so admission is held as a conflict. Disjoint `11:00–11:30` and `11:30–12:00` bindings are accepted. If `bnd_b` had unknown start, the result is `overlap_unknown`, not an assumed non-overlap and not invented boundaries.
+Example D — actual-use overlap and interval boundaries: bindings `bnd_a` `[11:00,12:00)` and `bnd_b` `[11:30,12:30)` are both `active` for the same stable attempt/instrument/role. They overlap in known time, so admission is held as a conflict. `[11:00,11:30)` and `[11:30,12:00)` are accepted only when the common 11:30 boundary is established by evidence; if both endpoints carry only minute precision and no boundary evidence, the result is `overlap_unknown`, not an assumed non-overlap and not invented second-level boundaries. A binding correction creates a successor revision; a real configuration change creates a distinct configuration-state record.
 
 ## 8. Positive and negative acceptance cases
 
@@ -376,6 +396,11 @@ Desk-based contract cases; expected outcomes are design requirements, not execut
 | D4-P13 | One attempt has two disjoint configuration intervals | Two active bindings; intervals accepted; uniqueness check passes. |
 | D4-P14 | Correct a binding's calibration reference | New binding revision with `revision_of`; old revision and evidence pins retained. |
 | D4-P15 | Binding with unknown configuration revision | Admitted with `configuration_ref: unknown` and reason; no template/latest fallback. |
+| D4-P16 | Real configuration-state change C2 → C3 | C3 is a distinct configuration-state record; C2 correction revision remains separate. |
+| D4-P17 | Correct a previously recorded configuration state | Successor `revision_of` on the same state record; older pin remains valid for historical evidence. |
+| D4-P18 | Attempt revision changes after binding | Conflict key still uses stable attempt/instrument IDs and role; no reset. |
+| D4-P19 | Adjacent half-open intervals with evidenced boundary | `[11:00,11:30)` and `[11:30,12:00)` accepted; boundary evidence recorded. |
+| D4-P20 | Reported use outside calibration validity | Binding preserved as reported; derived validity expired/unknown; never represented as valid use. |
 | D4-N01 | Later attempt auto-inherits the prior attempt's observation | Reject; observations must be explicit per attempt. |
 | D4-N02 | Procurement implies possession/use | Reject inference; plan/actual use require their own evidence. |
 | D4-N03 | Same label "S-1" in two projects merged | Reject; distinct scoped candidates. |
@@ -391,6 +416,12 @@ Desk-based contract cases; expected outcomes are design requirements, not execut
 | D4-N13 | Two active bindings overlap in known time for same attempt/instrument/role | Reject/conflict; no silent truncation or last-wins. |
 | D4-N14 | Independent writable attempt→configuration relation duplicates a binding | Reject as schema/contract violation; inverse views derived only. |
 | D4-N15 | Binding uses a logical/latest configuration reference | Reject; exact pinned revision or explicit unknown required. |
+| D4-N16 | Real configuration change recorded as revision of the old state record | Reject; create a distinct configuration-state record. |
+| D4-N17 | Correction recorded as a new configuration-state record | Reject/prefer `revision_of` on the same state record. |
+| D4-N18 | Conflict key includes attempt revision | Reject; key uses stable attempt_id/instrument_id/role across revisions. |
+| D4-N19 | Minute-precision adjacent intervals assumed exactly non-overlapping | `overlap_unknown` review; minute precision does not establish second-level boundary. |
+| D4-N20 | Calibration expiry deletes or supersedes the binding | Reject; lifecycle stays separate; actual-use evidence preserved. |
+| D4-N21 | Missing operator/timezone/uncertainty type/coverage inferred | Reject; absent values remain `unknown` unless grounded. |
 
 ## 9. Service-interface and requirement mapping
 
@@ -424,18 +455,20 @@ Project Control prefers two generic AI operations, `create_object` and `add_rela
 |---|---|---|---|
 | Event/attempt | `experiment_attempt`/`event` profile with `type_ref`, occurrence `TimeExpr`, status, conditions/unknowns | `realizes` plan; participant links | Event type/role catalog; time precision; dependency closure |
 | Participant | No separate object required | `participates_in` with explicit `role`, `actual/planned`, selection/time qualifiers and pinned participant/event refs | Role allowed by event type; duplicate/stale role; unresolved participant remains pending |
-| Configuration use | `configuration_use_binding` profile with attempt, instrument, role, effective scope, exact config/cal refs, applicability | `binding_of_attempt`, `binding_uses_configuration`, `binding_uses_calibration` | Exact pinned refs; overlap/uniqueness for `(attempt, instrument, role)`; calibration validity; no independently writable inverse |
+| Configuration use | `configuration_use_binding` profile with role, effective scope, applicability, binding status | `binding_of_attempt`, `binding_uses_instrument`, `binding_uses_configuration`, `binding_uses_calibration` | Stable-ID conflict key; half-open overlap; exact pinned refs; calibration validity; no independently writable inverse |
 | Observation | `observation` profile with `Qty` (definition/version/value/unit/uncertainty), `TimeExpr`, unknowns, quality | `produced`/`observed_on`; dataset/selection refs | Definition/unit validation; epistemic status; source grounding; no plan-as-observation |
 
 Two operations are sufficient **if and only if** all of the following hold:
 
 1. `create_object` carries a catalog-typed semantic profile with typed `Ref`, `Qty`, `TimeExpr`, `RoleBinding`/qualifier and explicit-unknown values, not untyped text.
 2. `add_relation` carries role/qualifiers, effective scope and both endpoint revisions where the relation is evidence-bearing.
-3. Deterministic admission handlers enforce cross-record constraints (overlap, validity, uniqueness, dependency closure, current authority) that a generic relation cannot enforce.
+3. Deterministic admission handlers enforce cross-record constraints (half-open overlap on the stable-ID conflict key, calibration validity, uniqueness, exact identity, dependency closure and current authority) **again inside the authoritative admission transaction**, not only at review.
 
-A precise failure case for a naive two-operation model: attempt `att_1` uses instrument `ins_A` as `pump_path` from 10:00–11:00 and as `probe_path` from 11:00–12:00. A single untyped `add_relation(att_1, ins_A, used_instrument)` loses both role and interval. Encoding roles only in `rel_type` forces relation-type explosion; encoding intervals in text loses overlap semantics. The two-operation model is still sufficient once role/interval are typed relation qualifiers and `ConfigurationUseBinding` profiles carry the exact config/cal refs. A second failure case is one event with one participant in two roles (`instrument` and `reference`); a bare relation tuple cannot distinguish the roles, while a role-qualified relation can.
+A precise failure case for a naive two-operation model: attempt `att_1` uses instrument `ins_A` as `pump_path` from `[10:00,11:00)` and as `probe_path` from `[11:00,12:00)`. A single untyped `add_relation(att_1, ins_A, used_instrument)` loses both role and interval. Encoding roles only in `rel_type` forces relation-type explosion; encoding intervals in text loses overlap semantics. The two-operation model is still sufficient once role/interval are typed relation qualifiers and `ConfigurationUseBinding` profiles carry the exact config/calibration edges. A second failure case is one event with one participant in two roles (`instrument` and `reference`); a bare relation tuple cannot distinguish the roles, while a role-qualified relation can.
 
-If Project Control declines typed attributes/qualifiers, the smallest additional operation is **`add_participant`** (event ref, role, participant ref, qualifiers), not a new `create_event`/`attach_source`/`revise_field` operation. With typed profiles, no additional AI operation is required for the four minimum groups. Correction, file binding, export, approval/admission and other privileged effects remain deterministic local-service operations, never AI proposal operations.
+Reported invalid calibration use remains a reported fact: admission preserves the binding with `applicability: reported` and records derived validity `expired`/`unknown`; it is never rewritten as valid use. If Project Control declines typed attributes/qualifiers, the smallest additional operation is **`add_participant`** (event ref, role, participant ref, qualifiers), not a new `create_event`/`attach_source`/`revise_field` operation. With typed profiles, no additional AI operation is required for the four minimum groups. Correction, file binding, export, approval/admission and other privileged effects remain deterministic local-service operations, never AI proposal operations.
+
+Known cross-contract inconsistency at frozen Intelligence input `aca75b06`: DS-10 §2.8 still represents C2/C3 as revisions 2 and 3 of `cfg_syn_pump_700`, and its adjacent minute-precision intervals do not record boundary evidence. Under fixed decisions 1 and 5, C3 is a distinct configuration-state record and the 11:30 adjacency needs boundary evidence or `overlap_unknown`. Domain does not edit DS-10; flag to the CD-R02 delta review. DS-10 §2.7's edge mapping (`binding_uses_instrument`, etc.) is the V1 wire realization of the logical endpoint fields here; it must not become a second Domain fact.
 
 ## 10. Deferred functionality
 
@@ -462,4 +495,4 @@ Projection reconciliation against `35355a2`: the revised projection adds the `DS
 
 ## 12. Trace
 
-Sources read at baseline `3cf7b9ff9e0607f3b931bda4646af8ddbd37c388` and matched to the DS-04 context packet fingerprints: `DS02_CORE_MODEL` `6487f29f…`, `DS02_IDENTITY` `8b9e93f7…`, `DS02_TEMPORAL_MODEL` `88cea7d2…`, `DS02_RELATION_MODEL` `3601af10…`, `DS02_DATA_SEMANTICS` `87dc885e…`, `DS02_ASSERTION_EVIDENCE` `b42fcdff…`, `DS02_CAPTURE_ADMISSION` `fa1bb142…`, `DS02_VERSION_AUTHORITY` `7d12868f…`, `IMPLEMENTATION_CORE_CONTRACT` `cd392a1a…`, `RESEARCH_WORKFLOW_ACCEPTANCE` `6eb05ab9…`, `ENGINEERING_IMPLEMENTATION_CONTRACT` `6f057c63…`, `RESILIENCE_IMPLEMENTATION_CONTRACT` `bc5a8e45…`, `DS03_DS11_R1_IMPLEMENTATION_PROJECTION` `379c2c33…`, plus `PROJECT_SCOPE`, `CORE_CONTRACT_AMENDMENTS`, `DS02_INTEGRATED_REVIEW`, `DS02_ACCEPTANCE_BASELINE` and `SCIENTIFIC_WORKFLOW_STRESS_TEST`. Supplementary candidate read only: revised projection at `35355a2` (`b7a1b4b7…`) and `DS03_DS11_I12_COMPATIBILITY.md` (`f8e5cf30…`); not merged, not rebased. Task acceptance IDs: A2-01/06/10/11, A3-01/05, A4-05/08. Scenario routes: M03–M06/M09, S01/S02/S04/S06/S08, Q01–Q90 relevant subset, T01–T45 relevant subset. No production code, shared schema, registry edit, provider call, real data or executable test occurred.
+Sources read at baseline `3cf7b9ff9e0607f3b931bda4646af8ddbd37c388` and matched to the DS-04 context packet fingerprints: `DS02_CORE_MODEL` `6487f29f…`, `DS02_IDENTITY` `8b9e93f7…`, `DS02_TEMPORAL_MODEL` `88cea7d2…`, `DS02_RELATION_MODEL` `3601af10…`, `DS02_DATA_SEMANTICS` `87dc885e…`, `DS02_ASSERTION_EVIDENCE` `b42fcdff…`, `DS02_CAPTURE_ADMISSION` `fa1bb142…`, `DS02_VERSION_AUTHORITY` `7d12868f…`, `IMPLEMENTATION_CORE_CONTRACT` `cd392a1a…`, `RESEARCH_WORKFLOW_ACCEPTANCE` `6eb05ab9…`, `ENGINEERING_IMPLEMENTATION_CONTRACT` `6f057c63…`, `RESILIENCE_IMPLEMENTATION_CONTRACT` `bc5a8e45…`, `DS03_DS11_R1_IMPLEMENTATION_PROJECTION` `379c2c33…`, plus `PROJECT_SCOPE`, `CORE_CONTRACT_AMENDMENTS`, `DS02_INTEGRATED_REVIEW`, `DS02_ACCEPTANCE_BASELINE` and `SCIENTIFIC_WORKFLOW_STRESS_TEST`. Supplementary candidate read only: revised projection at `35355a2` (`b7a1b4b7…`), `DS03_DS11_I12_COMPATIBILITY.md` (`f8e5cf30…`), and Intelligence input `aca75b06` (`DS09_R1_MINIMUM_CONTRACT.md`, `DS10_R1_MINIMUM_CONTRACT.md`); not merged, not rebased. Task acceptance IDs: A2-01/06/10/11, A3-01/05, A4-05/08. Scenario routes: M03–M06/M09, S01/S02/S04/S06/S08, Q01–Q90 relevant subset, T01–T45 relevant subset. No production code, shared schema, registry edit, provider call, real data or executable test occurred.

@@ -33,7 +33,7 @@ Minimum kernel use in DS-07: every analysis/figure/manuscript/claim/package prof
 
 Dataset/selection alignment: `dataset_ref`/`artifact_refs`/`selection_ref` are DS-02.5/DS-03 references, never copies or redefinitions. A dataset revision pins membership and roles; a selection revision pins the exact window/mask; an artifact revision pins native bytes or an explicit unavailable reference. Evidence packages reuse the DS-03/DS-11 checkpoint/manifest/authority interface and are not a second preservation system.
 
-Common envelope for every admitted DS-07 record: `record_id`, `revision_id`, `revision_of`, `kind`, `type`, `domain`, `source`, `recorded_at`, `actor`, `record_status`, `completeness`, `attributes` — same semantics as DS-04. Domain lifecycle/status fields are separate. `kind` here is one of `analysis_attempt`, `analysis_input_binding`, `derived_value`, `figure`, `manuscript_work`, `manuscript_version`, `evidence_link`, `evidence_package`.
+Common envelope for every admitted DS-07 record: `record_id`, `revision_id`, `revision_of`, `kind`, `type`, `domain`, `source`, `recorded_at`, `actor`, `record_status`, `completeness`, `attributes` — same semantics as DS-04, including optional `field_provenance`, explicit unknowns and non-destructive revision. Domain lifecycle/status fields are separate. `kind` here is one of `analysis_attempt`, `analysis_input_binding`, `derived_value`, `figure`, `manuscript_work`, `manuscript_version`, `evidence_link`, `evidence_package`.
 
 ## 3. Minimum type contracts
 
@@ -211,7 +211,7 @@ Source: every record has an attributable source. Analysis provenance includes to
 
 Time: analysis occurrence time, figure revision/freeze time, manuscript version/publication/correction dates and assessment time are distinct. Date-only or unknown publication metadata is explicit; no invented timestamps. As-of queries expose record/admission cutoff separately from event time. Analysis input bindings carry exact dataset/selection/config/calibration revisions; an input binding may use a reprocessed configuration or superseded calibration, with applicability and correction history explicit.
 
-Units and quantities: figure axes, derived values and package content carry quantity definitions and units or explicit unknown. Plot scale, normalization, smoothing and crop are display transformations. Raster figures are representations with limited quantitative recovery, not numeric data.
+Units and quantities: figure axes, derived values and package content carry quantity definitions and units or explicit unknown. Plot scale, normalization, smoothing and crop are display transformations. Raster figures are representations with limited quantitative recovery, not numeric data. Missing operator/timezone/uncertainty kind/coverage/precision/status remains `unknown`; field-level provenance/derivation/certainty follows DS-02 and is never inferred from display appearance.
 
 Authority: figures, manuscripts and claims inherit project/domain restrictions. Sharing a package requires explicit recipient/purpose authorization and a permission record; the package contains only permitted members. Published status does not permit redistribution, and an authorized package is not an automatic public disclosure. Cross-domain evidence, hidden dependencies and counts must not leak. Real manuscripts and unpublished findings are private; this document contains only synthetic examples.
 
@@ -228,7 +228,7 @@ Example A — alternative analyses, figure and manuscript:
 5. Manuscript work `ms_syn_01` version v1 (submitted) pins `fig_syn_10-r1` and claim revision `clm_syn_5-r3`; an evidence link records `supports` under a stated condition, plus a competing evidence item with role `challenges`.
 6. A later calibration correction affects `ds_syn_900`. Review candidates name `aib_syn_01-r1`, `ana_syn_01`, `ana_syn_02`, `fig_syn_10-r1` and `ms_syn_01-v1`. Nothing is invalidated automatically; the researcher may create `fig_syn_10-r2` and manuscript `v2`, while the submitted v1 stays pinned.
 
-Minimal analysis-input slice:
+Minimal logical analysis-input form (not a V1 wire encoding; DS-10 owns the shared wire):
 
 ```json
 {"record_id": "aib_syn_01", "revision_id": "aib_syn_01-r1", "kind": "analysis_input_binding",
@@ -248,7 +248,7 @@ Example B — authorized portable package without PRIMS:
 
 The owner freezes package `pkg_syn_20-r1` for a collaborator: manifest includes dataset revision `ds_syn_900-r2` (selected members), frozen selection definitions, figure `fig_syn_10-r1` with editable source and a PDF representation, the claim/evidence summary, type/quantity definitions, a README with units/conditions/known limitations, and an explicit note that one external calibration certificate is unavailable. The recipient reads the CSV/PDF/README and understands the limitation. Returned annotated figure `fig_syn_10-r1_feedback` becomes a new source record attributed to the recipient; the original package and figure are untouched.
 
-Minimal JSON slice:
+Minimal logical package form (not a V1 wire encoding; DS-10 owns the shared wire):
 
 ```json
 {"record_id": "pkg_syn_20", "revision_id": "pkg_syn_20-r1", "kind": "evidence_package",
@@ -348,4 +348,4 @@ Provisional cross-lane assumptions (not integrated; for coordinator conflict che
 
 ## 12. Trace
 
-Sources read at baseline `3cf7b9ff9e0607f3b931bda4646af8ddbd37c388` and matched to the DS-07 context packet fingerprints: `DS02_CORE_MODEL` `6487f29f…`, `DS02_IDENTITY` `8b9e93f7…`, `DS02_TEMPORAL_MODEL` `88cea7d2…`, `DS02_RELATION_MODEL` `3601af10…`, `DS02_DATA_SEMANTICS` `87dc885e…`, `DS02_ASSERTION_EVIDENCE` `b42fcdff…`, `DS02_CAPTURE_ADMISSION` `fa1bb142…`, `DS02_VERSION_AUTHORITY` `7d12868f…`, `IMPLEMENTATION_CORE_CONTRACT` `cd392a1a…`, `RESEARCH_WORKFLOW_ACCEPTANCE` `6eb05ab9…`, `ENGINEERING_IMPLEMENTATION_CONTRACT` `6f057c63…`, `RESILIENCE_IMPLEMENTATION_CONTRACT` `bc5a8e45…`, `DS03_DS11_R1_IMPLEMENTATION_PROJECTION` `379c2c33…`, plus `PROJECT_SCOPE`, `CORE_CONTRACT_AMENDMENTS`, `DS02_INTEGRATED_REVIEW`, `DS02_ACCEPTANCE_BASELINE` and `SCIENTIFIC_WORKFLOW_STRESS_TEST`. Supplementary candidate read only: revised projection at `35355a2` (`b7a1b4b7…`) and `DS03_DS11_I12_COMPATIBILITY.md` (`f8e5cf30…`); not merged, not rebased. Task acceptance IDs: A2-02/08/10/11, A3-01/06, A4-05/08/09. Scenario routes: M04/M06, S05/S06/S08/S10, E07/E08/E17/E21/E23/E24, Q39/Q45, V05, L13/L24/L29–L31. No production code, shared schema, registry edit, provider call, real data or executable test occurred.
+Sources read at baseline `3cf7b9ff9e0607f3b931bda4646af8ddbd37c388` and matched to the DS-07 context packet fingerprints: `DS02_CORE_MODEL` `6487f29f…`, `DS02_IDENTITY` `8b9e93f7…`, `DS02_TEMPORAL_MODEL` `88cea7d2…`, `DS02_RELATION_MODEL` `3601af10…`, `DS02_DATA_SEMANTICS` `87dc885e…`, `DS02_ASSERTION_EVIDENCE` `b42fcdff…`, `DS02_CAPTURE_ADMISSION` `fa1bb142…`, `DS02_VERSION_AUTHORITY` `7d12868f…`, `IMPLEMENTATION_CORE_CONTRACT` `cd392a1a…`, `RESEARCH_WORKFLOW_ACCEPTANCE` `6eb05ab9…`, `ENGINEERING_IMPLEMENTATION_CONTRACT` `6f057c63…`, `RESILIENCE_IMPLEMENTATION_CONTRACT` `bc5a8e45…`, `DS03_DS11_R1_IMPLEMENTATION_PROJECTION` `379c2c33…`, plus `PROJECT_SCOPE`, `CORE_CONTRACT_AMENDMENTS`, `DS02_INTEGRATED_REVIEW`, `DS02_ACCEPTANCE_BASELINE` and `SCIENTIFIC_WORKFLOW_STRESS_TEST`. Supplementary candidate read only: revised projection at `35355a2` (`b7a1b4b7…`), `DS03_DS11_I12_COMPATIBILITY.md` (`f8e5cf30…`), and Intelligence input `aca75b06` (`DS09_R1_MINIMUM_CONTRACT.md`, `DS10_R1_MINIMUM_CONTRACT.md`); not merged, not rebased. C-F02 affects DS-07 only for field-level provenance/unknown defaults and logical-json labelling; no analysis-input or evidence-chain semantics changed. Task acceptance IDs: A2-02/08/10/11, A3-01/06, A4-05/08/09. Scenario routes: M04/M06, S05/S06/S08/S10, E07/E08/E17/E21/E23/E24, Q39/Q45, V05, L13/L24/L29–L31. No production code, shared schema, registry edit, provider call, real data or executable test occurred.

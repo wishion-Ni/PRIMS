@@ -4,6 +4,8 @@ Status: candidate DS-05-A01 design proposal, 2026-12-11. Branch `task/DS-04-DS-0
 
 Scope correction (C-F01, 2026-12-11): the narrow genuine RV-04 assisted path is required for R1, subject to reviewed integration; individual inputs may use offline/manual fallback. Actual authorized AI, independent backup, supported recovery/promotion, open export, upgrade and installation remain complete-R1 obligations even where implementation is outside Domain responsibility; they are not reclassified as post-R1 enhancements. The revised I12 projection at `35355a2` (`b7a1b4b7…`) is candidate context only; this branch still carries the baseline projection (`379c2c33…`), so the delta remains an unresolved integration dependency. A2-11 is the increment-ledger locator in `RESEARCH_WORKFLOW_ACCEPTANCE.md` §8, not a standalone clause.
 
+C-F02 corrections applied: configuration-state identity vs envelope revision vs template version; real change = new state record, correction = `revision_of`; binding lifecycle separated from calibration validity; half-open interval boundary evidence; admission-time state/validity/dependency rechecks; logical JSON labelled non-wire.
+
 ## 1. Purpose, scope and non-goals
 
 Define the smallest typed record set needed to answer: which instrument and physical components exist, how they are assembled and when, which configuration revision and calibration a run actually used, what was only intended or inferred, and what remains unknown after changes, repairs and calibration corrections.
@@ -21,7 +23,7 @@ DS-05 is a boundary slice of the same typed kernel and logical record envelope u
 | Instrument, component, assembly | Entity with stable identity | CORE_MODEL §2; IDENTITY §2 |
 | Installation epoch | Qualified relation/state over time | RELATION_MODEL §§1–4; TEMPORAL_MODEL §§1–3 |
 | Configuration template | Versioned definition/intention | CORE_MODEL §3; TEMPORAL_MODEL §2 |
-| Configuration revision | Immutable scoped state/revision | TEMPORAL_MODEL §3; VERSION_AUTHORITY §2 |
+| Configuration state (wire type `configuration_revision`) | Immutable state record; correction uses envelope revision | TEMPORAL_MODEL §3; VERSION_AUTHORITY §2 |
 | Calibration, adjustment, verification | Events with roles, evidence and validity | TEMPORAL_MODEL §2; ASSERTION_EVIDENCE §1 |
 | Instrument state / usage clock | Scoped state assertion | TEMPORAL_MODEL §§3, 9–10 |
 | Actual-use binding | Qualified relation with pinned refs | RELATION_MODEL §3; DATA_SEMANTICS §5 |
@@ -31,7 +33,7 @@ Notation and requiredness follow the same conventions as `DS04_R1_MINIMUM_CONTRA
 
 Minimum kernel use in DS-05: every configuration/calibration profile is a `TypeRef`-versioned record; exact references are pinned `Ref`s; settings and calibration readings use `Qty` with definition/unit/uncertainty or explicit unknown; validity/occurrence/recorded times use `TimeExpr`; evidence uses `SrcRef`; calibration/adjustment/verification use `RoleBinding` participation and `Revision`; validity/assessment is an `Assertion` about the referenced record, not a rewrite of it. No separate physical tables are prescribed; the same generic record/relation workspace applies.
 
-Common envelope for every admitted DS-05 record: `record_id`, `revision_id`, `revision_of`, `kind`, `type`, `domain`, `source`, `recorded_at`, `actor`, `record_status`, `completeness`, `attributes` — identical semantics to the DS-04 envelope. Domain lifecycle/status fields are separate. `kind` here is one of `instrument`, `component`, `structure_group`, `installation_epoch`, `configuration_template`, `configuration_revision`, `calibration`, `adjustment`, `verification`, `incident`, `instrument_state`.
+Common envelope for every admitted DS-05 record: `record_id`, `revision_id`, `revision_of`, `kind`, `type`, `domain`, `source`, `recorded_at`, `actor`, `record_status`, `completeness`, `attributes` — identical semantics to the DS-04 envelope, including optional `field_provenance`, explicit unknowns and non-destructive revision. Domain lifecycle/status fields are separate. `kind` here is one of `instrument`, `component`, `structure_group`, `installation_epoch`, `configuration_template`, `configuration_revision`, `calibration`, `adjustment`, `verification`, `incident`, `instrument_state`.
 
 ## 3. Minimum type contracts
 
@@ -95,30 +97,32 @@ Constraint: for an exclusive position, two accepted epochs with overlapping *kno
 
 ### 3.5 ConfigurationTemplate
 
-A reusable intended configuration: a plan/default, never actual state. The template revision is the record's envelope `revision_id`; attempts or plans pin it.
+A reusable intended configuration: a plan/default, never actual state. The template has its own stable identity and a declared `template_version`; a material change creates a new template record/version, while a correction to recorded template metadata uses the envelope `revision_of` and does not change the declared version.
 
 | Field | Type | Req | Semantics |
 |---|---|---|---|
 | `label` | str | R | Template name. |
+| `template_version` | str | R | Declared semantic version (e.g. "v1", "v2"); distinct from any configuration-state identity or envelope revision. |
 | `intended_for` | TypeRef\|unknown | O | Instrument kind/technique. |
 | `settings` | list<Setting> | R | Intended parameter values; may be unknown. |
 | `intended_components` | list<`{role: str, component_kind: TypeRef}`> | O | Intended component roles, not serial identities. |
+| `supersedes` | Ref | O | Prior template record replaced by a material change; corrections use `revision_of`. |
 
-A material change to a template creates a new envelope revision of the same template record; history remains pinned.
+A material change to a template creates a new template record with a new `template_version` and a `supersedes` link; a correction to the recorded template content creates a successor envelope revision of the same template record and leaves the declared version unchanged.
 
-### 3.6 ConfigurationRevision
+### 3.6 ConfigurationRevision (configuration state record)
 
-An immutable record of an instrument/assembly configuration over an effective interval. This is the actual/reported state that runs and analyses pin.
+One record is one actual/reported configuration state, not a running log of every change. `record_id` is the stable **configuration-state identity**; the envelope `revision_id` is the identity of a revision of that state record. A real configuration change (C2 → C3) creates a **distinct record with a new `record_id`** and a `supersedes` link to the prior state. A correction to a previously recorded state creates a successor revision (`revision_of`) of the same record. `template_ref` pins a template version; it is not the state identity.
 
 | Field | Type | Req | Semantics |
 |---|---|---|---|
 | `instrument_ref` | Ref | R | Configured instrument or structure group. |
-| `effective_time` | TimeExpr | R? | When the configuration is claimed to hold; interval/unknown allowed. |
+| `effective_time` | TimeExpr | R? | When the configuration state is claimed to hold; interval/unknown allowed. |
 | `provenance_kind` | enum | R | `reported`, `observed`, `readback`, `derived`, `assumed`. |
 | `settings` | list<Setting> | R | Reported/observed parameters; may include explicit unknown slots. |
 | `component_epochs` | list<Ref> | O | Installation epochs comprising the configuration when known. |
-| `template_ref` | Ref\|unknown | O | Template it was intended to follow; does not make the template actual. |
-| `supersedes` | Ref | O | Prior configuration revision corrected/ended; old revisions pinned. |
+| `template_ref` | Ref\|unknown | O | Template version it was intended to follow; does not make the template actual. |
+| `supersedes` | Ref | O | Prior **distinct configuration-state record** ended/replaced by a real change. A correction to this record uses `revision_of`, not `supersedes`. |
 | `unknowns` | list<`{slot: str, reason: str}`> | O | Missing settings/components; not filled from template or last-known. |
 
 `Setting` fields: `parameter` (TypeRef), `value` (Qty\|str\|enum\|unknown), `value_kind` (`intended`, `reported`, `readback`, `measured`, `derived`, `assumed`), `source` (SrcRef, optional), `uncertainty` (optional). Intended setpoint, commanded value, instrument readback and measured condition are distinct.
@@ -144,7 +148,9 @@ A calibration activity and its resulting validity claim. It reuses the kernel Ev
 
 `Measurement` fields: `quantity` (Qty), `reference_value` (Qty\|unknown), `error` (Qty\|unknown), `conditions` (optional), `source`.
 
-Rule: a calibration supports use only within its stated range/conditions/validity. Outside those boundaries the binding status is `expired`/`unknown`, never silently valid. A calibration does not prove fitness for every scientific purpose.
+`validity_status` is calibration validity, not binding lifecycle or applicability. Calibration expiry/unknown supersedes only the calibration record; it does not supersede, withdraw or rewrite a DS-04 actual-use binding. A binding may remain `active` while its derived calibration validity is `expired`/`unknown`.
+
+Rule: a calibration supports valid use only within its stated range/conditions/validity. Outside those boundaries the derived calibration validity is `expired`/`unknown`, never silently valid; the DS-04 binding lifecycle remains unchanged. A calibration does not prove fitness for every scientific purpose.
 
 ### 3.8 Adjustment and verification
 
@@ -170,11 +176,12 @@ Scoped state assertions cover optical alignment, vacuum, detector gain, drift in
 
 - Instrument identity persists across configuration changes, repairs and reinstallation; a physically replaced component gets a new component ID plus an explicit `replaces` link. Reinstalling the same component creates a new installation epoch, not a new physical entity.
 - Model/serial text is a scoped claim, not identity. Same model in two issuer scopes, two acquisition lots or two sessions are distinct unless verified identifiers resolve them.
-- Configuration templates are versioned intentions; configuration revisions are immutable actual/reported states. Changing a template never edits history, and reusing a template never asserts that a run used it.
+- Configuration templates are versioned intentions. A material template change creates a new template record/version; a correction to recorded template content uses `revision_of` and leaves `template_version` unchanged. Reusing a template never asserts that a run used it.
+- Configuration-state identity is separate from envelope revision identity and template version. A real configuration-state change creates a distinct record (`record_id`); a correction to a previously recorded state creates a successor `revision_id` with `revision_of` on the same record. A newer current revision alone does not invalidate an authorized historical pin.
 - Calibration records are versioned. A corrected calibration supersedes the prior record; old use bindings stay pinned to the old version and become review candidates, not silently re-pointed.
 - DS-05 owns configuration/calibration definitions, versions, ranges/conditions and validity. It does not own the actual-use occurrence. The authoritative occurrence is DS-04 `ConfigurationUseBinding`; DS-05 exposes only derived inverse views (`configuration used by binding`, `calibration valid for binding`). These views are never independently writable facts.
 - Actual-use state is first-class: a DS-04 binding may reference `configuration_ref: unknown` with `applicability: unknown`. DS-05 must not infer actual use from a template, the last-known configuration, a neighboring run or an analysis input.
-- Calibration validity is evaluated against the binding's effective scope, calibration range/conditions and correction state. A binding outside validity is `expired`/`unknown` and a review candidate; it is never silently treated as valid.
+- Binding lifecycle (`active`/`superseded`/`withdrawn`), calibration validity (`valid`/`expired`/`superseded`/`unknown`) and applicability (`actual`/`reported`/`assumed`/`unknown`) are independent axes. Calibration expiry never erases, supersedes or rewrites actual-use evidence; a binding outside validity remains a reported fact with derived validity `expired`/`unknown`, not valid use.
 - Installation epochs are time-scoped relations, not mutable "current configuration" fields. Current-state views are derived queries with provenance.
 - Envelope `revision_of` corrects a record's own content; domain `supersedes` (where present) links a new domain version record to the prior version. They are not interchangeable and both preserve history.
 - Correction of a component identity, serial claim or installation interval is a superseding revision; affected runs/analyses are flagged for review, not automatically invalidated.
@@ -186,13 +193,13 @@ Scoped state assertions cover optical alignment, vacuum, detector gain, drift in
 | `installed_in` | component → instrument/structure group | many-to-many over epochs | position role, validity interval, evidence | Exclusive position conflicts require review; unknown boundaries are not truncated. |
 | `replaces` | component → component | many-to-one | replacement event/time if known | Physical identity changes; old component history retained. |
 | `group_member_of` | component/epoch → structure group | many-to-many | role/position | Groups are organizational, not measurement identities. |
-| `configuration_of` | configuration revision → instrument/group | many-to-one | effective interval | Configuration is immutable; corrections supersede. |
-| `includes_epoch` | configuration revision → installation epoch | many-to-many | role | Snapshot of components; not proof of physical presence outside evidence. |
-| `applies_template` | configuration revision → template version | many-to-one | applicability kind | Template is intention only; no actual-state inference. |
+| `configuration_of` | configuration-state record → instrument/group | many-to-one | effective interval | State record is immutable; real change = new state ID; correction = `revision_of`. |
+| `includes_epoch` | configuration-state record → installation epoch | many-to-many | role | Snapshot of components; not proof of physical presence outside evidence. |
+| `applies_template` | configuration-state record → template record/version | many-to-one | applicability kind | Template version is intention only; no actual-state inference and not a state identity. |
 | `calibrated_by` | calibration → subject | many-to-one | method, validity | Validity applies only within stated range/conditions/time. |
 | `adjusted_by` | adjustment → subject | many-to-one | changed parameters | Adjustment ≠ calibration ≠ verification. |
 | `verified_by` | verification → subject | many-to-one | criteria/scope | Pass is scoped; not safety clearance. |
-| `configuration_used_by_binding` | configuration revision → DS-04 binding | one-to-many | derived view only | Rebuilt from DS-04 `binding_uses_configuration`; never an independently writable relation. |
+| `configuration_used_by_binding` | configuration-state record → DS-04 binding | one-to-many | derived view only | Rebuilt from DS-04 `binding_uses_configuration`; never an independently writable relation. |
 | `calibration_valid_for_binding` | calibration record → DS-04 binding | many-to-many | derived view; validity scope | Rebuilt from DS-04 `binding_uses_calibration`; validity computed at query/use time, not stored as a new fact. |
 | `incident_concerns` | incident → component/instrument/run | many-to-many | role, scope | Possible impact distinct from demonstrated impact. |
 | `repair_of` | repair event → component/incident | many-to-many | time, evidence | Repair completion ≠ verified performance. |
@@ -201,15 +208,15 @@ Scoped state assertions cover optical alignment, vacuum, detector gain, drift in
 
 Global rules: no automatic transitivity or propagation of "affected" status; no permission inference from custody, ownership or physical access; missing relation is unknown; explicit negative evidence is retained; n-ary events keep role bindings.
 
-Actual-use constraint: DS-05 has no writable attempt→configuration or attempt→calibration relation. Those are derived inverse views over DS-04 bindings. A direct independently written `attempt_used_configuration` row is a contract/schema violation; analysis context is recorded separately by DS-07 analysis input bindings.
+Actual-use constraint: DS-05 has no writable attempt→configuration or attempt→calibration relation. Those are derived inverse views over DS-04 bindings. A direct independently written `attempt_used_configuration` row is a contract/schema violation; analysis context is recorded separately by DS-07 analysis input bindings. Within authoritative admission, DS-05 rechecks the exact configuration-state revision, calibration validity at the binding's half-open effective scope, and dependency closure; review-time validity alone is insufficient.
 
 ## 6. Source, time, unit and authority requirements
 
 Source: every admitted record has an attributable source. Manual entry is a valid source; vendor documentation, instrument readback, operator report and derived inference are distinct provenance kinds. AI-origin proposals remain reviewed proposals. No external adapter or monitoring is required for R1.
 
-Time: separate recorded time, occurrence time, effective interval and calibration validity. Preserve original timezone/precision and unknown endpoints. `valid_to` unknown does not mean indefinite validity; a later calibration or repair may invalidate continuity, and the system must expose that the actual interval is unknown. As-found/as-left times and post-repair verification are distinct.
+Time: separate recorded time, occurrence time, effective interval and calibration validity. Preserve original timezone/precision and unknown endpoints. Exact supported intervals are half-open `[start,end)`; adjacent intervals are non-overlapping only when the common boundary is established by evidence, and minute precision alone does not establish second-level precision or an exact boundary. `valid_to` unknown does not mean indefinite validity; a later calibration or repair may invalidate continuity, and the system must expose that the actual interval is unknown. As-found/as-left times and post-repair verification are distinct.
 
-Units and quantities: settings, readbacks and measurements carry quantity definitions and units, or explicit unknown. Wavelength, average power, pulse energy, fluence, pressure and temperature are different quantities; unit-only conversion is not scientific equivalence. Commanded setpoint, readback and measured sample-plane value are distinct.
+Units and quantities: settings, readbacks and measurements carry quantity definitions and units, reported precision, uncertainty kind/coverage where applicable, or explicit unknown. Wavelength, average power, pulse energy, fluence, pressure and temperature are different quantities; unit-only conversion is not scientific equivalence. Commanded setpoint, readback and measured sample-plane value are distinct. Missing operator, timezone, uncertainty type/coverage, precision or status remains `unknown` unless explicitly grounded in authorized evidence.
 
 Authority: instrument records may reference shared/institutional equipment; recording does not grant control, scheduling or data access. Current rights govern disclosure and cross-domain linking. Real instrument internal paths, configurations and serial inventories are private operational data and must not be published in this repository; the examples here are synthetic. PRIMS is not an instrument controller, work-order system or safety authority; official maintenance/safety records remain authoritative and are linked only where authorized.
 
@@ -223,9 +230,11 @@ Example A — assembly change with uncertain boundary:
 2. Components `cmp_syn_101` (source) and `cmp_syn_102` (mirror M1) installed in epochs `epo_syn_201`, `epo_syn_202`; exclusive position "M1" for the mirror.
 3. Mirrors are swapped: `cmp_syn_103` replaces `cmp_syn_102`; a report two days later says the swap happened "around Tuesday". New epoch `epo_syn_203` starts with an unknown-boundary interval; the old epoch ends with an uncertain boundary. A conflict review flag is raised rather than inventing exact times.
 4. Calibration `cal_syn_401` (valid before the swap) and `cal_syn_402` (after) are recorded. DS-04 binding `bnd_syn_501-r1` records the actual use by `att_syn_501` with `cfg_syn_601-r1` and `cal_syn_401-r1`; DS-04 binding `bnd_syn_502-r1` for `att_syn_502` has `configuration_ref: unknown`, `applicability: unknown`.
-5. A later note establishes that `att_syn_502` actually used `cfg_syn_602-r1`; DS-04 creates `bnd_syn_502-r2` with `revision_of r1`, leaving `bnd_syn_501-r1` and its evidence pins unchanged and flagging analyses that used `att_syn_502` for review. DS-05's inverse views are rebuilt for the corrected binding; no DS-05 relation row is edited.
+5. A later note establishes that `att_syn_502` actually used `cfg_syn_602-r1`; DS-04 creates `bnd_syn_502-r2` with `revision_of r1`, leaving `bnd_syn_501-r1` and its evidence pins unchanged and flagging analyses that used `att_syn_502` for review. DS-05's inverse views are rebuilt for the corrected binding; no DS-05 relation row is edited. `cfg_syn_601` and `cfg_syn_602` are distinct configuration-state records; if the recorded C1 settings are later found wrong, a correction is `cfg_syn_601-r2` with `revision_of r1`, not a new state record.
 
-Minimal JSON slices:
+Example A2 — state identity versus correction versus template version: C2 (`cfg_syn_610`) is a distinct state record from C3 (`cfg_syn_611`); the planned template `tpl_syn_301` v2 is a third identity. Correcting a recorded C2 value creates `cfg_syn_610-r2`; it does not create a C2′ state and does not change the template version.
+
+Minimal logical JSON forms (not authoritative V1 wire encodings; DS-10 owns the shared wire):
 
 ```json
 {"record_id": "cfg_syn_601", "revision_id": "cfg_syn_601-r1", "kind": "configuration_revision",
@@ -254,9 +263,9 @@ Minimal JSON slices:
  "recorded_at": "2026-01-02T09:10:00+09:00", "record_status": "admitted"}
 ```
 
-Example B — template versus actual: plan `plan_syn_220` references template `tpl_syn_301-v2` (power 5 mW, delay sweep). Attempt `att_syn_503` actually ran at 4 mW because of an adjustment; its configuration revision records 4 mW `reported`, with `template_ref` pinned for intention only. A query comparing planned versus actual shows the deviation explicitly; it does not silently rewrite the plan.
+Example B — template versus actual: plan `plan_syn_220` references template `tpl_syn_301` version `v2` (power 5 mW, delay sweep). Attempt `att_syn_503` actually ran at 4 mW because of an adjustment; its configuration-state record records 4 mW `reported`, with `template_ref` pinned to v2 for intention only. A query comparing planned versus actual shows the deviation explicitly; it does not silently rewrite the plan.
 
-Example C — calibration boundary: a DS-07 analysis input binding pins `cal_syn_401-r1` for an analysis. After its `valid_to`, a new run uses `cal_syn_402`; the old analysis is not invalidated, but a review candidate links the expired boundary to affected results. If `valid_to` were unknown, the binding must show `unknown` validity, not "valid indefinitely".
+Example C — calibration boundary: a DS-07 analysis input binding pins `cal_syn_401-r1` for an analysis. After its `valid_to`, a new run uses `cal_syn_402`; the old analysis is not invalidated, but a review candidate links the expired boundary to affected results. If `valid_to` were unknown, the binding must show `unknown` validity, not "valid indefinitely". A DS-04 actual-use binding that cites `cal_syn_401` remains `active`; only its derived calibration validity becomes `expired`.
 
 Example D — inverse actual-use view: a query asks which configuration `bnd_syn_501-r1` used. DS-05 derives `configuration_used_by_binding` from the DS-04 binding and returns `cfg_syn_601-r1` with the binding's applicability and evidence. There is no independently writable DS-05 row for that result. An attempt to create `attempt_used_configuration` directly is rejected as a contract violation; the correction path is a new DS-04 binding revision.
 
@@ -276,8 +285,12 @@ Example D — inverse actual-use view: a query asks which configuration `bnd_syn
 | D5-P10 | Manual offline record, no adapter | Same validation and admission path. |
 | D5-P11 | Shared instrument referenced | Record allowed within authority; no control or scheduling claim. |
 | D5-P12 | Incident with unknown onset | Detection time recorded; onset unknown; possible impact scoped. |
-| D5-P13 | Two bindings use two configuration revisions for one attempt | DS-05 resolves each exact revision; no latest fallback; derived views remain separate. |
+| D5-P13 | Two bindings use two configuration states for one attempt | DS-05 resolves each exact state revision; no latest fallback; derived views remain separate. |
 | D5-P14 | Binding outside calibration range | Derived validity is `expired`/`unknown`; review candidate, not valid use. |
+| D5-P15 | Real C2 → C3 configuration change | C3 is a distinct configuration-state record; C2 remains pinned. |
+| D5-P16 | Correction to recorded C2 | Successor `revision_of` on C2; no new state; older pin remains valid. |
+| D5-P17 | Newer revision exists for a state | Historical authorized evidence stays pinned; no automatic invalidation. |
+| D5-P18 | Template version and state identity coexist | Template v2 and configuration state C2 are distinct identities. |
 | D5-N01 | Same model/serial text auto-merged across scopes | Reject; distinct scoped identities. |
 | D5-N02 | Configuration inferred from time adjacency | Reject; explicit binding evidence required. |
 | D5-N03 | Template treated as actual configuration | Reject; template remains intention. |
@@ -292,13 +305,17 @@ Example D — inverse actual-use view: a query asks which configuration `bnd_syn
 | D5-N12 | Sensor readback treated as sample-plane quantity | Reject; distinct quantities and provenance. |
 | D5-N13 | A DS-05 `attempt_used_configuration` row written as authoritative | Reject; actual use is a DS-04 binding, DS-05 view is derived. |
 | D5-N14 | Analysis input binding treated as experiment actual use | Reject; DS-07 analysis context is separate from DS-04 actual occurrence. |
+| D5-N15 | Real configuration change recorded as revision of the old state | Reject; new configuration-state record required. |
+| D5-N16 | Correction recorded as a new configuration-state record | Reject; use `revision_of` on the same state record. |
+| D5-N17 | Template version used as the configuration-state identity | Reject; template version and state record ID are distinct. |
+| D5-N18 | Minute-precision adjacent intervals assumed exactly non-overlapping | `overlap_unknown` review; common boundary needs evidence. |
 
 ## 9. Service-interface and requirement mapping
 
 | Contract need | Common R1 service surface (planning names) |
 |---|---|
 | Instrument/component/assembly registration | Domain service commands over the common admission transaction: `register_instrument`, `register_component`, `record_installation_epoch` |
-| Configuration and calibration capture | `record_configuration_revision`, `record_calibration`, `record_adjustment`, `record_verification`; manual entry and reviewed AI proposals use the same validators |
+| Configuration and calibration capture | `record_configuration_state` (wire type `configuration_revision`), `record_calibration`, `record_adjustment`, `record_verification`; real change creates new state ID, correction uses `revision_of`; manual entry and reviewed AI proposals use the same validators |
 | Source/proposal path | `capture_source`, `list_candidates`, `build_context`/`request_proposal`, `validate_proposal`, `admit_proposal` |
 | Actual-use binding | DS-04 owns `record_configuration_use_binding`/`revise_configuration_use_binding`; DS-05 only supplies `resolve_configuration_revision`, `resolve_calibration_validity` and derived `configuration_used_by_binding`/`calibration_valid_for_binding` views |
 | Query | `query` by instrument, component, config, calibration validity, binding; coverage/unknowns explicit |
@@ -337,6 +354,8 @@ Unresolved: per-technique configuration/setting catalog; whether optical paths a
 
 Provisional cross-lane assumptions (not integrated; for coordinator conflict check): (a) DS-03/DS-11 file, location, backup and export interfaces are candidate/in review, so certificate/log references are pinned external references only; (b) DS-04 owns the actual-use `ConfigurationUseBinding` and its occurrence/role/time; DS-05 owns referenced configuration/calibration definitions, versions and validity; inverse views are derived only; (c) DS-07 owns analysis/evidence and separate analysis input bindings; DS-05 does not own analysis context; (d) DS-09/DS-10 own proposal review UX and provider transport; (e) the identity algorithm and time/unit serialization remain DS-12 decisions, so fields are logical, not encodings; (f) narrow genuine RV-04 is required for R1, subject to reviewed integration; individual inputs may use offline/manual fallback; actual authorized AI, independent backup, supported recovery/promotion, open export, upgrade and installation remain complete-R1 obligations even outside Domain; (g) revised projection `35355a2` (`b7a1b4b7…`) is unmerged; this branch carries baseline `379c2c33…`, so dependencies on the revised text remain provisional; (h) A2-11 is the `RESEARCH_WORKFLOW_ACCEPTANCE.md` §8 ledger locator, not a standalone clause.
 
+C-F02 fixed decisions applied here: configuration-state identity is distinct from envelope revision identity and template version; a real state change creates a new record, a correction creates `revision_of`; binding lifecycle is separate from calibration validity; exact intervals are half-open with evidenced boundaries; admission rechecks exact state/validity/dependency closure; logical JSON is not a V1 wire encoding. Known cross-contract inconsistency at frozen Intelligence input `aca75b06`: DS-10 §2.8 still uses `cfg_syn_pump_700` revisions 2/3 for C2/C3 and minute-precision adjacent intervals without boundary evidence; Domain does not edit DS-10, flag to CD-R02.
+
 ## 12. Trace
 
-Sources read at baseline `3cf7b9ff9e0607f3b931bda4646af8ddbd37c388` and matched to the DS-05 context packet fingerprints: `DS02_CORE_MODEL` `6487f29f…`, `DS02_IDENTITY` `8b9e93f7…`, `DS02_TEMPORAL_MODEL` `88cea7d2…`, `DS02_RELATION_MODEL` `3601af10…`, `DS02_DATA_SEMANTICS` `87dc885e…`, `DS02_ASSERTION_EVIDENCE` `b42fcdff…`, `DS02_CAPTURE_ADMISSION` `fa1bb142…`, `DS02_VERSION_AUTHORITY` `7d12868f…`, `IMPLEMENTATION_CORE_CONTRACT` `cd392a1a…`, `RESEARCH_WORKFLOW_ACCEPTANCE` `6eb05ab9…`, `ENGINEERING_IMPLEMENTATION_CONTRACT` `6f057c63…`, `RESILIENCE_IMPLEMENTATION_CONTRACT` `bc5a8e45…`, `DS03_DS11_R1_IMPLEMENTATION_PROJECTION` `379c2c33…`, plus `PROJECT_SCOPE`, `CORE_CONTRACT_AMENDMENTS`, `DS02_INTEGRATED_REVIEW`, `DS02_ACCEPTANCE_BASELINE` and `SCIENTIFIC_WORKFLOW_STRESS_TEST`. Supplementary candidate read only: revised projection at `35355a2` (`b7a1b4b7…`) and `DS03_DS11_I12_COMPATIBILITY.md` (`f8e5cf30…`); not merged. Task acceptance IDs: A2-06, A3-01/03, A4-05. Scenario routes: S03, T10/T19/T36–T38/T40–T44, L07, I22, Q13/Q14. No production code, shared schema, registry edit, provider call, real instrument data or executable test occurred.
+Sources read at baseline `3cf7b9ff9e0607f3b931bda4646af8ddbd37c388` and matched to the DS-05 context packet fingerprints: `DS02_CORE_MODEL` `6487f29f…`, `DS02_IDENTITY` `8b9e93f7…`, `DS02_TEMPORAL_MODEL` `88cea7d2…`, `DS02_RELATION_MODEL` `3601af10…`, `DS02_DATA_SEMANTICS` `87dc885e…`, `DS02_ASSERTION_EVIDENCE` `b42fcdff…`, `DS02_CAPTURE_ADMISSION` `fa1bb142…`, `DS02_VERSION_AUTHORITY` `7d12868f…`, `IMPLEMENTATION_CORE_CONTRACT` `cd392a1a…`, `RESEARCH_WORKFLOW_ACCEPTANCE` `6eb05ab9…`, `ENGINEERING_IMPLEMENTATION_CONTRACT` `6f057c63…`, `RESILIENCE_IMPLEMENTATION_CONTRACT` `bc5a8e45…`, `DS03_DS11_R1_IMPLEMENTATION_PROJECTION` `379c2c33…`, plus `PROJECT_SCOPE`, `CORE_CONTRACT_AMENDMENTS`, `DS02_INTEGRATED_REVIEW`, `DS02_ACCEPTANCE_BASELINE` and `SCIENTIFIC_WORKFLOW_STRESS_TEST`. Supplementary candidate read only: revised projection at `35355a2` (`b7a1b4b7…`), `DS03_DS11_I12_COMPATIBILITY.md` (`f8e5cf30…`), and Intelligence input `aca75b06` (`DS09_R1_MINIMUM_CONTRACT.md`, `DS10_R1_MINIMUM_CONTRACT.md`); not merged. Task acceptance IDs: A2-06, A3-01/03, A4-05. Scenario routes: S03, T10/T19/T36–T38/T40–T44, L07, I22, Q13/Q14. No production code, shared schema, registry edit, provider call, real instrument data or executable test occurred.
