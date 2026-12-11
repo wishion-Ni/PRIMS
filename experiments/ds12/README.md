@@ -1,0 +1,79 @@
+# DS-12-A01 — core vertical prototype (synthetic exploration)
+
+Bounded research prototype for claim DS-12-A01, branch `task/DS-12-A01-exploration`. It is **not**
+production code, not an accepted R1 interface or physical schema, and not an ADR-0007 decision. It
+uses only invented synthetic data. The fixture "model" is a deterministic local function, **not AI**.
+It provides no RV-04, provider, Windows-installer or independent-recovery evidence.
+
+Stack under test: Python 3.12 standard library, bundled SQLite and the native filesystem. It has no
+dependencies, makes no network calls and has no UI. A CLI driver sits over a UI-independent service.
+
+## Layout
+| Path | Role |
+|---|---|
+| `prims_ds12/store.py` | Store genesis/open, OS writer lock, descriptor/identity (StoreID, StoreInstanceID, lineage, role) |
+| `prims_ds12/schema.py` | Exploration DDL (STRICT tables) and the versioned synthetic type/relation catalog |
+| `prims_ds12/canonical.py` | Canonical JSON digest; strict, bounded parser for untrusted JSON |
+| `prims_ds12/service.py` | Capture, manual entry/correction, candidate lookup, request/ingest, review, admission, query |
+| `prims_ds12/proposal.py` | Strict proposal validator (rejected vs held) |
+| `prims_ds12/fixture_model.py` | Deterministic inert proposal fixture (pure function of the bounded context) |
+| `prims_ds12/native.py` | Non-copying native file reference inside a narrow path envelope |
+| `prims_ds12/recovery.py` | Consistent SQLite backup, verification, isolated restore inspection |
+| `prims_ds12/cli.py` | CLI driver and `demo` scenario |
+| `fixtures/synthetic_scenario.json` | Invented scenario data |
+| `tests/` | unittest suites; all generated files go outside the repository |
+| `EVIDENCE.md` | First checkpoint evidence, limitations, open items |
+
+## Run
+Locate the managed interpreter: `uv python find 3.12 --managed-python --no-cache`. Then run these
+commands from `experiments/ds12/`:
+
+```
+<python> -X utf8 -B -m unittest discover -s tests -t tests -v
+<python> -X utf8 -B -m prims_ds12 demo --runtime <existing external synthetic directory>
+<python> -X utf8 -B -m prims_ds12 --help
+```
+
+Tests create a fresh directory per test under `$PRIMS_DS12_RUNTIME`, or under the system temp directory
+when that variable is unset. Store, backup and restore targets must not already exist. Targets inside
+any Git checkout are refused. The prototype never deletes generated directories, so remove synthetic
+runs manually when they are no longer needed.
+
+## Mechanisms (exploration choices, not frozen)
+- **Capture first.** The raw note is committed with its own `source_id` before any lookup or proposal.
+  Identical text always gets a new identity. Capture time keeps the original literal and its offset.
+  A literal without an offset is recorded as `unknown`, with no guessed UTC. A correction adds a new
+  source revision.
+- **Candidate lookup.** A bounded, domain-scoped, escaped `LIKE` substring search over labels and
+  aliases. It handles two-character CJK terms such as `硅片` and reports explicit truncation and
+  coverage. Matching names never merge identities: same-name specimens both appear, and the fixture
+  leaves the mention unresolved.
+- **Proposal binding.** A request row records the source revision, catalog version, bounded candidate
+  set and base revisions, and the issuing store instance and lineage. Responses match only by exact
+  request ID, never by content. Unmatched, duplicate, late or foreign-instance responses are held inert
+  (digest and size only).
+- **Validation.** The parser enforces a size limit and rejects duplicate keys, NaN/Infinity, excess
+  depth or width, unknown fields, operations, types and attributes, IDs outside the candidate set, a
+  wrong expected revision, anchors that do not quote the pinned source text, and cross-group temp
+  references. A stale source, stale base, catalog mismatch, request mismatch or other-instance request
+  is **held**. Anchor indices are Unicode code points of the stored text, with no normalization.
+- **Review.** Each group digest binds the proposal ID and revision, the request, source, catalog,
+  domain, base revisions and the group payload. Approval must quote the current digest. An edit creates
+  a new proposal revision, so earlier approvals no longer match.
+- **Admission.** One `BEGIN IMMEDIATE` transaction rechecks current authority, the exact approval in
+  this instance and lineage, the disposition and a full revalidation. It then creates the objects,
+  revisions, relations, group disposition and receipt together. The receipt is keyed by
+  (issuer, domain, operation_id) plus the canonical payload digest. Retrying the same payload returns
+  the stored receipt after a fresh grant check. A different payload under the same operation ID
+  conflicts. A second operation on an already-disposed group also conflicts.
+- **Native reference.** The file is read only (size and SHA-256) and never copied, moved or written.
+  The following are held as `unsupported`: UNC, device and extended paths; reparse points and
+  junctions; ADS; reserved names; traversal; trailing dots or spaces; and paths over 259 characters.
+  A missing file is `unavailable`, and changed bytes report `mismatch`.
+- **Backup and restore.** The SQLite backup API copies the store into a new owned directory. The copy
+  then goes through `integrity_check`, `foreign_key_check` and semantic and referential checks. The
+  member SHA-256 and a semantic fingerprint go into the manifest, and an exclusive completion marker is
+  written last. Restore verifies the marker, manifest and member digest. It then copies the store into
+  a new directory and assigns a new StoreInstanceID and a distinct lineage whose parent is the original
+  lineage, cutoff included. The copy is set to role `restore_inspection`, which refuses ordinary writes
+  and admission (no promotion). Pending requests and historical approvals are suspended.

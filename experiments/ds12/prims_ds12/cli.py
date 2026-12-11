@@ -1,0 +1,246 @@
+"""Command-line driver over the shared domain service (CLI first; no UI)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import uuid
+from pathlib import Path
+
+from . import fixture_model, native, recovery, service
+from .store import PrimsError, Store, ensure_fresh_owned_dir
+
+FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_scenario.json"
+
+
+def _out(obj):
+    sys.stdout.write(json.dumps(obj, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
+
+
+def _read_text(path: str) -> str:
+    return Path(path).read_text(encoding="utf-8")
+
+
+def _attrs(pairs):
+    out = {}
+    for p in pairs or []:
+        k, _, v = p.partition("=")
+        out[k] = {"unknown": True} if v == "?" else v
+    return out
+
+
+def run(args) -> dict:
+    cmd = args.cmd
+    if cmd == "init":
+        with Store.genesis(Path(args.store), args.owner, args.domain) as s:
+            return {"outcome": "created", "identity": s.identity()}
+    if cmd == "restore-inspect":
+        return recovery.restore_inspect(Path(args.backup), Path(args.dest))
+    if cmd == "demo":
+        return demo(Path(args.runtime))
+    with Store.open(Path(args.store)) as s:
+        dom = (lambda: service.domain_by_label(s, args.domain))
+        if cmd == "status":
+            return {"identity": s.identity(), "counts": service.counts(s)}
+        if cmd == "capture":
+            text = _read_text(args.text_file) if args.text_file else args.text
+            return service.capture_source(s, args.actor, dom(), text, args.captured_at)
+        if cmd == "add-object":
+            return service.create_object_manual(s, args.actor, dom(), args.type, args.label,
+                                                _attrs(args.attr), args.alias)
+        if cmd == "candidates":
+            return service.list_candidates(s, args.actor, dom(), args.term, args.type, args.limit)
+        if cmd == "request":
+            res = service.request_proposal(s, args.actor, args.source, args.term)
+            res.pop("context")
+            return res
+        if cmd == "fixture-respond":
+            raw = fixture_model.propose(service.build_context(s, args.request))
+            if raw is None:
+                return {"outcome": "no_proposal", "request_id": args.request}
+            return service.ingest_response(s, args.request, raw)
+        if cmd == "ingest":
+            return service.ingest_response(s, args.request, Path(args.file).read_bytes())
+        if cmd == "review":
+            return service.review(s, args.proposal)
+        if cmd == "approve":
+            return service.approve_group(s, args.actor, args.proposal, args.revision, args.group, args.digest)
+        if cmd == "edit-group":
+            group = json.loads(_read_text(args.file))
+            return service.edit_group(s, args.actor, args.proposal, args.revision, args.group, group)
+        if cmd == "admit":
+            return service.admit_group(s, args.actor, args.op, args.proposal, args.revision, args.group,
+                                       args.digest)
+        if cmd == "query":
+            return service.query(s, args.actor, dom(), args.term, args.type)
+        if cmd == "source":
+            return service.source_view(s, args.actor, args.source)
+        if cmd == "search-notes":
+            return service.search_sources(s, args.actor, dom(), args.term)
+        if cmd == "bind-root":
+            return native.bind_root(s, args.actor, dom(), args.path)
+        if cmd == "ref-file":
+            return native.reference_file(s, args.actor, args.root, args.rel, args.object)
+        if cmd == "verify-ref":
+            return native.verify_reference(s, args.actor, args.ref)
+        if cmd == "backup":
+            return recovery.backup(s, args.actor, Path(args.dest))
+    raise SystemExit(f"unknown command {cmd}")
+
+
+def demo(runtime: Path) -> dict:
+    """End-to-end synthetic vertical slice in a fresh owned run directory."""
+    fx = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    if not runtime.is_dir():
+        raise PrimsError("unavailable", "runtime_missing", "runtime root must already exist")
+    run_dir = ensure_fresh_owned_dir(runtime / f"ds12-demo-{uuid.uuid4().hex[:12]}", "demo run")
+    owner, steps = fx["owner"], {}
+    store_dir = run_dir / "store"
+    s = Store.genesis(store_dir, owner, fx["domain"])
+    try:
+        d = service.domain_by_label(s, fx["domain"])
+        ids = {}
+        for o in fx["objects"]:
+            ids[o["key"]] = service.create_object_manual(s, owner, d, o["type"], o["label"], o["attributes"],
+                                                         o["aliases"])["object_id"]
+        c1 = service.capture_source(s, owner, d, fx["notes"]["main"], fx["captured_at"])
+        c2 = service.capture_source(s, owner, d, fx["notes"]["main"], fx["captured_at"])
+        steps["distinct_capture_ids"] = c1["source_id"] != c2["source_id"]
+        steps["cjk_two_char_candidates"] = [i["object_id"] for i in
+                                            service.list_candidates(s, owner, d, "硅片")["items"]]
+        req = service.request_proposal(s, owner, c1["source_id"], ["光谱仪A", "氧化镓", "硅片"])
+        ready = service.ingest_response(s, req["request_id"], fixture_model.propose(req["context"]))
+        g = ready["review"]["groups"][0]
+        steps["review"] = {"proposal_id": ready["proposal_id"], "group": g["group_key"],
+                           "digest": g["digest"], "unresolved": ready["review"]["unresolved"]}
+        service.approve_group(s, owner, ready["proposal_id"], 1, g["group_key"], g["digest"])
+        op = "op-demo-1"
+        r1 = service.admit_group(s, owner, op, ready["proposal_id"], 1, g["group_key"], g["digest"])
+        r2 = service.admit_group(s, owner, op, ready["proposal_id"], 1, g["group_key"], g["digest"])
+        steps["receipt"] = r1
+        steps["retry_returns_same_receipt"] = (r2["store"] == r1["store"] and r2["created"] == r1["created"])
+        event_id = r1["created"][0]["object_id"]
+
+        native_root = run_dir / "native"
+        native_root.mkdir()
+        for f in fx["native_files"]:
+            p = native_root / Path(f["rel"])
+            p.parent.mkdir(parents=True, exist_ok=True)
+            with open(p, "x", encoding="utf-8", newline="") as fh:
+                fh.write(f["text"])
+        root = native.bind_root(s, owner, d, str(native_root))
+        ref = native.reference_file(s, owner, root["root_id"], fx["native_files"][0]["rel"], event_id)
+        steps["native_ref"] = ref
+        steps["native_verify"] = native.verify_reference(s, owner, ref["ref_id"])
+        steps["query"] = service.query(s, owner, d, term="measurement")
+
+        pending = service.request_proposal(s, owner, c2["source_id"], ["光谱仪A"])
+        late_raw = fixture_model.propose(pending["context"])
+        before = service.counts(s)
+    finally:
+        s.close()
+
+    with Store.open(store_dir) as s2:  # restart
+        steps["restart_counts_equal"] = service.counts(s2) == before
+        bk = recovery.backup(s2, owner, run_dir / "backup-1")
+        steps["backup"] = {k: bk[k] for k in ("outcome", "generation_id", "cutoff")}
+    restored = recovery.restore_inspect(run_dir / "backup-1", run_dir / "restore-1")
+    steps["restore"] = {k: restored[k] for k in ("outcome", "promoted", "identity", "semantic_match",
+                                                 "suspended", "limitations")}
+    with Store.open(run_dir / "restore-1") as r:
+        steps["late_response_after_restore"] = service.ingest_response(r, pending["request_id"], late_raw)
+        steps["restored_counts"] = service.counts(r)
+    return {"outcome": "demo_complete", "run_dir_name": run_dir.name, "steps": steps}
+
+
+def build_parser():
+    p = argparse.ArgumentParser(prog="prims_ds12", description="DS-12-A01 synthetic vertical slice")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    def cmd(name, store=True, actor=True, domain=False):
+        sp = sub.add_parser(name)
+        if store:
+            sp.add_argument("store")
+        if actor:
+            sp.add_argument("--actor", required=True)
+        if domain:
+            sp.add_argument("--domain", required=True)
+        return sp
+
+    sp = cmd("init", actor=False)
+    sp.add_argument("--owner", required=True)
+    sp.add_argument("--domain", required=True)
+    cmd("status", actor=False)
+    sp = cmd("capture", domain=True)
+    g = sp.add_mutually_exclusive_group(required=True)
+    g.add_argument("--text")
+    g.add_argument("--text-file")
+    sp.add_argument("--captured-at")
+    sp = cmd("add-object", domain=True)
+    sp.add_argument("--type", required=True)
+    sp.add_argument("--label", required=True)
+    sp.add_argument("--alias", action="append")
+    sp.add_argument("--attr", action="append", help="name=value, or name=? for explicit unknown")
+    sp = cmd("candidates", domain=True)
+    sp.add_argument("--term", required=True)
+    sp.add_argument("--type", action="append")
+    sp.add_argument("--limit", type=int, default=20)
+    sp = cmd("request")
+    sp.add_argument("--source", required=True)
+    sp.add_argument("--term", action="append", default=[])
+    sp = cmd("fixture-respond", actor=False)
+    sp.add_argument("--request", required=True)
+    sp = cmd("ingest", actor=False)
+    sp.add_argument("--request", required=True)
+    sp.add_argument("--file", required=True)
+    sp = cmd("review", actor=False)
+    sp.add_argument("--proposal", required=True)
+    for name in ("approve", "admit", "edit-group"):
+        sp = cmd(name)
+        sp.add_argument("--proposal", required=True)
+        sp.add_argument("--revision", type=int, required=True)
+        sp.add_argument("--group", required=True)
+        if name != "edit-group":
+            sp.add_argument("--digest", required=True)
+        else:
+            sp.add_argument("--file", required=True)
+        if name == "admit":
+            sp.add_argument("--op", required=True)
+    sp = cmd("query", domain=True)
+    sp.add_argument("--term")
+    sp.add_argument("--type")
+    sp = cmd("source")
+    sp.add_argument("--source", required=True)
+    sp = cmd("search-notes", domain=True)
+    sp.add_argument("--term", required=True)
+    sp = cmd("bind-root", domain=True)
+    sp.add_argument("--path", required=True)
+    sp = cmd("ref-file")
+    sp.add_argument("--root", required=True)
+    sp.add_argument("--rel", required=True)
+    sp.add_argument("--object")
+    sp = cmd("verify-ref")
+    sp.add_argument("--ref", required=True)
+    sp = cmd("backup")
+    sp.add_argument("--dest", required=True)
+    sp = cmd("restore-inspect", store=False, actor=False)
+    sp.add_argument("--backup", required=True)
+    sp.add_argument("--dest", required=True)
+    sp = cmd("demo", store=False, actor=False)
+    sp.add_argument("--runtime", required=True, help="existing external synthetic runtime root")
+    return p
+
+
+def main(argv=None) -> int:
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except AttributeError:
+        pass
+    args = build_parser().parse_args(argv)
+    try:
+        _out(run(args))
+        return 0
+    except PrimsError as exc:
+        _out(exc.as_dict())
+        return 3

@@ -1,0 +1,756 @@
+"""Domain service shared by CLI, tests and any later UI.
+
+Independent of UI and of model transport: proposals enter only as raw bytes via
+`ingest_response`, bound to a request this store issued. No DB transaction is
+held across transport, review or file IO.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from datetime import datetime, timezone
+
+from . import CATALOG_VERSION, PROPOSAL_SCHEMA
+from .canonical import StrictJSONError, canonical_bytes, digest, sha256_text, strict_loads
+from .proposal import BindingContext, validate
+from .schema import CATALOG
+from .store import PrimsError, Store, new_id, utc_now
+
+MAX_CAPTURE_CHARS = 20000
+CANDIDATE_LIMIT_MAX = 50
+
+
+# ---------------------------------------------------------------- authority
+def require_grant(store: Store, actor: str, domain_id: str, operation: str):
+    rows = store.conn.execute(
+        "SELECT operations FROM grant_ WHERE actor=? AND domain_id=? AND revoked=0",
+        (actor, domain_id),
+    ).fetchall()
+    if not any(operation in json.loads(r["operations"]) for r in rows):
+        raise PrimsError("denied", "no_current_grant",
+                         f"actor has no current {operation!r} grant in this domain")
+
+
+def domain_by_label(store: Store, label: str) -> str:
+    row = store.conn.execute("SELECT domain_id FROM domain WHERE label=?", (label,)).fetchone()
+    if row is None:
+        raise PrimsError("unavailable", "unknown_domain", "unknown domain")
+    return row["domain_id"]
+
+
+def add_domain(store: Store, owner: str, label: str, grantees: list[str] | None = None) -> str:
+    store.require_writable()
+    store.begin()
+    try:
+        seq = store.log("domain", label)
+        domain_id = new_id("dom")
+        store.conn.execute("INSERT INTO domain VALUES (?,?,?)", (domain_id, label, seq))
+        for actor in [owner, *(grantees or [])]:
+            store.conn.execute(
+                "INSERT INTO grant_ VALUES (?,?,?,?,0,?)",
+                (new_id("grant"), domain_id, actor,
+                 json.dumps(["capture", "query", "propose", "review", "admit", "native", "backup"]), seq),
+            )
+        store.commit()
+    except BaseException:
+        store.rollback()
+        raise
+    return domain_id
+
+
+def revoke_grants(store: Store, actor: str, domain_id: str):
+    store.require_writable()
+    store.begin()
+    try:
+        store.log("revoke", f"{actor}@{domain_id}")
+        store.conn.execute("UPDATE grant_ SET revoked=1 WHERE actor=? AND domain_id=?", (actor, domain_id))
+        store.commit()
+    except BaseException:
+        store.rollback()
+        raise
+
+
+# ---------------------------------------------------------------- capture
+_OFFSET_RE = re.compile(r"(Z|[+-]\d{2}:\d{2})$")
+
+
+def _parse_capture_time(literal: str | None):
+    """Return (offset, utc) without guessing a zone: no offset -> unknown, utc None."""
+    if literal is None:
+        return "unknown", None
+    m = _OFFSET_RE.search(literal.strip())
+    if not m:
+        return "unknown", None
+    try:
+        dt = datetime.fromisoformat(literal.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return "unknown", None
+    if dt.tzinfo is None:
+        return "unknown", None
+    return m.group(1), dt.astimezone(timezone.utc).isoformat()
+
+
+def capture_source(store: Store, actor: str, domain_id: str, text: str,
+                   captured_literal: str | None = None, channel: str = "cli") -> dict:
+    """Durably save raw natural-language input before any enrichment."""
+    store.require_writable()
+    require_grant(store, actor, domain_id, "capture")
+    if not isinstance(text, str) or not text.strip():
+        raise PrimsError("rejected", "empty_capture", "capture text is empty")
+    if len(text) > MAX_CAPTURE_CHARS:
+        raise PrimsError("rejected", "capture_too_large", f"capture exceeds {MAX_CAPTURE_CHARS} chars")
+    offset, utc = _parse_capture_time(captured_literal)
+    source_id = new_id("src")  # distinct identity even for identical text
+    store.begin()
+    try:
+        seq = store.log("capture", source_id)
+        store.conn.execute(
+            "INSERT INTO source_capture VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (source_id, 1, domain_id, actor, channel, text, sha256_text(text),
+             captured_literal, offset, utc, utc_now(), None, seq),
+        )
+        store.commit()
+    except BaseException:
+        store.rollback()
+        raise
+    return {"outcome": "saved", "source_id": source_id, "revision": 1, "captured_offset": offset,
+            "captured_utc": utc, "commit_seq": seq}
+
+
+def correct_source(store: Store, actor: str, source_id: str, new_text: str) -> dict:
+    """Source correction creates a new revision; prior revision is retained."""
+    store.require_writable()
+    cur = current_source(store, source_id)
+    require_grant(store, actor, cur["domain_id"], "capture")
+    store.begin()
+    try:
+        seq = store.log("source_correction", source_id)
+        rev = cur["revision"] + 1
+        store.conn.execute(
+            "INSERT INTO source_capture VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (source_id, rev, cur["domain_id"], actor, "correction", new_text, sha256_text(new_text),
+             cur["captured_literal"], cur["captured_offset"], cur["captured_utc"], utc_now(),
+             cur["revision"], seq),
+        )
+        store.commit()
+    except BaseException:
+        store.rollback()
+        raise
+    return {"outcome": "saved", "source_id": source_id, "revision": rev}
+
+
+def current_source(store: Store, source_id: str):
+    row = store.conn.execute(
+        "SELECT * FROM source_capture WHERE source_id=? ORDER BY revision DESC LIMIT 1", (source_id,)
+    ).fetchone()
+    if row is None:
+        raise PrimsError("unavailable", "unknown_source", "unknown source")
+    return dict(row)
+
+
+# ---------------------------------------------------------------- manual structured entry
+def create_object_manual(store: Store, actor: str, domain_id: str, otype: str, label: str,
+                         attributes: dict | None = None, aliases: list[str] | None = None,
+                         source_id: str | None = None) -> dict:
+    """Explicit user structured entry through the same domain validation path."""
+    store.require_writable()
+    require_grant(store, actor, domain_id, "admit")
+    tdef = CATALOG["object_types"].get(otype)
+    if tdef is None:
+        raise PrimsError("rejected", "unknown_type", "type not in catalog")
+    attributes = attributes or {}
+    for name in attributes:
+        if name not in tdef["attributes"]:
+            raise PrimsError("rejected", "unknown_attribute", f"{name} not in catalog for {otype}")
+    src_rev = None
+    if source_id is not None:
+        src_rev = current_source(store, source_id)["revision"]
+    oid = new_id("obj")
+    store.begin()
+    try:
+        seq = store.log("manual_object", oid)
+        store.conn.execute("INSERT INTO object VALUES (?,?,?,?,?,?,?)",
+                           (oid, domain_id, otype, label, 1, CATALOG_VERSION, seq))
+        store.conn.execute("INSERT INTO object_revision VALUES (?,?,?,?,?,?,?,?,?)",
+                           (oid, 1, label, json.dumps(attributes, ensure_ascii=False, sort_keys=True),
+                            source_id, src_rev, f"manual:{actor}", None, seq))
+        for a in sorted(set(aliases or [])):
+            store.conn.execute("INSERT INTO alias VALUES (?,?)", (oid, a))
+        store.commit()
+    except BaseException:
+        store.rollback()
+        raise
+    return {"outcome": "saved", "object_id": oid, "revision": 1}
+
+
+def revise_object(store: Store, actor: str, object_id: str, expected_revision: int,
+                  label: str | None = None, attributes: dict | None = None) -> dict:
+    """Explicit correction: new revision on expected base; history retained."""
+    store.require_writable()
+    obj = store.conn.execute("SELECT * FROM object WHERE object_id=?", (object_id,)).fetchone()
+    if obj is None:
+        raise PrimsError("unavailable", "unknown_object", "unknown object")
+    require_grant(store, actor, obj["domain_id"], "admit")
+    store.begin()
+    try:
+        cur = store.conn.execute("SELECT current_revision FROM object WHERE object_id=?",
+                                 (object_id,)).fetchone()[0]
+        if cur != expected_revision:
+            raise PrimsError("conflict", "stale_base", "object revised since expected base",
+                             current_revision=cur)
+        prev = store.conn.execute("SELECT * FROM object_revision WHERE object_id=? AND revision=?",
+                                  (object_id, cur)).fetchone()
+        new_label = label if label is not None else prev["label"]
+        new_attrs = attributes if attributes is not None else json.loads(prev["attributes"])
+        seq = store.log("revise_object", object_id)
+        store.conn.execute("INSERT INTO object_revision VALUES (?,?,?,?,?,?,?,?,?)",
+                           (object_id, cur + 1, new_label,
+                            json.dumps(new_attrs, ensure_ascii=False, sort_keys=True),
+                            None, None, f"manual:{actor}", None, seq))
+        store.conn.execute("UPDATE object SET current_revision=?, label=? WHERE object_id=?",
+                           (cur + 1, new_label, object_id))
+        store.commit()
+    except BaseException:
+        store.rollback()
+        raise
+    return {"outcome": "saved", "object_id": object_id, "revision": cur + 1}
+
+
+# ---------------------------------------------------------------- candidate lookup
+def _like_escape(term: str) -> str:
+    return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def list_candidates(store: Store, actor: str, domain_id: str, term: str,
+                    types: list[str] | None = None, limit: int = 20) -> dict:
+    """Bounded scoped substring lookup on label/alias (works for 2-char CJK).
+
+    Escaped LIKE, domain filter applied before matching, explicit coverage.
+    Same label never implies same identity: every match is listed separately.
+    """
+    require_grant(store, actor, domain_id, "query")
+    term = (term or "").strip()
+    if not term:
+        raise PrimsError("rejected", "empty_term", "search term is empty")
+    limit = max(1, min(int(limit), CANDIDATE_LIMIT_MAX))
+    pattern = f"%{_like_escape(term)}%"
+    type_sql = ""
+    types = list(types or [])
+    if types:
+        type_sql = f" AND o.type IN ({','.join('?' for _ in types)})"
+    params = [pattern, domain_id, pattern, pattern, *types, limit + 1]
+    rows = store.conn.execute(
+        f"""SELECT o.object_id, o.type, o.label, o.current_revision,
+                   (SELECT group_concat(alias, '|') FROM alias a WHERE a.object_id=o.object_id) AS aliases,
+                   (o.label LIKE ? ESCAPE '\\') AS label_hit
+            FROM object o
+            WHERE o.domain_id = ?
+              AND (o.label LIKE ? ESCAPE '\\'
+                   OR EXISTS (SELECT 1 FROM alias a WHERE a.object_id=o.object_id AND a.alias LIKE ? ESCAPE '\\'))
+              {type_sql}
+            ORDER BY o.created_seq, o.object_id
+            LIMIT ?""",
+        params,
+    ).fetchall()
+    truncated = len(rows) > limit
+    rows = rows[:limit]
+    items = [{
+        "object_id": r["object_id"], "type": r["type"], "label": r["label"],
+        "revision": r["current_revision"],
+        "aliases": sorted((r["aliases"] or "").split("|")) if r["aliases"] else [],
+        "match": "label_substring" if r["label_hit"] else "alias_substring",
+    } for r in rows]
+    return {"term": term, "items": items,
+            "coverage": {"method": "escaped_substring(label, alias)", "scope": "requested domain only",
+                         "limit": limit, "truncated": truncated,
+                         "complete_within_scope": not truncated}}
+
+
+# ---------------------------------------------------------------- proposal request / response
+def request_proposal(store: Store, actor: str, source_id: str, candidate_terms: list[str],
+                     transport: str = "fixture") -> dict:
+    """Persist a request attempt with bounded authorized context before transport."""
+    store.require_writable()
+    src = current_source(store, source_id)
+    require_grant(store, actor, src["domain_id"], "propose")
+    cands = {}
+    for term in candidate_terms:
+        for item in list_candidates(store, actor, src["domain_id"], term)["items"]:
+            cands[item["object_id"]] = {"revision": item["revision"], "type": item["type"],
+                                        "label": item["label"], "aliases": item["aliases"]}
+    request_id = new_id("req")
+    store.begin()
+    try:
+        seq = store.log("proposal_request", request_id)
+        store.conn.execute(
+            "INSERT INTO proposal_request VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            (request_id, src["domain_id"], source_id, src["revision"], CATALOG_VERSION,
+             json.dumps(cands, ensure_ascii=False, sort_keys=True), digest(cands),
+             store.meta["store_instance_id"], store.meta["lineage_id"], transport, "pending", seq),
+        )
+        store.commit()
+    except BaseException:
+        store.rollback()
+        raise
+    return {"outcome": "pending", "request_id": request_id, "context": build_context(store, request_id)}
+
+
+def build_context(store: Store, request_id: str) -> dict:
+    """Bounded context handed to a transport. Untrusted downstream; no store handle."""
+    req = _request(store, request_id)
+    src = store.conn.execute("SELECT * FROM source_capture WHERE source_id=? AND revision=?",
+                             (req["source_id"], req["source_revision"])).fetchone()
+    return {
+        "schema": PROPOSAL_SCHEMA,
+        "request_id": request_id,
+        "domain_id": req["domain_id"],
+        "catalog_version": req["catalog_version"],
+        "catalog": CATALOG,
+        "source": {"source_id": src["source_id"], "revision": src["revision"],
+                   "text_sha256": src["text_sha256"], "text": src["text"],
+                   "captured_literal": src["captured_literal"]},
+        "candidates": json.loads(req["candidates"]),
+    }
+
+
+def _request(store: Store, request_id: str):
+    row = store.conn.execute("SELECT * FROM proposal_request WHERE request_id=?", (request_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def _hold_response(store: Store, claimed_request_id, reason: str, raw: bytes,
+                   consume_request: bool = False) -> dict:
+    """Keep an unmatched/late/invalid response inert: only its digest and size are
+    recorded; it is never parsed into a proposal, matched by content or replayed."""
+    held_id = new_id("held")
+    if store.writable:
+        store.begin()
+        try:
+            seq = store.log("held_response", held_id)
+            store.conn.execute("INSERT INTO held_response VALUES (?,?,?,?,?,?,?)",
+                               (held_id, claimed_request_id, reason,
+                                "sha256:" + hashlib.sha256(raw).hexdigest(),
+                                len(raw), utc_now(), seq))
+            if consume_request:
+                # The attempt is spent: a later response for it is late, not a retry.
+                store.conn.execute("UPDATE proposal_request SET status='responded' WHERE request_id=? "
+                                   "AND status='pending'", (claimed_request_id,))
+            store.commit()
+        except BaseException:
+            store.rollback()
+            raise
+        persisted = True
+    else:
+        persisted = False  # inspection store: no write; caller sees the hold
+    return {"outcome": "held", "code": reason, "held_id": held_id, "persisted": persisted,
+            "admitted": False}
+
+
+def ingest_response(store: Store, request_id: str, raw: bytes | str) -> dict:
+    """Accept a transport response for an exact request issued by this store instance.
+
+    Matching is by request identity only (never by content). Late, duplicate,
+    unknown, foreign-lineage or post-restore responses are held, not admitted.
+    """
+    raw_b = raw.encode("utf-8") if isinstance(raw, str) else bytes(raw)
+    req = _request(store, request_id)
+    if req is None:
+        return _hold_response(store, request_id, "unmatched_request", raw_b)
+    same_instance = (req["store_instance_id"] == store.meta["store_instance_id"]
+                     and req["lineage_id"] == store.meta["lineage_id"])
+    if not store.writable or not same_instance or req["status"] == "suspended":
+        return _hold_response(store, request_id, "request_not_current_instance", raw_b)
+    if req["status"] != "pending":
+        return _hold_response(store, request_id, "duplicate_or_late_response", raw_b)
+    try:
+        payload = strict_loads(raw_b)
+    except StrictJSONError as exc:
+        held = _hold_response(store, request_id, "rejected:malformed", raw_b, consume_request=True)
+        raise PrimsError("rejected", "malformed_response", str(exc), request_id=request_id,
+                         held_id=held["held_id"])
+    ctx = binding_context(store, req)
+    report, _base = validate(payload, ctx)
+    if not report.ok:
+        held = _hold_response(store, request_id, f"{report.outcome()}:invalid_proposal", raw_b,
+                              consume_request=True)
+        raise PrimsError(report.outcome(), "invalid_proposal", "proposal failed validation",
+                         request_id=request_id, report=report.as_dict(), held_id=held["held_id"])
+    proposal_id = new_id("prop")
+    store.begin()
+    try:
+        seq = store.log("proposal", proposal_id)
+        store.conn.execute("INSERT INTO proposal VALUES (?,?,?,?,?,?,?,?)",
+                           (proposal_id, 1, request_id, canonical_bytes(payload).decode("utf-8"),
+                            digest(payload), f"transport:{req['transport']}", "ready", seq))
+        store.conn.execute("UPDATE proposal_request SET status='responded' WHERE request_id=?",
+                           (request_id,))
+        store.commit()
+    except BaseException:
+        store.rollback()
+        raise
+    return {"outcome": "proposal_ready", "proposal_id": proposal_id, "revision": 1,
+            "review": review(store, proposal_id)}
+
+
+def binding_context(store: Store, req: dict) -> BindingContext:
+    src = store.conn.execute("SELECT * FROM source_capture WHERE source_id=? AND revision=?",
+                             (req["source_id"], req["source_revision"])).fetchone()
+    latest = current_source(store, req["source_id"])["revision"]
+    cands = json.loads(req["candidates"])
+    current = {}
+    for oid in cands:
+        row = store.conn.execute("SELECT current_revision, domain_id FROM object WHERE object_id=?",
+                                 (oid,)).fetchone()
+        if row is not None and row["domain_id"] == req["domain_id"]:
+            current[oid] = row["current_revision"]
+    return BindingContext(
+        request_id=req["request_id"], domain_id=req["domain_id"],
+        source_id=src["source_id"], source_revision=src["revision"], source_text=src["text"],
+        source_text_sha256=src["text_sha256"], source_is_current=(latest == src["revision"]),
+        catalog_version=req["catalog_version"], candidates=cands, current_revisions=current,
+        request_is_current_instance=(req["store_instance_id"] == store.meta["store_instance_id"]
+                                     and req["lineage_id"] == store.meta["lineage_id"]),
+    )
+
+
+# ---------------------------------------------------------------- review
+def _proposal(store: Store, proposal_id: str, revision: int | None = None):
+    if revision is None:
+        row = store.conn.execute("SELECT * FROM proposal WHERE proposal_id=? ORDER BY revision DESC LIMIT 1",
+                                 (proposal_id,)).fetchone()
+    else:
+        row = store.conn.execute("SELECT * FROM proposal WHERE proposal_id=? AND revision=?",
+                                 (proposal_id, revision)).fetchone()
+    if row is None:
+        raise PrimsError("unavailable", "unknown_proposal", "unknown proposal/revision")
+    return dict(row)
+
+
+def group_digest(proposal_id: str, revision: int, payload: dict, group: dict) -> str:
+    base = {}
+    for op in group["operations"]:
+        if op["op"] == "add_relation":
+            for end in ("subject", "object"):
+                if "existing_id" in op[end]:
+                    base[op[end]["existing_id"]] = op[end]["expected_revision"]
+    return digest({
+        "proposal_id": proposal_id, "proposal_revision": revision,
+        "binding": {"request_id": payload["request_id"], "source": payload["source"],
+                    "catalog_version": payload["catalog_version"], "domain_id": payload["domain_id"],
+                    "base": base},
+        "group": group,
+    })
+
+
+def review(store: Store, proposal_id: str) -> dict:
+    prop = _proposal(store, proposal_id)
+    payload = json.loads(prop["payload"])
+    groups = []
+    for g in payload["groups"]:
+        disp = store.conn.execute(
+            "SELECT disposition, operation_id FROM group_disposition WHERE proposal_id=? AND group_key=?",
+            (proposal_id, g["group_key"])).fetchone()
+        approvals = store.conn.execute(
+            "SELECT approval_id, group_digest, status FROM approval WHERE proposal_id=? "
+            "AND proposal_revision=? AND group_key=?",
+            (proposal_id, prop["revision"], g["group_key"])).fetchall()
+        gd = group_digest(proposal_id, prop["revision"], payload, g)
+        groups.append({
+            "group_key": g["group_key"], "summary": g["summary"], "digest": gd,
+            "operations": g["operations"],
+            "disposition": disp["disposition"] if disp else "pending",
+            "approved": any(a["group_digest"] == gd and a["status"] == "active" for a in approvals),
+        })
+    return {"proposal_id": proposal_id, "revision": prop["revision"], "status": prop["status"],
+            "request_id": payload["request_id"], "source": payload["source"],
+            "groups": groups, "unresolved": payload["unresolved"]}
+
+
+def approve_group(store: Store, actor: str, proposal_id: str, revision: int, group_key: str,
+                  shown_digest: str) -> dict:
+    """Bind approval to the exact displayed group digest, proposal revision and instance."""
+    store.require_writable()
+    prop = _proposal(store, proposal_id)
+    if prop["revision"] != revision or prop["status"] != "ready":
+        raise PrimsError("held", "superseded_revision", "proposal revision is not current; review again",
+                         current_revision=prop["revision"])
+    payload = json.loads(prop["payload"])
+    require_grant(store, actor, payload["domain_id"], "review")
+    group = next((g for g in payload["groups"] if g["group_key"] == group_key), None)
+    if group is None:
+        raise PrimsError("rejected", "unknown_group", "unknown group")
+    current = group_digest(proposal_id, revision, payload, group)
+    if current != shown_digest:
+        raise PrimsError("conflict", "digest_mismatch", "approved digest differs from current group payload")
+    approval_id = new_id("appr")
+    store.begin()
+    try:
+        seq = store.log("approval", approval_id)
+        store.conn.execute("INSERT INTO approval VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                           (approval_id, proposal_id, revision, group_key, current, actor,
+                            payload["domain_id"], store.meta["store_instance_id"],
+                            store.meta["lineage_id"], "active", seq))
+        store.commit()
+    except BaseException:
+        store.rollback()
+        raise
+    return {"outcome": "approved", "approval_id": approval_id, "digest": current}
+
+
+def edit_group(store: Store, actor: str, proposal_id: str, revision: int, group_key: str,
+               new_group: dict) -> dict:
+    """Reviewer edit -> new proposal revision, revalidated; prior approvals no longer match."""
+    store.require_writable()
+    prop = _proposal(store, proposal_id)
+    if prop["revision"] != revision or prop["status"] != "ready":
+        raise PrimsError("held", "superseded_revision", "edit base is not the current revision")
+    payload = json.loads(prop["payload"])
+    require_grant(store, actor, payload["domain_id"], "review")
+    idx = next((i for i, g in enumerate(payload["groups"]) if g["group_key"] == group_key), None)
+    if idx is None:
+        raise PrimsError("rejected", "unknown_group", "unknown group")
+    payload["groups"][idx] = new_group
+    try:
+        payload = strict_loads(canonical_bytes(payload))
+    except (StrictJSONError, ValueError, TypeError) as exc:
+        raise PrimsError("rejected", "malformed_edit", str(exc))
+    req = _request(store, payload["request_id"])
+    report, _ = validate(payload, binding_context(store, req))
+    if not report.ok:
+        raise PrimsError(report.outcome(), "invalid_edit", "edited proposal failed validation",
+                         report=report.as_dict())
+    store.begin()
+    try:
+        seq = store.log("proposal_edit", proposal_id)
+        store.conn.execute("UPDATE proposal SET status='superseded' WHERE proposal_id=? AND revision=?",
+                           (proposal_id, revision))
+        store.conn.execute("INSERT INTO proposal VALUES (?,?,?,?,?,?,?,?)",
+                           (proposal_id, revision + 1, prop["request_id"],
+                            canonical_bytes(payload).decode("utf-8"), digest(payload),
+                            f"review_edit:{actor}", "ready", seq))
+        store.commit()
+    except BaseException:
+        store.rollback()
+        raise
+    return {"outcome": "revised", "proposal_id": proposal_id, "revision": revision + 1,
+            "review": review(store, proposal_id)}
+
+
+def reject_group(store: Store, actor: str, proposal_id: str, group_key: str) -> dict:
+    store.require_writable()
+    prop = _proposal(store, proposal_id)
+    payload = json.loads(prop["payload"])
+    require_grant(store, actor, payload["domain_id"], "review")
+    store.begin()
+    try:
+        seq = store.log("group_rejected", f"{proposal_id}/{group_key}")
+        store.conn.execute("INSERT INTO group_disposition VALUES (?,?,?,?,?)",
+                           (proposal_id, group_key, "rejected", None, seq))
+        store.commit()
+    except BaseException:
+        store.rollback()
+        raise
+    return {"outcome": "rejected_by_reviewer", "group_key": group_key}
+
+
+# ---------------------------------------------------------------- admission
+def admit_group(store: Store, actor: str, operation_id: str, proposal_id: str, revision: int,
+                group_key: str, approved_digest: str, issuer: str = "cli") -> dict:
+    """Atomically admit one approved group with a qualified idempotent receipt."""
+    store.require_writable()
+    if not isinstance(operation_id, str) or not operation_id.strip():
+        raise PrimsError("rejected", "missing_operation_id", "operation identity required")
+    op_payload = {"proposal_id": proposal_id, "proposal_revision": revision,
+                  "group_key": group_key, "approved_digest": approved_digest}
+    op_digest = digest(op_payload)
+    store.begin()
+    try:
+        prop = store.conn.execute("SELECT * FROM proposal WHERE proposal_id=? AND revision=?",
+                                  (proposal_id, revision)).fetchone()
+        if prop is None:
+            raise PrimsError("rejected", "unknown_proposal", "unknown proposal/revision")
+        payload = json.loads(prop["payload"])
+        domain_id = payload["domain_id"]
+        require_grant(store, actor, domain_id, "admit")  # current authority, every time
+        existing = store.conn.execute(
+            "SELECT * FROM admission_receipt WHERE issuer=? AND domain_id=? AND operation_id=?",
+            (issuer, domain_id, operation_id)).fetchone()
+        if existing is not None:
+            store.rollback()
+            if existing["payload_digest"] == op_digest:
+                receipt = json.loads(existing["receipt"])
+                receipt["replayed_lookup"] = True
+                return receipt
+            raise PrimsError("conflict", "operation_payload_mismatch",
+                             "operation identity already used with a different payload; not replayed")
+        if prop["status"] != "ready":
+            raise PrimsError("held", "superseded_revision", "proposal revision superseded; approval invalid")
+        group = next((g for g in payload["groups"] if g["group_key"] == group_key), None)
+        if group is None:
+            raise PrimsError("rejected", "unknown_group", "unknown group")
+        gd = group_digest(proposal_id, revision, payload, group)
+        if gd != approved_digest:
+            raise PrimsError("conflict", "digest_mismatch", "group payload differs from approved digest")
+        appr = store.conn.execute(
+            "SELECT * FROM approval WHERE proposal_id=? AND proposal_revision=? AND group_key=? "
+            "AND group_digest=? AND status='active' AND store_instance_id=? AND lineage_id=?",
+            (proposal_id, revision, group_key, gd, store.meta["store_instance_id"],
+             store.meta["lineage_id"])).fetchone()
+        if appr is None:
+            raise PrimsError("held", "no_matching_approval",
+                             "no active approval for this exact group digest in this store instance")
+        disp = store.conn.execute(
+            "SELECT * FROM group_disposition WHERE proposal_id=? AND group_key=?",
+            (proposal_id, group_key)).fetchone()
+        if disp is not None:
+            raise PrimsError("conflict", "group_already_disposed",
+                             f"group already {disp['disposition']}", operation_id=disp["operation_id"])
+        req = dict(store.conn.execute("SELECT * FROM proposal_request WHERE request_id=?",
+                                      (payload["request_id"],)).fetchone())
+        report, _ = validate(payload, binding_context(store, req))
+        if not report.ok:
+            raise PrimsError(report.outcome(), "revalidation_failed",
+                             "proposal no longer valid against current state", report=report.as_dict())
+
+        seq = store.log("admission", operation_id)
+        created, relations, temp_map = [], [], {}
+        src_id, src_rev = payload["source"]["source_id"], payload["source"]["revision"]
+        for op in group["operations"]:
+            if op["op"] != "create_object":
+                continue
+            oid = new_id("obj")
+            temp_map[op["temp_id"]] = (oid, 1)
+            store.conn.execute("INSERT INTO object VALUES (?,?,?,?,?,?,?)",
+                               (oid, domain_id, op["type"], op["label"], 1, payload["catalog_version"], seq))
+            store.conn.execute("INSERT INTO object_revision VALUES (?,?,?,?,?,?,?,?,?)",
+                               (oid, 1, op["label"],
+                                json.dumps(op["attributes"], ensure_ascii=False, sort_keys=True),
+                                src_id, src_rev, f"proposal:{proposal_id}@{revision}", operation_id, seq))
+            created.append({"temp_id": op["temp_id"], "object_id": oid, "revision": 1, "type": op["type"]})
+        store.fault("after_objects")
+        for op in group["operations"]:
+            if op["op"] != "add_relation":
+                continue
+            ends = []
+            for end in ("subject", "object"):
+                ref = op[end]
+                ends.append(temp_map[ref["temp_id"]] if "temp_id" in ref
+                            else (ref["existing_id"], ref["expected_revision"]))
+            rid = new_id("rel")
+            store.conn.execute("INSERT INTO relation VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                               (rid, domain_id, op["rel_type"], ends[0][0], ends[1][0], ends[1][1],
+                                src_id, src_rev, json.dumps(op["anchor"], ensure_ascii=False, sort_keys=True),
+                                operation_id, seq))
+            relations.append({"relation_id": rid, "rel_type": op["rel_type"],
+                              "subject_id": ends[0][0], "object_id": ends[1][0]})
+        store.fault("after_relations")
+        store.conn.execute("INSERT INTO group_disposition VALUES (?,?,?,?,?)",
+                           (proposal_id, group_key, "admitted", operation_id, seq))
+        receipt = {
+            "outcome": "admitted",
+            "operation": {"issuer": issuer, "domain_id": domain_id, "operation_id": operation_id,
+                          "payload_digest": op_digest},
+            "store": {"store_id": store.meta["store_id"],
+                      "store_instance_id": store.meta["store_instance_id"],
+                      "lineage_id": store.meta["lineage_id"], "commit_seq": seq},
+            "proposal": {"proposal_id": proposal_id, "revision": revision, "group_key": group_key,
+                         "approved_digest": gd, "approval_id": appr["approval_id"]},
+            "source": {"source_id": src_id, "revision": src_rev},
+            "created": created, "relations": relations, "actor": actor,
+        }
+        store.fault("before_receipt")
+        store.conn.execute("INSERT INTO admission_receipt VALUES (?,?,?,?,?,?)",
+                           (issuer, domain_id, operation_id, op_digest,
+                            json.dumps(receipt, ensure_ascii=False, sort_keys=True), seq))
+        store.commit()
+    except BaseException:
+        store.rollback()
+        raise
+    return receipt
+
+
+# ---------------------------------------------------------------- query
+def query(store: Store, actor: str, domain_id: str, term: str | None = None,
+          otype: str | None = None, limit: int = 20, offset: int = 0) -> dict:
+    require_grant(store, actor, domain_id, "query")
+    limit = max(1, min(int(limit), 100))
+    where, params = ["o.domain_id=?"], [domain_id]
+    if term:
+        pat = f"%{_like_escape(term)}%"
+        where.append("(o.label LIKE ? ESCAPE '\\' OR EXISTS (SELECT 1 FROM alias a WHERE "
+                     "a.object_id=o.object_id AND a.alias LIKE ? ESCAPE '\\'))")
+        params += [pat, pat]
+    if otype:
+        where.append("o.type=?")
+        params.append(otype)
+    rows = store.conn.execute(
+        f"SELECT o.* FROM object o WHERE {' AND '.join(where)} ORDER BY o.created_seq, o.object_id "
+        f"LIMIT ? OFFSET ?", params + [limit + 1, offset]).fetchall()
+    more = len(rows) > limit
+    out = []
+    for o in rows[:limit]:
+        rev = store.conn.execute("SELECT * FROM object_revision WHERE object_id=? AND revision=?",
+                                 (o["object_id"], o["current_revision"])).fetchone()
+        rels = store.conn.execute(
+            "SELECT relation_id, rel_type, subject_id, object_id, source_id, source_revision "
+            "FROM relation WHERE domain_id=? AND (subject_id=? OR object_id=?) ORDER BY created_seq",
+            (domain_id, o["object_id"], o["object_id"])).fetchall()
+        refs = store.conn.execute(
+            "SELECT ref_id, rel_path, original_name, size, sha256 FROM native_ref WHERE object_id=?",
+            (o["object_id"],)).fetchall()
+        origin_src = store.conn.execute(
+            "SELECT source_id, source_revision FROM object_revision WHERE object_id=? AND revision=1",
+            (o["object_id"],)).fetchone()
+        out.append({
+            "object_id": o["object_id"], "type": o["type"], "label": o["label"],
+            "revision": o["current_revision"], "attributes": json.loads(rev["attributes"]),
+            "origin": rev["origin"],
+            "source": ({"source_id": origin_src["source_id"], "revision": origin_src["source_revision"]}
+                       if origin_src["source_id"] else None),
+            "relations": [dict(r) for r in rels],
+            "native_refs": [dict(r) for r in refs],
+        })
+    return {"items": out, "coverage": {"limit": limit, "offset": offset, "more": more,
+                                       "scope": "requested domain only"}}
+
+
+def search_sources(store: Store, actor: str, domain_id: str, term: str, limit: int = 20) -> dict:
+    """Raw-only retrieval over the latest revision of captured notes (no AI needed)."""
+    require_grant(store, actor, domain_id, "query")
+    term = (term or "").strip()
+    if not term:
+        raise PrimsError("rejected", "empty_term", "search term is empty")
+    limit = max(1, min(int(limit), 100))
+    rows = store.conn.execute(
+        """SELECT s.source_id, s.revision, s.text, s.captured_literal FROM source_capture s
+           WHERE s.domain_id=? AND s.revision=(SELECT max(revision) FROM source_capture t
+                                               WHERE t.source_id=s.source_id)
+             AND s.text LIKE ? ESCAPE '\\'
+           ORDER BY s.created_seq LIMIT ?""",
+        (domain_id, f"%{_like_escape(term)}%", limit + 1)).fetchall()
+    return {"items": [dict(r) for r in rows[:limit]],
+            "coverage": {"scope": "requested domain, latest source revisions", "limit": limit,
+                         "truncated": len(rows) > limit}}
+
+
+def source_view(store: Store, actor: str, source_id: str) -> dict:
+    src = current_source(store, source_id)
+    require_grant(store, actor, src["domain_id"], "query")
+    revs = store.conn.execute("SELECT revision, text, recorded_utc FROM source_capture WHERE source_id=? "
+                              "ORDER BY revision", (source_id,)).fetchall()
+    linked = store.conn.execute(
+        "SELECT DISTINCT object_id FROM object_revision WHERE source_id=? ORDER BY object_id",
+        (source_id,)).fetchall()
+    return {"source_id": source_id, "domain_id": src["domain_id"],
+            "captured_literal": src["captured_literal"], "captured_offset": src["captured_offset"],
+            "captured_utc": src["captured_utc"],
+            "revisions": [dict(r) for r in revs], "linked_objects": [r["object_id"] for r in linked]}
+
+
+def counts(store: Store) -> dict:
+    tables = ["source_capture", "object", "object_revision", "alias", "relation", "proposal_request",
+              "proposal", "approval", "group_disposition", "admission_receipt", "held_response",
+              "storage_root", "native_ref", "commit_log"]
+    return {t: store.conn.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in tables}
