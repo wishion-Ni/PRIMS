@@ -28,6 +28,7 @@ C-F02 was applied at `835ccfb` as the current Domain typed-contract input; the e
 | ADR-0010 | candidate; §13 recommendation only |
 | Physical schema / migration | not frozen; DS-12 owns it |
 | Provider, route, cost, real data | not authorized or exercised |
+| `base` historical revision-set encoding (PIN-01, §5.6) | **proposed narrow amendment DS-12-P02**, not accepted; compatible with every accepted fixture value |
 
 V1 uses the small prototype envelope, two AI operations, catalog-typed semantic profiles, trusted local metadata, a local canonicalization profile, stable group identity and terminal admission. It does not implement the richer D-R02 envelope fields (`proposal_id`, `proposal_revision`, `interpretation_run_id`, `request_attempt_id`, `context`, `producer`, `base` in the model payload), the five extra DS-10 operations, or a provider transport.
 
@@ -977,7 +978,7 @@ Source text (synthetic): `昨天用光谱仪A测量了氧化镓薄膜3次，第�
 | Admission operation `adm_syn_001` | `prims.admission.operation/1` | `sha256:bc9e45f5557cbb0797d21ab4fe8077bd86aec0f41682e01797e5e79f45b79f70` |
 | Receipt payload `rcpt_syn_001` | `prims.admission.receipt/1` | `sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9` |
 
-Group binding is the exact object `{group_id, group_key, proposal_id, proposal_revision, context_digest, source, catalog_version, domain_id, base, group}`; `g1` has base `{ins_syn_spectrometer_a:7, sm_syn_ga2o3_film:4}`; `g2` has base `{}`. Approval/operation/receipt objects are exactly the examples in §5.5. All eleven values are recomputable with the profile and domain formula; no placeholder hash is used. The approval binding digest excludes the mutable `status` and local `approved_at` fields; the example includes them for record shape only, and it covers source, catalog and base explicitly. The authority digest uses the §3.2 preimage that excludes both its own field and `disclosure_context_digest`; it changed because the audited `disclosure_scope` now names every disclosed context field. The admission operation digest is unchanged because the group/context digests did not change. Historical I-A01 checkpoint values (authority `sha256:cbd9de86…`, approval `sha256:c0d17f1d…`, receipt `sha256:ff6b1fb4…`) remain historical evidence; they are not silently reused or reinterpreted as the current fixture.
+Group binding is the exact object `{group_id, group_key, proposal_id, proposal_revision, context_digest, source, catalog_version, domain_id, base, group}`; `g1` has base `{ins_syn_spectrometer_a:7, sm_syn_ga2o3_film:4}`; `g2` has base `{}`. `base` follows the §5.6 canonical revision-set encoding (proposed DS-12-P02 amendment); both fixtures pin at most one revision per object, so the integer form and all eleven values are unchanged by that amendment. Approval/operation/receipt objects are exactly the examples in §5.5. All eleven values are recomputable with the profile and domain formula; no placeholder hash is used. The approval binding digest excludes the mutable `status` and local `approved_at` fields; the example includes them for record shape only, and it covers source, catalog and base explicitly. The authority digest uses the §3.2 preimage that excludes both its own field and `disclosure_context_digest`; it changed because the audited `disclosure_scope` now names every disclosed context field. The admission operation digest is unchanged because the group/context digests did not change. Historical I-A01 checkpoint values (authority `sha256:cbd9de86…`, approval `sha256:c0d17f1d…`, receipt `sha256:ff6b1fb4…`) remain historical evidence; they are not silently reused or reinterpreted as the current fixture.
 
 ## 4. Validation scope
 
@@ -1055,13 +1056,13 @@ Rejection is recorded per group, proposal revision and immutable review generati
 | `group_digest`, `context_digest`, `authority_binding_digest` | Domain-separated exact bindings; complete-context and authority metadata are separately and jointly bound |
 | `source_id`, `source_revision`, `text_sha256` | Pinned source |
 | `catalog_version`, `catalog_digest` | Exact catalog |
-| `base` | Disclosed candidate IDs and expected revisions used as historical evidence pins; not a mutation CAS base. A mutation operation uses its own expected revision (§2.3) |
+| `base` | Disclosed candidate IDs and expected revisions used as historical evidence pins, encoded by §5.6 (an integer when one revision of an object is pinned, a strictly ascending list of ≥2 distinct revisions when several are); not a mutation CAS base. A mutation operation uses its own expected revision (§2.3) |
 | `approved_by`, `approved_at` | Asserted approver/time |
 | `store_instance_id`, `lineage_id` | Lineage |
 | `digest_profile` | Canonical profile |
 | `status` | `active`/`invalidated` (new revision)/`suspended` (restore)/`consumed` (admission); admission terminal is in `group_admission` |
 
-The approval binding digest excludes mutable lifecycle metadata (`status`, `approved_at`) and covers the immutable binding fields, `review_generation`, `group_digest`, `context_digest`, `authority_binding_digest`, source, catalog and `base`; the §5.5 fixture follows that distinction. `base` is the set of disclosed historical evidence pins used by the reviewed group, not a mutation base: a historical pin older than current is valid, and only a mutation operation's own expected revision is subject to stale-CAS. **Every new proposal revision invalidates all previously unconsumed approvals for that proposal**, including unchanged groups. There is no automatic approval transfer, re-signing or revision rebinding; each remaining group requires fresh review and a fresh approval. Previously admitted groups remain terminal and their historical receipts remain intact. The approver and request owner are separate capability roles, not necessarily separate principals; the authority checks remain distinct. Admission conservatively requires the admitting actor's current admission authority, the approval's active status, the current approval authority and the approver's current review authority. Review content and historical receipts are visible only under current review/evidence authority; revocation removes viewer access without erasing authorized history. Admission atomically consumes the exact approval (`status=consumed`), writes records, sets terminal `group_admission` and writes the receipt in one transaction. A replay returns authorized historical evidence; it never creates a new write or renews an approval. Historical committed receipts remain durable after revocation but never authorize a new admission.
+The approval binding digest excludes mutable lifecycle metadata (`status`, `approved_at`) and covers the immutable binding fields, `review_generation`, `group_digest`, `context_digest`, `authority_binding_digest`, source, catalog and `base`; the §5.5 fixture follows that distinction. `base` is the set of disclosed historical evidence pins used by the reviewed group, encoded by §5.6, not a mutation base: a historical pin older than current is valid, and only a mutation operation's own expected revision is subject to stale-CAS. **Every new proposal revision invalidates all previously unconsumed approvals for that proposal**, including unchanged groups. There is no automatic approval transfer, re-signing or revision rebinding; each remaining group requires fresh review and a fresh approval. Previously admitted groups remain terminal and their historical receipts remain intact. The approver and request owner are separate capability roles, not necessarily separate principals; the authority checks remain distinct. Admission conservatively requires the admitting actor's current admission authority, the approval's active status, the current approval authority and the approver's current review authority. Review content and historical receipts are visible only under current review/evidence authority; revocation removes viewer access without erasing authorized history. Admission atomically consumes the exact approval (`status=consumed`), writes records, sets terminal `group_admission` and writes the receipt in one transaction. A replay returns authorized historical evidence; it never creates a new write or renews an approval. Historical committed receipts remain durable after revocation but never authorize a new admission.
 
 ### 5.3 Admission transaction and replay scope
 
@@ -1192,6 +1193,341 @@ Receipt (hash `85bcb6…`; authority and complete-context digests separately bou
 ```
 
 **Receipt evidence links.** The receipt and each admitted record/relation retain exactly the source locators that grounded the accepted scientific assertions. `$operation` links the `create_object` operation anchor; `$assertion` links an `add_relation` assertion anchor; `attributes.<name>`/`qualifiers.<name>` link the corresponding field-evidence anchor; `unknowns.<slot>` has no anchor. Every anchored operation and field-evidence path admitted in the group appears exactly once in `source_links`, with the Domain-separated `anchor_digest`. Evidence with `basis:"unknown"` or `basis:"derived"` and no anchor has no source-link row; its basis/reason remains in the admitted record's field evidence and is listed in `unanchored_evidence`. This keeps accepted provenance traceable without treating an operation anchor as grounding every field.
+
+### 5.6 Canonical historical revision-set encoding of `base` (PIN-01; proposed DS-12-P02 amendment)
+
+Status: **proposed narrow amendment**, not accepted and not a reopening of the accepted V1 logical design. It fixes only the serialization of `base` inside the group binding (§3.5) and the approval binding (§5.2) when a group pins more than one exact revision of one object, a case already permitted by §2.3, §6.2 and §12. Every accepted fixture value is unchanged.
+
+Rules:
+
+1. `base` is derived **locally** from the group's authorized exact historical pin rows `(object_id, revision)` — the `{existing_id, expected_revision}` endpoints of the reviewed group, each a member of the disclosed candidate snapshot. It is never taken from model output (§2.1).
+2. For each object ID: exactly one pinned revision → the integer revision; two or more distinct pinned revisions → a JSON list of those revisions in strictly ascending order. Object keys are ordered by the canonical profile (§3.1).
+3. A revision is a JSON integer ≥ 1. Booleans, empty lists, singleton lists, duplicate revisions, non-ascending order, zero or negative values, and any other type make the binding invalid: the approval or admission is refused (`APPR_DIGEST_MISMATCH`), the value is never repaired, reduced, deduplicated or reordered, and the stored pin rows are not changed to fit it.
+4. Expansion is exact: every `(object_id, revision)` pair in the pin rows appears once in `base`, and `base` contains no other pair. A group pinning several revisions of one object is legitimate; it is neither reduced to one pin nor rejected because older fixtures used only the integer form.
+5. Historical pins stay separate from mutation bases. Pinning revision 2 while revision 3 is current is valid evidence; only a mutation operation's own expected revision is subject to stale-CAS (`ADM_STALE_BASE`).
+6. Admission rechecks every expanded pair for availability and authorization (§5.3). Storage keeps one row per pair; the encoded `base` is recomputed from those rows when verifying an approval, at admission and on restore.
+
+Compatibility: a `base` in which every object has one pinned revision is byte-identical to the previous integer-map form, so `g1` (`{"ins_syn_spectrometer_a":7,"sm_syn_ga2o3_film":4}`), `g2` (`{}`), `appr_syn_001`, `adm_syn_001`, `rcpt_syn_001` and all other §3.4/§3.5 values are unchanged.
+
+**Positive vector V1-P13 (two historical revisions of `cfg_syn_pump_700`).** Synthetic source `src_syn_pin01` revision 1, 41 Unicode scalar values (the `µ` is U+00B5 MICRO SIGN):
+
+`复核泵浦配置700：第2版记录狭缝20 µm，第3版更正为50 µm，两版均保留。`
+
+| Anchor | Start | End | Quote |
+|---|---|---|---|
+| verification operation | 0 | 9 | `复核泵浦配置700` |
+| revision-2 record | 10 | 22 | `第2版记录狭缝20 µm` |
+| revision-3 record | 23 | 34 | `第3版更正为50 µm` |
+| note | 10 | 34 | `第2版记录狭缝20 µm，第3版更正为50 µm` |
+
+The vector is consistent with the §2.8 historical-pin fixture: `cfg_syn_pump_700` has current revision 3, and the disclosed snapshot contains revisions 2 and 3. Its narrow vector catalog `prims.catalog/pin01-v1` (shown inside the context) maps `configuration_verification` to the DS-05 `verification` kind; it is vector-only and claims no Domain coverage.
+
+Context (complete disclosed object; digest domain `prims.request.context/1`):
+
+```json
+{
+  "request_id": "req_syn_pin01",
+  "domain_id": "dom_synthetic_personal",
+  "catalog_version": "prims.catalog/pin01-v1",
+  "catalog_digest": "sha256:23f9888afcd642a0cf410d6fab031769a9988188df7a33f887440d447e523492",
+  "catalog": {
+    "version": "prims.catalog/pin01-v1",
+    "object_types": {
+      "configuration_revision": {
+        "kind": "configuration_revision",
+        "type_version": 1,
+        "attributes": {
+          "label": "text"
+        }
+      },
+      "configuration_verification": {
+        "kind": "verification",
+        "type_version": 1,
+        "attributes": {
+          "occurred": "time",
+          "note": "text"
+        }
+      }
+    },
+    "relation_types": {
+      "verification_reviews_configuration": {
+        "subject": [
+          "configuration_verification"
+        ],
+        "object": [
+          "configuration_revision"
+        ],
+        "qualifiers": {
+          "role": [
+            "reviewed_record"
+          ],
+          "evidence_status": [
+            "stated",
+            "inferred",
+            "pending"
+          ]
+        }
+      }
+    }
+  },
+  "source": {
+    "source_id": "src_syn_pin01",
+    "revision": 1,
+    "captured_at": "2026-12-11T10:05:00+09:00",
+    "text": "复核泵浦配置700：第2版记录狭缝20 µm，第3版更正为50 µm，两版均保留。",
+    "text_sha256": "sha256:dc8c4e5e7441539638c06f4979cccc344cc066696fa7a621dd6f8e71b3272c46"
+  },
+  "candidates": [
+    {
+      "object_id": "cfg_syn_pump_700",
+      "revision": 2,
+      "type": "configuration_revision",
+      "label": "泵浦配置700",
+      "aliases": [
+        "pump configuration 700"
+      ]
+    },
+    {
+      "object_id": "cfg_syn_pump_700",
+      "revision": 3,
+      "type": "configuration_revision",
+      "label": "泵浦配置700",
+      "aliases": [
+        "pump configuration 700"
+      ]
+    }
+  ],
+  "trusted_context": {
+    "ctx:source.captured_at": {
+      "type": "instant",
+      "value": "2026-12-11T10:05:00+09:00"
+    }
+  }
+}
+```
+
+Authority preimage (local; §3.2):
+
+```json
+{
+  "request_id": "req_syn_pin01",
+  "store_instance_id": "inst_syn_001",
+  "lineage_id": "lin_syn_001",
+  "domain_id": "dom_synthetic_personal",
+  "route_id": "route_synthetic_manual_transport",
+  "recipient": null,
+  "policy_revision": "pol_synthetic_3",
+  "prompt_template_version": "pt_syn_2",
+  "disclosure_scope": [
+    "request_id",
+    "domain_id",
+    "catalog_version",
+    "catalog_digest",
+    "catalog",
+    "source.source_id",
+    "source.revision",
+    "source.captured_at",
+    "source.text",
+    "source.text_sha256",
+    "candidates",
+    "trusted_context"
+  ]
+}
+```
+
+Proposal payload (`prims.proposal.payload/1`); its only group `p1` pins revisions 2 and 3:
+
+```json
+{
+  "schema": "prims.proposal/1",
+  "request_id": "req_syn_pin01",
+  "source": {
+    "source_id": "src_syn_pin01",
+    "revision": 1,
+    "text_sha256": "sha256:dc8c4e5e7441539638c06f4979cccc344cc066696fa7a621dd6f8e71b3272c46"
+  },
+  "domain_id": "dom_synthetic_personal",
+  "catalog_version": "prims.catalog/pin01-v1",
+  "groups": [
+    {
+      "group_key": "p1",
+      "summary": "核对同一配置记录的两个历史版本",
+      "operations": [
+        {
+          "op": "create_object",
+          "temp_id": "tmp_verify",
+          "type": "configuration_verification",
+          "label": "synthetic configuration record verification",
+          "attributes": {
+            "occurred": {
+              "unknown": true,
+              "reason": "verification time not stated in source"
+            },
+            "note": "第2版记录狭缝20 µm，第3版更正为50 µm"
+          },
+          "field_evidence": {
+            "attributes.occurred": {
+              "basis": "unknown",
+              "reason": "verification time not stated",
+              "certainty": "unknown",
+              "epistemic_status": "unknown"
+            },
+            "attributes.note": {
+              "basis": "source_anchor",
+              "anchor": {
+                "start": 10,
+                "end": 34,
+                "quote": "第2版记录狭缝20 µm，第3版更正为50 µm"
+              },
+              "certainty": "explicit_statement",
+              "epistemic_status": "reported"
+            }
+          },
+          "anchor": {
+            "start": 0,
+            "end": 9,
+            "quote": "复核泵浦配置700"
+          }
+        },
+        {
+          "op": "add_relation",
+          "rel_type": "verification_reviews_configuration",
+          "subject": {
+            "temp_id": "tmp_verify"
+          },
+          "object": {
+            "existing_id": "cfg_syn_pump_700",
+            "expected_revision": 2
+          },
+          "qualifiers": {
+            "role": "reviewed_record",
+            "evidence_status": "stated"
+          },
+          "field_evidence": {
+            "$assertion": {
+              "basis": "source_anchor",
+              "anchor": {
+                "start": 10,
+                "end": 22,
+                "quote": "第2版记录狭缝20 µm"
+              },
+              "certainty": "explicit_statement",
+              "epistemic_status": "reported"
+            }
+          },
+          "anchor": {
+            "start": 10,
+            "end": 22,
+            "quote": "第2版记录狭缝20 µm"
+          }
+        },
+        {
+          "op": "add_relation",
+          "rel_type": "verification_reviews_configuration",
+          "subject": {
+            "temp_id": "tmp_verify"
+          },
+          "object": {
+            "existing_id": "cfg_syn_pump_700",
+            "expected_revision": 3
+          },
+          "qualifiers": {
+            "role": "reviewed_record",
+            "evidence_status": "stated"
+          },
+          "field_evidence": {
+            "$assertion": {
+              "basis": "source_anchor",
+              "anchor": {
+                "start": 23,
+                "end": 34,
+                "quote": "第3版更正为50 µm"
+              },
+              "certainty": "explicit_statement",
+              "epistemic_status": "reported"
+            }
+          },
+          "anchor": {
+            "start": 23,
+            "end": 34,
+            "quote": "第3版更正为50 µm"
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": []
+}
+```
+
+Group binding preimage: `{group_id: "grp_syn_pin01", group_key: "p1", proposal_id: "prop_syn_pin01", proposal_revision: 1, context_digest, source: <proposal source>, catalog_version, domain_id, base: {"cfg_syn_pump_700": [2, 3]}, group: <group p1>}`.
+
+Approval binding (excludes mutable `status`/`approved_at`, which are omitted here):
+
+```json
+{
+  "approval_id": "appr_syn_pin01",
+  "proposal_id": "prop_syn_pin01",
+  "proposal_revision": 1,
+  "review_generation": 1,
+  "group_id": "grp_syn_pin01",
+  "group_key": "p1",
+  "group_digest": "sha256:7985aed1d6bf5a36dc93b9e255ff0859889fd5037d24a2ff9a46d12b98c40d0d",
+  "context_digest": "sha256:15df411d738705a8caa911eb0c7aa638488f1e4d25ca88bb734b0a77cc7bd3b3",
+  "authority_binding_digest": "sha256:1596205d6cd3db46aafa5d3b1ee2f3f0e63e56395118c7e53f7bb78b32caae2b",
+  "source_id": "src_syn_pin01",
+  "source_revision": 1,
+  "text_sha256": "sha256:dc8c4e5e7441539638c06f4979cccc344cc066696fa7a621dd6f8e71b3272c46",
+  "catalog_version": "prims.catalog/pin01-v1",
+  "catalog_digest": "sha256:23f9888afcd642a0cf410d6fab031769a9988188df7a33f887440d447e523492",
+  "base": {
+    "cfg_syn_pump_700": [
+      2,
+      3
+    ]
+  },
+  "approved_by": "actor_owner_synthetic",
+  "domain_id": "dom_synthetic_personal",
+  "store_instance_id": "inst_syn_001",
+  "lineage_id": "lin_syn_001",
+  "digest_profile": "prims.canonical/python-sorted-json/1"
+}
+```
+
+Admission operation (downstream link to the group digest):
+
+```json
+{
+  "operation_id": "adm_syn_pin01",
+  "scope": {
+    "issuer": "cli",
+    "actor": "actor_owner_synthetic",
+    "domain_id": "dom_synthetic_personal",
+    "store_instance_id": "inst_syn_001",
+    "lineage_id": "lin_syn_001",
+    "operation_kind": "admission"
+  },
+  "proposal_id": "prop_syn_pin01",
+  "proposal_revision": 1,
+  "group_id": "grp_syn_pin01",
+  "group_digest": "sha256:7985aed1d6bf5a36dc93b9e255ff0859889fd5037d24a2ff9a46d12b98c40d0d"
+}
+```
+
+| V1-P13 object | Digest domain | Value |
+|---|---|---|
+| Source literal, exact UTF-8 | raw SHA-256 | `sha256:dc8c4e5e7441539638c06f4979cccc344cc066696fa7a621dd6f8e71b3272c46` |
+| Vector catalog | `prims.catalog/1` | `sha256:23f9888afcd642a0cf410d6fab031769a9988188df7a33f887440d447e523492` |
+| Context | `prims.request.context/1` | `sha256:15df411d738705a8caa911eb0c7aa638488f1e4d25ca88bb734b0a77cc7bd3b3` |
+| Authority binding | `prims.request.authority/1` | `sha256:1596205d6cd3db46aafa5d3b1ee2f3f0e63e56395118c7e53f7bb78b32caae2b` |
+| Proposal payload | `prims.proposal.payload/1` | `sha256:375077e446acfc12e014dbb10d300b92cd9384068c03dd0959282236874f8fcf` |
+| Group `grp_syn_pin01` / `p1` | `prims.review.group/1` | `sha256:7985aed1d6bf5a36dc93b9e255ff0859889fd5037d24a2ff9a46d12b98c40d0d` |
+| Approval binding `appr_syn_pin01` | `prims.approval/1` | `sha256:86b7901e92581b3ff8443ba9954fd8e0744e3c9dbd33b94c00b59120dafce748` |
+| Admission operation `adm_syn_pin01` | `prims.admission.operation/1` | `sha256:fb31445560a25ebf0a1acb1b01efbb0f4690ad77c075a66fc5509f1c28f234b9` |
+
+Expected: group `p1` is valid; both pins are exact disclosed pairs; neither revision is retargeted; revision 2 is not stale while revision 3 is current; `base` expands to exactly `(cfg_syn_pump_700, 2)` and `(cfg_syn_pump_700, 3)`. A group pinning only revision 2 derives `{"cfg_syn_pump_700": 2}` (integer form). No receipt vector is defined for V1-P13; receipt linkage follows §5.5 unchanged.
+
+**Negative vector V1-N29 (noncanonical `base`).** Replacing the derived `base` in the V1-P13 group or approval binding with any of `{"cfg_syn_pump_700": [3, 2]}`, `[2]`, `[]`, `[2, 2, 3]`, `true`, `[true, 3]` or `0` → binding invalid, approval/admission refused with `APPR_DIGEST_MISMATCH`, no repair. For reference, hashing the descending form would give group digest `sha256:20cf1f850d205f6654b9025d7f616b24dd4e9d9b62760332856cce43506a83e8` and silently reducing to the current revision `{"cfg_syn_pump_700": 3}` would give `sha256:c6059b26338c5d199fc61dcc7413b01aa26cbc05925e4e6c62fa9f87e309a05c`; neither equals the derived binding, so neither can satisfy an approval made over the canonical value.
 
 ## 6. Capture, request, attempt and context
 
@@ -1403,6 +1739,7 @@ Fixtures DS-12 can consume: the exact §2.5 proposal; the §3.5 source/anchors; 
 | V1-P10 | Separate static positive vector: two printed ranges plus an anchor on an explicit shared-transition expression | `[start,end)` accepted as non-overlapping with boundary evidence; no seconds/finer precision invented |
 | V1-P11 | cf01 binding with no calibration edge (`tmp_b1`/`tmp_b2`) | admitted; `calibration_refs` optional; absence is not valid calibration, not unnecessary calibration and not proof no calibration was used |
 | V1-P12 | Binding with explicit `unknowns` entry `calibration_refs` and FieldEvidence, no calibration edge | admitted with unresolved calibration; no template/latest/adjacent-run fallback |
+| V1-P13 | §5.6 group pinning `cfg_syn_pump_700` revisions 2 and 3 (proposed DS-12-P02 amendment) | valid; `base` = `{"cfg_syn_pump_700":[2,3]}`; both exact pairs preserved; group/approval/operation digests as §5.6 |
 | V1-N01 | Duplicate `group_key`/`group_id` | envelope reject |
 | V1-N02 | Cross-group temp/`depends_on` | group blocked / envelope reject |
 | V1-N03a | Re-key admitted group inside its proposal | `GROUP_IDENTITY_MISMATCH`; no new identity |
@@ -1433,6 +1770,7 @@ Fixtures DS-12 can consume: the exact §2.5 proposal; the §3.5 source/anchors; 
 | V1-N26 | An `unknowns` entry carries an object ID, revision or free-text identity | `GROUP_SEMANTIC`; unknown is not an endpoint |
 | V1-N27 | Pre-dispatch request/instance/lineage mismatch vs post-restore response from old lineage | `REQ_BINDING` vs `REC_OLD_LINEAGE`; different lifecycle points, no shared alias |
 | V1-N28 | Calibration edge present but not an exact authorized pinned revision | `GROUP_REF_UNAVAILABLE`; no template/latest fallback; no derived validity substitution |
+| V1-N29 | §5.6 `base` with descending, singleton, empty, duplicate, boolean or zero revision value (proposed DS-12-P02 amendment) | `APPR_DIGEST_MISMATCH`; no repair, reduction or reordering |
 
 ## 11. Scope and evidence levels
 
@@ -1525,7 +1863,7 @@ The revised I12 projection integrated from `35355a2` is present in this candidat
 
 Settled by this candidate and not reopened here: half-open intervals with explicit boundary evidence (§2.3.1); typed `TimeExpr`/`Qty` and relative-date resolution through trusted capture metadata (§2.3.1, §6.2); multiple exact revisions per object in the candidate snapshot (§6.2); mixed-group independence (§4.1); approval generation/consumption, reopen and historical-receipt read authority (§5.1–§5.3, DS-09 §6–§8); authority digest preimage (§3.2); and receipt source-link provenance (§5.5).
 
-Remaining decisions: residual interval algebra for coarse/unknown overlap and validity evaluation; per-field evidence storage/indexing and UI presentation; restore/promotion authority beyond V1; migration policy; diagnostics code registry/pseudonymization; and provider/RV-04 evidence. These are implementation obligations for DS-12/later scopes, not permission to weaken the settled rules above.
+Remaining decisions: residual interval algebra for coarse/unknown overlap and validity evaluation; per-field evidence storage/indexing and UI presentation; restore/promotion authority beyond V1; migration policy; diagnostics code registry/pseudonymization; and provider/RV-04 evidence. These are implementation obligations for DS-12/later scopes, not permission to weaken the settled rules above. The `base` revision-set encoding for several pinned revisions of one object is addressed by the proposed §5.6 amendment (DS-12-P02), pending review.
 
 ## 13. ADR-0010 disposition recommendation (candidate)
 
