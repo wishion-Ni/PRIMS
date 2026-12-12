@@ -77,8 +77,11 @@ def find_candidates(store, *, actor: Any, domain_id: Any, mention: Any, limit: A
             hits = [r for (r,) in conn.execute(
                 f"SELECT DISTINCT target_id FROM {table} WHERE {table} MATCH ? AND target_kind = 'record' LIMIT ?",
                 (_fts_phrase(text), MAX_SCAN + 1))]
-            pending = [r for (r, _s) in conn.execute(  # newest pending first
-                "SELECT m.target_id, max(m.marker_seq) AS s FROM projection_marker m JOIN projection_state p "
+            # Newest pending first. The pending range (marker_seq > projected_through) bounds the work;
+            # without the hint the planner walks every record marker of the domain in target order.
+            pending = [r for (r, _s) in conn.execute(
+                "SELECT m.target_id, max(m.marker_seq) AS s FROM projection_marker m INDEXED BY "
+                "projection_marker_domain JOIN projection_state p "
                 "USING (domain_id) WHERE m.domain_id = ? AND m.target_kind = 'record' AND m.marker_seq > "
                 "p.projected_through GROUP BY m.target_id ORDER BY s DESC LIMIT ?", (domain_id, MAX_SCAN + 1))]
             scan_capped = len(hits) > MAX_SCAN or len(pending) > MAX_SCAN

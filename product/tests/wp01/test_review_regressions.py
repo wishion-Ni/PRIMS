@@ -602,6 +602,10 @@ class _PlanProxy:
 GROWING = {"operation", "commit_log", "commit_seal", "receipt", "operation_outcome", "source_capture", "record",
            "record_revision", "record_alias", "identifier_claim", "field_evidence", "operation_anchor",
            "projection_marker", "relation_revision"}
+#: Columns whose equality alone selects a large part of a growing table (found by the 100k baseline:
+#: the pending-marker probe walked every record marker by (domain_id, target_kind)).
+_LOW_CARDINALITY = "|".join(("domain_id", "lineage_id", "store_instance_id", "target_kind", "operation_kind",
+                             "operation_state", "alias_status", "claim_status", "clock_status", "txn_kind", "field"))
 _SQL_WORDS = {"WHERE", "JOIN", "LEFT", "CROSS", "INNER", "ON", "USING", "INDEXED", "ORDER", "GROUP", "LIMIT", "UNION",
               "SET", "AND", "OR"}
 #: Statements that walk an index in order and stop at a small LIMIT (SC §12 bounded scans).
@@ -667,8 +671,10 @@ class ScaleRegressions(unittest.TestCase):
                             re.search(r"\b(?:min|max)\(", sql):
                         continue  # min()/max() over an index prefix: a single seek
                     scan = re.match(r"SCAN (\w+)(?: |$)", line)
-                    prefix = re.fullmatch(r"SEARCH (\w+) USING (?:COVERING )?INDEX \w+ \((?:domain_id|lineage_id)=\?\)",
-                                          line)
+                    prefix = re.fullmatch(r"SEARCH (\w+) USING (?:COVERING )?INDEX \w+ \((.*)\)", line)
+                    if prefix and not all(re.fullmatch(rf"(?:{_LOW_CARDINALITY})=\?", term)
+                                          for term in prefix.group(2).split(" AND ")):
+                        prefix = None  # some term is selective (an id, a value, or a bounded range)
                     table = names.get((scan or prefix).group(1)) if (scan or prefix) else None
                     if table in GROWING and not bounded:
                         problems.append((line, sql[:120]))

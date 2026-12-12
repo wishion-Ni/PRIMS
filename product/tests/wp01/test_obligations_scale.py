@@ -124,7 +124,11 @@ OBLIGATIONS: dict[str, list[str]] = {
                                 "test_records_query_cli.RevisionTests.test_revise_request_rejections"],
     "B-F02 diagnostics enums": ["test_obligations_scale.MalformedArguments.test_diagnostics_redact_malformed_values_without_raising",
                                 "test_review_regressions.ServiceRegressions.test_diagnostic_and_detail_redaction"],
-    "M-01..M-03 / V-05/V-06": ["test_obligations_scale.ScaleBaselines.test_m01_m02_m03_baseline"],
+    "M-01..M-03 / V-05/V-06": ["test_obligations_scale.ScaleBaselines.test_m01_m02_m03_baseline",
+                               "test_review_regressions.ScaleRegressions.test_hot_path_statements_never_scan_growing_tables",
+                               "test_review_regressions.ScaleRegressions.test_deferred_fk_children_are_indexed",
+                               "test_review_regressions.ScaleRegressions.test_reprojection_replaces_only_the_previous_rows_of_a_target",
+                               "test_review_regressions.ServiceRegressions.test_candidates_beyond_the_scan_cap_are_found"],
 }
 
 #: Obligations WP01 I-1 does not exercise, with the reason / owner.
