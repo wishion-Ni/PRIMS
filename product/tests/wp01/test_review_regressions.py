@@ -471,6 +471,39 @@ class ServiceRegressions(unittest.TestCase):
                     self.assertEqual(cm.exception.code, code)
             self.assertFalse(timeutil.is_offset("+٠٨:٠٠"))
 
+    # SC §12 candidate coverage (found while preparing the M-01 baseline) -----------------------------
+    def test_candidates_beyond_the_scan_cap_are_found(self) -> None:
+        with synthetic_store("rr-cand", catalog=True) as kit:
+            f = kit.facade
+            cat = load_fixture("ds10/catalog.json")["version"]
+            ids = []
+            for i in range(560):
+                ids.append(f.create_record({"operation_id": f"rr-cand-{i}", "actor": kit.actor,
+                                            "domain_id": kit.domain, "catalog_version": cat, "type": "specimen",
+                                            "label": f"Synthetic specimen {i:04d}",
+                                            "attributes": {"material": "Ga2O3"}})["receipt"]["record_id"])
+            last = max(range(len(ids)), key=lambda i: ids[i])  # sorts last by id: outside any id-ordered window
+            newest = len(ids) - 1
+
+            def classes(mention):
+                res = f.find_candidates(actor=kit.actor, domain_id=kit.domain, mention=mention)
+                return res, [(i["object_id"], i["match_class"]) for i in res["items"]]
+            for refreshed in (False, True):  # pending projection, then the projected index
+                with self.subTest(refreshed=refreshed):
+                    if refreshed:
+                        while f.refresh_projection()["indexed"]:
+                            pass
+                    _, exact = classes(f"Synthetic specimen {last:04d}")  # equality is complete
+                    self.assertEqual(exact, [(ids[last], "exact_alias")])
+                    probe = last if refreshed else newest  # unprojected: the 500 newest pending are examined
+                    res, sub = classes(f"specimen {probe:04d}")
+                    self.assertEqual(sub, [(ids[probe], "substring")])
+                    self.assertEqual((res["mode"], res["scan_capped"]), ("fts_trigram", not refreshed))
+            folded = f.find_candidates(actor=kit.actor, domain_id=kit.domain, mention=f"SPECIMEN {last:04d}")
+            self.assertEqual(folded["items"], [])  # index folds case; classes need exact containment
+            short = f.find_candidates(actor=kit.actor, domain_id=kit.domain, mention="05")
+            self.assertEqual((short["mode"], short["scan_capped"], short["truncated"]), ("bounded_scan", True, True))
+
     # CAN-05 --------------------------------------------------------------------------------
     def test_catalog_with_unhashable_items_is_invalid(self) -> None:
         with synthetic_store("rr-catalog") as kit:

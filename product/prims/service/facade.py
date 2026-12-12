@@ -1,4 +1,4 @@
-"""PRIMS WP01 service facade — interface revision ``wp01-i1/1`` (I-1 candidate, not frozen).
+"""PRIMS WP01 service facade — interface revision ``wp01-i1/2`` (I-1 candidate, not frozen).
 
 This is the single entry point other packages (WP02 stream/AI, WP03 review/
 admission, WP04 scientific workflow, WP05 recovery, WP06 desktop) and the
@@ -60,6 +60,24 @@ Consumers must not assume
     - that ids encode meaning, order or domain;
     - that a ``held`` store accepts writes, or that ``read_only`` is lock-free;
     - that WP02–WP05 procedures exist because their tables do.
+
+Bounds (DS-09 §9 / DS-10 §3.3 / SC §12)
+    Stream page default 50, maximum 200; candidate page default 20, maximum 50;
+    source search maximum 100 (interim). Queries under 3 code points use an
+    escaped bounded scan of at most 500 current sources (``scan_capped``);
+    longer queries use the per-domain trigram index, which folds case in the
+    derived index only (stored text is always exact).
+
+Revision history
+    ``wp01-i1/2`` (Stage F, first published candidate): the bounds above;
+    ``correct_capture`` takes an optional ``event_time_expression`` (anchors
+    must quote the corrected text) and returns a capture-family receipt;
+    malformed actor/domain ids on the capture path deny uniformly;
+    ``get_operation`` rejects unknown kinds; ``refresh_projection`` needs a
+    writable store; ``status``/``verify`` are process-level diagnostics;
+    ``find_candidates`` follows SC §12 coverage (complete equality classes,
+    trigram substring plus pending records, ``mode`` reported).
+    ``wp01-i1/1`` was an unpublished local checkpoint.
 """
 
 from __future__ import annotations
@@ -78,7 +96,7 @@ from prims.store import lifecycle as _lifecycle
 from prims.store import operations as _operations
 from prims.store import schema as _schema
 
-INTERFACE_REVISION = "wp01-i1/1"
+INTERFACE_REVISION = "wp01-i1/2"
 
 #: Implemented in WP01 at I-1 (everything else on the facade is a typed stub).
 IMPLEMENTED = (
