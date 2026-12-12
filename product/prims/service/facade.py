@@ -1,4 +1,4 @@
-"""PRIMS WP01 service facade — interface revision ``wp01-i1/2`` (I-1 candidate, not frozen).
+"""PRIMS WP01 service facade — interface revision ``wp01-i1/3`` (I-1 candidate, not frozen).
 
 This is the single entry point other packages (WP02 stream/AI, WP03 review/
 admission, WP04 scientific workflow, WP05 recovery, WP06 desktop) and the
@@ -16,11 +16,23 @@ Transactions
     Every write is exactly one SQLite ``BEGIN IMMEDIATE`` transaction holding
     one operation, its effect rows and its receipt. Reads use one read
     transaction per call (one page per call). No call spans transactions, and
-    no consumer may open its own transaction on the facade's connection.
+    no consumer may open its own transaction on the facade's connection: the
+    kernel owns them. WP02/WP03 procedures write only through the kernel
+    primitives named in :data:`INTERFACES` — ``run_operation`` (a registered
+    operation kind, ``prims.store.operations.OPERATION_CONTRACTS``) and
+    ``run_system_transaction`` (request/dispatch/ingest) — whose bodies get a
+    connection view without transaction control. A multi-stage flow is a
+    sequence of such transactions; the kernel refuses nesting and joining a
+    consumer-opened transaction (``STORE_CONSTRAINT``/``NESTED_TRANSACTION``).
 
 Authority and errors
     Every call authorizes the asserted ``actor`` for the named ``domain_id``
-    inside its transaction, before content is read. Failures raise
+    inside its transaction, before content is read. Store-wide administration
+    and diagnostics (``status``, ``verify``, ``refresh_projection``,
+    ``create_actor``, ``create_domain``, ``install_catalog`` and their
+    operation lookups) are Owner-only: the actor recorded by the genesis
+    operation, nothing else. Asserted actors are not authenticated identities
+    (DS-09 §7.4); this is an application boundary. Failures raise
     :class:`prims.core.errors.PrimsError` with a stable ``code``, ``outcome``,
     ``retryable`` and ``user_action``; ``detail`` holds only allowlisted bounded
     scalars. Denial is uniform (``AUTH_NOT_FOUND_OR_DENIED``, or
@@ -78,25 +90,49 @@ Revision history
     ``find_candidates`` follows SC §12 coverage (complete equality classes,
     trigram substring plus pending records, ``mode`` reported).
     ``wp01-i1/1`` was an unpublished local checkpoint.
+
+    ``wp01-i1/3`` (RP01 bounded repair after review R1-I01-R01): ``status``,
+    ``verify`` and ``refresh_projection`` take a required keyword ``actor`` and
+    are Owner-only, as are ``create_actor``/``create_domain``/``install_catalog``
+    and lookups of those kinds (F-03); the proposal/review/admission stubs are
+    renamed to DS-09/DS-10 names with explicit typed signatures
+    (``prims.core.contracts``) and an :data:`INTERFACES` registry —
+    ``prepare_request`` → ``request_enrichment`` (+ ``build_context``),
+    ``dispatch_request`` → ``request_proposal`` (+ ``cancel_enrichment``,
+    ``get_attempt``), ``ingest_response`` → ``store_raw_response`` +
+    ``decode_response`` + ``validate_proposal`` (+ ``get_held``,
+    ``dispose_held``), ``review_edit`` → ``edit_group``, ``approve_group`` and
+    ``defer_group`` → ``decide_group`` (``approve``/``defer``), new
+    ``open_review``; ``reject_group``/``reopen_group``/``admit_group`` keep
+    their names with typed signatures; I-2 stubs take one ``request`` dict
+    (F-02); ``find_candidates`` reads equality classes in record-id order with
+    type filters applied before the limit and reports ``match_basis`` and a
+    ``coverage`` object (F-01/F-06); ``search_sources`` items state
+    ``current_revision``, ``is_current`` and ``match_basis`` and the result a
+    ``coverage`` object (F-05/F-06). The schema adds structural lifecycle
+    guards (F-04) and re-keys five equality indexes (new schema digest).
 """
 
 from __future__ import annotations
 
 import os
+from dataclasses import dataclass
 from typing import Any
 
+from prims.core import contracts as C
 from prims.core.errors import NotImplementedYet
 from prims.service import candidates as _candidates
 from prims.service import capture as _capture
 from prims.service import query as _query
 from prims.service import records as _records
 from prims.store import admin as _admin
+from prims.store import authority as _authority
 from prims.store import integrity as _integrity
 from prims.store import lifecycle as _lifecycle
 from prims.store import operations as _operations
 from prims.store import schema as _schema
 
-INTERFACE_REVISION = "wp01-i1/2"
+INTERFACE_REVISION = "wp01-i1/3"
 
 #: Implemented in WP01 at I-1 (everything else on the facade is a typed stub).
 IMPLEMENTED = (
@@ -107,16 +143,107 @@ IMPLEMENTED = (
     "issue_grant", "revoke_grant", "revise_policy",
 )
 
+
+
+@dataclass(frozen=True)
+class InterfaceSpec:
+    """One boundary method: what it binds, who authorizes and owns its transaction, how it replays."""
+    method: str
+    contract: str            # DS section that names it
+    request: Any             # request type (or the keyword inputs) — see prims.core.contracts
+    result: Any              # result type
+    errors: tuple            # outward code namespaces it may return
+    authority: str           # capability rechecked in its transaction ('owner' = genesis Owner)
+    transaction: str         # the kernel primitive and transaction kind that owns the write
+    replay: str
+    owner: str               # implementing package
+    checkpoint: str
+    binds: str               # identity / revision bindings the request must carry
+    unimplemented: str = ""  # what stays unimplemented at this checkpoint ('' = implemented)
+
+    @property
+    def implemented(self) -> bool:
+        return not self.unimplemented
+
+
+_OP_REPLAY = "operation scope (DS-10 §5.3); same payload → stored receipt after the current authority recheck"
+_STUB_NOTE = "procedure body; WP01 provides the shapes, codes, kernel contract and transaction primitive"
+_AUTH = ("AUTH_",)
+
+
+def _i(method, contract, request, result, errors, authority, transaction, replay, owner, binds,
+       checkpoint="I-1", unimplemented=_STUB_NOTE) -> InterfaceSpec:
+    return InterfaceSpec(method, contract, request, result, tuple(errors), authority, transaction, replay, owner,
+                         checkpoint, binds, unimplemented)
+
+
+#: The I-1 proposal/review/admission boundary (RP01 F-02). Every entry with ``unimplemented`` is a
+#: typed stub raising ``WP_NOT_IMPLEMENTED`` with its owner; ``get_operation`` is the implemented
+#: receipt lookup (DS-10 §9 ``get_operation(OperationQuery)``, query = actor, domain, kind, operation id).
+INTERFACES = {spec.method: spec for spec in (
+    _i("request_enrichment", "DS-09 §4.3/§4.4", C.EnrichmentRequest, C.AttemptAck, _AUTH + ("REQ_", "CAP_"),
+       "propose", "run_system_transaction('request')", "none: a retry is a new explicit request (DS-09 §4.3)",
+       "WP02", "source_id + source_revision; route, recipient, current policy revision, prompt template, "
+       "disclosure scope → authority binding digest; store instance + lineage"),
+    _i("build_context", "DS-10 §6.2/§9", C.ContextRequest, C.ContextSnapshot, _AUTH + ("REQ_",), "propose",
+       "read transaction (bound into the T-REQ request row)", "deterministic: same pins → same context digest",
+       "WP02", "request_id; exact source revision and text digest; catalog version + digest; authorized "
+               "candidate snapshot (object id + revision pairs)"),
+    _i("request_proposal", "DS-10 §6.2/§9", C.ProposalRequest, C.AttemptAck, _AUTH + ("REQ_",), "propose",
+       "run_system_transaction('dispatch')", "none: after unknown/timeout a new request is required", "WP02",
+       "request_id + attempt_id; disclosure authority rechecked before send"),
+    _i("cancel_enrichment", "DS-09 §4.4", dict, C.CancelAck, _AUTH + ("REQ_",), "propose",
+       "run_system_transaction('dispatch')", "idempotent on attempt state", "WP02", "attempt_id"),
+    _i("get_attempt", "DS-09 §4.4; DS-10 §9", dict, C.AttemptView, ("REQ_",), "propose", "read transaction",
+       "read", "WP02", "attempt_id (uniform REQ_NOT_FOUND_OR_DENIED)"),
+    _i("store_raw_response", "DS-10 §6.3/§9", C.RawResponse, C.ResponseAck, _AUTH + ("REQ_", "REC_"), "propose",
+       "run_system_transaction('ingest')", "matched by request/attempt identity only, never content", "WP02",
+       "request_id + attempt_id; store instance + lineage (old lineage → REC_OLD_LINEAGE before parse)"),
+    _i("decode_response", "DS-10 §2.1/§9", C.ResponseDecodeRequest, C.ProposalEnvelope, ("RESP_", "CANON_"),
+       "propose", "none (pure decode of the stored raw bytes)", "deterministic", "WP02",
+       "request_id + attempt_id of a stored raw response"),
+    _i("validate_proposal", "DS-10 §4/§9", C.ValidationRequest, C.ValidationResult,
+       _AUTH + ("REQ_", "RESP_", "GROUP_", "NO_REVIEWABLE_GROUP"), "propose",
+       "run_system_transaction('ingest')", "one proposal per request (DC-02); a late response is request_consumed",
+       "WP02", "context digest, catalog digest, source pin, disclosed candidate pairs (pins), group keys"),
+    _i("get_held", "DS-09 §8.4/§9; DS-10 §7", dict, C.HeldView, ("REQ_", "REC_"), "propose", "read transaction",
+       "read", "WP02", "request_id; requested vs current store instance"),
+    _i("dispose_held", "DS-09 §9", C.HeldDecision, C.DispositionAck, _AUTH + ("REQ_", "REC_"), "propose",
+       "run_system_transaction('ingest')", "explicit disposition; never an automatic resend", "WP02",
+       "request_id; operation_id"),
+    _i("open_review", "DS-09 §6.5", dict, C.ReviewBatch, _AUTH + ("GROUP_",), "review", "read transaction",
+       "read", "WP03", "request_id → proposal id + current revision; per-group review generation and digest"),
+    _i("decide_group", "DS-09 §6.2/§6.4/§6.5; DS-10 §5.2", C.GroupDecision, C.ApprovalAck,
+       _AUTH + ("GROUP_", "REV_STALE_GROUP", "APPR_"), "review", "run_operation('review_approve' | 'review_defer')",
+       _OP_REPLAY, "WP03", "proposal_id + proposal_revision + review_generation + group_id + group_digest; "
+                           "context and authority binding digests; source/catalog; PIN-01 base pin set; "
+                           "acknowledged review codes (approval ack set)"),
+    _i("edit_group", "DS-09 §6.5", C.GroupEdit, C.RevisionAck, _AUTH + ("GROUP_",), "review",
+       "run_operation('review_edit')", _OP_REPLAY, "WP03",
+       "proposal_id + base proposal_revision + group_id; group set/keys preserved (else GROUP_IDENTITY_MISMATCH)"),
+    _i("reject_group", "DS-09 §6.3/§6.5", C.GroupRejection, C.DecisionAck, _AUTH + ("GROUP_",), "review",
+       "run_operation('review_reject')", _OP_REPLAY + "; same generation → historical no-op", "WP03",
+       "group_id + proposal_revision; current review generation"),
+    _i("reopen_group", "DS-09 §6.3/§6.5", C.GroupReopen, C.ReopenAck, _AUTH + ("GROUP_",), "review",
+       "run_operation('review_reopen')", _OP_REPLAY + "; never advances the generation twice", "WP03",
+       "group_id of a rejected, non-admitted group"),
+    _i("admit_group", "DS-10 §5.3/§5.5; DS-09 §6.3", C.AdmissionRequest, C.AdmissionOutcome,
+       _AUTH + ("ADM_", "APPR_", "GROUP_"), "admit (+ approver's current review, approval active)",
+       "run_operation('admission'): kernel-validated admission receipt",
+       _OP_REPLAY + "; a second operation for an admitted group → ADM_GROUP_ALREADY_ADMITTED", "WP03",
+       "admission operation (scope, proposal revision, group id, group digest) + approval_id"),
+    _i("get_operation", "DS-10 §9; DS-09 §9", dict, dict, _AUTH + ("CAP_",), "the kind's contract capability "
+       "('owner' for Store-wide kinds)", "read transaction", "read", "WP01",
+       "actor, domain_id, kind, operation_id (issuer derived)", unimplemented=""),
+    *(_i(name, "DS-12 R1 plan", dict, dict, (), "-", "-", "-", owner, "-", checkpoint="I-2",
+         unimplemented="later checkpoint") for name, owner in (
+        ("create_relation", "WP01"), ("resolve_incident", "WP01"), ("migrate_store", "WP01"),
+        ("attach_file", "WP04"), ("scientific_definitions", "WP04"), ("backup", "WP05"),
+        ("restore_inspect", "WP05"), ("promote", "WP05"), ("export", "WP05"))),
+)}
+
 #: Typed stubs: method -> (owning package, checkpoint).
-STUBS = {
-    "prepare_request": ("WP02", "I-1"), "dispatch_request": ("WP02", "I-1"), "ingest_response": ("WP02", "I-1"),
-    "review_edit": ("WP03", "I-1"), "approve_group": ("WP03", "I-1"), "reject_group": ("WP03", "I-1"),
-    "defer_group": ("WP03", "I-1"), "reopen_group": ("WP03", "I-1"), "admit_group": ("WP03", "I-1"),
-    "create_relation": ("WP01", "I-2"), "resolve_incident": ("WP01", "I-2"), "migrate_store": ("WP01", "I-2"),
-    "attach_file": ("WP04", "I-2"), "scientific_definitions": ("WP04", "I-2"),
-    "backup": ("WP05", "I-2"), "restore_inspect": ("WP05", "I-2"), "promote": ("WP05", "I-2"),
-    "export": ("WP05", "I-2"),
-}
+STUBS = {name: (spec.owner, spec.checkpoint) for name, spec in INTERFACES.items() if not spec.implemented}
 
 
 def _wrap(result: _operations.OperationResult) -> dict:
@@ -161,14 +288,23 @@ class PrimsFacade:
         """The underlying handle, for WP01 kernel primitives only (same thread, same rules)."""
         return self._store
 
-    def status(self) -> dict:
-        """Process-level store status: identity ids, schema, mode and held reasons; no domain content.
-
-        Like :meth:`verify`, it is a local diagnostic of whoever holds the open handle (the writer lock
-        holder), not a domain-scoped read: it is not authorized per actor and discloses only store-level
-        ids and counts (interim, INT-05; review item).
-        """
+    def _require_owner(self, actor: str) -> None:
+        """Owner-only Store-wide diagnostics (DS-09 §7.4; RP01 F-03): denial is uniform."""
         self._store.require_open()
+        conn = self._store.conn
+        conn.execute("BEGIN")
+        try:
+            _authority.authorize_owner(conn, actor)
+        finally:
+            conn.execute("ROLLBACK")
+
+    def status(self, *, actor: str) -> dict:
+        """Store status for the genesis Owner: identity ids, schema, mode and held reasons; no domain content.
+
+        Owner-only (DS-09 §7.4): any other actor, a domain ``setup_repair`` grant or mere possession of
+        the open handle receives the uniform ``AUTH_NOT_FOUND_OR_DENIED``.
+        """
+        self._require_owner(actor)
         ident = self._store.identity
         return {"interface_revision": INTERFACE_REVISION, "schema_version": _schema.SCHEMA_VERSION,
                 "schema_digest": _schema.schema_digest(), "store_id": ident.store_id,
@@ -176,9 +312,9 @@ class PrimsFacade:
                 "dev_profile": ident.dev_profile, "mode": self._store.mode,
                 "held_reasons": list(self._store.held_reasons)}
 
-    def verify(self) -> dict:
-        """Process-level integrity report (counts and check names only); see :meth:`status`."""
-        self._store.require_open()
+    def verify(self, *, actor: str) -> dict:
+        """Integrity report (counts and check names only) for the genesis Owner; see :meth:`status`."""
+        self._require_owner(actor)
         return _integrity.verify(self._store.conn)
 
     # -- capture -------------------------------------------------------------
@@ -221,8 +357,9 @@ class PrimsFacade:
     def search_sources(self, *, actor: str, domain_id: str, query: str, limit: int = 20) -> dict:
         return _query.search_sources(self._store, actor=actor, domain_id=domain_id, query=query, limit=limit)
 
-    def refresh_projection(self) -> dict:
-        return _query.refresh_projection(self._store)
+    def refresh_projection(self, *, actor: str) -> dict:
+        """Projection maintenance (T-PROJ) for every domain; Owner-only (its count spans domains)."""
+        return _query.refresh_projection(self._store, actor=actor)
 
     # -- catalog and records ---------------------------------------------------
     def install_catalog(self, request: dict) -> dict:
@@ -274,63 +411,100 @@ class PrimsFacade:
 
     # -- typed stubs (never fake success) -----------------------------------------
     def _stub(self, name: str):
-        owner, checkpoint = STUBS[name]
-        raise NotImplementedYet(name, owner, checkpoint)
+        spec = INTERFACES[name]
+        raise NotImplementedYet(name, spec.owner, spec.checkpoint)
 
-    def prepare_request(self, *args: Any, **kwargs: Any):
-        """WP02: request preparation, candidate disclosure and context sealing."""
-        self._stub("prepare_request")
+    # WP02 — request preparation, context binding, attempts, held responses (DS-09 §4/§8, DS-10 §6/§9)
+    def request_enrichment(self, request: C.EnrichmentRequest) -> C.AttemptAck:
+        """DS-09 §4.4: persist request + attempt ``prepared`` with context and authority digests (T-REQ)."""
+        self._stub("request_enrichment")
 
-    def dispatch_request(self, *args: Any, **kwargs: Any):
-        """WP02: route dispatch (never from WP01)."""
-        self._stub("dispatch_request")
+    def build_context(self, request: C.ContextRequest) -> C.ContextSnapshot:
+        """DS-10 §9: the complete disclosed context, binding the authorized candidate snapshot."""
+        self._stub("build_context")
 
-    def ingest_response(self, *args: Any, **kwargs: Any):
-        """WP02: response ingest, proposal and group validation."""
-        self._stub("ingest_response")
+    def request_proposal(self, request: C.ProposalRequest) -> C.AttemptAck:
+        """DS-10 §9 dispatch: ``dispatched`` durably before send; disclosure rechecked (T-DISPATCH)."""
+        self._stub("request_proposal")
 
-    def review_edit(self, *args: Any, **kwargs: Any):
-        self._stub("review_edit")
+    def cancel_enrichment(self, *, actor: str, domain_id: str, attempt_id: str) -> C.CancelAck:
+        """DS-09 §4.4."""
+        self._stub("cancel_enrichment")
 
-    def approve_group(self, *args: Any, **kwargs: Any):
-        self._stub("approve_group")
+    def get_attempt(self, *, actor: str, domain_id: str, attempt_id: str) -> C.AttemptView:
+        """DS-09 §4.4 / DS-10 §9 ``get_attempt(AttemptQuery)``."""
+        self._stub("get_attempt")
 
-    def reject_group(self, *args: Any, **kwargs: Any):
+    def store_raw_response(self, response: C.RawResponse) -> C.ResponseAck:
+        """DS-10 §9: raw bytes and digest stored apart from any proposal (T-INGEST)."""
+        self._stub("store_raw_response")
+
+    def decode_response(self, request: C.ResponseDecodeRequest) -> C.ProposalEnvelope:
+        """DS-10 §9: strict decode of the stored raw response (``RESP_`` faults)."""
+        self._stub("decode_response")
+
+    def validate_proposal(self, request: C.ValidationRequest) -> C.ValidationResult:
+        """DS-10 §9 / §4: envelope and group validation; stores the inert proposal and its groups."""
+        self._stub("validate_proposal")
+
+    def get_held(self, *, actor: str, domain_id: str, request_id: str) -> C.HeldView:
+        """DS-09 §9 / §8.4."""
+        self._stub("get_held")
+
+    def dispose_held(self, decision: C.HeldDecision) -> C.DispositionAck:
+        """DS-09 §9: an explicit disposition; never an automatic resend."""
+        self._stub("dispose_held")
+
+    # WP03 — review, approval and admission (DS-09 §6, DS-10 §5)
+    def open_review(self, *, actor: str, domain_id: str, request_id: str) -> C.ReviewBatch:
+        """DS-09 §6.5."""
+        self._stub("open_review")
+
+    def decide_group(self, decision: C.GroupDecision) -> C.ApprovalAck:
+        """DS-09 §6.5: ``approve`` (exact revision/generation/digest, review codes acknowledged) or ``defer``."""
+        self._stub("decide_group")
+
+    def edit_group(self, edit: C.GroupEdit) -> C.RevisionAck:
+        """DS-09 §6.5: a new proposal revision; invalidates every unconsumed approval of the proposal."""
+        self._stub("edit_group")
+
+    def reject_group(self, rejection: C.GroupRejection) -> C.DecisionAck:
+        """DS-09 §6.3/§6.5: locks the group until ``reopen_group``."""
         self._stub("reject_group")
 
-    def defer_group(self, *args: Any, **kwargs: Any):
-        self._stub("defer_group")
-
-    def reopen_group(self, *args: Any, **kwargs: Any):
+    def reopen_group(self, reopen: C.GroupReopen) -> C.ReopenAck:
+        """DS-09 §6.3/§6.5: one fresh review generation; never for an admitted group."""
         self._stub("reopen_group")
 
-    def admit_group(self, *args: Any, **kwargs: Any):
+    def admit_group(self, request: C.AdmissionRequest) -> C.AdmissionOutcome:
+        """DS-10 §5.3: one dependency-closed group per transaction, kernel-validated receipt (T-ADMIT)."""
         self._stub("admit_group")
 
-    def create_relation(self, *args: Any, **kwargs: Any):
+    # Later checkpoints (I-2)
+    def create_relation(self, request: dict) -> dict:
         """Manual relation entry: schema and triggers exist; the service is WP01 I-2."""
         self._stub("create_relation")
 
-    def resolve_incident(self, *args: Any, **kwargs: Any):
+    def resolve_incident(self, request: dict) -> dict:
         self._stub("resolve_incident")
 
-    def migrate_store(self, *args: Any, **kwargs: Any):
+    def migrate_store(self, request: dict) -> dict:
         self._stub("migrate_store")
 
-    def attach_file(self, *args: Any, **kwargs: Any):
+    def attach_file(self, request: dict) -> dict:
         self._stub("attach_file")
 
-    def scientific_definitions(self, *args: Any, **kwargs: Any):
+    def scientific_definitions(self, request: dict) -> dict:
         self._stub("scientific_definitions")
 
-    def backup(self, *args: Any, **kwargs: Any):
+    def backup(self, request: dict) -> dict:
         self._stub("backup")
 
-    def restore_inspect(self, *args: Any, **kwargs: Any):
+    def restore_inspect(self, request: dict) -> dict:
         self._stub("restore_inspect")
 
-    def promote(self, *args: Any, **kwargs: Any):
+    def promote(self, request: dict) -> dict:
         self._stub("promote")
 
-    def export(self, *args: Any, **kwargs: Any):
+    def export(self, request: dict) -> dict:
         self._stub("export")

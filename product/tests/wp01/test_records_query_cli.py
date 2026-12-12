@@ -32,7 +32,7 @@ from prims.service import capture as capture_service
 from prims.service import facade as facade_module
 from prims.service.facade import PrimsFacade
 from prims.service.records import alias_key
-from tests.support import PRODUCT_ROOT, lab_root, load_fixture, manifest
+from tests.support import PRODUCT_ROOT, lab_root, load_fixture, manifest, owner_of
 from tests.support.storekit import synthetic_store
 
 DS10_VERSION = "prims.catalog/1"
@@ -1047,7 +1047,7 @@ class CrossDomainTests(StoreCase):
         self.rec = self.create(self.sample_request("xd-1", "Spectrometer A film", aliases=["XD-ALIAS"],
                                                    identifiers=[{"scheme": "lab", "value": "XD-001"}]))
         self.capture("xd-cap", "跨域合成笔记 spectrometer film")
-        self.f.refresh_projection()
+        self.f.refresh_projection(actor=owner_of(self.f))
 
     def deny_doc(self, fn, **kw) -> dict:
         with self.assertRaises(PrimsError) as cm:
@@ -1131,7 +1131,7 @@ class SearchTests(StoreCase):
         self.assertEqual(before["mode"], "fts_trigram")
         self.assertGreater(before["projection_lag"], 0)
         self.assertEqual(before["items"], [])
-        self.assertGreater(self.f.refresh_projection()["indexed"], 0)
+        self.assertGreater(self.f.refresh_projection(actor=owner_of(self.f))["indexed"], 0)
         after = self.search("氧化镓")
         self.assertEqual((after["mode"], after["projection_lag"], after["truncated"]), ("fts_trigram", 0, False))
         self.assertEqual([(i["source_id"], i["revision"]) for i in after["items"]], [(src["source_id"], 1)])
@@ -1156,7 +1156,7 @@ class SearchTests(StoreCase):
 
     def test_fts_query_syntax_is_escaped(self) -> None:
         src = self.capture("s-syntax", 'measured "x" OR y AND NOT z*')
-        self.f.refresh_projection()
+        self.f.refresh_projection(actor=owner_of(self.f))
         for query in ('"x"', "OR y", "NOT z*", 'a"b', "(((", "NEAR(", "x:y"):
             with self.subTest(query=query):
                 got = self.search(query)
@@ -1170,7 +1170,7 @@ class SearchTests(StoreCase):
     def test_truncated_flag_and_limit(self) -> None:
         for n in range(3):
             self.capture(f"s-tr-{n}", f"synthetic repeated phrase number {n}")
-        self.f.refresh_projection()
+        self.f.refresh_projection(actor=owner_of(self.f))
         two = self.search("repeated phrase", limit=2)
         self.assertEqual((len(two["items"]), two["truncated"]), (2, True))
         three = self.search("repeated phrase", limit=3)
@@ -1194,13 +1194,13 @@ class SearchTests(StoreCase):
 
     def test_correction_is_reindexed_as_the_current_revision(self) -> None:
         src = self.capture("s-corr", "原始文本 alpha-old")
-        self.f.refresh_projection()
+        self.f.refresh_projection(actor=owner_of(self.f))
         self.f.correct_capture({"operation_id": "s-corr-2", "actor": self.kit.actor, "domain_id": self.kit.domain,
                                 "source_id": src["source_id"], "base_revision": 1, "reason": "typo",
                                 "original": {"encoding": "UTF-8", "language": "und", "normalization": "none",
                                              "text": "更正文本 beta-new"}})
         self.assertGreater(self.search("beta-new")["projection_lag"], 0)
-        self.f.refresh_projection()
+        self.f.refresh_projection(actor=owner_of(self.f))
         self.assertEqual(self.search("alpha-old")["items"], [])
         new = self.search("beta-new")["items"]
         self.assertEqual([(i["source_id"], i["revision"]) for i in new], [(src["source_id"], 2)])
@@ -1365,7 +1365,12 @@ class FacadeSurfaceTests(StoreCase):
         for name, (owner, checkpoint) in sorted(facade_module.STUBS.items()):
             with self.subTest(stub=name):
                 method = getattr(self.f, name)
-                for args, kwargs in (((), {}), (("x", 1), {"request": {"a": 1}})):
+                # wp01-i1/3: explicit typed signatures (no *args/**kwargs); call each with conforming inputs.
+                params = inspect.signature(method).parameters.values()
+                args = tuple({"a": 1} for p in params if p.kind is p.POSITIONAL_OR_KEYWORD)
+                kwargs = {p.name: "x" for p in params if p.kind is p.KEYWORD_ONLY}
+                self.assertFalse([p for p in params if p.kind in (p.VAR_POSITIONAL, p.VAR_KEYWORD)])
+                for _ in range(2):
                     with self.assertRaises(NotImplementedYet) as cm:
                         method(*args, **kwargs)
                     err = cm.exception
@@ -1439,7 +1444,7 @@ class CliTests(unittest.TestCase):
         cls.outsider = f.create_actor({"operation_id": "cli-outsider", "actor": kit.actor, "domain_id": kit.domain,
                                        "actor_kind": "person", "display_label": "Synthetic Outsider"})["receipt"][
             "actor_id"]
-        f.refresh_projection()
+        f.refresh_projection(actor=owner_of(f))
         f.close()
 
     # -- helpers ---------------------------------------------------------------
@@ -1485,7 +1490,7 @@ class CliTests(unittest.TestCase):
     # -- cases -----------------------------------------------------------------
     def test_success_commands_exit_0_with_one_sorted_json_document(self) -> None:
         rid = self.record["record_id"]
-        code, doc = self.cli("status", "--store", str(self.kit.store_dir))
+        code, doc = self.cli("status", "--store", str(self.kit.store_dir), "--actor", self.kit.actor)
         self.assertEqual((code, doc["result"]["store_id"], doc["result"]["dev_profile"]),
                          (0, self.kit.info["store_id"], True))
         code, doc = self.cli(*self.scoped("record-show", "--record-id", rid))
@@ -1540,7 +1545,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(missing["error"]["code"], DENY)
 
     def test_unavailable_and_locked_exit_5(self) -> None:
-        code, doc = self.cli("status", "--store", str(self.kit.dev_root / "no-such-store"))
+        code, doc = self.cli("status", "--store", str(self.kit.dev_root / "no-such-store"), "--actor", self.kit.actor)
         self.assertEqual((code, doc["error"]["outcome"]), (5, "unavailable"))
         self.kit.reopen()
         try:

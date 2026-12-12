@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Any, Mapping
 
 # --- outcome classes -------------------------------------------------------
@@ -41,9 +42,12 @@ UNAVAILABLE = "unavailable"  # resource absent (store missing, etc.)
 LOCKED = "locked"            # another writer holds the store
 UNSUPPORTED = "unsupported"  # schema/profile/configuration not supported
 NOT_IMPLEMENTED = "not_implemented"  # typed stub: owned by another package/checkpoint
+BLOCKED = "blocked"          # DS-10 §4.2: a group is blocked; siblings may stay reviewable
+WARNING = "warning"          # DS-10 §4.2: advisory, nonblocking (duplicate-review candidates)
+DEGRADED = "degraded"        # DS-10 §8: diagnostics degraded; never a transaction outcome
 
 OUTCOMES = frozenset({DENIED, REJECTED, CONFLICT, HELD, UNKNOWN, IN_PROGRESS, FAILED,
-                      UNAVAILABLE, LOCKED, UNSUPPORTED, NOT_IMPLEMENTED})
+                      UNAVAILABLE, LOCKED, UNSUPPORTED, NOT_IMPLEMENTED, BLOCKED, WARNING, DEGRADED})
 
 USER_ACTIONS = frozenset({"review", "edit", "reauthorize", "new_request", "manual_fallback",
                           "retry", "reconcile", "none"})
@@ -99,6 +103,38 @@ _SPECS = [
     _spec("GROUP_TRUSTED_CONTEXT", REJECTED, False, "edit", "ds10"),
     _spec("GROUP_IDENTITY_MISMATCH", REJECTED, False, "edit", "ds10"),
     _spec("GROUP_SCOPE", REJECTED, False, "edit", "ds10"),
+    # RP01 F-02: the rest of the DS-10 §4.2/§4.3/§8 and DS-09 §4.4/§6.5 tables. Codes WP01 never raises
+    # are registered so WP02/WP03 raise them unchanged; ``GROUP_REF_NOT_IN_CONTEXT`` is deliberately
+    # absent (DS-10 §4.3: not an outward code).
+    _spec("AUTH_DENIED", DENIED, False, "reauthorize", "ds10"),
+    _spec("AUTH_REVOKED", DENIED, False, "reauthorize", "ds10"),
+    _spec("REQ_NOT_FOUND_OR_DENIED", DENIED, False, "reauthorize", "ds09"),
+    _spec("REQ_BINDING", HELD, False, "new_request", "ds10"),
+    _spec("REQ_SOURCE", HELD, False, "new_request", "ds10"),
+    _spec("REQ_CONTEXT_STALE", HELD, False, "new_request", "ds10"),
+    _spec("REQ_NOT_SENDABLE", REJECTED, False, "manual_fallback", "ds10"),
+    _spec("REQ_ALREADY_RESPONDED", REJECTED, False, "none", "ds10"),
+    _spec("REQ_ATTEMPT_UNKNOWN", HELD, False, "new_request", "ds10"),
+    _spec("RESP_STRUCTURE", REJECTED, False, "new_request", "ds10"),
+    _spec("RESP_SCHEMA", REJECTED, False, "new_request", "ds10"),
+    _spec("RESP_SOURCE_INTEGRITY", REJECTED, False, "new_request", "ds10"),
+    _spec("RESP_DOMAIN", REJECTED, False, "new_request", "ds10"),
+    _spec("GROUP_TEMP_DUPLICATE", BLOCKED, False, "edit", "ds10"),
+    _spec("GROUP_INDEPENDENCE", BLOCKED, False, "edit", "ds10"),
+    _spec("GROUP_REJECTED_LOCKED", BLOCKED, False, "review", "ds10"),
+    _spec("GROUP_IDENTITY_CONFLICT", CONFLICT, False, "review", "ds10"),
+    _spec("GROUP_DUPLICATE_CANDIDATE", WARNING, False, "review", "ds10"),
+    _spec("GROUP_ACTUAL_USE_CONFLICT", BLOCKED, False, "edit", "ds10"),
+    _spec("GROUP_ACTUAL_USE_OVERLAP_UNKNOWN", WARNING, False, "review", "ds10"),
+    _spec("GROUP_DUPLICATE_ACTUAL_USE", BLOCKED, False, "edit", "ds10"),
+    _spec("NO_REVIEWABLE_GROUP", HELD, False, "new_request", "ds10"),
+    _spec("REV_STALE_GROUP", CONFLICT, False, "review", "ds09"),
+    _spec("ADM_APPROVAL_MISMATCH", CONFLICT, False, "review", "ds10"),
+    _spec("ADM_AUTHORITY_REVOKED", DENIED, False, "reauthorize", "ds10"),
+    _spec("REC_OLD_LINEAGE", HELD, False, "none", "ds10"),
+    _spec("REC_ATTEMPT_NOT_FOUND", HELD, False, "none", "ds10"),
+    _spec("DIAG_SINK_UNAVAILABLE", DEGRADED, False, "none", "ds10"),
+    _spec("DIAG_DROPPED", DEGRADED, False, "none", "ds10"),
     # DS-12 local effect family (SC D-06)
     _spec("EFF_OPERATION_CONFLICT", CONFLICT, False, "none", "sc"),
     # WP01 store lifecycle
@@ -141,7 +177,11 @@ _SPECS = [
     _spec("WP_NOT_IMPLEMENTED", NOT_IMPLEMENTED, False, "none", "wp01"),
 ]
 
-CODES: Mapping[str, CodeSpec] = {s.code: s for s in _SPECS}
+#: The closed registry (read-only view): there is no runtime registration (RP01 F-02).
+CODES: Mapping[str, CodeSpec] = MappingProxyType({s.code: s for s in _SPECS})
+if len(CODES) != len(_SPECS):
+    raise RuntimeError("duplicate error code in the registry")
+del _SPECS
 
 #: Detail keys an error may carry outward. Values must be bounded scalars.
 SAFE_DETAIL_KEYS = frozenset({

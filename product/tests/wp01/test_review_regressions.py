@@ -23,7 +23,7 @@ from prims.core.errors import PrimsError
 from prims.service import capture as capture_mod
 from prims.service.facade import PrimsFacade
 from prims.store import connection, integrity, schema
-from tests.support import load_fixture, new_case_dir, remove_case_dir
+from tests.support import load_fixture, new_case_dir, remove_case_dir, owner_of
 from tests.support.rawdb import T0, RawDB
 from tests.support.storekit import synthetic_store
 
@@ -353,7 +353,7 @@ class ServiceRegressions(unittest.TestCase):
             kit.facade.capture_source(kit.capture_request("rr-proj-1"))
             kit.reopen(read_only=True)
             with self.assertRaises(PrimsError) as cm:
-                kit.facade.refresh_projection()
+                kit.facade.refresh_projection(actor=owner_of(kit.facade))
             self.assertEqual(cm.exception.code, "STORE_NOT_WRITABLE")
             self.assertEqual(kit.facade.store.conn.execute("SELECT projected_through FROM projection_state"
                                                            ).fetchone()[0], 0)
@@ -492,7 +492,7 @@ class ServiceRegressions(unittest.TestCase):
             for refreshed in (False, True):  # pending projection, then the projected index
                 with self.subTest(refreshed=refreshed):
                     if refreshed:
-                        while f.refresh_projection()["indexed"]:
+                        while f.refresh_projection(actor=owner_of(f))["indexed"]:
                             pass
                     _, exact = classes(f"Synthetic specimen {last:04d}")  # equality is complete
                     self.assertEqual(exact, [(ids[last], "exact_alias")])
@@ -569,7 +569,7 @@ class ServiceRegressions(unittest.TestCase):
             diag = kit.case / "diag.jsonl"
             buf = io.StringIO()
             code = cli.main(["--dev-root", str(kit.dev_root), "--diag-file", str(diag), "status", "--store",
-                             str(kit.store_dir)], stdout=buf)
+                             str(kit.store_dir), "--actor", kit.actor], stdout=buf)
             self.assertEqual(code, 0)
             lines = diag.read_text(encoding="utf-8").splitlines()
             self.assertEqual(len(lines), 1)
@@ -634,12 +634,12 @@ class ScaleRegressions(unittest.TestCase):
                                          "attributes": {"material": "Ga2O3"}, "aliases": [f"PLAN-{i}"]})
                         ["receipt"]["record_id"] for i in range(3)]
                 f.capture_source(kit.capture_request("rr-plan-c0", text="synthetic note 0 退火"))  # replay
-                f.refresh_projection()
+                f.refresh_projection(actor=owner_of(f))
                 f.correct_capture({"operation_id": "rr-plan-fix", "actor": kit.actor, "domain_id": kit.domain,
                                    "source_id": sids[0], "base_revision": 1, "reason": "synthetic correction",
                                    "original": {"encoding": "UTF-8", "language": "zh-Hans+en",
                                                 "normalization": "none", "text": "corrected synthetic note"}})
-                f.refresh_projection()
+                f.refresh_projection(actor=owner_of(f))
                 for mention in ("PLAN-1", "plan-1", "Plan specimen 1", "specimen", "zz"):
                     f.find_candidates(actor=kit.actor, domain_id=kit.domain, mention=mention)
                 f.get_record(actor=kit.actor, domain_id=kit.domain, record_id=rids[0])
@@ -730,7 +730,7 @@ class ScaleRegressions(unittest.TestCase):
                                    "catalog_version": cat, "type": "specimen", "label": "Old alpha label",
                                    "attributes": {"material": "Ga2O3"}, "aliases": ["ALPHA-B", "ALPHA-A"]}
                                   )["receipt"]["record_id"]
-            while f.refresh_projection()["indexed"]:
+            while f.refresh_projection(actor=owner_of(f))["indexed"]:
                 pass
             f.correct_capture({"operation_id": "rr-rp-fix", "actor": kit.actor, "domain_id": kit.domain,
                                "source_id": sid, "base_revision": 1, "reason": "synthetic correction",
@@ -739,7 +739,7 @@ class ScaleRegressions(unittest.TestCase):
             f.revise_record({"operation_id": "rr-rp-rev", "actor": kit.actor, "domain_id": kit.domain,
                              "record_id": rid, "base_revision": 1, "reason": "synthetic correction",
                              "label": "New beta label", "attributes": {"material": "Ga2O3"}})
-            while f.refresh_projection()["indexed"]:
+            while f.refresh_projection(actor=owner_of(f))["indexed"]:
                 pass
             conn = f.store.conn
             ordinal = conn.execute("SELECT domain_ordinal FROM domain WHERE domain_id = ?", (kit.domain,)).fetchone()[0]

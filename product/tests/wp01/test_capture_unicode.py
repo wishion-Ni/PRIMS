@@ -26,7 +26,7 @@ from prims.core.errors import PrimsError
 from prims.core.text import CAPTURE_TEXT_LIMIT
 from prims.service import capture as capture_mod
 from prims.service.capture import DraftJournal
-from tests.support import load_fixture
+from tests.support import load_fixture, owner_of
 from tests.support.storekit import SYNTHETIC_TEXT, synthetic_store
 
 #: Exact-text cases: each must come back code point for code point, byte for byte.
@@ -84,7 +84,7 @@ class ExactText(unittest.TestCase):
             micro = f.capture_source(kit.capture_request("cu-micro", text="µm"))["receipt"]["source_id"]
             mu = f.capture_source(kit.capture_request("cu-mu", text="μm"))["receipt"]["source_id"]
             self.assertNotEqual(micro, mu)
-            f.refresh_projection()
+            f.refresh_projection(actor=owner_of(f))
             # Short (< 3 code point) queries use the escaped bounded scan: exact code points.
             got = f.search_sources(actor=kit.actor, domain_id=kit.domain, query="µm")
             self.assertEqual((got["mode"], [i["source_id"] for i in got["items"]]), ("bounded_scan", [micro]))
@@ -98,7 +98,7 @@ class ExactText(unittest.TestCase):
             texts = {"micro": "µm band synthetic", "mu": "μm band synthetic", "upper": "SYNTHETIC CAPS"}
             ids = {k: f.capture_source(kit.capture_request(f"cu-fold-{k}", text=t))["receipt"]["source_id"]
                    for k, t in texts.items()}
-            f.refresh_projection()
+            f.refresh_projection(actor=owner_of(f))
             got = f.search_sources(actor=kit.actor, domain_id=kit.domain, query="µm band")
             self.assertEqual(got["mode"], "fts_trigram")
             self.assertEqual({i["source_id"] for i in got["items"]}, {ids["micro"], ids["mu"]})
@@ -321,9 +321,11 @@ class DS09CaptureCases(unittest.TestCase):
             ack = f.capture_source(kit.capture_request("cu-ns01"))["receipt"]
             self.assertEqual((ack["outcome"], ack["durability"]), ("committed", "committed"))
             with self.assertRaises(PrimsError) as cm:  # enrichment is WP02: an honest stub, never a fake queue
-                f.prepare_request()
+                f.request_enrichment({"actor": kit.actor, "domain_id": kit.domain, "source_id": ack["source_id"],
+                                      "source_revision": 1, "route_id": "route_synthetic", "recipient": None,
+                                      "prompt_template_version": "pt_syn", "disclosure_scope": []})
             self.assertEqual(cm.exception.code, "WP_NOT_IMPLEMENTED")
-            f.refresh_projection()
+            f.refresh_projection(actor=owner_of(f))
             got = f.search_sources(actor=kit.actor, domain_id=kit.domain, query="氧化镓薄膜")
             self.assertEqual([i["source_id"] for i in got["items"]], [ack["source_id"]])
 
@@ -348,7 +350,7 @@ class DS09CaptureCases(unittest.TestCase):
     def test_ns05_draft_after_forced_close_is_never_saved(self) -> None:
         with synthetic_store("cu-ns05") as kit:
             path = kit.case / "drafts.jsonl"
-            st = kit.facade.status()
+            st = kit.facade.status(actor=owner_of(kit.facade))
             binding = {"store_id": st["store_id"], "store_instance_id": st["store_instance_id"],
                        "lineage_id": st["lineage_id"], "domain_id": kit.domain, "actor": kit.actor}
             draft = DraftJournal(path).stage(kit.capture_request("cu-ns05"), binding)

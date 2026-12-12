@@ -140,7 +140,7 @@ def _fts(conn, domain_id: str) -> str:
 FTS_SLOTS = 64
 
 
-def refresh_projection(store: Store, *, batch: int = 500) -> dict:
+def refresh_projection(store: Store, *, actor: Any, batch: int = 500) -> dict:
     """Index pending markers for every domain (derived rows only; no commit-log entry).
 
     Derived rows are still writes: a read-only, held, retired or inspection store refuses (AUT-04).
@@ -160,6 +160,7 @@ def refresh_projection(store: Store, *, batch: int = 500) -> dict:
             raise PrimsError("STORE_WRITER_IDENTITY_CHANGED", "the store identity changed while open")
         if meta[2:] != ("primary", "active"):
             raise PrimsError("STORE_NOT_WRITABLE", "the writer designation does not admit writes", state=meta[3])
+        auth.authorize_owner(conn, actor)  # Store-wide maintenance; its count spans every domain (RP01 F-03)
         for domain_id, through in conn.execute("SELECT domain_id, projected_through FROM projection_state").fetchall():
             table = _fts(conn, domain_id)
             markers = conn.execute("SELECT marker_seq, target_kind, target_id FROM projection_marker WHERE "
@@ -213,7 +214,19 @@ def _fts_phrase(text: str) -> str:
 
 
 def search_sources(store: Store, *, actor: Any, domain_id: Any, query: Any, limit: Any = 20) -> dict:
-    """Substring search over current source text in one authorized domain."""
+    """Substring search over source text in one authorized domain (RP01 F-05/F-06).
+
+    Every item states the revision whose text matched (``revision``), the source's
+    ``current_revision`` and ``is_current``: an index hit on a superseded revision
+    (the correction is not projected yet) is returned as that exact historical
+    revision, never as the current one. ``match_basis`` says what matched:
+    ``exact_substring`` (the stored text contains the query exactly), or
+    ``case_folded_index`` (the derived trigram index matched after case folding;
+    no exact-symbol claim), or ``exact_substring_scan`` (short queries: an exact
+    ``instr`` scan of at most 500 current revisions). Authoritative text is never
+    normalized. ``coverage.complete_within_scope`` is false while projection lags
+    or the scan is capped: an unprojected source is not a nonexistent one.
+    """
     limit = _limit(limit)
     text = _query_text(query)
     scan_capped = False
@@ -236,12 +249,23 @@ def search_sources(store: Store, *, actor: Any, domain_id: Any, query: Any, limi
         lag = projection_lag(conn, domain_id) if mode == "fts_trigram" else 0
         items = []
         for source_id, revision in rows[:limit]:
-            r = conn.execute(f"SELECT {_SOURCE_COLS} FROM source_capture s WHERE s.source_id = ? AND s.revision = ?",
-                             (source_id, revision)).fetchone()
-            items.append(_source_row_view(r, full=False))
+            r = conn.execute(f"SELECT {_SOURCE_COLS}, instr(s.original_text, ?) > 0, (SELECT max(t.revision) FROM "
+                             "source_capture t WHERE t.source_id = s.source_id) FROM source_capture s WHERE "
+                             "s.source_id = ? AND s.revision = ?", (text, source_id, revision)).fetchone()
+            view = _source_row_view(r[:-2], full=False)
+            exact, current = bool(r[-2]), r[-1]
+            view["current_revision"] = current
+            view["is_current"] = revision == current
+            view["match_basis"] = ("exact_substring_scan" if mode == "bounded_scan" else
+                                   "exact_substring" if exact else "case_folded_index")
+            items.append(view)
     finally:
         conn.execute("ROLLBACK")
-    out = {"items": items, "truncated": len(rows) > limit or scan_capped, "mode": mode, "projection_lag": lag}
+    truncated = len(rows) > limit or scan_capped
+    out = {"items": items, "truncated": truncated, "mode": mode, "projection_lag": lag,
+           "coverage": {"scope": "domain_sources", "searched_fields": ["text"], "searched_modes": [mode],
+                        "complete_within_scope": not scan_capped and lag == 0, "truncated": truncated,
+                        "unsupported_modes": [], "stale_items": sum(not i["is_current"] for i in items)}}
     if mode == "bounded_scan":
         out["scan_capped"] = scan_capped
     return out

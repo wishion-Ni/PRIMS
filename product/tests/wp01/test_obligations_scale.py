@@ -29,7 +29,7 @@ from prims.core import diagnostics
 from prims.core.errors import PrimsError
 from prims.service.facade import PrimsFacade
 from prims.store import integrity
-from tests.support import load_fixture
+from tests.support import load_fixture, owner_of
 from tests.support.storekit import SYNTHETIC_TEXT, synthetic_store
 
 CATALOG_VERSION = load_fixture("ds10/catalog.json")["version"]
@@ -180,7 +180,7 @@ class PointerIntegrity(unittest.TestCase):
 
             def check(step: str) -> None:
                 self.assertEqual(integrity.pointer_mismatches(conn), {}, step)
-                self.assertTrue(f.verify()["ok"], step)
+                self.assertTrue(f.verify(actor=owner_of(f))["ok"], step)
 
             check("genesis+catalog")
             sid = f.capture_source(kit.capture_request("ob-ptt-c1"))["receipt"]["source_id"]
@@ -203,10 +203,10 @@ class PointerIntegrity(unittest.TestCase):
             check("policy")
             f.create_domain({"operation_id": "ob-ptt-d", "actor": A, "domain_id": D, "label": "Synthetic Second"})
             check("domain")
-            f.refresh_projection()
+            f.refresh_projection(actor=owner_of(f))
             check("projection")
             kit.reopen()
-            self.assertEqual((kit.facade.status()["mode"], integrity.pointer_mismatches(kit.facade.store.conn)),
+            self.assertEqual((kit.facade.status(actor=owner_of(kit.facade))["mode"], integrity.pointer_mismatches(kit.facade.store.conn)),
                              ("writable", {}))
 
 
@@ -383,7 +383,7 @@ class ScaleBaselines(unittest.TestCase):
             sizes_rec = _file_sizes(kit.store_dir)
             page_count_before = f.store.conn.execute("PRAGMA page_count").fetchone()[0]
             t0 = time.perf_counter()
-            while f.refresh_projection()["indexed"]:
+            while f.refresh_projection(actor=owner_of(f))["indexed"]:
                 pass
             t_proj = time.perf_counter() - t0
             page_size = f.store.conn.execute("PRAGMA page_size").fetchone()[0]

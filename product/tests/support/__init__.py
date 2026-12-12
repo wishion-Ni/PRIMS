@@ -104,3 +104,16 @@ def design_doc(name: str) -> Path | None:
 
 def dumps(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+
+#: A well-formed actor id that is nobody's: stands in when the store cannot be read (closed handle).
+NOBODY = "actor_" + "0" * 32
+
+
+def owner_of(facade) -> str:
+    """The store's genesis Owner (RP01 F-03), read through the kernel handle for Owner-only test calls."""
+    try:
+        from prims.store import authority
+        return authority.store_owner(facade.store.conn)
+    except Exception:
+        return NOBODY

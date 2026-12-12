@@ -17,12 +17,8 @@ from prims.store import schema
 STORED_LIMITS = canonical.Limits(max_bytes=1 << 20, max_depth=24, max_object_keys=4096, max_list_items=100000,
                                  max_string=20000)
 
-RECEIPT_DOMAINS = {
-    "capture": "prims.store.capture_receipt/1",
-    "manual": "prims.store.manual_receipt/1",
-    "local": "prims.store.local_receipt/1",
-    "admission": "prims.admission.receipt/1",
-}
+#: Digest domain per receipt kind: the kernel's receipt profiles (schema name and digest domain are separate).
+RECEIPT_DOMAINS = {kind: profile.digest_domain for kind, profile in schema.RECEIPT_PROFILES.items()}
 
 
 @lru_cache(maxsize=1)

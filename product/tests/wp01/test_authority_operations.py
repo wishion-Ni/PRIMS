@@ -48,7 +48,7 @@ from prims.core.ids import new_id
 from prims.store import authority as auth
 from prims.store import integrity, operations
 from prims.store.lifecycle import OWNER_CAPABILITIES, fmt_utc
-from tests.support import load_fixture
+from tests.support import load_fixture, owner_of
 from tests.support.storekit import SYNTHETIC_TEXT, synthetic_store
 
 AUTH = "AUTH_NOT_FOUND_OR_DENIED"
@@ -644,13 +644,19 @@ class Idempotency(_Base):
         self.assertEqual(self.stored_receipt("capture", "revoked-cap"), stored)
         view = self.f.get_source(actor=self.A, domain_id=self.D, source_id=first["receipt"]["source_id"])
         self.assertEqual(view["text"], SYNTHETIC_TEXT)
-        # Same for an admin kind issued by a second actor.
+        # Same for an admin kind. Store-wide administration is Owner-only (RP01 F-03): a second actor
+        # holding setup_repair never creates (or replays) one; the Owner's replay is rechecked too.
         B = self.create_actor()
         self.grant(B, "setup_repair")
-        areq = {"operation_id": "b-admin-1", "actor": B, "domain_id": self.D, "actor_kind": "software",
+        breq = {"operation_id": "b-admin-1", "actor": B, "domain_id": self.D, "actor_kind": "software",
                 "display_label": "Synthetic Instrument Agent"}
+        before = self.counts()
+        self.assert_same_denial(lambda: self.f.create_actor(dict(breq)), AUTH)
+        self.assertEqual(self.counts(), before)
+        areq = dict(breq, operation_id="a-admin-1", actor=self.A)
         self.assertFalse(self.f.create_actor(dict(areq))["replayed"])
-        self.revoke(B, "setup_repair")
+        self.assertTrue(self.f.create_actor(dict(areq))["replayed"])
+        self.revoke(self.A, "setup_repair")
         before = self.counts()
         self.assert_same_denial(lambda: self.f.create_actor(dict(areq)), AUTH)
         self.assert_same_denial(lambda: self.f.create_actor(dict(areq, display_label="Changed")), AUTH)
@@ -684,7 +690,7 @@ class Idempotency(_Base):
                 self.assertFalse(retried["replayed"])
                 self.assertEqual(self.f.get_operation(actor=self.A, domain_id=self.D, kind=kind,
                                                       operation_id=op_id)["receipt"], retried["receipt"])
-        self.assertTrue(self.f.verify()["ok"])
+        self.assertTrue(self.f.verify(actor=owner_of(self.f))["ok"])
 
 
 # ---------------------------------------------------------------------------
@@ -912,7 +918,7 @@ class Grants(_Base):
         self.assertEqual(log[seq], 1)
         self.assertEqual(log[max(log)], 2)
         self.assertFalse(nxt["replayed"])
-        self.assertTrue(self.f.verify()["ok"])
+        self.assertTrue(self.f.verify(actor=owner_of(self.f))["ok"])
 
     def test_policy_valid_to_is_recorded(self) -> None:
         vt = self.iso(days=7)
@@ -1047,7 +1053,7 @@ class DomainCreate(_Base):
         # The new domain is usable and the store still verifies (projection table created).
         self.assertFalse(self.capture(domain=new)["replayed"])
         self.assertTrue(self.f.list_stream(actor=self.A, domain_id=new)["items"])
-        report = self.f.verify()
+        report = self.f.verify(actor=owner_of(self.f))
         self.assertTrue(report["ok"], report)
         self.assertEqual(self.f.get_operation(actor=self.A, domain_id=self.D, kind="domain_create",
                                               operation_id="dom-new-1")["receipt"], rc)
@@ -1063,18 +1069,30 @@ class DomainCreate(_Base):
         self.assert_same_denial(lambda: self.f.create_domain(dict(req)), AUTH)
         self.assert_same_denial(lambda: self.f.create_domain(dict(req, domain_id=unknown_id("dom"))), AUTH)
         self.assertEqual(self.counts(), before)
+        # A domain setup_repair grant never creates domains (RP01 F-03): Store-wide, Owner-only.
         self.grant(B, "setup_repair")
-        D3 = self.f.create_domain(dict(req))["receipt"]["created_domain_id"]
-        self.assertEqual(sorted(c for (c,) in self.conn.execute(
-            "SELECT capability FROM grant_ WHERE domain_id = ? AND grantee_actor_id = ?", (D3, B))),
-            sorted(OWNER_CAPABILITIES))
-        self.assertTrue(self.capture(actor=B, domain=D3))
-        # The store owner holds nothing in B's new domain: an existing domain without grant.
         before = self.counts()
-        self.assert_same_denial(lambda: self.f.list_stream(actor=self.A, domain_id=D3), AUTH)
-        self.assert_same_denial(lambda: self.capture(domain=D3), CAP)
-        self.assert_same_denial(lambda: self.grant(self.A, "read", domain=D3), AUTH)
+        self.assert_same_denial(lambda: self.f.create_domain(dict(req)), AUTH)
         self.assertEqual(self.counts(), before)
+        # The genesis Owner creates it, authorized by setup_repair in the named domain.
+        D3 = self.f.create_domain(dict(req, operation_id="a-dom-1", actor=self.A))["receipt"]["created_domain_id"]
+        self.assertEqual(sorted(c for (c,) in self.conn.execute(
+            "SELECT capability FROM grant_ WHERE domain_id = ? AND grantee_actor_id = ?", (D3, self.A))),
+            sorted(OWNER_CAPABILITIES))
+        self.assertTrue(self.capture(domain=D3))
+        # B holds nothing in the new domain: an existing domain without grant.
+        before = self.counts()
+        self.assert_same_denial(lambda: self.f.list_stream(actor=B, domain_id=D3), AUTH)
+        self.assert_same_denial(lambda: self.capture(actor=B, domain=D3), CAP)
+        self.assert_same_denial(lambda: self.grant(B, "read", domain=D3, actor=B), AUTH)
+        self.assertEqual(self.counts(), before)
+        # Even the Owner needs setup_repair in the named authorizing domain.
+        self.revoke(self.A, "setup_repair", domain=D3)
+        oreq = {"operation_id": "a-dom-2", "actor": self.A, "domain_id": D3, "label": "Synthetic Owner Domain"}
+        before = self.counts()
+        self.assert_same_denial(lambda: self.f.create_domain(dict(oreq)), AUTH)
+        self.assertEqual(self.counts(), before)
+        self.assertTrue(self.f.create_domain(dict(oreq, domain_id=self.D))["receipt"]["created_domain_id"])
 
     def test_duplicate_label_conflicts_without_write(self) -> None:
         self.create_domain("Synthetic Unique Label")
@@ -1168,7 +1186,7 @@ class Receipts(_Base):
             with self.subTest(returned=kind, op=op_id):
                 self.assertEqual(self.stored_receipt(kind, op_id, actor=actor, domain=dom).encode("utf-8"),
                                  cbytes(receipt))
-        report = self.f.verify()
+        report = self.f.verify(actor=owner_of(self.f))
         self.assertTrue(report["ok"], report)
         self.assertEqual(report["digest_mismatches"], {})
         self.assertEqual(report["pointer_mismatches"], {})
@@ -1216,11 +1234,16 @@ class GetOperation(_Base):
         self.capture("scoped-1")
         get = self.f.get_operation
         for actor, dom, kind in ((B, self.D, "capture"), (self.A, D2, "capture"),
-                                 (self.A, self.D, "capture_correction"), (self.A, self.D, "actor_create"),
-                                 (B, self.D, "actor_create")):
+                                 (self.A, self.D, "capture_correction"), (self.A, self.D, "actor_create")):
             with self.subTest(other_actor=actor != self.A, other_domain=dom != self.D, kind=kind):
                 self.assertEqual(get(actor=actor, domain_id=dom, kind=kind, operation_id="scoped-1"),
                                  {"state": "not_found"})
+        # Store-wide administration kinds are Owner-only to look up as well (RP01 F-03): a non-Owner
+        # holding setup_repair receives the uniform denial, before any lookup.
+        for kind in ("actor_create", "domain_create", "catalog_load"):
+            with self.subTest(other_actor=True, kind=kind):
+                self.assert_same_denial(lambda: get(actor=B, domain_id=self.D, kind=kind, operation_id="scoped-1"),
+                                        AUTH)
 
     def test_denied_uniformly_and_after_revocation(self) -> None:
         self.capture("deny-look-1")
@@ -1293,7 +1316,7 @@ class SystemTransaction(_Base):
                 self.assertEqual(self.conn.execute("SELECT count(*) FROM operation").fetchone()[0], ops_before)
                 self.assertEqual(self.conn.execute("SELECT count(*) FROM receipt").fetchone()[0], rcpt_before)
                 self.assertFalse(self.conn.in_transaction)
-        self.assertTrue(self.f.verify()["ok"])
+        self.assertTrue(self.f.verify(actor=owner_of(self.f))["ok"])
 
     def test_denied_before_body_and_writes_nothing(self) -> None:
         B = self.create_actor()
@@ -1336,11 +1359,15 @@ class SystemTransaction(_Base):
 
     def test_rejects_operation_kinds(self) -> None:
         before = self.counts()
+        calls = []
         for kind in ("capture", "admission", "genesis", "incident", "bogus"):
             with self.subTest(kind=kind):
-                with self.assertRaises(AssertionError):
-                    self.run_sys(lambda conn, seq, now: None, kind=kind)
-        self.assertEqual(self.counts(), before)
+                # RP01 F-02: a typed kernel refusal (was an AssertionError); still nothing runs or is written.
+                err = self.assert_writes_nothing(lambda: self.run_sys(lambda conn, seq, now: calls.append(seq),
+                                                                      kind=kind), "STORE_CONSTRAINT",
+                                                 outcome="rejected")
+                self.assertEqual(err.detail, {"rule": "SYSTEM_TXN_UNREGISTERED"})
+        self.assertEqual((self.counts(), calls), (before, []))
 
     def test_read_only_handle_refuses(self) -> None:
         self.kit.reopen(read_only=True)

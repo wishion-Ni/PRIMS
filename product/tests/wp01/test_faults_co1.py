@@ -47,7 +47,7 @@ from prims.service import capture as capture_mod
 from prims.service.capture import DraftJournal
 from prims.service.facade import PrimsFacade
 from prims.store import lifecycle
-from tests.support import PRODUCT_ROOT, lab_root, new_case_dir, remove_case_dir
+from tests.support import PRODUCT_ROOT, lab_root, new_case_dir, remove_case_dir, owner_of
 from tests.support.storekit import SYNTHETIC_TEXT, FakeClock, synthetic_store
 
 # ---------------------------------------------------------------------------
@@ -73,7 +73,7 @@ def syn_request(op_id: str, text: str = SYNTHETIC_TEXT, **overrides: Any) -> dic
 
 def binding_for(kit) -> dict:
     """The CO-1 binding a client derives from the open store (same shape as the developer CLI)."""
-    st = kit.facade.status()
+    st = kit.facade.status(actor=owner_of(kit.facade))
     return {"store_id": st["store_id"], "store_instance_id": st["store_instance_id"], "lineage_id": st["lineage_id"],
             "domain_id": kit.domain, "actor": kit.actor}
 
@@ -157,9 +157,9 @@ from datetime import datetime
 
 
 def _binding(facade, request):
-    st = facade.status()
-    return {"store_id": st["store_id"], "store_instance_id": st["store_instance_id"],
-            "lineage_id": st["lineage_id"], "domain_id": request["domain_id"], "actor": request["actor"]}
+    st = facade.store.identity  # as the CLI does: kernel identity, not the Owner-only status
+    return {"store_id": st.store_id, "store_instance_id": st.store_instance_id,
+            "lineage_id": st.lineage_id, "domain_id": request["domain_id"], "actor": request["actor"]}
 
 
 def main():
@@ -542,7 +542,7 @@ class JournalStoreCO1(unittest.TestCase):
             self.assertEqual(journal.pending(), {})
             self.assertEqual(journal.replay(lambda r: kit.facade.capture_source(r), binding), [])
             self.assertEqual(source_count(kit), 1)
-            self.assertTrue(kit.facade.verify()["ok"])
+            self.assertTrue(kit.facade.verify(actor=owner_of(kit.facade))["ok"])
 
     def test_changed_payload_under_same_operation_id_conflicts_without_write(self) -> None:
         with synthetic_store("co1-conflict") as kit:
@@ -644,7 +644,7 @@ class JournalStoreCO1(unittest.TestCase):
             kit.reopen()
             self.assertEqual(source_count(kit), 1)
             self.assertEqual(journal.pending(), {})
-            self.assertTrue(kit.facade.verify()["ok"])
+            self.assertTrue(kit.facade.verify(actor=owner_of(kit.facade))["ok"])
 
     def test_busy_sqlite_writer_is_store_locked_retry_then_replay_commits(self) -> None:
         # A second writer that bypasses the lock file holds the SQLite write lock (fault simulation).
@@ -702,9 +702,9 @@ class JournalStoreCO1(unittest.TestCase):
             after = {t: scalar(kit, f"SELECT count(*) FROM {t}") for t in before}
             self.assertEqual(after, before, "no partial rows after a failed capture")
             self.assertEqual(get_op(kit, op), {"state": "not_found"})
-            report = kit.facade.verify()
+            report = kit.facade.verify(actor=owner_of(kit.facade))
             self.assertTrue(report["ok"], report)
-            self.assertEqual(kit.facade.status()["mode"], "writable")
+            self.assertEqual(kit.facade.status(actor=owner_of(kit.facade))["mode"], "writable")
             # lift the simulated limit (it is per connection) and resubmit the same operation id
             kit.reopen()
             self.assertGreater(kit.facade.store.conn.execute("PRAGMA max_page_count").fetchone()[0], pages)
@@ -720,7 +720,7 @@ class JournalStoreCO1(unittest.TestCase):
             view = kit.facade.get_source(actor=kit.actor, domain_id=kit.domain,
                                          source_id=res["ack"]["receipt"]["source_id"])
             self.assertEqual(view["text"], LARGE_TEXT)
-            self.assertTrue(kit.facade.verify()["ok"])
+            self.assertTrue(kit.facade.verify(actor=owner_of(kit.facade))["ok"])
 
     def test_damaged_ack_line_leaves_draft_pending_and_replay_is_idempotent(self) -> None:
         with synthetic_store("co1-dmgack") as kit:
@@ -842,7 +842,7 @@ class JournalStoreCO1(unittest.TestCase):
 class ProcessFaultsCO1(unittest.TestCase):
 
     def _assert_clean_open(self, kit) -> None:
-        st = kit.facade.status()
+        st = kit.facade.status(actor=owner_of(kit.facade))
         self.assertEqual(st["mode"], "writable")
         self.assertEqual(st["held_reasons"], [])
 
@@ -886,7 +886,7 @@ class ProcessFaultsCO1(unittest.TestCase):
             view = kit.facade.get_source(actor=kit.actor, domain_id=kit.domain,
                                          source_id=looked_up["receipt"]["source_id"])
             self.assertEqual((view["revision"], view["text"]), (1, SYNTHETIC_TEXT))
-            self.assertTrue(kit.facade.verify()["ok"])
+            self.assertTrue(kit.facade.verify(actor=owner_of(kit.facade))["ok"])
 
     def test_child_killed_after_commit_cli_journal_replay_acknowledges_without_duplicate(self) -> None:
         with synthetic_store("co1-proc-cli") as kit:
@@ -913,7 +913,7 @@ class ProcessFaultsCO1(unittest.TestCase):
             self.assertEqual(canon(res["ack"]), canon(looked_up["receipt"]))
             self.assertEqual(source_count(kit), 1)
             self.assertEqual(DraftJournal(jpath).pending(), {})
-            self.assertTrue(kit.facade.verify()["ok"])
+            self.assertTrue(kit.facade.verify(actor=owner_of(kit.facade))["ok"])
 
     def test_child_killed_inside_transaction_leaves_no_rows_and_replay_commits(self) -> None:
         with synthetic_store("co1-proc-rollback") as kit:
@@ -937,7 +937,7 @@ class ProcessFaultsCO1(unittest.TestCase):
             self.assertEqual({t: scalar(kit, f"SELECT count(*) FROM {t}") for t in tables}, before)
             self.assertEqual(scalar(kit, "SELECT max(seq) FROM commit_log"), seq)
             self.assertEqual(capture_op_count(kit, op), 0)
-            report = kit.facade.verify()
+            report = kit.facade.verify(actor=owner_of(kit.facade))
             self.assertTrue(report["ok"], report)
             self.assertEqual(report["unfinished_operations"], 0)
             [res] = journal.replay(lambda r: kit.facade.capture_source(r), binding_for(kit))
@@ -985,7 +985,7 @@ class ProcessFaultsCO1(unittest.TestCase):
                 res = journal.submit(draft, submit_via_open, binding)
                 self.assertEqual(res, {"draft_id": draft, "state": "retry", "code": "STORE_LOCKED"})
                 self.assertIn(draft, journal.pending())
-                cli = kit.run_cli("status", "--store", str(kit.store_dir))
+                cli = kit.run_cli("status", "--store", str(kit.store_dir), "--actor", kit.actor)
                 self.assertEqual(cli.returncode, 5)
                 self.assertEqual(json.loads(cli.stdout.decode("utf-8"))["error"]["code"], "STORE_LOCKED")
                 self.assertIsNone(proc.poll(), "the holder must still be alive while the store is refused")
@@ -998,7 +998,7 @@ class ProcessFaultsCO1(unittest.TestCase):
             self.assertEqual(res["state"], "acknowledged")
             self.assertFalse(res["ack"]["replayed"])
             self.assertEqual(source_count(kit), 1)
-            self.assertTrue(kit.facade.verify()["ok"])
+            self.assertTrue(kit.facade.verify(actor=owner_of(kit.facade))["ok"])
 
     def test_two_processes_racing_one_operation_id_create_one_source(self) -> None:
         with synthetic_store("co1-proc-race") as kit:
@@ -1025,7 +1025,7 @@ class ProcessFaultsCO1(unittest.TestCase):
             reopen_after_child(kit)
             self.assertEqual(source_count(kit), 1)
             self.assertEqual(capture_op_count(kit, "co1-proc-race-01"), 1)
-            self.assertTrue(kit.facade.verify()["ok"])
+            self.assertTrue(kit.facade.verify(actor=owner_of(kit.facade))["ok"])
 
 
 if __name__ == "__main__":

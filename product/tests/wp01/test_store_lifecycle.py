@@ -34,7 +34,7 @@ from prims.service.facade import INTERFACE_REVISION, PrimsFacade
 from prims.store import connection, lifecycle, operations, schema
 from prims.store.lifecycle import DB_NAME, DESCRIPTOR_NAME, DEV_ROOT_MARKER, INTENT_NAME, fmt_utc
 from prims.store.lock import LOCK_NAME, WriterLock
-from tests.support import PRODUCT_ROOT, load_fixture, new_case_dir, remove_case_dir
+from tests.support import PRODUCT_ROOT, load_fixture, new_case_dir, remove_case_dir, owner_of
 from tests.support.storekit import SYNTHETIC_TEXT, FakeClock, synthetic_store
 
 LOCAL_RECEIPT = "prims.store.local_receipt/1"
@@ -54,7 +54,7 @@ import time
 from prims.service.facade import PrimsFacade
 
 facade = PrimsFacade.open(sys.argv[1], dev_root=sys.argv[2])
-sys.stdout.write("holding " + facade.status()["mode"] + "\n")
+sys.stdout.write("holding " + facade.store.mode + "\n")
 sys.stdout.flush()
 time.sleep(300)
 '''
@@ -313,7 +313,7 @@ class CaseDirTestCase(RefusalAssertions):
     def opens_as(self, store_dir: Path, root: Path, info: dict, **kw) -> dict:
         facade = PrimsFacade.open(store_dir, dev_root=root, clock=self.clock, **kw)
         try:
-            status = facade.status()
+            status = facade.status(actor=owner_of(facade))
         finally:
             facade.close()
         for key in ("store_id", "store_instance_id", "lineage_id"):
@@ -372,7 +372,7 @@ class Genesis(CaseDirTestCase):
         root = self.dev_root()
         store_dir, info = self.create(root, setup_id="setup-genesis-0002")
         facade = self.open(store_dir, root)
-        status = facade.status()
+        status = facade.status(actor=owner_of(facade))
         self.assertEqual(status["mode"], "writable")
         self.assertEqual(status["held_reasons"], [])
         self.assertIs(status["dev_profile"], True)
@@ -419,7 +419,7 @@ class Genesis(CaseDirTestCase):
         view = facade.get_operation(actor=actor, domain_id=dom, kind="genesis", operation_id="setup-genesis-0002")
         self.assertEqual(view["state"], "completed")
         self.assertEqual(view["receipt"], info["receipt"])
-        self.assertTrue(facade.verify()["ok"])
+        self.assertTrue(facade.verify(actor=owner_of(facade))["ok"])
 
     def test_invalid_genesis_input_creates_nothing(self) -> None:
         root = self.dev_root()
@@ -441,7 +441,7 @@ class Genesis(CaseDirTestCase):
             info = PrimsFacade.create_store(root / "store", owner_label=OWNER, domain_label=DOMAIN, clock=self.clock)
             facade = PrimsFacade.open(root / "store", clock=self.clock)
             try:
-                self.assertEqual(facade.status()["store_id"], info["store_id"])
+                self.assertEqual(facade.status(actor=owner_of(facade))["store_id"], info["store_id"])
             finally:
                 facade.close()
         with mock.patch.dict(os.environ):
@@ -692,14 +692,14 @@ class SetupIntentReconcile(CaseDirTestCase):
         self.assertEqual((descriptor["store_id"], descriptor["store_instance_id"], descriptor["lineage_id"]),
                          (intent["store_id"], intent["store_instance_id"], intent["lineage_id"]))
         facade = self.open(store_dir, root)
-        self.assertEqual(facade.status()["mode"], "writable")
+        self.assertEqual(facade.status(actor=owner_of(facade))["mode"], "writable")
         conn = facade.store.conn
         # One identity, one genesis, one owner: never a duplicate.
         self.assertEqual(conn.execute("SELECT txn_kind FROM commit_log").fetchall(), [("genesis",)])
         for table in ("store_meta", "lineage", "actor", "domain", "operation", "receipt"):
             self.assertEqual(_one(conn, f"SELECT count(*) FROM {table}"), 1, table)
         self.assertEqual(_one(conn, "SELECT receipt_canonical FROM receipt"), canonical.canonical_text(info["receipt"]))
-        self.assertTrue(facade.verify()["ok"])
+        self.assertTrue(facade.verify(actor=owner_of(facade))["ok"])
         facade.close()
         # A later retry of the finished setup never overwrites the store.
         self.refused("STORE_TARGET_EXISTS", PrimsFacade.create_store, store_dir, owner_label=OWNER,
@@ -923,16 +923,16 @@ class OpenChecks(CaseDirTestCase):
         with closing(sqlite3.connect(str(store_dir / DB_NAME), isolation_level=None)) as c:
             c.execute("DROP TABLE fts_d1")
         facade = self.open(store_dir, root)
-        status = facade.status()
+        status = facade.status(actor=owner_of(facade))
         self.assertNotEqual(status["mode"], "writable")
         self.assertIn("projection_tables", status["held_reasons"])
         self.assertEqual(_one(facade.store.conn, "SELECT count(*) FROM sqlite_master WHERE name = 'fts_d1'"), 0)
-        self.assertFalse(facade.verify()["fts_tables_match"])
+        self.assertFalse(facade.verify(actor=owner_of(facade))["fts_tables_match"])
 
     def test_full_check_open(self) -> None:
         root, store_dir, info = self._store()
         facade = self.open(store_dir, root, full_check=True)
-        self.assertEqual(facade.status()["mode"], "writable")
+        self.assertEqual(facade.status(actor=owner_of(facade))["mode"], "writable")
         result = facade.capture_source({
             "capture_operation_id": "full-check-capture", "actor": info["actor_id"], "domain_id": info["domain_id"],
             "channel": "quick_note", "captured_at": CAPTURED_AT,
@@ -965,7 +965,7 @@ class SingleWriterLock(RefusalAssertions):
             kit.facade.close()
             second = PrimsFacade.open(kit.store_dir, dev_root=kit.dev_root, clock=kit.clock)
             try:
-                self.assertEqual(second.status()["mode"], "writable")
+                self.assertEqual(second.status(actor=owner_of(second))["mode"], "writable")
                 self.refused("STORE_LOCKED", PrimsFacade.open, kit.store_dir, dev_root=kit.dev_root, clock=kit.clock)
             finally:
                 second.close()
@@ -974,7 +974,7 @@ class SingleWriterLock(RefusalAssertions):
     def test_second_process_write_refused_then_admitted_after_close(self) -> None:
         with synthetic_store("lock-process") as kit:
             before = _counts(kit.facade.store.conn)
-            status = kit.run_cli("status", "--store", str(kit.store_dir))
+            status = kit.run_cli("status", "--store", str(kit.store_dir), "--actor", kit.actor)
             self.assertEqual(status.returncode, 5)
             self.assertEqual(_cli_doc(status)["error"]["code"], "STORE_LOCKED")
             capture_args = ("capture", "--store", str(kit.store_dir), "--actor", kit.actor, "--domain", kit.domain,
@@ -987,7 +987,7 @@ class SingleWriterLock(RefusalAssertions):
             self.assertEqual(kit.facade.get_operation(actor=kit.actor, domain_id=kit.domain, kind="capture",
                                                       operation_id="second-process-capture"), {"state": "not_found"})
             kit.facade.close()
-            status = kit.run_cli("status", "--store", str(kit.store_dir))
+            status = kit.run_cli("status", "--store", str(kit.store_dir), "--actor", kit.actor)
             self.assertEqual(status.returncode, 0)
             self.assertEqual(_cli_doc(status)["result"]["store_id"], kit.info["store_id"])
             write = kit.run_cli(*capture_args)
@@ -1029,9 +1029,9 @@ class SingleWriterLock(RefusalAssertions):
                         raise
                     time.sleep(0.05)
             kit.facade = facade
-            self.assertEqual(facade.status()["mode"], "writable")
+            self.assertEqual(facade.status(actor=owner_of(facade))["mode"], "writable")
             self.assertIs(facade.capture_source(kit.capture_request("after-child-death"))["replayed"], False)
-            self.assertTrue(facade.verify()["ok"])
+            self.assertTrue(facade.verify(actor=owner_of(facade))["ok"])
 
     def test_writer_lock_primitive(self) -> None:
         case = new_case_dir("lock-primitive")
@@ -1070,21 +1070,21 @@ class ConnectionPolicy(RefusalAssertions):
                     self.assertEqual(report, expected)
                     self.assertIsNone(conn.isolation_level)  # explicit BEGIN IMMEDIATE only
                     self.assertFalse(conn.in_transaction)
-            self.assertEqual(kit.facade.status()["mode"], "held")
+            self.assertEqual(kit.facade.status(actor=owner_of(kit.facade))["mode"], "held")
 
     def test_closed_handle_refuses_everything(self) -> None:
         with synthetic_store("closed") as kit:
             facade = kit.facade
             facade.close()
             facade.close()  # idempotent
-            self.refused("STORE_CLOSED", facade.status)
-            self.refused("STORE_CLOSED", facade.verify)
+            self.refused("STORE_CLOSED", lambda: facade.status(actor=kit.actor))
+            self.refused("STORE_CLOSED", lambda: facade.verify(actor=kit.actor))
             self.refused("STORE_CLOSED", facade.capture_source, kit.capture_request("closed-capture"))
             self.refused("STORE_CLOSED", facade.list_stream, actor=kit.actor, domain_id=kit.domain)
             self.refused("STORE_CLOSED", facade.get_operation, actor=kit.actor, domain_id=kit.domain,
                          kind="capture", operation_id="closed-capture")
             kit.reopen()
-            self.assertEqual(kit.facade.status()["mode"], "writable")
+            self.assertEqual(kit.facade.status(actor=owner_of(kit.facade))["mode"], "writable")
 
 
 # ---------------------------------------------------------------------------
@@ -1101,7 +1101,7 @@ class StoreModes(RefusalAssertions):
         op = facade.get_operation(actor=kit.actor, domain_id=kit.domain, kind="capture", operation_id=capture_op)
         self.assertEqual((op["state"], op["receipt"]), ("completed", capture_receipt))
         self.assertIn("items", facade.search_sources(actor=kit.actor, domain_id=kit.domain, query="氧化镓"))
-        self.assertEqual(facade.status()["store_id"], kit.info["store_id"])
+        self.assertEqual(facade.status(actor=owner_of(facade))["store_id"], kit.info["store_id"])
 
     def _all_writes_refused(self, kit, source_id: str, code: str) -> None:
         conn = kit.facade.store.conn
@@ -1116,19 +1116,19 @@ class StoreModes(RefusalAssertions):
         with synthetic_store("read-only") as kit:
             receipt = kit.facade.capture_source(kit.capture_request("ro-capture-1"))["receipt"]
             kit.reopen(read_only=True)
-            status = kit.facade.status()
+            status = kit.facade.status(actor=owner_of(kit.facade))
             self.assertEqual((status["mode"], status["held_reasons"]), ("read_only", []))
             self._all_writes_refused(kit, receipt["source_id"], "STORE_NOT_WRITABLE")
             self._reads_served(kit, receipt["source_id"], "ro-capture-1", receipt)
-            report = kit.facade.verify()
+            report = kit.facade.verify(actor=owner_of(kit.facade))
             self.assertTrue(report["ok"], report)
             # Derived projection rows are writes too: a read_only handle refuses maintenance (AUT-04).
             before = _counts(kit.facade.store.conn)
-            self.refused("STORE_NOT_WRITABLE", kit.facade.refresh_projection)
+            self.refused("STORE_NOT_WRITABLE", lambda: kit.facade.refresh_projection(actor=kit.actor))
             self.assertEqual(_counts(kit.facade.store.conn), before)
             # read_only is a request of that open, not a durable state.
             kit.reopen()
-            self.assertEqual(kit.facade.status()["mode"], "writable")
+            self.assertEqual(kit.facade.status(actor=owner_of(kit.facade))["mode"], "writable")
             self.assertIs(kit.facade.capture_source(kit.capture_request("ro-capture-2"))["replayed"], False)
 
     def test_open_incident_holds_store(self) -> None:
@@ -1138,7 +1138,7 @@ class StoreModes(RefusalAssertions):
             for kw in ({}, {"read_only": True}):
                 with self.subTest(open=kw):
                     kit.reopen(**kw)
-                    status = kit.facade.status()
+                    status = kit.facade.status(actor=owner_of(kit.facade))
                     self.assertEqual((status["mode"], status["held_reasons"]), ("held", ["open_incident"]))
                     self._all_writes_refused(kit, receipt["source_id"], "INT_INCIDENT_OPEN")
                     # Replay is held too (SC §11), never answered from the stored receipt.
@@ -1146,7 +1146,7 @@ class StoreModes(RefusalAssertions):
                                        kit.capture_request("held-capture-1"))
                     self.assertEqual(exc.outcome, "held")
                     self._reads_served(kit, receipt["source_id"], "held-capture-1", receipt)
-                    report = kit.facade.verify()
+                    report = kit.facade.verify(actor=owner_of(kit.facade))
                     self.assertEqual((report["open_incidents"], report["ok"]), (1, False))
             kit.facade.close()
             cli = kit.run_cli("capture", "--store", str(kit.store_dir), "--actor", kit.actor, "--domain", kit.domain,
@@ -1170,7 +1170,7 @@ class StoreModes(RefusalAssertions):
                            "WHERE operation_pk = ?", (seq, op)))
             for _ in range(2):  # reopening never completes or fails the operation by itself
                 kit.reopen()
-                status = kit.facade.status()
+                status = kit.facade.status(actor=owner_of(kit.facade))
                 self.assertEqual((status["mode"], status["held_reasons"]), ("held", ["unfinished_operation"]))
                 view = kit.facade.get_operation(actor=kit.actor, domain_id=kit.domain, kind="checkpoint",
                                                 operation_id="interrupted-checkpoint")
@@ -1179,7 +1179,7 @@ class StoreModes(RefusalAssertions):
                 self.assertEqual(self.refused("INT_INCIDENT_OPEN", kit.facade.capture_source,
                                               kit.capture_request("unfinished-capture-2")).outcome, "held")
                 self._reads_served(kit, receipt["source_id"], "unfinished-capture", receipt)
-                self.assertEqual(kit.facade.verify()["unfinished_operations"], 1)
+                self.assertEqual(kit.facade.verify(actor=owner_of(kit.facade))["unfinished_operations"], 1)
 
 
 # ---------------------------------------------------------------------------
@@ -1203,11 +1203,11 @@ class LineageRetirement(RefusalAssertions):
             conn = kit.facade.store.conn
             before = _counts(conn)
             # Writer admission rechecks the designation inside BEGIN IMMEDIATE (SC §3.1).
-            self.assertEqual(kit.facade.status()["mode"], "writable")
+            self.assertEqual(kit.facade.status(actor=owner_of(kit.facade))["mode"], "writable")
             self.refused("STORE_NOT_WRITABLE", kit.facade.capture_source, kit.capture_request("lnt-capture-q2"))
             self.assertEqual(_counts(conn), before)
             kit.reopen()
-            status = kit.facade.status()
+            status = kit.facade.status(actor=owner_of(kit.facade))
             self.assertEqual((status["mode"], status["held_reasons"]), ("held", ["designation"]))
             exc = self.refused_any(("INT_INCIDENT_OPEN", "STORE_NOT_WRITABLE"), kit.facade.capture_source,
                                    kit.capture_request("lnt-capture-q3"))
@@ -1223,7 +1223,7 @@ class LineageRetirement(RefusalAssertions):
             for attempt in range(2):  # a retired instance stays retired across restarts
                 with self.subTest(reopen=attempt):
                     kit.reopen()  # read_only not requested
-                    status = kit.facade.status()
+                    status = kit.facade.status(actor=owner_of(kit.facade))
                     self.assertEqual((status["mode"], status["held_reasons"]), ("read_only", []))
                     self.assertEqual((status["store_id"], status["lineage_id"]),
                                      (kit.info["store_id"], kit.info["lineage_id"]))
@@ -1234,7 +1234,7 @@ class LineageRetirement(RefusalAssertions):
             self.assertEqual(conn.execute("SELECT lineage_id, cutoff_seq, retirement_operation_pk, "
                                           "successor_lineage_id FROM lineage_retirement").fetchall(),
                              [(lin, done["cutoff"], done["retire_op"], None)])
-            self.assertTrue(kit.facade.verify()["ok"])
+            self.assertTrue(kit.facade.verify(actor=owner_of(kit.facade))["ok"])
             # Every write kind is refused and nothing is written.
             before = _counts(conn)
             for name, call in write_calls(kit.facade, kit.actor, kit.domain, done["receipt"]["source_id"]).items():
@@ -1250,7 +1250,7 @@ class LineageRetirement(RefusalAssertions):
             self.assertEqual((op["state"], op["receipt"]), ("completed", done["receipt"]))
             self.assertEqual(len(kit.facade.list_stream(actor=kit.actor, domain_id=kit.domain)["items"]), 1)
             # Projection maintenance on the retired store is refused; nothing is written (AUT-04).
-            self.refused("STORE_NOT_WRITABLE", kit.facade.refresh_projection)
+            self.refused("STORE_NOT_WRITABLE", lambda: kit.facade.refresh_projection(actor=kit.actor))
             self.assertEqual(_counts(conn), before)
             # A second process cannot write either; its read-only status sees the retirement.
             kit.facade.close()
@@ -1259,7 +1259,7 @@ class LineageRetirement(RefusalAssertions):
                               "--text", "synthetic retired note")
             self.assertEqual(cli.returncode, 5)
             self.assertEqual(_cli_doc(cli)["error"]["code"], "STORE_NOT_WRITABLE")
-            status = kit.run_cli("status", "--store", str(kit.store_dir))
+            status = kit.run_cli("status", "--store", str(kit.store_dir), "--actor", kit.actor)
             self.assertEqual(status.returncode, 0)
             self.assertEqual(_cli_doc(status)["result"]["mode"], "read_only")
             kit.reopen()
@@ -1305,14 +1305,14 @@ class LineageRetirement(RefusalAssertions):
             # The service surface offers no reactivation either: succession procedures are honest stubs.
             for name in ("promote", "migrate_store", "restore_inspect", "resolve_incident"):
                 with self.subTest(stub=name):
-                    self.assertEqual(self.refused("WP_NOT_IMPLEMENTED", getattr(kit.facade, name)).outcome,
+                    self.assertEqual(self.refused("WP_NOT_IMPLEMENTED", getattr(kit.facade, name), {}).outcome,
                                      "not_implemented")
             kit.reopen()
-            status = kit.facade.status()
+            status = kit.facade.status(actor=owner_of(kit.facade))
             self.assertEqual((status["mode"], status["lineage_id"]), ("read_only", kit.info["lineage_id"]))
             self.assertEqual(_one(kit.facade.store.conn, "SELECT designation_state FROM writer_designation"),
                              "retired")
-            self.assertTrue(kit.facade.verify()["ok"])
+            self.assertTrue(kit.facade.verify(actor=owner_of(kit.facade))["ok"])
 
     def test_retired_store_refuses_rows_without_a_new_commit(self) -> None:
         # Writer admission at the row level: every authoritative row must belong to the commit that
@@ -1344,17 +1344,17 @@ class Verify(CaseDirTestCase):
         with synthetic_store("verify-healthy") as kit:
             for i in range(3):
                 kit.facade.capture_source(kit.capture_request(f"verify-capture-{i}", text=f"{SYNTHETIC_TEXT} #{i}"))
-            kit.facade.refresh_projection()
+            kit.facade.refresh_projection(actor=owner_of(kit.facade))
             expected = {"quick_check": True, "foreign_key_violations": 0, "schema_matches": True,
                         "fts_tables_match": True, "pointer_mismatches": {}, "digest_mismatches": {},
                         "unfinished_operations": 0, "open_incidents": 0, "ok": True}
             before = _counts(kit.facade.store.conn)
-            self.assertEqual(kit.facade.verify(), expected)
-            rendered = json.dumps(kit.facade.verify(), ensure_ascii=False)
+            self.assertEqual(kit.facade.verify(actor=owner_of(kit.facade)), expected)
+            rendered = json.dumps(kit.facade.verify(actor=owner_of(kit.facade)), ensure_ascii=False)
             for secret in (kit.actor, kit.domain, kit.info["store_id"], SYNTHETIC_TEXT):
                 self.assertNotIn(secret, rendered)  # value-free report
             kit.reopen(read_only=True)
-            self.assertEqual(kit.facade.verify(), expected)
+            self.assertEqual(kit.facade.verify(actor=owner_of(kit.facade)), expected)
             self.assertEqual(_counts(kit.facade.store.conn), before)  # verify writes nothing
 
     def test_verify_reports_receipt_digest_tamper_without_repair(self) -> None:
@@ -1369,7 +1369,7 @@ class Verify(CaseDirTestCase):
             c.execute(guard)  # identical DDL text again, so only verify() can notice
         facade = self.open(store_dir, root)
         for _ in range(2):
-            report = facade.verify()
+            report = facade.verify(actor=owner_of(facade))
             self.assertEqual(report["digest_mismatches"], {"receipt": 1})
             self.assertIs(report["ok"], False)
         self.assertEqual(_one(facade.store.conn, "SELECT receipt_digest FROM receipt"), forged)

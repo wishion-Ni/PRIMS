@@ -165,9 +165,12 @@ class TimeTests(unittest.TestCase):
 
 class ErrorRegistryTests(unittest.TestCase):
     def test_codes_and_detail_allowlist(self):
+        # DS-10 §4.3 namespaces (REQ_/RESP_/REC_/DIAG_ registered at wp01-i1/3), DS-09 §6.5 REV_STALE_GROUP and
+        # the DS-10 §4.2 proposal-level NO_REVIEWABLE_GROUP; the WP01 local families are unchanged.
         for code, spec in CODES.items():
-            self.assertTrue(code.split("_")[0] in {"CANON", "JSON", "CAP", "AUTH", "ADM", "APPR", "GROUP", "EFF",
-                                                   "STORE", "MAN", "VAL", "CAT", "QRY", "OP", "INT", "WP"}, code)
+            self.assertTrue(code == "NO_REVIEWABLE_GROUP" or code.split("_")[0] in {
+                "CANON", "JSON", "CAP", "AUTH", "ADM", "APPR", "GROUP", "EFF", "REQ", "RESP", "REC", "DIAG", "REV",
+                "STORE", "MAN", "VAL", "CAT", "QRY", "OP", "INT", "WP"}, code)
         with self.assertRaises(AssertionError):
             PrimsError("NOT_A_CODE")
         with self.assertRaises(AssertionError):

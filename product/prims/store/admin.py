@@ -2,7 +2,11 @@
 
 Each call is one operation authorized by ``setup_repair`` in the operation's
 domain (``domain_create`` is authorized in, and recorded against, an
-explicitly named authorizing domain). Interim decisions for owner review:
+explicitly named authorizing domain). Store-wide administration — creating
+actors and domains and installing catalogs — additionally requires the genesis
+Owner (RP01 F-03, :func:`prims.store.authority.authorize_owner`), checked in the
+transaction before any label lookup, replay or effect; a domain ``setup_repair``
+grant alone never creates domains or actors. Interim decisions for owner review:
 
 - a revised policy carries active grants forward (old rows ``superseded``,
   equivalent rows issued at the new revision) so the owner is not silently

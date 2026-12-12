@@ -106,6 +106,12 @@ def _text_arg(args) -> str:
     return capture_service.decode_utf8_exact(_read_file(args.text_file))
 
 
+def _identity(f: PrimsFacade) -> dict:
+    """Store identity for the draft-journal binding (kernel handle; not the Owner-only status output)."""
+    ident = f.store.identity
+    return {"store_id": ident.store_id, "store_instance_id": ident.store_instance_id, "lineage_id": ident.lineage_id}
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = _Parser(prog="prims", add_help=True)
     p.add_argument("--dev-root", help="prepared DEV root (or env PRIMS_DEV_ROOT)")
@@ -135,8 +141,9 @@ def build_parser() -> argparse.ArgumentParser:
     i.add_argument("--owner-label", required=True)
     i.add_argument("--domain-label", required=True)
     i.add_argument("--setup-id")
-    store_cmd("status")
+    store_cmd("status").add_argument("--actor", required=True)  # Owner-only (RP01 F-03)
     v = store_cmd("verify")
+    v.add_argument("--actor", required=True)
     v.add_argument("--full", action="store_true")
     c = writer(store_cmd("capture"))
     g = c.add_mutually_exclusive_group(required=True)
@@ -168,7 +175,7 @@ def build_parser() -> argparse.ArgumentParser:
     se = scoped(store_cmd("search"))
     se.add_argument("--query", required=True)
     se.add_argument("--limit", type=int, default=20)
-    store_cmd("projection-refresh")
+    store_cmd("projection-refresh").add_argument("--actor", required=True)  # Owner-only (RP01 F-03)
     ci = writer(store_cmd("catalog-install"))
     ci.add_argument("--file", required=True)
     rc = writer(store_cmd("record-create"))
@@ -238,15 +245,15 @@ def _run(args, out: dict) -> Any:
                           full_check=getattr(args, "full", False)) as f:
         cmd = args.cmd
         if cmd == "status":
-            return f.status()
+            return f.status(actor=args.actor)
         if cmd == "verify":
-            return f.verify()
+            return f.verify(actor=args.actor)
         if cmd == "capture":
             op = _op(args, out)
             request = _capture_request(args, op, _text_arg(args), _captured_at(f, args, op))
             if args.journal:
                 journal = capture_service.DraftJournal(args.journal)
-                st = f.status()
+                st = _identity(f)
                 binding = {"store_id": st["store_id"], "store_instance_id": st["store_instance_id"],
                            "lineage_id": st["lineage_id"], "domain_id": args.domain, "actor": args.actor}
                 draft = journal.stage(request, binding)
@@ -257,7 +264,7 @@ def _run(args, out: dict) -> Any:
             return dict(out, **f.capture_source(request))
         if cmd == "journal-replay":
             journal = capture_service.DraftJournal(args.journal)
-            st = f.status()
+            st = _identity(f)
             binding = {"store_id": st["store_id"], "store_instance_id": st["store_instance_id"],
                        "lineage_id": st["lineage_id"], "domain_id": args.domain, "actor": args.actor}
             return {"results": journal.replay(lambda r: f.capture_source(r)["receipt"], binding)}
@@ -280,7 +287,7 @@ def _run(args, out: dict) -> Any:
         if cmd == "search":
             return f.search_sources(actor=args.actor, domain_id=args.domain, query=args.query, limit=args.limit)
         if cmd == "projection-refresh":
-            return f.refresh_projection()
+            return f.refresh_projection(actor=args.actor)
         if cmd == "catalog-install":
             return dict(out, **f.install_catalog({"operation_id": _op(args, out), "actor": args.actor,
                                                   "domain_id": args.domain, "catalog": _json_file(args.file)}))

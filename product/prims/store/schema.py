@@ -33,6 +33,8 @@ file/dataset/artifact/managed-byte/effect tables (WP04/WP05, I-2).
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import hashlib
 import sqlite3
 from functools import lru_cache
@@ -100,6 +102,25 @@ INCIDENT_KINDS = ("receipt_digest_mismatch", "receipt_links_mismatch", "missing_
                   "approval_binding_mismatch", "ack_mismatch", "base_noncanonical", "managed_bytes_missing",
                   "digest_mismatch", "pointer_mismatch", "lineage_conflict", "schema_mismatch")
 RECEIPT_KINDS = ("capture", "admission", "manual", "local")
+
+
+@dataclass(frozen=True)
+class ReceiptProfile:
+    """A receipt kind: its body ``schema`` name and, defined separately, its DS-10 §3.2 digest domain."""
+    receipt_kind: str
+    schema: str
+    digest_domain: str
+    wire: bool          # a DS-09/DS-10 wire receipt (exact body validated by the kernel) or physical-only
+
+
+#: Receipt profiles (schema ``RECEIPT_KINDS``). The physical WP01 profiles keep their historical digest
+#: domains; ``admission`` is the DS-10 §5.5 wire receipt (fixture digest ``sha256:85bcb69b…``).
+RECEIPT_PROFILES = {
+    "capture": ReceiptProfile("capture", "prims.store.capture_receipt/1", "prims.store.capture_receipt/1", False),
+    "manual": ReceiptProfile("manual", "prims.store.manual_receipt/1", "prims.store.manual_receipt/1", False),
+    "local": ReceiptProfile("local", "prims.store.local_receipt/1", "prims.store.local_receipt/1", False),
+    "admission": ReceiptProfile("admission", "prims.admission.receipt/1", "prims.admission.receipt/1", True),
+}
 
 #: Issuers seeded at genesis (DC-04). ``cli`` is the only attested value
 #: (DS-10 §5.5); other client surfaces are added by a reviewed migration.
@@ -959,11 +980,11 @@ INDEXES: list[str] = [
     "CREATE INDEX operation_open ON operation(operation_state) WHERE operation_state IN ('started', 'effect_pending')",
     "CREATE INDEX source_capture_order ON source_capture(domain_id, recorded_seq)",
     "CREATE INDEX source_capture_clock ON source_capture(domain_id, captured_at_us) WHERE clock_status = 'device_clock'",
-    "CREATE INDEX record_type ON record(domain_id, type_key)",
+    "CREATE INDEX record_type ON record(domain_id, type_key, record_id)",
     "CREATE INDEX record_revision_op ON record_revision(operation_pk)",
-    "CREATE INDEX record_alias_exact ON record_alias(domain_id, alias_text) WHERE alias_status = 'active'",
-    "CREATE INDEX record_alias_norm ON record_alias(domain_id, alias_norm) WHERE alias_status = 'active'",
-    "CREATE INDEX identifier_claim_value ON identifier_claim(domain_id, scheme, normalized_value) "
+    "CREATE INDEX record_alias_exact ON record_alias(domain_id, alias_text, record_id) WHERE alias_status = 'active'",
+    "CREATE INDEX record_alias_norm ON record_alias(domain_id, alias_norm, record_id) WHERE alias_status = 'active'",
+    "CREATE INDEX identifier_claim_value ON identifier_claim(domain_id, scheme, normalized_value, record_id) "
     "WHERE claim_status = 'active'",
     "CREATE UNIQUE INDEX identifier_claim_verified ON identifier_claim(scheme, issuer_namespace, scope, "
     "normalized_value) WHERE verification_status = 'verified' AND claim_status = 'active'",
@@ -983,9 +1004,10 @@ INDEXES: list[str] = [
     "WHERE incident_status <> 'resolved'",
     "CREATE INDEX projection_marker_domain ON projection_marker(domain_id, marker_seq)",
     # Scale (M-01): per-record reads, exact-label candidates and per-target projection must not scan.
+    # Equality candidate indexes end in record_id: a page is read in id order with LIMIT n+1 (RP01 F-01).
     "CREATE INDEX record_alias_record ON record_alias(record_id, alias_status)",
     "CREATE INDEX identifier_claim_record ON identifier_claim(record_id, claim_status)",
-    "CREATE INDEX record_revision_label ON record_revision(domain_id, label)",
+    "CREATE INDEX record_revision_label ON record_revision(domain_id, label, record_id)",
     "CREATE INDEX projection_marker_target ON projection_marker(domain_id, target_kind, target_id, marker_seq)",
     # The commit seal keeps a deferred FK outstanding during every operation, so inserting an
     # operation row makes SQLite search the children of each deferred FK that references it.
@@ -1037,6 +1059,17 @@ def _abort(rule: str) -> str:
     return f"SELECT RAISE(ABORT, 'PRIMS:{rule}')"
 
 
+#: The newest commit row of the store (the current transaction's row while one is open).
+_CUR_SEQ = "(SELECT max(seq) FROM commit_log)"
+_CUR_KIND = f"(SELECT txn_kind FROM commit_log WHERE seq = {_CUR_SEQ})"
+#: True while the newest commit row is not sealed: a transaction that wrote its commit row is open.
+_CUR_OPEN = f"NOT EXISTS (SELECT 1 FROM commit_seal WHERE seq = {_CUR_SEQ})"
+#: Transaction kinds that may change store metadata (retirement, migration and the recovery paths).
+STORE_META_TXN_KINDS = ("retire",) + RECOVERY_TXN_KINDS
+#: Transaction kinds that may register an operation issuer (DC-04): genesis or a reviewed migration.
+ISSUER_TXN_KINDS = ("genesis", "migrate")
+
+
 # ---------------------------------------------------------------------------
 # Hand-written rule triggers
 
@@ -1065,6 +1098,8 @@ BEGIN
       IN ('staging', 'recovery_isolated') AND NEW.txn_kind IN {_in(RECOVERY_TXN_KINDS)}));
 END""",
     # ---- store_meta: identity immutable; LN-T structural (SC §3) ----------
+    # RP01 F-04: any lifecycle change also needs an open (unsealed) transaction of a lifecycle kind; a
+    # retirement needs its recorded lineage_retirement row, a schema advance its applied migration row.
     f"""CREATE TRIGGER store_meta_update BEFORE UPDATE ON store_meta
 BEGIN
   {_abort('STORE_META_SCHEMA')} WHERE NEW.schema_version < OLD.schema_version;
@@ -1083,6 +1118,16 @@ BEGIN
   {_abort('STORE_META_TERMINAL_ROLE')} WHERE NEW.store_instance_id IS OLD.store_instance_id
     AND NEW.store_role IS NOT OLD.store_role
     AND NOT (OLD.store_role IN ('primary', 'recovery_candidate') AND NEW.store_role IN ('retired', 'recovery_isolated'));
+  {_abort('STORE_META_TXN')} WHERE (NEW.store_role IS NOT OLD.store_role OR NEW.schema_version IS NOT OLD.schema_version
+    OR NEW.store_instance_id IS NOT OLD.store_instance_id OR NEW.current_lineage_id IS NOT OLD.current_lineage_id)
+    AND (NOT ({_CUR_OPEN}) OR ifnull({_CUR_KIND}, '') NOT IN {_in(STORE_META_TXN_KINDS)});
+  {_abort('STORE_META_RETIREMENT_UNRECORDED')} WHERE NEW.store_role = 'retired' AND OLD.store_role IS NOT 'retired'
+    AND (OLD.store_role = 'primary' AND {_CUR_KIND} IS NOT 'retire'
+         OR NOT EXISTS (SELECT 1 FROM lineage_retirement WHERE lineage_id = OLD.current_lineage_id
+                        AND created_seq = {_CUR_SEQ}));
+  {_abort('STORE_META_SCHEMA_UNRECORDED')} WHERE NEW.schema_version IS NOT OLD.schema_version
+    AND ({_CUR_KIND} IS NOT 'migrate' OR NOT EXISTS (SELECT 1 FROM schema_migration WHERE to_version = NEW.schema_version
+         AND from_version = OLD.schema_version AND outcome = 'applied' AND applied_seq = {_CUR_SEQ}));
 END""",
     f"""CREATE TRIGGER store_meta_single BEFORE INSERT ON store_meta
 BEGIN
@@ -1117,10 +1162,28 @@ BEGIN
   {_abort('DESIGNATION_RETIREMENT_ROW')} WHERE NEW.designation_state = 'retired'
     AND NOT EXISTS (SELECT 1 FROM lineage_retirement WHERE lineage_id = NEW.lineage_id);
 END""",
+    # RP01 F-04: a retirement is recorded by its own 'retire' operation for the current lineage, at an
+    # earlier cutoff; the successor is bound later (after the successor's verified activation), once.
+    f"""CREATE TRIGGER lineage_retirement_insert BEFORE INSERT ON lineage_retirement
+BEGIN
+  {_abort('RETIREMENT_TXN')} WHERE ifnull((SELECT txn_kind FROM commit_log WHERE seq = NEW.created_seq), '') IS NOT 'retire'
+    OR NEW.retirement_operation_pk IS NOT (SELECT operation_pk FROM commit_log WHERE seq = NEW.created_seq);
+  {_abort('RETIREMENT_LINEAGE')} WHERE NEW.lineage_id IS NOT (SELECT current_lineage_id FROM store_meta);
+  {_abort('RETIREMENT_CUTOFF')} WHERE NEW.cutoff_seq >= NEW.created_seq;
+  {_abort('RETIREMENT_SUCCESSOR_LATER')} WHERE NEW.successor_lineage_id IS NOT NULL;
+END""",
     f"""CREATE TRIGGER lineage_retirement_update BEFORE UPDATE ON lineage_retirement
 BEGIN
   {_abort('RETIREMENT_SUCCESSOR_ONCE')} WHERE OLD.successor_lineage_id IS NOT NULL
     OR NEW.successor_lineage_id IS NULL;
+  {_abort('RETIREMENT_SUCCESSOR_TXN')} WHERE NOT ({_CUR_OPEN}) OR ifnull({_CUR_KIND}, '') NOT IN {_in(STORE_META_TXN_KINDS)}
+    OR OLD.created_seq = {_CUR_SEQ};
+END""",
+    # RP01 F-04 (DC-04): issuers are registered only by genesis or a reviewed migration transaction.
+    f"""CREATE TRIGGER operation_issuer_insert BEFORE INSERT ON operation_issuer
+BEGIN
+  {_abort('ISSUER_REGISTRATION')} WHERE ifnull((SELECT txn_kind FROM commit_log WHERE seq = NEW.created_seq), '')
+    NOT IN {_in(ISSUER_TXN_KINDS)};
 END""",
     # ---- authority (SC §4) ------------------------------------------------
     f"""CREATE TRIGGER domain_insert BEFORE INSERT ON domain

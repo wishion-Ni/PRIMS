@@ -13,6 +13,18 @@ Policy offline rules: ``durable_local`` authorizes locally;
 source that I-1 does not have, so they hold (``OP_HELD``, stage
 ``authority``) instead of silently authorizing.
 
+Store-wide Owner (RP01 F-03; DS-09 §7.4): Store-wide administration and
+diagnostics (actor and domain creation, catalog installation, status, verify,
+projection maintenance, and operation lookup of those kinds) are Owner-only.
+The Owner is the actor recorded by the store's immutable genesis operation
+(``commit_log`` genesis row and genesis ``operation`` row, which must agree);
+nothing else establishes it — not a display label, store handle or lock
+possession, a domain ``setup_repair`` grant, a request field, a path or an OS
+account. If the record is not exactly one consistent genesis actor, protected
+calls hold (``OP_HELD``, stage ``owner``). Owner status has no transfer or
+revocation path in R1, and asserted actors are not authenticated identities:
+this is an application-level boundary, not store access control.
+
 Clock trust: if the host clock reads earlier than the newest committed
 timestamp, time-bounded policies/grants cannot be evaluated honestly and
 hold (stage ``clock``), never extending an expiry. Unbounded durable-local
@@ -54,7 +66,19 @@ CAPABILITY_FOR_KIND = {
     "grant_revoke": "setup_repair",
     "incident_resolve": "setup_repair",
     "route_register": "setup_repair",
+    # RP01 F-02 (SC §4.2: review and admit are separate capabilities; §9 admission also rechecks the
+    # approver's current review authority, which is the WP03 admission body's check, not this map's).
+    "review_edit": "review",
+    "review_reject": "review",
+    "review_reopen": "review",
+    "review_defer": "review",
+    "review_approve": "review",
+    "admission": "admit",
 }
+
+
+#: Operation kinds that change Store-wide administration: Owner-only in addition to the domain grant.
+OWNER_ONLY_KINDS = ("actor_create", "domain_create", "catalog_load")
 
 
 @dataclass(frozen=True)
@@ -124,3 +148,23 @@ def visible_domains(conn: sqlite3.Connection, actor_id: str, capability: str, *,
             continue
         out.append(dom)
     return out
+
+
+def store_owner(conn: sqlite3.Connection) -> str:
+    """The genesis Owner: the actor of the store's single genesis operation (immutable rows)."""
+    # The first commit is the genesis commit (DDL admits a genesis commit only before store_meta exists).
+    rows = conn.execute("SELECT c.actor_id, o.actor_id FROM commit_log c JOIN operation o ON o.operation_pk = "
+                        "c.operation_pk WHERE c.seq = (SELECT min(seq) FROM commit_log) AND c.txn_kind = 'genesis' "
+                        "AND o.operation_kind = 'genesis'").fetchall()
+    if len(rows) != 1 or rows[0][0] != rows[0][1] or not is_id(rows[0][0]):
+        raise PrimsError("OP_HELD", "the store owner cannot be established from genesis", stage="owner")
+    return rows[0][0]
+
+
+def authorize_owner(conn: sqlite3.Connection, actor_id: object, *, deny_code: str = DENY_CODE) -> str:
+    """Require the asserted actor to be the genesis Owner (uniform denial otherwise); call inside a transaction."""
+    if not is_id(actor_id):
+        raise deny(deny_code)
+    if actor_id != store_owner(conn):
+        raise deny(deny_code)
+    return actor_id
