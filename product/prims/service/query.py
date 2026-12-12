@@ -50,7 +50,8 @@ def _int_param(value: Any, field: str, minimum: int) -> int:
 
 
 def _query_text(text: Any) -> str:
-    if not isinstance(text, str) or not text.strip() or len(text) > MAX_QUERY or "\x00" in text:
+    if (not isinstance(text, str) or not text.strip() or len(text) > MAX_QUERY or "\x00" in text
+            or not canonical.is_scalar_text(text)):  # lone surrogates cannot be matched or bound
         raise PrimsError("QRY_INVALID", "query text must be 1..200 characters", field="query", limit=MAX_QUERY)
     return text
 

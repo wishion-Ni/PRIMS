@@ -115,6 +115,8 @@ def parse_capture_request(request: Any, *, submission_mode: str | None = None) -
     if not is_operation_id(request["capture_operation_id"]):
         raise _reject("capture_operation_id", "invalid capture operation id")
     channel = request["channel"]
+    if not isinstance(channel, str):
+        raise _reject("channel", "unknown capture channel")
     if channel == "conversation_source":
         raise PrimsError("CAP_SCOPE_DENIED", "not authorized")
     if channel not in CHANNEL_MODE:

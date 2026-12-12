@@ -450,8 +450,11 @@ class ServiceRegressions(unittest.TestCase):
     def test_capture_validation_regressions(self) -> None:
         with synthetic_store("rr-cap") as kit:
             f = kit.facade
-            bad_anchor = {"kind": "relative", "relative_anchor": {"start": 500, "end": 502, "quote": "前天"},
-                          "unit": "day", "offset": -2, "timezone": "+09:00"}
+            # A well-formed expression whose anchor quotes text that is not there (only the anchor is wrong).
+            good_anchor = {"kind": "relative", "literal": "昨天", "relative_anchor": {"start": 0, "end": 2, "quote": "昨天"},
+                           "timezone": "+09:00", "precision": "day"}
+            self.assertFalse(f.capture_source(kit.capture_request("cv-0", event_time_expression=good_anchor))["replayed"])
+            bad_anchor = dict(good_anchor, literal="前天", relative_anchor={"start": 0, "end": 2, "quote": "前天"})
             cases = [
                 ("fabricated_anchor", kit.capture_request("cv-1", event_time_expression=bad_anchor), "VAL_INVALID"),
                 ("import_channel", kit.capture_request("cv-2", channel="import"), "VAL_INVALID"),

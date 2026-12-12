@@ -32,6 +32,7 @@ from prims.core import canonical
 from prims.core.errors import PrimsError
 from prims.core.ids import is_id, is_operation_id, new_id
 from prims.store import authority as auth
+from prims.store import schema
 from prims.store.lifecycle import Store, fmt_utc
 
 CONFLICT_CODE = {
@@ -224,6 +225,8 @@ def get_operation(store: Store, *, domain_id: str, actor_id: str, kind: str, ope
     store.require_open()
     if not is_operation_id(operation_id):
         raise PrimsError("VAL_INVALID", "invalid operation id", field="operation_id")
+    if not isinstance(kind, str) or kind not in schema.OPERATION_KINDS:
+        raise PrimsError("VAL_INVALID", "unknown operation kind", field="kind")
     conn = store.conn
     capability = auth.CAPABILITY_FOR_KIND.get(kind, "read")
     conn.execute("BEGIN")
