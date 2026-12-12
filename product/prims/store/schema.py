@@ -982,6 +982,15 @@ INDEXES: list[str] = [
     "CREATE INDEX integrity_incident_open ON integrity_incident(domain_id, incident_status) "
     "WHERE incident_status <> 'resolved'",
     "CREATE INDEX projection_marker_domain ON projection_marker(domain_id, marker_seq)",
+    # Scale (M-01): per-record reads, exact-label candidates and per-target projection must not scan.
+    "CREATE INDEX record_alias_record ON record_alias(record_id, alias_status)",
+    "CREATE INDEX identifier_claim_record ON identifier_claim(record_id, claim_status)",
+    "CREATE INDEX record_revision_label ON record_revision(domain_id, label)",
+    "CREATE INDEX projection_marker_target ON projection_marker(domain_id, target_kind, target_id, marker_seq)",
+    # The commit seal keeps a deferred FK outstanding during every operation, so inserting an
+    # operation row makes SQLite search the children of each deferred FK that references it.
+    "CREATE INDEX commit_log_operation ON commit_log(operation_pk)",
+    "CREATE INDEX grant_operation ON grant_(operation_pk)",
 ]
 
 # ---------------------------------------------------------------------------

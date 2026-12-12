@@ -8,12 +8,15 @@ authorized domain, each tagged with the strongest match class:
                        or their derived lookup keys (NFKC + casefold + collapsed spaces) are equal;
 3. ``substring``     — the mention occurs in a current label or active alias.
 
-Coverage (SC §12): identifier, alias and exact-label equality are complete. The
-substring class uses the per-domain trigram index for mentions of >= 3 code
-points — plus records still waiting for projection, so projection lag never
-hides a record — and an escaped bounded scan of at most 500 labels otherwise.
-The index folds case, so every index hit is confirmed by exact containment.
-At most 500 index hits and the 500 newest pending records are examined (``scan_capped``).
+Coverage (SC §12): identifier, alias and exact-label equality are complete and
+indexed. The substring class (and label key equality) uses the per-domain
+trigram index for mentions of >= 3 code points — plus records still waiting for
+projection, so projection lag does not hide a recent record — and otherwise an
+escaped bounded scan of at most 500 records (label and active aliases). The
+index folds case, so every index hit is confirmed by exact containment. At most
+500 index hits and the 500 newest pending records are examined. ``scan_capped``
+means coverage was incomplete: an empty or short result is then not evidence
+that no matching record exists.
 
 ``scoped_context`` is reserved for WP02's context builder. Results are
 ordered by class, then record id, and are never ranked by text similarity.
@@ -33,6 +36,11 @@ CLASS_ORDER = ("identifier", "exact_alias", "substring")
 MAX_SCAN = SCAN_CAP  # SC §12 / DS-09: substring scan capped at 500 rows examined (reported when reached)
 
 
+def _aliases(conn, record_id: str) -> list[str]:
+    return [a for (a,) in conn.execute("SELECT alias_text FROM record_alias WHERE record_id = ? AND "
+                                       "alias_status = 'active'", (record_id,))]
+
+
 def find_candidates(store, *, actor: Any, domain_id: Any, mention: Any, limit: Any = 20,
                     type_keys: Any = None) -> dict:
     limit = _limit(limit, CANDIDATE_MAX)
@@ -49,14 +57,20 @@ def find_candidates(store, *, actor: Any, domain_id: Any, mention: Any, limit: A
             for (record_id,) in rows:
                 found.setdefault(record_id, klass)
 
-        add(conn.execute("SELECT DISTINCT record_id FROM identifier_claim WHERE domain_id = ? AND claim_status = "
-                         "'active' AND normalized_value = ? ORDER BY record_id LIMIT ?",
-                         (domain_id, text, MAX_SCAN)), "identifier")
-        add(conn.execute("SELECT DISTINCT record_id FROM record_alias WHERE domain_id = ? AND alias_status = 'active' "
-                         "AND (alias_text = ? OR alias_norm = ?) ORDER BY record_id LIMIT ?",
+        # Identifier: walk the domain's schemes (index skip-scan), one indexed probe per scheme.
+        add(conn.execute("WITH RECURSIVE s(scheme) AS (SELECT (SELECT min(scheme) FROM identifier_claim WHERE "
+                         "domain_id = ?1 AND claim_status = 'active') UNION ALL SELECT (SELECT min(scheme) FROM "
+                         "identifier_claim WHERE domain_id = ?1 AND claim_status = 'active' AND scheme > s.scheme) "
+                         "FROM s WHERE s.scheme IS NOT NULL) SELECT DISTINCT c.record_id FROM s CROSS JOIN "
+                         "identifier_claim c ON c.domain_id = ?1 AND c.claim_status = 'active' AND c.scheme = s.scheme AND "
+                         "c.normalized_value = ?2 ORDER BY c.record_id LIMIT ?3", (domain_id, text, MAX_SCAN)),
+            "identifier")
+        add(conn.execute("SELECT record_id FROM record_alias WHERE domain_id = ?1 AND alias_status = 'active' AND "
+                         "alias_text = ?2 UNION SELECT record_id FROM record_alias WHERE domain_id = ?1 AND "
+                         "alias_status = 'active' AND alias_norm = ?3 ORDER BY 1 LIMIT ?4",
                          (domain_id, text, key, MAX_SCAN)), "exact_alias")
-        add(conn.execute("SELECT r.record_id FROM record r JOIN record_revision v ON v.record_id = r.record_id AND "
-                         "v.revision = r.current_revision WHERE r.domain_id = ? AND v.label = ? ORDER BY r.record_id "
+        add(conn.execute("SELECT v.record_id FROM record_revision v INDEXED BY record_revision_label JOIN record r ON r.record_id = v.record_id AND "
+                         "r.current_revision = v.revision WHERE v.domain_id = ? AND v.label = ? ORDER BY v.record_id "
                          "LIMIT ?", (domain_id, text, MAX_SCAN)), "exact_alias")
         if len(text) >= 3:
             table = _fts(conn, domain_id)
@@ -74,8 +88,7 @@ def find_candidates(store, *, actor: Any, domain_id: Any, mention: Any, limit: A
                                      "r.domain_id = ?", (record_id, domain_id)).fetchone()
                 if label is None:
                     continue
-                aliases = [a for (a,) in conn.execute("SELECT alias_text FROM record_alias WHERE record_id = ? AND "
-                                                      "alias_status = 'active'", (record_id,))]
+                aliases = _aliases(conn, record_id)
                 if label[0] == text or alias_key(label[0]) == key:
                     found.setdefault(record_id, "exact_alias")
                 elif text in label[0] or any(text in a for a in aliases):
@@ -86,15 +99,11 @@ def find_candidates(store, *, actor: Any, domain_id: Any, mention: Any, limit: A
                                   "r.record_id AND v.revision = r.current_revision WHERE r.domain_id = ? ORDER BY "
                                   "r.record_id LIMIT ?", (domain_id, MAX_SCAN + 1)).fetchall()
             scan_capped = len(labels) > MAX_SCAN
-            for record_id, label in labels[:MAX_SCAN]:
+            for record_id, label in labels[:MAX_SCAN]:  # the same 500 records: label, then active aliases
                 if label == text or alias_key(label) == key:
                     found.setdefault(record_id, "exact_alias")
-            for record_id, label in labels[:MAX_SCAN]:
-                if text in label:
+                elif text in label or any(text in a for a in _aliases(conn, record_id)):
                     found.setdefault(record_id, "substring")
-            add(conn.execute("SELECT DISTINCT record_id FROM record_alias WHERE domain_id = ? AND alias_status = "
-                             "'active' AND instr(alias_text, ?) > 0 ORDER BY record_id LIMIT ?",
-                             (domain_id, text, MAX_SCAN)), "substring")
             mode = "bounded_scan"
         ranked = sorted(found.items(), key=lambda kv: (CLASS_ORDER.index(kv[1]), kv[0]))
         items = []

@@ -11,6 +11,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import sqlite3
 import unittest
 from datetime import timedelta
@@ -576,6 +577,185 @@ class ServiceRegressions(unittest.TestCase):
             self.assertEqual((event["event"], event["command"], event["exit"]), ("cli_command", "status", 0))
             self.assertNotIn(str(kit.case), lines[0])
 
+
+
+class _PlanProxy:
+    """Records every parameterized statement, so its plan is checked with the real parameters.
+
+    Expanded SQL (trace callbacks) would substitute literals and hide plans that only fail with
+    bound parameters, such as a partial index the planner cannot prove usable.
+    """
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self._conn = conn
+        self.statements: list[tuple[str, tuple]] = []
+
+    def execute(self, sql, params=()):
+        self.statements.append((sql, tuple(params)))
+        return self._conn.execute(sql, params)
+
+    def __getattr__(self, name):
+        return getattr(self._conn, name)
+
+
+#: Tables that grow with use. A hot-path statement must reach them through a selective index.
+GROWING = {"operation", "commit_log", "commit_seal", "receipt", "operation_outcome", "source_capture", "record",
+           "record_revision", "record_alias", "identifier_claim", "field_evidence", "operation_anchor",
+           "projection_marker", "relation_revision"}
+_SQL_WORDS = {"WHERE", "JOIN", "LEFT", "CROSS", "INNER", "ON", "USING", "INDEXED", "ORDER", "GROUP", "LIMIT", "UNION",
+              "SET", "AND", "OR"}
+#: Statements that walk an index in order and stop at a small LIMIT (SC §12 bounded scans).
+BOUNDED = ("ORDER BY seq DESC LIMIT 1", "ORDER BY captured_at_us DESC LIMIT 1",
+           "ORDER BY s.recorded_seq DESC LIMIT ?", "WHERE r.domain_id = ? ORDER BY r.record_id LIMIT ?")
+
+
+class ScaleRegressions(unittest.TestCase):
+    """M-01 baseline findings: per-operation costs must not grow with the store."""
+
+    def test_hot_path_statements_never_scan_growing_tables(self) -> None:
+        # Found by the 10k baseline: replay lookup scanned operation (partial index vs bound kind),
+        # candidate alias/label/identifier classes scanned the domain, per-record alias and
+        # identifier reads scanned their tables, and projection deleted FTS rows by unindexed columns.
+        from prims.service.query import SCAN_CAP
+        with synthetic_store("rr-plan", catalog=True) as kit:
+            f = kit.facade
+            cat = load_fixture("ds10/catalog.json")["version"]
+            proxy = _PlanProxy(f.store.conn)
+            f.store.conn = proxy
+            try:
+                sids = [f.capture_source(kit.capture_request(f"rr-plan-c{i}", text=f"synthetic note {i} 退火"))
+                        ["receipt"]["source_id"] for i in range(3)]
+                rids = [f.create_record({"operation_id": f"rr-plan-r{i}", "actor": kit.actor, "domain_id": kit.domain,
+                                         "catalog_version": cat, "type": "specimen", "label": f"Plan specimen {i}",
+                                         "attributes": {"material": "Ga2O3"}, "aliases": [f"PLAN-{i}"]})
+                        ["receipt"]["record_id"] for i in range(3)]
+                f.capture_source(kit.capture_request("rr-plan-c0", text="synthetic note 0 退火"))  # replay
+                f.refresh_projection()
+                f.correct_capture({"operation_id": "rr-plan-fix", "actor": kit.actor, "domain_id": kit.domain,
+                                   "source_id": sids[0], "base_revision": 1, "reason": "synthetic correction",
+                                   "original": {"encoding": "UTF-8", "language": "zh-Hans+en",
+                                                "normalization": "none", "text": "corrected synthetic note"}})
+                f.refresh_projection()
+                for mention in ("PLAN-1", "plan-1", "Plan specimen 1", "specimen", "zz"):
+                    f.find_candidates(actor=kit.actor, domain_id=kit.domain, mention=mention)
+                f.get_record(actor=kit.actor, domain_id=kit.domain, record_id=rids[0])
+                f.get_source(actor=kit.actor, domain_id=kit.domain, source_id=sids[1])
+                f.list_stream(actor=kit.actor, domain_id=kit.domain, after_seq=1, limit=5)
+                for query in ("退火", "synthetic note"):
+                    f.search_sources(actor=kit.actor, domain_id=kit.domain, query=query)
+                f.get_operation(actor=kit.actor, domain_id=kit.domain, kind="capture", operation_id="rr-plan-c1")
+            finally:
+                f.store.conn = proxy._conn
+            conn = f.store.conn
+            checked, problems = 0, []
+            for sql, params in proxy.statements:
+                if sql.split(None, 1)[0].upper() not in ("SELECT", "WITH", "DELETE", "UPDATE"):
+                    continue
+                checked += 1
+                bounded = any(b in sql for b in BOUNDED)
+                if bounded and sql.rstrip().endswith("LIMIT ?"):
+                    self.assertLessEqual(params[-1], SCAN_CAP + 1, sql)
+                plan = conn.execute("EXPLAIN QUERY PLAN " + sql, params).fetchall()
+                details = {node: line for (node, _parent, _n, line) in plan}
+                names = {}  # plan lines name aliases ("SCAN o"): map them back to tables
+                for t, alias in re.findall(r"\b(?:FROM|JOIN)\s+(\w+)(?:\s+(?:AS\s+)?(\w+))?", sql, re.IGNORECASE):
+                    names[t] = t
+                    if alias and alias.upper() not in _SQL_WORDS:
+                        names[alias] = t
+                for (_node, parent, _n, line) in plan:
+                    if re.fullmatch(r"(?:CORRELATED )?SCALAR SUBQUERY \d+", details.get(parent, "")) and \
+                            re.search(r"\b(?:min|max)\(", sql):
+                        continue  # min()/max() over an index prefix: a single seek
+                    scan = re.match(r"SCAN (\w+)(?: |$)", line)
+                    prefix = re.fullmatch(r"SEARCH (\w+) USING (?:COVERING )?INDEX \w+ \((?:domain_id|lineage_id)=\?\)",
+                                          line)
+                    table = names.get((scan or prefix).group(1)) if (scan or prefix) else None
+                    if table in GROWING and not bounded:
+                        problems.append((line, sql[:120]))
+                    if re.search(r"VIRTUAL TABLE INDEX \d+:$", line):  # FTS scan with no MATCH or rowid bound
+                        problems.append((line, sql[:120]))
+            self.assertGreater(checked, 40)
+            self.assertEqual(sorted(set(problems)), [])
+
+    def test_deferred_fk_children_are_indexed(self) -> None:
+        # The commit seal keeps a deferred FK outstanding for the whole operation, so SQLite
+        # searches the children of every deferred FK that references a row being inserted
+        # (found by the 10k baseline: every operation insert scanned commit_log).
+        conn = sqlite3.connect(":memory:")
+        try:
+            schema.apply_schema(conn)
+            deferred: dict[str, list[tuple[str, list[str]]]] = {}
+            for (table, sql) in conn.execute("SELECT name, sql FROM sqlite_master WHERE type = 'table'"):
+                for m in re.finditer(r"FOREIGN KEY\s*\(([^)]*)\)\s*REFERENCES\s+(\w+)\s*\([^)]*\)\s*"
+                                     r"DEFERRABLE INITIALLY DEFERRED", sql):
+                    deferred.setdefault(m.group(2), []).append((table, [c.strip() for c in m.group(1).split(",")]))
+                for line in sql.split("\n"):
+                    m = re.match(r"\s*(\w+)\s+\w+\b.*?REFERENCES\s+(\w+)\s*\([^)]*\)\s*DEFERRABLE INITIALLY DEFERRED",
+                                 line)
+                    if m and m.group(1) != "FOREIGN":
+                        deferred.setdefault(m.group(2), []).append((table, [m.group(1)]))
+            self.assertEqual(sum(len(v) for v in deferred.values()), 19)  # every deferred FK was parsed
+            self.assertIn(("commit_log", ["operation_pk"]), deferred["operation"])
+            self.assertIn(("commit_log", ["seq"]), deferred["commit_seal"])
+            # Parents written only by administrative operations (a few rows per store): their deferred
+            # children are searched once per such operation. lineage has one row per lineage.
+            admin_only, tiny = {"actor", "domain", "domain_policy", "lineage"}, {"lineage"}
+            self.assertLessEqual(admin_only, set(deferred))
+            for parent, children in sorted(deferred.items()):
+                for table, cols in children:
+                    if parent in admin_only or table in tiny:
+                        continue
+                    with self.subTest(parent=parent, child=table):
+                        q = f"SELECT 1 FROM {table} WHERE " + " AND ".join(f"{c} = ?" for c in cols)
+                        plan = conn.execute("EXPLAIN QUERY PLAN " + q, (1,) * len(cols)).fetchone()[3]
+                        self.assertRegex(plan, r"^SEARCH \w+ USING (?:COVERING |INTEGER PRIMARY KEY|PRIMARY KEY|INDEX)")
+                        self.assertNotRegex(plan, r"\((?:domain_id|lineage_id)=\?\)$")
+        finally:
+            conn.close()
+
+    def test_reprojection_replaces_only_the_previous_rows_of_a_target(self) -> None:
+        from prims.service.query import FTS_SLOTS
+        with synthetic_store("rr-reproj", catalog=True) as kit:
+            f = kit.facade
+            cat = load_fixture("ds10/catalog.json")["version"]
+            keep = f.capture_source(kit.capture_request("rr-rp-keep", text="unchanged alpha note"))["receipt"]
+            sid = f.capture_source(kit.capture_request("rr-rp-c", text="first alpha note"))["receipt"]["source_id"]
+            rid = f.create_record({"operation_id": "rr-rp-r", "actor": kit.actor, "domain_id": kit.domain,
+                                   "catalog_version": cat, "type": "specimen", "label": "Old alpha label",
+                                   "attributes": {"material": "Ga2O3"}, "aliases": ["ALPHA-B", "ALPHA-A"]}
+                                  )["receipt"]["record_id"]
+            while f.refresh_projection()["indexed"]:
+                pass
+            f.correct_capture({"operation_id": "rr-rp-fix", "actor": kit.actor, "domain_id": kit.domain,
+                               "source_id": sid, "base_revision": 1, "reason": "synthetic correction",
+                               "original": {"encoding": "UTF-8", "language": "en", "normalization": "none",
+                                            "text": "second beta note"}})
+            f.revise_record({"operation_id": "rr-rp-rev", "actor": kit.actor, "domain_id": kit.domain,
+                             "record_id": rid, "base_revision": 1, "reason": "synthetic correction",
+                             "label": "New beta label", "attributes": {"material": "Ga2O3"}})
+            while f.refresh_projection()["indexed"]:
+                pass
+            conn = f.store.conn
+            ordinal = conn.execute("SELECT domain_ordinal FROM domain WHERE domain_id = ?", (kit.domain,)).fetchone()[0]
+            table = schema.fts_table_name(ordinal)
+
+            def rows(target):
+                return conn.execute(f"SELECT rowid, body, target_revision, field FROM {table} WHERE target_id = ? "
+                                    "ORDER BY rowid", (target,)).fetchall()
+            self.assertEqual([r[1:] for r in rows(sid)], [("second beta note", 2, "text")])
+            self.assertEqual([r[1:] for r in rows(rid)], [("New beta label", 2, "label"), ("ALPHA-A", 2, "alias"),
+                                                           ("ALPHA-B", 2, "alias")])
+            self.assertEqual([r[1:] for r in rows(keep["source_id"])], [("unchanged alpha note", 1, "text")])
+            # No stale rows anywhere: every target holds one revision in one marker's slot range.
+            per_target = conn.execute(f"SELECT target_id, count(DISTINCT rowid / {FTS_SLOTS}), "
+                                      f"count(DISTINCT target_revision) FROM {table} GROUP BY target_id").fetchall()
+            self.assertGreaterEqual(len(per_target), 3)
+            self.assertEqual({r[1:] for r in per_target}, {(1, 1)})
+            found = f.search_sources(actor=kit.actor, domain_id=kit.domain, query="alpha note")["items"]
+            self.assertEqual([i["source_id"] for i in found], [keep["source_id"]])
+            beta = f.find_candidates(actor=kit.actor, domain_id=kit.domain, mention="beta label")["items"]
+            self.assertEqual([(i["object_id"], i["match_class"], i["revision"]) for i in beta], [(rid, "substring", 2)])
+            self.assertEqual(f.find_candidates(actor=kit.actor, domain_id=kit.domain, mention="Old alpha")["items"], [])
 
 if __name__ == "__main__":
     unittest.main()

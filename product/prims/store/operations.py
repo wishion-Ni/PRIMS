@@ -113,10 +113,14 @@ def _validate_spec(spec: OperationSpec) -> None:
 
 
 def lookup(conn: sqlite3.Connection, store: Store, spec: OperationSpec):
+    # The two scope indexes are partial on the kind; a bound kind parameter cannot satisfy their
+    # predicate, so the literal term below is what lets the lookup use an index instead of a scan.
+    partial = "o.operation_kind = 'capture'" if spec.kind == "capture" else "o.operation_kind <> 'capture'"
     return conn.execute(
         "SELECT o.operation_pk, o.payload_digest, o.operation_state, r.receipt_canonical FROM operation o "
         "LEFT JOIN receipt r USING (operation_pk) WHERE o.store_instance_id = ? AND o.lineage_id = ? "
-        "AND o.domain_id = ? AND o.actor_id = ? AND o.operation_kind = ? AND o.operation_id = ? AND o.issuer IS ?",
+        "AND o.domain_id = ? AND o.actor_id = ? AND o.operation_kind = ? AND o.operation_id = ? AND o.issuer IS ? "
+        f"AND {partial}",
         (store.identity.store_instance_id, store.identity.lineage_id, spec.domain_id, spec.actor_id, spec.kind,
          spec.operation_id, spec.issuer)).fetchone()
 

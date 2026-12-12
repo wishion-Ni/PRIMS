@@ -180,9 +180,9 @@ def _clock_status(ctx: TxnContext, f: CaptureFields) -> str:
         return f.asserted_status
     if f.captured_at_us > to_utc_micros(ctx.now):
         return "suspect"
-    newest = ctx.x("SELECT max(captured_at_us) FROM source_capture WHERE domain_id = ? AND clock_status = "
-                   "'device_clock'", f.request["domain_id"]).fetchone()[0]
-    if newest is not None and f.captured_at_us < newest:
+    newest = ctx.x("SELECT captured_at_us FROM source_capture WHERE domain_id = ? AND clock_status = 'device_clock' "
+                   "ORDER BY captured_at_us DESC LIMIT 1", f.request["domain_id"]).fetchone()  # one index seek
+    if newest is not None and f.captured_at_us < newest[0]:
         return "suspect"
     return "device_clock"
 

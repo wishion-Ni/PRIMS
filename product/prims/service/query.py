@@ -136,10 +136,17 @@ def _fts(conn, domain_id: str) -> str:
     return schema.fts_table_name(ordinal)
 
 
+#: FTS rowids of one projected marker: ``marker_seq * FTS_SLOTS + slot`` (slot 0 = text/label, then aliases).
+FTS_SLOTS = 64
+
+
 def refresh_projection(store: Store, *, batch: int = 500) -> dict:
     """Index pending markers for every domain (derived rows only; no commit-log entry).
 
     Derived rows are still writes: a read-only, held, retired or inspection store refuses (AUT-04).
+    Each marker's rows get rowids derived from its ``marker_seq``; projecting a newer marker for
+    the same target deletes exactly the rowid range of the target's previous marker, so the cost
+    per marker does not depend on the size of the index.
     """
     store.require_writable()
     conn = store.conn
@@ -158,23 +165,31 @@ def refresh_projection(store: Store, *, batch: int = 500) -> dict:
             markers = conn.execute("SELECT marker_seq, target_kind, target_id FROM projection_marker WHERE "
                                    "domain_id = ? AND marker_seq > ? ORDER BY marker_seq LIMIT ?",
                                    (domain_id, through, batch)).fetchall()
+            insert = (f"INSERT INTO {table}(rowid, body, target_kind, target_id, target_revision, field) "
+                      "VALUES (?, ?, ?, ?, ?, ?)")
             for marker_seq, kind, target_id in markers:
-                conn.execute(f"DELETE FROM {table} WHERE target_kind = ? AND target_id = ?", (kind, target_id))
+                prev = conn.execute("SELECT max(marker_seq) FROM projection_marker WHERE domain_id = ? AND "
+                                    "target_kind = ? AND target_id = ? AND marker_seq < ?",
+                                    (domain_id, kind, target_id, marker_seq)).fetchone()[0]
+                if prev is not None:  # every earlier marker is projected: remove the target's previous rows
+                    conn.execute(f"DELETE FROM {table} WHERE rowid BETWEEN ? AND ?",
+                                 (prev * FTS_SLOTS, prev * FTS_SLOTS + FTS_SLOTS - 1))
+                base = marker_seq * FTS_SLOTS
                 if kind == "source":
                     rev, text = conn.execute("SELECT revision, original_text FROM source_capture WHERE source_id = ? "
                                              "ORDER BY revision DESC LIMIT 1", (target_id,)).fetchone()
-                    conn.execute(f"INSERT INTO {table}(body, target_kind, target_id, target_revision, field) VALUES "
-                                 "(?, 'source', ?, ?, 'text')", (text, target_id, rev))
+                    conn.execute(insert, (base, text, "source", target_id, rev, "text"))
                 else:
                     rev, label = conn.execute("SELECT r.current_revision, v.label FROM record r JOIN record_revision v "
                                               "ON v.record_id = r.record_id AND v.revision = r.current_revision WHERE "
                                               "r.record_id = ?", (target_id,)).fetchone()
-                    conn.execute(f"INSERT INTO {table}(body, target_kind, target_id, target_revision, field) VALUES "
-                                 "(?, 'record', ?, ?, 'label')", (label, target_id, rev))
-                    for (alias,) in conn.execute("SELECT alias_text FROM record_alias WHERE record_id = ? AND "
-                                                 "alias_status = 'active'", (target_id,)).fetchall():
-                        conn.execute(f"INSERT INTO {table}(body, target_kind, target_id, target_revision, field) "
-                                     "VALUES (?, 'record', ?, ?, 'alias')", (alias, target_id, rev))
+                    aliases = [a for (a,) in conn.execute("SELECT alias_text FROM record_alias WHERE record_id = ? AND "
+                                                          "alias_status = 'active' ORDER BY alias_text", (target_id,))]
+                    if len(aliases) >= FTS_SLOTS:  # records allow at most 32 aliases (MAX_ALIASES)
+                        raise PrimsError("STORE_CONSTRAINT", "too many aliases to project", rule="FTS_SLOTS")
+                    conn.execute(insert, (base, label, "record", target_id, rev, "label"))
+                    for slot, alias in enumerate(aliases, start=1):
+                        conn.execute(insert, (base + slot, alias, "record", target_id, rev, "alias"))
                 through = marker_seq
             if markers:
                 conn.execute("UPDATE projection_state SET projected_through = ?, updated_utc = ? WHERE domain_id = ?",
