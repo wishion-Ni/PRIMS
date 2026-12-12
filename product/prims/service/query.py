@@ -24,15 +24,29 @@ from prims.store import authority as auth
 from prims.store import schema
 from prims.store.lifecycle import Store, fmt_utc
 
-MAX_PAGE = 100
+#: Page maxima (DS-09 §9 / DS-10 §3.3: stream page default 50, maximum 200; candidate page default 20,
+#: maximum 50). Source search has no contract page size; it uses an interim maximum of 100.
+STREAM_MAX = 200
+CANDIDATE_MAX = 50
+SEARCH_MAX = 100
+MAX_PAGE = SEARCH_MAX
+#: Rows a short-query (< 3 code points) bounded scan may examine (SC §12: "bounded scan capped at 500").
+SCAN_CAP = 500
 MAX_QUERY = 200
 PREVIEW = 200
+MAX_INT = (1 << 63) - 1
 
 
-def _limit(limit: Any) -> int:
-    if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= MAX_PAGE:
-        raise PrimsError("QRY_INVALID", "limit must be an integer in 1..100", field="limit", limit=MAX_PAGE)
+def _limit(limit: Any, maximum: int = SEARCH_MAX) -> int:
+    if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= maximum:
+        raise PrimsError("QRY_INVALID", "limit is outside the page bounds", field="limit", limit=maximum)
     return limit
+
+
+def _int_param(value: Any, field: str, minimum: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or not minimum <= value <= MAX_INT:
+        raise PrimsError("QRY_INVALID", "invalid integer parameter", field=field)
+    return value
 
 
 def _query_text(text: Any) -> str:
@@ -72,8 +86,8 @@ _SOURCE_COLS = ("s.source_id, s.revision, s.channel, s.submission_mode, s.origin
 
 
 def get_source(store: Store, *, actor: Any, domain_id: Any, source_id: Any, revision: Any = None) -> dict:
-    if revision is not None and (isinstance(revision, bool) or not isinstance(revision, int) or revision < 1):
-        raise PrimsError("QRY_INVALID", "invalid revision", field="revision")
+    if revision is not None:
+        _int_param(revision, "revision", 1)
     conn = _authorized_read(store, actor, domain_id)
     try:
         row = None
@@ -98,9 +112,8 @@ def get_source(store: Store, *, actor: Any, domain_id: Any, source_id: Any, revi
 
 def list_stream(store: Store, *, actor: Any, domain_id: Any, after_seq: Any = 0, limit: Any = 50) -> dict:
     """Stream page ordered by durable recording sequence (never by asserted capture time)."""
-    limit = _limit(limit)
-    if isinstance(after_seq, bool) or not isinstance(after_seq, int) or after_seq < 0:
-        raise PrimsError("QRY_INVALID", "invalid cursor", field="after_seq")
+    limit = _limit(limit, STREAM_MAX)
+    _int_param(after_seq, "after_seq", 0)
     conn = _authorized_read(store, actor, domain_id)
     try:
         rows = conn.execute(
@@ -123,12 +136,22 @@ def _fts(conn, domain_id: str) -> str:
 
 
 def refresh_projection(store: Store, *, batch: int = 500) -> dict:
-    """Index pending markers for every domain (derived rows only; no commit-log entry)."""
-    store.require_open()
+    """Index pending markers for every domain (derived rows only; no commit-log entry).
+
+    Derived rows are still writes: a read-only, held, retired or inspection store refuses (AUT-04).
+    """
+    store.require_writable()
     conn = store.conn
     done = {}
     conn.execute("BEGIN IMMEDIATE")
     try:
+        meta = conn.execute("SELECT s.store_instance_id, s.current_lineage_id, s.store_role, d.designation_state "
+                            "FROM store_meta s JOIN writer_designation d ON d.lineage_id = s.current_lineage_id"
+                            ).fetchone()
+        if meta[:2] != (store.identity.store_instance_id, store.identity.lineage_id):
+            raise PrimsError("STORE_WRITER_IDENTITY_CHANGED", "the store identity changed while open")
+        if meta[2:] != ("primary", "active"):
+            raise PrimsError("STORE_NOT_WRITABLE", "the writer designation does not admit writes", state=meta[3])
         for domain_id, through in conn.execute("SELECT domain_id, projected_through FROM projection_state").fetchall():
             table = _fts(conn, domain_id)
             markers = conn.execute("SELECT marker_seq, target_kind, target_id FROM projection_marker WHERE "
@@ -177,6 +200,7 @@ def search_sources(store: Store, *, actor: Any, domain_id: Any, query: Any, limi
     """Substring search over current source text in one authorized domain."""
     limit = _limit(limit)
     text = _query_text(query)
+    scan_capped = False
     conn = _authorized_read(store, actor, domain_id, "search")
     try:
         if len(text) >= 3:
@@ -185,10 +209,13 @@ def search_sources(store: Store, *, actor: Any, domain_id: Any, query: Any, limi
                                 "target_kind = 'source' ORDER BY rowid LIMIT ?", (_fts_phrase(text), limit + 1)).fetchall()
             mode = "fts_trigram"
         else:
-            rows = conn.execute("SELECT s.source_id, s.revision FROM source_capture s WHERE s.domain_id = ? AND "
-                                "s.revision = (SELECT max(revision) FROM source_capture t WHERE t.source_id = "
-                                "s.source_id) AND instr(s.original_text, ?) > 0 ORDER BY s.recorded_seq LIMIT ?",
-                                (domain_id, text, limit + 1)).fetchall()
+            # Examine at most SCAN_CAP current sources (newest first); report when the cap was reached.
+            scanned = conn.execute("SELECT s.source_id, s.revision, s.recorded_seq, instr(s.original_text, ?) > 0 "
+                                   "FROM source_capture s WHERE s.domain_id = ? AND s.revision = (SELECT "
+                                   "max(revision) FROM source_capture t WHERE t.source_id = s.source_id) "
+                                   "ORDER BY s.recorded_seq DESC LIMIT ?", (text, domain_id, SCAN_CAP + 1)).fetchall()
+            scan_capped = len(scanned) > SCAN_CAP
+            rows = [(sid, rev) for sid, rev, _seq, hit in reversed(scanned[:SCAN_CAP]) if hit]  # oldest first
             mode = "bounded_scan"
         lag = projection_lag(conn, domain_id) if mode == "fts_trigram" else 0
         items = []
@@ -198,4 +225,7 @@ def search_sources(store: Store, *, actor: Any, domain_id: Any, query: Any, limi
             items.append(_source_row_view(r, full=False))
     finally:
         conn.execute("ROLLBACK")
-    return {"items": items, "truncated": len(rows) > limit, "mode": mode, "projection_lag": lag}
+    out = {"items": items, "truncated": len(rows) > limit or scan_capped, "mode": mode, "projection_lag": lag}
+    if mode == "bounded_scan":
+        out["scan_capped"] = scan_capped
+    return out

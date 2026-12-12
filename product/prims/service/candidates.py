@@ -19,16 +19,16 @@ from __future__ import annotations
 from typing import Any
 
 from prims.core.errors import PrimsError
-from prims.service.query import _limit, _query_text
+from prims.service.query import CANDIDATE_MAX, SCAN_CAP, _limit, _query_text
 from prims.service.records import _authorized_read, alias_key
 
 CLASS_ORDER = ("identifier", "exact_alias", "substring")
-MAX_SCAN = 5000  # hard cap on rows examined by the substring class (reported when reached)
+MAX_SCAN = SCAN_CAP  # SC §12 / DS-09: substring scan capped at 500 rows examined (reported when reached)
 
 
 def find_candidates(store, *, actor: Any, domain_id: Any, mention: Any, limit: Any = 20,
                     type_keys: Any = None) -> dict:
-    limit = _limit(limit)
+    limit = _limit(limit, CANDIDATE_MAX)
     text = _query_text(mention)
     if type_keys is not None and (not isinstance(type_keys, list) or not all(isinstance(t, str) for t in type_keys)
                                   or len(type_keys) > 32):

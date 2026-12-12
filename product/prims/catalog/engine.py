@@ -117,7 +117,9 @@ def parse_catalog(value: Any) -> Catalog:
                 raise _fail(f"{path}.attributes.{name}", "unsupported attribute kind") from None
             if k == "enum":
                 items = aspec["enum"]
-                if not items or len(set(items)) != len(items) or not all(is_key(i) for i in items):
+                # Shape first: set() of non-key items would raise an untyped TypeError (CAN-05).
+                if not isinstance(items, list) or not items or not all(is_key(i) for i in items) \
+                        or len(set(items)) != len(items):
                     raise _fail(f"{path}.attributes.{name}", "enum must list distinct keys")
         object_types[key] = ObjectType(key, wire_kind, kind, tv, attrs)
     relation_types = {}
@@ -129,7 +131,8 @@ def parse_catalog(value: Any) -> Catalog:
             raise _fail(path, "relation type needs exactly subject, object, qualifiers")
         for end in ("subject", "object"):
             items = spec[end]
-            if not isinstance(items, list) or not items or len(set(items)) != len(items):
+            if not isinstance(items, list) or not items or not all(is_key(i) for i in items) \
+                    or len(set(items)) != len(items):
                 raise _fail(f"{path}.{end}", "must list distinct type keys")
             for item in items:
                 if item not in object_types:

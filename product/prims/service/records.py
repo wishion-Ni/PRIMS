@@ -8,7 +8,7 @@ A manual create/revise is one operation transaction that writes:
 2. the record (create) and an immutable record revision with typed,
    catalog-validated attributes and explicit ``unknowns``; the current
    pointer advances only by the schema trigger;
-3. field evidence for ``$assertion`` and each attribute path
+3. field evidence for ``$assertion``, each attribute path and each ``unknowns.<slot>``
    (``evidence_origin='manual_entry'``; certainty/epistemic status default to
    ``explicit_statement``/``reported`` only when the user did not state them);
 4. actor slots for ``actor``-kind attributes (stored outside the attributes
@@ -96,7 +96,9 @@ def _prepare(request: dict, object_type: catalog_engine.ObjectType) -> tuple[dic
     evidence_in = request.get("evidence", {})
     if not isinstance(evidence_in, dict):
         raise _man("evidence", "evidence must be an object keyed by path")
-    allowed = {"$assertion"} | {f"attributes.{n}" for n in attrs}
+    # DS-10 §2.3.1: evidence paths are $assertion, attributes.<n> and unknowns.<slot>; every entered
+    # path (including each unknowns entry) gets a manual-entry evidence row.
+    allowed = {"$assertion"} | {f"attributes.{n}" for n in attrs} | {f"unknowns.{u['slot']}" for u in unknowns}
     evidence = {}
     for path in sorted(allowed):  # every entered path is linked to the manual source
         evidence[path] = values.validate_manual_evidence(evidence_in.get(path), f"evidence.{path}")
@@ -321,7 +323,8 @@ def record_view(conn, domain_id: str, record_id: str, revision: int | None = Non
 
 def get_record(store: Store, *, actor: Any, domain_id: Any, record_id: Any, revision: Any = None) -> dict:
     """Current (``revision=None``) or exact historical revision; never substitutes one for the other."""
-    if revision is not None and (isinstance(revision, bool) or not isinstance(revision, int) or revision < 1):
+    if revision is not None and (isinstance(revision, bool) or not isinstance(revision, int)
+                                 or not 1 <= revision <= (1 << 63) - 1):
         raise PrimsError("QRY_INVALID", "invalid revision", field="revision")
     conn = _authorized_read(store, actor, domain_id)
     try:

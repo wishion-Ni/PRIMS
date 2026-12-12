@@ -144,6 +144,12 @@ class PrimsFacade:
         return self._store
 
     def status(self) -> dict:
+        """Process-level store status: identity ids, schema, mode and held reasons; no domain content.
+
+        Like :meth:`verify`, it is a local diagnostic of whoever holds the open handle (the writer lock
+        holder), not a domain-scoped read: it is not authorized per actor and discloses only store-level
+        ids and counts (interim, INT-05; review item).
+        """
         self._store.require_open()
         ident = self._store.identity
         return {"interface_revision": INTERFACE_REVISION, "schema_version": _schema.SCHEMA_VERSION,
@@ -153,6 +159,7 @@ class PrimsFacade:
                 "held_reasons": list(self._store.held_reasons)}
 
     def verify(self) -> dict:
+        """Process-level integrity report (counts and check names only); see :meth:`status`."""
         self._store.require_open()
         return _integrity.verify(self._store.conn)
 

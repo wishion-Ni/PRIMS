@@ -28,7 +28,11 @@ from typing import Any, Callable, Optional
 EVENT_SCHEMA = "prims.diag/1"
 REDACTED = "<redacted>"
 
-_CODE = re.compile(r"[A-Za-z][A-Za-z0-9_.:\-]{0,63}")
+#: Stable error/outcome codes: upper-case constants only (INT-07).
+_CODE = re.compile(r"[A-Z][A-Z0-9_]{0,63}", re.ASCII)
+#: Event, command, stage and kind names: short lower-case tokens; never an identifier or path.
+_NAME = re.compile(r"[a-z][a-z0-9_-]{0,47}", re.ASCII)
+_ID_LIKE = re.compile(r"[a-z]{2,8}_[0-9a-z]{12,}", re.ASCII)
 
 _ENUMS = {
     "component": frozenset({"cli", "facade", "capture", "records", "candidates", "query", "store",
@@ -40,9 +44,9 @@ _ENUMS = {
 }
 
 FIELDS = {
-    "component": "component", "event": "code", "outcome": "outcome", "code": "code", "txn": "txn",
-    "stage": "code", "operation_kind": "code", "command": "code",
-    "elapsed_us": "int", "commit_seq": "int", "count": "int", "exit_code": "int",
+    "component": "component", "event": "name", "outcome": "outcome", "code": "code", "txn": "txn",
+    "stage": "name", "operation_kind": "name", "command": "name",
+    "elapsed_us": "int", "commit_seq": "int", "count": "int", "exit_code": "int", "exit": "int",
     "schema_version": "int", "dropped_fields": "int", "redacted": "int", "replay": "bool",
     "dev_profile": "bool",
 }
@@ -53,6 +57,8 @@ def _valid(kind: str, value: Any) -> bool:
         return type(value) is str and value in _ENUMS[kind]
     if kind == "code":
         return type(value) is str and _CODE.fullmatch(value) is not None
+    if kind == "name":
+        return type(value) is str and _NAME.fullmatch(value) is not None and _ID_LIKE.fullmatch(value) is None
     if kind == "int":
         return type(value) is int and -(2 ** 53) <= value <= 2 ** 53
     if kind == "bool":
@@ -94,11 +100,9 @@ class Diagnostics:
             self._sink = sink
 
     def configure_file(self, path: str) -> None:
-        handle = open(path, "a", encoding="utf-8", newline="\n")
-
-        def _write(line: str) -> None:
-            handle.write(line + "\n")
-            handle.flush()
+        def _write(line: str) -> None:  # open-append-close per line: no handle outlives the event
+            with open(path, "a", encoding="utf-8", newline="\n") as handle:
+                handle.write(line + "\n")
 
         self.configure(_write)
 

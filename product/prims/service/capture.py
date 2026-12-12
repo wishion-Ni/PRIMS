@@ -34,7 +34,7 @@ from typing import Any, Callable, Mapping
 from prims.core import canonical, values
 from prims.core.errors import NotImplementedYet, PrimsError
 from prims.core.ids import is_id, is_operation_id, new_id
-from prims.core.text import CAPTURE_TEXT_LIMIT, decode_utf8_exact, require_text
+from prims.core.text import CAPTURE_TEXT_LIMIT, check_anchor, decode_utf8_exact, parse_anchor, require_text
 from prims.core.timeutil import parse_rfc3339, to_utc_micros
 from prims.store import authority as auth
 from prims.store.lifecycle import Store, fmt_utc
@@ -49,6 +49,14 @@ CLIENT_CLOCK_STATUSES = ("user_stated", "unknown_offset")
 #: Strict-parse bounds for capture request bytes (text may hold 20000 scalars).
 CAPTURE_LIMITS = canonical.Limits(max_bytes=20000 * 4 + 65536, max_depth=12, max_object_keys=64,
                                   max_list_items=200, max_string=CAPTURE_TEXT_LIMIT)
+#: Wire bytes may carry \u-escapes (up to 12 bytes per astral scalar): the transport cap is larger than the
+#: canonical cap; the parsed request is then held to CAPTURE_LIMITS (CAN-06).
+TRANSPORT_LIMITS = canonical.Limits(max_bytes=1 << 20, max_depth=12, max_object_keys=64, max_list_items=200,
+                                    max_string=CAPTURE_TEXT_LIMIT)
+#: Canonical-byte bound for each auxiliary object (declared context, event-time expression) (CAN-07).
+AUX_MAX_BYTES = 65536
+_AUX_PROBE = canonical.Limits(max_bytes=1 << 22, max_depth=12, max_object_keys=64, max_list_items=200,
+                              max_string=1 << 22)
 
 
 def _reject(field: str, message: str, code: str = "VAL_INVALID") -> PrimsError:
@@ -89,6 +97,16 @@ def parse_capture_request(request: Any, *, submission_mode: str | None = None) -
     extra = [k for k in request if k not in REQUIRED and k not in OPTIONAL]
     if missing or extra:
         raise _reject((missing or extra)[0], "unexpected or missing capture field")
+    for key in ("declared_context", "event_time_expression"):
+        if request.get(key) is not None:
+            try:
+                size = len(canonical.canonical_bytes(request[key], _AUX_PROBE))
+            except PrimsError:
+                raise PrimsError("CAP_PAYLOAD_TOO_LARGE", "capture field exceeds the limit", field=key,
+                                 limit=AUX_MAX_BYTES) from None
+            if size > AUX_MAX_BYTES:
+                raise PrimsError("CAP_PAYLOAD_TOO_LARGE", "capture field exceeds the limit", field=key,
+                                 limit=AUX_MAX_BYTES)
     try:
         canonical.canonical_bytes(request, CAPTURE_LIMITS)
     except PrimsError as exc:
@@ -96,10 +114,6 @@ def parse_capture_request(request: Any, *, submission_mode: str | None = None) -
                          "capture request is not canonical-serializable") from None
     if not is_operation_id(request["capture_operation_id"]):
         raise _reject("capture_operation_id", "invalid capture operation id")
-    if not is_id(request["actor"]):
-        raise _reject("actor", "invalid actor id")
-    if not is_id(request["domain_id"]):
-        raise _reject("domain_id", "invalid domain id")
     channel = request["channel"]
     if channel == "conversation_source":
         raise PrimsError("CAP_SCOPE_DENIED", "not authorized")
@@ -108,6 +122,8 @@ def parse_capture_request(request: Any, *, submission_mode: str | None = None) -
     mode = CHANNEL_MODE[channel]
     if submission_mode is not None and submission_mode != mode:
         raise _reject("channel", "channel does not match the submission path")
+    if submission_mode is None and mode == "byte_import":
+        raise _reject("channel", "imports use the byte-import path")  # CAN-04
     original = request["original"]
     if not isinstance(original, dict) or set(original) != set(ORIGINAL_KEYS):
         raise _reject("original", "original must hold exactly encoding, language, normalization, text")
@@ -116,6 +132,8 @@ def parse_capture_request(request: Any, *, submission_mode: str | None = None) -
     if original["normalization"] != "none":
         raise _reject("original.normalization", "normalization must be none")
     language = require_text(original["language"], "original.language", max_len=64)
+    if not language.isprintable() or language != language.strip():
+        raise _reject("original.language", "invalid language tag")  # no NUL/controls (CAN-07)
     text = _exact_text(original["text"], "original.text")
     status = request.get("captured_at_status")
     if status is not None and status not in CLIENT_CLOCK_STATUSES:
@@ -132,6 +150,7 @@ def parse_capture_request(request: Any, *, submission_mode: str | None = None) -
     event_time = request.get("event_time_expression")
     if event_time is not None:
         values.validate_time_expr(event_time, "event_time_expression")
+        check_time_anchors(event_time, text)
     declared = request.get("declared_context")
     if declared is not None and not isinstance(declared, dict):
         raise _reject("declared_context", "declared context must be an object or null")
@@ -142,6 +161,16 @@ def parse_capture_request(request: Any, *, submission_mode: str | None = None) -
             raise NotImplementedYet("capture attachments", "WP01", "I-2")
     return CaptureFields(request, text, channel, mode, language, captured_at, captured_us, literal, status,
                          event_time, declared)
+
+
+def check_time_anchors(expr: dict, text: str, path: str = "event_time_expression") -> None:
+    """Every anchor in a (validated) time expression must quote the exact source text (CAN-02)."""
+    for key in ("anchor", "relative_anchor"):
+        if key in expr:
+            check_anchor(text, parse_anchor(expr[key], path + "." + key), path + "." + key)
+    for key in ("start", "end"):
+        if isinstance(expr.get(key), dict) and "kind" in expr[key]:
+            check_time_anchors(expr[key], text, path + "." + key)
 
 
 def _clock_status(ctx: TxnContext, f: CaptureFields) -> str:
@@ -199,19 +228,27 @@ def import_source(store: Store, data: bytes, *, operation_id: str, actor: str, d
 
 def capture_request_from_bytes(raw: bytes) -> dict:
     """Strictly parse capture-request JSON bytes (transport path)."""
-    value = canonical.strict_loads(raw, CAPTURE_LIMITS)
+    try:
+        value = canonical.strict_loads(raw, TRANSPORT_LIMITS)
+    except PrimsError as exc:
+        if exc.code == "CANON_SIZE":
+            raise PrimsError("CAP_PAYLOAD_TOO_LARGE", "capture request exceeds the limit") from None
+        raise
     if not isinstance(value, dict):
         raise _reject("$", "capture request must be an object")
     return value
 
 
 CORRECTION_KEYS = ("operation_id", "actor", "domain_id", "source_id", "base_revision", "reason", "original")
+CORRECTION_OPTIONAL = ("event_time_expression",)
 
 
 def correct_capture(store: Store, request: Any) -> OperationResult:
     """DS-09 ``correct_capture``: a new source revision; the prior revision is never mutated."""
-    if not isinstance(request, dict) or set(request) != set(CORRECTION_KEYS):
-        raise _reject("$", "correction needs exactly " + ", ".join(CORRECTION_KEYS))
+    if (not isinstance(request, dict) or not set(CORRECTION_KEYS) <= set(request)
+            or not set(request) <= set(CORRECTION_KEYS) | set(CORRECTION_OPTIONAL)):
+        raise _reject("$", "correction needs exactly " + ", ".join(CORRECTION_KEYS) + " (event_time_expression "
+                      "optional)")
     if not is_id(request["source_id"]):
         raise auth.deny()
     base = request["base_revision"]
@@ -223,9 +260,11 @@ def correct_capture(store: Store, request: Any) -> OperationResult:
     pseudo = {"capture_operation_id": request["operation_id"], "actor": request["actor"],
               "domain_id": request["domain_id"], "channel": "quick_note", "captured_at": "1970-01-01T00:00:00Z",
               "original": request["original"]}
+    if "event_time_expression" in request:
+        pseudo["event_time_expression"] = request["event_time_expression"]
     f = parse_capture_request(pseudo)
     spec = OperationSpec("capture_correction", request["operation_id"], request["domain_id"], request["actor"],
-                         request)
+                         request, receipt_kind="capture")
 
     def body(ctx: TxnContext) -> dict:
         row = ctx.x("SELECT revision, channel, submission_mode, captured_at, captured_at_us, captured_literal, "
@@ -241,6 +280,14 @@ def correct_capture(store: Store, request: Any) -> OperationResult:
         if base != latest:
             raise PrimsError("OP_CONFLICT", "the base revision is not the latest revision", field="base_revision",
                              current_revision_known=True)
+        if "event_time_expression" in request:
+            event_time = f.event_time  # restated (or cleared with null)
+        elif event_time is not None:
+            try:
+                check_time_anchors(event_time, f.text)
+            except PrimsError:
+                raise PrimsError("VAL_INVALID", "the event-time anchors do not match the corrected text; "
+                                 "restate or clear event_time_expression", field="event_time_expression") from None
         g = CaptureFields(f.request, f.text, channel, mode, f.language, cat, cus, lit, clock, event_time, declared)
         _insert_source(ctx, request["source_id"], latest + 1, g, clock_status=clock, base=base, reason=reason,
                        captured=(cat, cus, lit))
@@ -272,11 +319,20 @@ class DraftJournal:
     - Each draft is bound to one store/instance/lineage/domain/actor; a
       binding mismatch is never auto-submitted.
     - It holds no credentials; it must live outside any source repository.
-    - A torn final line (crash mid-append) is ignored; the journal is never
-      authoritative: the store's operation lookup decides.
+    - A torn final line (crash mid-append) is ignored; the next append first
+      terminates it, so a later line is never merged into it. The journal is
+      never authoritative: the store's operation lookup decides.
+    - Replay submits pending drafts in staging order; every line written is
+      first checked to read back within the journal bounds.
     """
 
     FORMAT = "prims.client.draft-journal/1"
+    #: A draft binds exactly these keys; nothing else (in particular no credential) is ever journaled.
+    BINDING_KEYS = ("store_id", "store_instance_id", "lineage_id", "domain_id", "actor")
+    #: A journal line wraps one capture request (+ binding); its bounds follow the capture bounds (CAN-03).
+    LIMITS = canonical.Limits(max_bytes=CAPTURE_LIMITS.max_bytes + 4096, max_depth=CAPTURE_LIMITS.max_depth + 2,
+                              max_object_keys=CAPTURE_LIMITS.max_object_keys,
+                              max_list_items=CAPTURE_LIMITS.max_list_items, max_string=CAPTURE_TEXT_LIMIT)
 
     def __init__(self, path: str | os.PathLike) -> None:
         self.path = Path(path)
@@ -284,12 +340,22 @@ class DraftJournal:
         if any((p / ".git").exists() for p in (probe, *probe.parents)):
             raise PrimsError("STORE_INSIDE_REPOSITORY", "the draft journal must not be inside a source repository")
 
-    def _append(self, entry: dict) -> None:
+    def _line(self, entry: dict) -> bytes:
         body = canonical.canonical_text(entry)
-        line = canonical.canonical_text({"body": entry, "check": canonical.text_sha256(body)}) + "\n"
+        line = canonical.canonical_text({"body": entry, "check": canonical.text_sha256(body)}).encode("utf-8")
+        try:
+            canonical.strict_loads(line, self.LIMITS)  # never write a line that cannot be read back
+        except PrimsError:
+            raise PrimsError("CAP_PAYLOAD_TOO_LARGE", "the draft cannot be journaled within the limits") from None
+        return line
+
+    def _append(self, entry: dict) -> None:
+        line = self._line(entry)
         fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_BINARY", 0), 0o600)
         try:
-            os.write(fd, line.encode("utf-8"))
+            if os.fstat(fd).st_size and self._last_byte() != b"\n":
+                line = b"\n" + line  # terminate a torn tail first: it stays a separate, ignored line (CAN-01)
+            os.write(fd, line + b"\n")
             os.fsync(fd)
         finally:
             os.close(fd)
@@ -304,7 +370,7 @@ class DraftJournal:
             if not line:
                 continue
             try:
-                value = canonical.strict_loads(line, CAPTURE_LIMITS)
+                value = canonical.strict_loads(line, self.LIMITS)
                 body = value["body"]
                 if canonical.text_sha256(canonical.canonical_text(body)) != value["check"]:
                     continue
@@ -313,8 +379,20 @@ class DraftJournal:
             out.append(body)
         return out
 
+    def _last_byte(self) -> bytes:
+        with open(self.path, "rb") as fh:
+            fh.seek(-1, os.SEEK_END)
+            return fh.read(1)
+
+    def _check_binding(self, binding: Any) -> dict:
+        if not isinstance(binding, dict) or set(binding) != set(self.BINDING_KEYS) or not all(
+                is_id(binding[k]) for k in self.BINDING_KEYS):
+            raise _reject("binding", "a draft binding holds exactly store, instance, lineage, domain and actor ids")
+        return dict(binding)
+
     def stage(self, request: dict, binding: dict) -> str:
         parse_capture_request(request)
+        binding = self._check_binding(binding)
         draft_id = "draft_" + secrets.token_hex(8)
         self._append({"format": self.FORMAT, "type": "draft", "draft_id": draft_id, "binding": binding,
                       "request": request})
@@ -342,7 +420,9 @@ class DraftJournal:
 
     def submit(self, draft_id: str, submit: Callable[[dict], dict], binding: dict) -> dict:
         """Submit one draft through ``submit(request) -> ack``; records the outcome."""
-        draft = self.state()[draft_id]
+        draft = self.state().get(draft_id) if isinstance(draft_id, str) else None
+        if draft is None:
+            raise _reject("draft_id", "unknown draft")
         if draft["binding"] != binding:
             self.record(draft_id, "attention", code="BINDING_MISMATCH")
             return {"draft_id": draft_id, "state": "attention", "code": "BINDING_MISMATCH"}
@@ -356,4 +436,5 @@ class DraftJournal:
         return {"draft_id": draft_id, "state": "acknowledged", "ack": ack}
 
     def replay(self, submit: Callable[[dict], dict], binding: dict) -> list[dict]:
-        return [self.submit(d, submit, binding) for d in sorted(self.pending())]
+        # Staging order: recorded_seq orders the stream, so replay keeps the order the drafts were made in.
+        return [self.submit(d, submit, binding) for d in self.pending()]
