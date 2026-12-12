@@ -4,6 +4,11 @@ Status: **implementer claim, not accepted.** Internal verification (this documen
 independent critical review that WP01 requires before I-2 (R1 packages §2). I-1 is not frozen by this
 document. Everything here is synthetic; no research data, provider call, credential or host detail is involved.
 
+> **Superseded in part by RP01.** This document records the reviewed candidate `0347e52` (interface
+> `wp01-i1/2`, schema digest `sha256:5e19236e…`) and stays as historical evidence. The bounded repair after
+> independent review R1-I01-R01 is recorded in [`EVIDENCE_R1-I01-A01-RP01.md`](EVIDENCE_R1-I01-A01-RP01.md):
+> interface `wp01-i1/3`, a new schema digest, and §5 candidate/search latencies that now describe superseded code.
+
 ## 1. Identity
 
 | Item | Value |
