@@ -362,8 +362,8 @@ class Operations(Base):
         self.refused("PRIMS:OPERATION_NOT_CURRENT", self.in_txn(
             "INSERT INTO receipt VALUES ('rcpt_0000000000a1', ?, 'local', 's', '{}', ?, :seq, :seq)", op,
             "sha256:" + "f" * 64))
-        # ... and only once: the body's receipt completes the operation, the second is refused
-        self.refused("PRIMS:RECEIPT_OPERATION_STATE", self.in_txn(
+        # ... and only once: the body's receipt completes (settles) the operation, the second is refused
+        self.refused("PRIMS:OPERATION_SETTLED", self.in_txn(
             "INSERT INTO receipt VALUES ('rcpt_0000000000a2', :op, 'local', 's', '{}', ?, :seq, :seq)",
             "sha256:" + "f" * 64))
 

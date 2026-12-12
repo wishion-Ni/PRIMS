@@ -7,6 +7,8 @@ explicitly named authorizing domain). Interim decisions for owner review:
 - a revised policy carries active grants forward (old rows ``superseded``,
   equivalent rows issued at the new revision) so the owner is not silently
   locked out; revoking is always explicit;
+- a policy revision states only what changes: an omitted ``domain_status``
+  or ``valid_to`` carries forward (an explicit ``null`` clears ``valid_to``);
 - only ``durable_local`` policies can be configured in R1: online or
   bounded-offline authority needs an authority source that does not exist
   yet (``WP_NOT_IMPLEMENTED``), and accepting the setting would hold every
@@ -29,6 +31,8 @@ from prims.store.lifecycle import OWNER_CAPABILITIES, Store, fmt_utc
 from prims.store.operations import OperationResult, OperationSpec, TxnContext, run_operation
 
 LOCAL_RECEIPT = "prims.store.local_receipt/1"
+
+OFFLINE_RULES = ("durable_local", "bounded_offline", "online_dependent")
 
 
 def _check(request: Any, keys: tuple, optional: tuple = ()) -> dict:
@@ -99,6 +103,8 @@ def create_domain(store: Store, request: Any) -> OperationResult:
 
 def issue_grant(store: Store, request: Any) -> OperationResult:
     r = _check(request, ("operation_id", "actor", "domain_id", "grantee", "capability"), ("valid_to",))
+    if not isinstance(r["capability"], str) or r["capability"] not in auth.CAPABILITIES:
+        raise PrimsError("VAL_INVALID", "unknown capability", field="capability")
     if r["capability"] == "ai_egress":
         raise NotImplementedYet("ai_egress grant (requires an approved route)", "WP02")
     if r["capability"] not in auth.CAPABILITIES:
@@ -125,6 +131,10 @@ def issue_grant(store: Store, request: Any) -> OperationResult:
 
 def revoke_grant(store: Store, request: Any) -> OperationResult:
     r = _check(request, ("operation_id", "actor", "domain_id", "grantee", "capability"))
+    if not isinstance(r["capability"], str) or r["capability"] not in auth.CAPABILITIES:
+        raise PrimsError("VAL_INVALID", "unknown capability", field="capability")
+    if not is_id(r["grantee"]):
+        raise PrimsError("VAL_INVALID", "invalid grantee", field="grantee")
     spec = OperationSpec("grant_revoke", r["operation_id"], r["domain_id"], r["actor"], r)
 
     def body(ctx: TxnContext) -> dict:
@@ -140,10 +150,13 @@ def revoke_grant(store: Store, request: Any) -> OperationResult:
 
 def revise_policy(store: Store, request: Any) -> OperationResult:
     r = _check(request, ("operation_id", "actor", "domain_id", "offline_rule"), ("valid_to", "domain_status"))
+    if r["offline_rule"] not in OFFLINE_RULES:
+        raise PrimsError("VAL_INVALID", "unknown offline rule", field="offline_rule")
     if r["offline_rule"] != "durable_local":
         raise NotImplementedYet("online or bounded-offline authority policy", "WP03")
-    status = r.get("domain_status", "active")
-    if status not in ("active", "restricted", "retired"):
+    # Fields not stated carry forward from the current policy/domain; an explicit null clears valid_to (AUT-03).
+    status = r.get("domain_status")
+    if "domain_status" in r and status not in ("active", "restricted", "retired"):
         raise PrimsError("VAL_INVALID", "invalid domain status", field="domain_status")
     valid_to = r.get("valid_to")
     if valid_to is not None:
@@ -153,10 +166,17 @@ def revise_policy(store: Store, request: Any) -> OperationResult:
     def body(ctx: TxnContext) -> dict:
         old = ctx.authority.policy_revision
         new = old + 1
+        cur_status, cur_valid_to = ctx.x("SELECT d.domain_status, p.valid_to_utc FROM domain d JOIN domain_policy p "
+                                         "ON p.domain_id = d.domain_id AND p.policy_revision = d.current_policy_revision "
+                                         "WHERE d.domain_id = ?", r["domain_id"]).fetchone()
+        new_status = status if "domain_status" in r else cur_status
+        new_valid_to = valid_to if "valid_to" in r else cur_valid_to
+        # The policy insert advances domain.current_policy_revision itself (schema trigger, REL-09).
         ctx.x("INSERT INTO domain_policy VALUES (?,?,'owner_local',NULL,'durable_local',?,?,?)", r["domain_id"], new,
-              ctx.now_s, valid_to, ctx.seq)
-        ctx.x("UPDATE domain SET current_policy_revision = ?, domain_status = ?, status_seq = ? WHERE domain_id = ?",
-              new, status, ctx.seq, r["domain_id"])
+              ctx.now_s, new_valid_to, ctx.seq)
+        if new_status != cur_status:
+            ctx.x("UPDATE domain SET domain_status = ?, status_seq = ? WHERE domain_id = ?", new_status, ctx.seq,
+                  r["domain_id"])
         carried = 0
         for grantee, capability, gvalid in ctx.x("SELECT grantee_actor_id, capability, valid_to_utc FROM grant_ WHERE "
                                                  "domain_id = ? AND policy_revision = ? AND grant_status = 'active' "
@@ -166,7 +186,7 @@ def revise_policy(store: Store, request: Any) -> OperationResult:
                   r["domain_id"], grantee, capability)
             _issue(ctx, r["domain_id"], new, grantee, capability, gvalid)
             carried += 1
-        return _receipt(ctx, policy_revision=new, grants_carried=carried, domain_status=status)
+        return _receipt(ctx, policy_revision=new, grants_carried=carried, domain_status=new_status)
 
     return run_operation(store, spec, body)
 

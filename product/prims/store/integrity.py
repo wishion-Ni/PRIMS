@@ -37,23 +37,44 @@ def expected_schema_objects() -> frozenset:
         probe.close()
 
 
+def _is_fts(name: str, tbl: str) -> bool:
+    return name.startswith("fts_d") or tbl.startswith("fts_d") or name.startswith("sqlite_autoindex_fts_d")
+
+
 def _objects(conn: sqlite3.Connection):
     for typ, name, tbl, sql in conn.execute("SELECT type, name, tbl_name, sql FROM sqlite_master"):
-        if name.startswith("sqlite_") or tbl.startswith("fts_d"):
+        if name.startswith("sqlite_") or _is_fts(name, tbl):
             continue
         yield (typ, name, tbl, sql)
 
 
 def schema_matches(conn: sqlite3.Connection) -> bool:
-    """Exact DDL identity (detects tampered/missing/extra tables, indexes, triggers)."""
+    """Exact DDL identity of every non-FTS object (tampered/missing/extra tables, indexes, triggers)."""
     return frozenset(_objects(conn)) == expected_schema_objects()
 
 
+@lru_cache(maxsize=64)
+def _expected_fts(ordinals: tuple) -> frozenset:
+    probe = sqlite3.connect(":memory:")
+    try:
+        for ordinal in ordinals:
+            probe.execute(schema.fts_table_ddl(ordinal))
+        return frozenset(_fts_objects(probe))
+    finally:
+        probe.close()
+
+
+def _fts_objects(conn: sqlite3.Connection):
+    for typ, name, tbl, sql in conn.execute("SELECT type, name, tbl_name, sql FROM sqlite_master"):
+        if _is_fts(name, tbl):
+            yield (typ, name, tbl, sql)
+
+
 def fts_tables_match(conn: sqlite3.Connection) -> bool:
-    want = {schema.fts_table_name(o) for (o,) in conn.execute("SELECT domain_ordinal FROM domain")}
-    have = {n for (n,) in conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name GLOB 'fts_d[0-9]*' "
-                                       "AND name NOT GLOB 'fts_d*_*'")}
-    return want == have
+    """Exactly the per-domain FTS tables (with their FTS5 shadow tables) and nothing else named fts_d*:
+    no extra tables, triggers, views or indexes on them, and no altered FTS DDL (REL-11)."""
+    ordinals = tuple(sorted(o for (o,) in conn.execute("SELECT domain_ordinal FROM domain")))
+    return frozenset(_fts_objects(conn)) == _expected_fts(ordinals)
 
 
 POINTER_CHECKS = (

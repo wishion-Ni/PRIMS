@@ -24,6 +24,7 @@ an allowlist of bounded scalar fields (see :data:`SAFE_DETAIL_KEYS`).
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any, Mapping
 
@@ -146,8 +147,13 @@ CODES: Mapping[str, CodeSpec] = {s.code: s for s in _SPECS}
 SAFE_DETAIL_KEYS = frozenset({
     "field", "path", "limit", "count", "state", "owner_package", "checkpoint",
     "expected_revision", "current_revision_known", "reconciliation_required",
-    "operation_kind", "scope", "stage", "outcome_code", "durability", "rule", "mode",
+    "operation_kind", "scope", "stage", "outcome_code", "durability", "rule", "mode", "setup_id",
 })
+
+#: Detail keys whose values are structural locators (paths, field names, rule names). A value that
+#: does not look structural (spaces, punctuation, non-ASCII) is redacted rather than echoed (INT-08).
+_LOCATOR_KEYS = frozenset({"field", "path", "rule", "stage", "scope", "setup_id"})
+_LOCATOR_RE = re.compile(r"[$A-Za-z0-9_.\[\]:-]{1,120}", re.ASCII)
 
 
 class PrimsError(Exception):
@@ -221,7 +227,9 @@ def _safe_detail(detail: Mapping[str, Any]) -> dict:
     for key, value in detail.items():
         if key not in SAFE_DETAIL_KEYS:
             raise AssertionError(f"detail key {key!r} not allowlisted")
-        if isinstance(value, (str, int, bool)) or value is None:
+        if isinstance(value, str) and key in _LOCATOR_KEYS and not _LOCATOR_RE.fullmatch(value):
+            out[key] = "<redacted>"
+        elif isinstance(value, (str, int, bool)) or value is None:
             out[key] = _bounded(value)
         else:
             raise AssertionError(f"detail value for {key!r} must be a scalar")

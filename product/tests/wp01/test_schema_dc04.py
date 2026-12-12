@@ -37,6 +37,7 @@ class DC04(unittest.TestCase):
             db.insert_operation(pk, kind, seq, domain=domain or db.d1, issuer=issuer, actor=actor or db.actor,
                                 op_id=op_id, payload_digest=payload)
             db.insert_receipt(pk, seq)
+            db.seal(seq)
             c.execute("COMMIT")
             return pk
         except BaseException:
@@ -98,7 +99,9 @@ class DC04(unittest.TestCase):
         self.assertIn("admission", schema.OPERATION_KINDS)
         self.assertIn("capture", schema.OPERATION_KINDS)
         self.assertNotIn("admit", schema.OPERATION_KINDS)
-        self.refused("CHECK constraint failed", self.raw_op, "admit", txn_kind="admission")
+        # The operation-kind CHECK is asserted in the DDL test; a raw insert of 'admit' under an admission
+        # commit is refused first by the kind-binding trigger (operation kind must equal commit kind).
+        self.refused("PRIMS:OPERATION_TXN_KIND", self.raw_op, "admit", txn_kind="admission")
         self.refused("PRIMS:COMMIT_DESIGNATION", self.raw_op, "admit")  # commit admission refuses unknown kinds
 
     def test_sqlite_null_distinctness_is_real_hazard(self) -> None:

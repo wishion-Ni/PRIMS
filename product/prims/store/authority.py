@@ -15,7 +15,11 @@ source that I-1 does not have, so they hold (``OP_HELD``, stage
 
 Clock trust: if the host clock reads earlier than the newest committed
 timestamp, time-bounded policies/grants cannot be evaluated honestly and
-hold (stage ``clock``); unbounded ones are unaffected.
+hold (stage ``clock``), never extending an expiry. Unbounded durable-local
+authority is unaffected (DS-11: no compulsory trusted time for durable
+authorized local work): with an untrusted clock its ``valid_from`` is not
+read against the rolled-back clock, so an RTC reset never turns owner
+authority into a denial.
 """
 
 from __future__ import annotations
@@ -99,9 +103,11 @@ def authorize(conn: sqlite3.Connection, actor_id: object, domain_id: object, cap
     grant_id, grant_valid_to = grant
     if offline_rule != "durable_local":
         raise PrimsError("OP_HELD", "the domain policy needs an online authority source", stage="authority")
-    if valid_to is not None or grant_valid_to is not None:
-        if not clock_trusted(conn, now):
+    bounded = valid_to is not None or grant_valid_to is not None
+    if not clock_trusted(conn, now):
+        if bounded:
             raise PrimsError("OP_HELD", "the host clock is behind committed history", stage="clock")
+        return Authority(actor_id, domain_id, capability, policy_revision, grant_id)
     if parse_rfc3339(valid_from, "valid_from") > now or not _bounded(valid_to, now) or not _bounded(grant_valid_to, now):
         raise deny(deny_code)
     return Authority(actor_id, domain_id, capability, policy_revision, grant_id)

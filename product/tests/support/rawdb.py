@@ -33,6 +33,7 @@ class RawDB:
     def __init__(self, path: str = ":memory:", dev_profile: int = 1, genesis: bool = True) -> None:
         self.conn = sqlite3.connect(path, isolation_level=None)
         self.conn.execute("PRAGMA foreign_keys=ON")
+        self.conn.execute("PRAGMA recursive_triggers=ON")
         self.conn.execute("BEGIN")
         schema.apply_schema(self.conn)
         self.conn.execute("COMMIT")
@@ -66,8 +67,8 @@ class RawDB:
     @contextmanager
     def txn(self, txn_kind: str, op_kind: str | None = None, *, domain: str | None = None, issuer: str | None = "cli",
             actor: str | None = None, op_id: str | None = None, payload_digest: str | None = None,
-            receipt: bool = True, lineage: str | None = None):
-        """BEGIN IMMEDIATE; commit_log row; optional operation; body; receipt; COMMIT."""
+            receipt: bool = True, lineage: str | None = None, seal: bool = True):
+        """BEGIN IMMEDIATE; commit_log row; optional operation; body; receipt; seal; COMMIT."""
         c = self.conn
         c.execute("BEGIN IMMEDIATE")
         try:
@@ -83,6 +84,8 @@ class RawDB:
             yield Txn(seq, op)
             if op_kind and receipt:
                 self.insert_receipt(op, seq)
+            if seal:
+                self.seal(seq)
             c.execute("COMMIT")
         except BaseException:
             if c.in_transaction:
@@ -97,6 +100,9 @@ class RawDB:
                op, inst or self.inst, lin or self.lin, domain, issuer, actor, op_kind, op_id,
                payload_digest or canonical.digest("prims.store.operation_payload/1", {"op": op_id}),
                "started", seq, seq)
+
+    def seal(self, seq: int) -> None:
+        self.x("INSERT INTO commit_seal VALUES (?)", seq)
 
     def insert_receipt(self, op, seq, kind="local"):
         body = {"operation_pk": op}
@@ -130,6 +136,7 @@ class RawDB:
             self.x("INSERT INTO schema_migration VALUES (1, NULL, ?, 'test', ?, 'genesis', ?)",
                    schema.schema_digest(), seq, seq)
             self.insert_receipt(op, seq)
+            self.seal(seq)
             c.execute("COMMIT")
         except BaseException:
             if c.in_transaction:

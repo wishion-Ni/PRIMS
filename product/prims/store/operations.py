@@ -172,6 +172,7 @@ def run_operation(store: Store, spec: OperationSpec, body: Callable[[TxnContext]
         conn.execute("INSERT INTO receipt VALUES (?,?,?,?,?,?,?,?)",
                      (new_id("rcpt"), op_pk, spec.receipt_kind, schema_name, canonical.canonical_text(receipt),
                       canonical.digest(schema_name, receipt), seq, seq))
+        conn.execute("INSERT INTO commit_seal VALUES (?)", (seq,))
         try:
             conn.execute("COMMIT")
             committed = True
@@ -183,6 +184,14 @@ def run_operation(store: Store, spec: OperationSpec, body: Callable[[TxnContext]
                     rolled_back = True
                 except sqlite3.Error:
                     rolled_back = False
+            # The COMMIT reported an error; the store, not the error, decides the outcome (TRA-05).
+            try:
+                found = lookup(conn, store, spec) if not conn.in_transaction else None
+            except sqlite3.Error:
+                found, rolled_back = None, False
+            if found is not None and found[0] == op_pk and found[2] == "completed" and found[3] is not None:
+                committed = True
+                return OperationResult(receipt, False, op_pk)
             code = "CAP_NOT_DURABLE" if spec.kind in ("capture", "capture_correction") else (
                 "OP_FAILED_NO_EFFECT" if rolled_back else "OP_UNKNOWN_OUTCOME")
             raise PrimsError(code, "the commit did not complete", durability="pending",
@@ -190,6 +199,9 @@ def run_operation(store: Store, spec: OperationSpec, body: Callable[[TxnContext]
         return OperationResult(receipt, False, op_pk)
     except sqlite3.IntegrityError as exc:
         raise _constraint_error(exc) from None
+    except (sqlite3.ProgrammingError, sqlite3.InterfaceError, OverflowError):
+        # A request value SQLite cannot bind (non-scalar, integer beyond 64 bits) (TRA-07 / INT-09).
+        raise PrimsError("VAL_INVALID", "a request value has an unsupported type or range") from None
     except sqlite3.OperationalError:
         raise PrimsError("CAP_NOT_DURABLE" if spec.kind in ("capture", "capture_correction") else "OP_FAILED_NO_EFFECT",
                          "the store could not complete the write", durability="pending") from None
@@ -263,6 +275,7 @@ def run_system_transaction(store: Store, txn_kind: str, *, actor_id: str, domain
                                                                 authority.policy_revision, fmt_utc(now)))
         seq = conn.execute("SELECT max(seq) FROM commit_log").fetchone()[0]
         result = body(conn, seq, now)
+        conn.execute("INSERT INTO commit_seal VALUES (?)", (seq,))
         try:
             conn.execute("COMMIT")
             committed = True

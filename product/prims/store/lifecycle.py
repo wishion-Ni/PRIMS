@@ -68,6 +68,21 @@ def fmt_utc(value: datetime, timespec: str = "microseconds") -> str:
 # Filesystem helpers
 
 
+def _check_single_link(target: Path) -> None:
+    """The writer lock lives beside the database. A database reachable under a second name (hard link or
+    symbolic link) would get a second lock and a second WAL, so it is refused (AUT-01)."""
+    for name in (DB_NAME, DB_NAME + "-wal", DB_NAME + "-shm"):
+        path = target / name
+        if path.is_symlink():
+            raise PrimsError("STORE_PROFILE_MISMATCH", "store files must not be links", rule="link")
+        try:
+            links = os.stat(path).st_nlink
+        except FileNotFoundError:
+            continue
+        if links != 1:
+            raise PrimsError("STORE_PROFILE_MISMATCH", "store files must not be links", rule="link")
+
+
 def _inside_repository(path: Path) -> bool:
     p = path.resolve()
     return any((parent / ".git").exists() for parent in (p, *p.parents))
@@ -157,7 +172,7 @@ def _check_placement(store_dir: Path, dev: bool, dev_root) -> Path:
     target = Path(store_dir).resolve()
     if target == root or root not in target.parents:
         raise PrimsError("STORE_DEV_PATH_REQUIRED", "the store must be inside the prepared DEV root")
-    if _inside_repository(target.parent):
+    if _inside_repository(target if target.is_dir() else target.parent):
         raise PrimsError("STORE_INSIDE_REPOSITORY", "a store must not be inside a source repository")
     return target
 
@@ -270,6 +285,7 @@ def _genesis(conn: sqlite3.Connection, intent: dict, *, dev: bool, now: datetime
         conn.execute("INSERT INTO receipt VALUES (?, ?, 'local', 'prims.store.local_receipt/1', ?, ?, ?, ?)",
                      (new_id("rcpt"), op, canonical.canonical_text(receipt),
                       canonical.digest("prims.store.local_receipt/1", receipt), seq, seq))
+        conn.execute("INSERT INTO commit_seal VALUES (?)", (seq,))
         conn.execute("COMMIT")
     except BaseException:
         if conn.in_transaction:
@@ -297,10 +313,15 @@ def create_store(store_dir: str | os.PathLike, *, owner_label: str, domain_label
     intent_path = target / INTENT_NAME
     reconciled = False
     if target.exists():
+        if not target.is_dir():
+            raise PrimsError("STORE_TARGET_EXISTS", "the target exists and is not a directory")
         if intent_path.exists():
             intent = _read_json(intent_path, "STORE_TARGET_EXISTS")
             if setup_id is None or intent.get("setup_id") != setup_id or intent.get("format") != INTENT_FORMAT:
                 raise PrimsError("STORE_TARGET_EXISTS", "the target holds another setup")
+            if (intent.get("owner_label"), intent.get("domain_label")) != (owner_label, domain_label):
+                raise PrimsError("STORE_TARGET_EXISTS", "the setup id was used with different labels",
+                                 field="label")
             reconciled = True
         elif any(target.iterdir()):
             raise PrimsError("STORE_TARGET_EXISTS", "the target directory is not empty")
@@ -325,7 +346,12 @@ def create_store(store_dir: str | os.PathLike, *, owner_label: str, domain_label
             raise PrimsError("STORE_DESCRIPTOR_MISMATCH", "the setup intent is malformed")
     lock = WriterLock(target).acquire()
     try:
-        conn = connection.connect(target / DB_NAME, create=True)
+        _check_single_link(target)
+        try:
+            conn = connection.connect(target / DB_NAME, create=True)
+        except sqlite3.Error:
+            raise PrimsError("OP_FAILED_NO_EFFECT", "the store database could not be created", stage="genesis",
+                             setup_id=intent["setup_id"]) from None
         try:
             has_meta = conn.execute("SELECT count(*) FROM sqlite_master WHERE name = 'store_meta'").fetchone()[0]
             if has_meta:
@@ -339,7 +365,12 @@ def create_store(store_dir: str | os.PathLike, *, owner_label: str, domain_label
             else:
                 if conn.execute("SELECT count(*) FROM sqlite_master").fetchone()[0]:
                     raise PrimsError("STORE_INTEGRITY_CHECK_FAILED", "the database holds unexpected objects")
-                receipt = _genesis(conn, intent, dev=dev, now=clock())
+                try:
+                    receipt = _genesis(conn, intent, dev=dev, now=clock())
+                except sqlite3.Error:
+                    # _genesis rolled back: no store exists; the intent is kept for a same-setup_id retry.
+                    raise PrimsError("OP_FAILED_NO_EFFECT", "genesis did not complete", stage="genesis",
+                                     setup_id=intent["setup_id"]) from None
         finally:
             conn.close()
         descriptor = {
@@ -348,8 +379,13 @@ def create_store(store_dir: str | os.PathLike, *, owner_label: str, domain_label
             "schema_version": schema.SCHEMA_VERSION, "canonical_profile": prims.CANONICAL_PROFILE,
             "dev_profile": bool(dev),
         }
-        _write_atomic(target / DESCRIPTOR_NAME, canonical.canonical_bytes(descriptor))
-        intent_path.unlink(missing_ok=True)
+        try:
+            _write_atomic(target / DESCRIPTOR_NAME, canonical.canonical_bytes(descriptor))
+            intent_path.unlink(missing_ok=True)
+        except OSError:
+            # Genesis is committed; only the descriptor step is missing. Retry with this setup id.
+            raise PrimsError("STORE_DESCRIPTOR_MISSING", "the store was created but its setup is unfinished",
+                             stage="descriptor", setup_id=intent["setup_id"], reconciliation_required=True) from None
     finally:
         lock.release()
     return {"store_id": intent["store_id"], "store_instance_id": intent["store_instance_id"],
@@ -379,10 +415,17 @@ def open_store(store_dir: str | os.PathLike, *, dev: bool = True, dev_root: str 
         raise PrimsError("STORE_NOT_FOUND", "the store database is not available")
     lock = WriterLock(target).acquire()                                            # O-04 (no read-only fallback)
     try:
-        conn = connection.connect(target / DB_NAME)                                # O-05 pragmas + readback
+        _check_single_link(target)
+        try:
+            conn = connection.connect(target / DB_NAME)                            # O-05 pragmas + readback
+        except sqlite3.DatabaseError:
+            raise PrimsError("STORE_INTEGRITY_CHECK_FAILED", "the database cannot be read") from None
         try:
             store = _checked_open(target, conn, lock, descriptor, read_only=read_only, clock=clock,
                                   full_check=full_check)
+        except sqlite3.DatabaseError:
+            conn.close()
+            raise PrimsError("STORE_INTEGRITY_CHECK_FAILED", "the database failed its integrity check") from None
         except BaseException:
             conn.close()
             raise

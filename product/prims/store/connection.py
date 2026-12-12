@@ -78,6 +78,7 @@ def configure(conn: sqlite3.Connection) -> None:
                          stage="pragmas")
     conn.execute("PRAGMA foreign_keys=ON")
     conn.execute("PRAGMA trusted_schema=OFF")
+    conn.execute("PRAGMA recursive_triggers=ON")  # REPLACE deletes fire NO_DELETE guards (REL-01)
     conn.execute("PRAGMA busy_timeout=2000")
     mode = conn.execute("PRAGMA journal_mode=WAL").fetchone()[0]
     conn.execute("PRAGMA synchronous=FULL")
@@ -86,6 +87,7 @@ def configure(conn: sqlite3.Connection) -> None:
         "journal_mode": (str(mode).lower(), "wal"),
         "synchronous": (conn.execute("PRAGMA synchronous").fetchone()[0], 2),
         "trusted_schema": (conn.execute("PRAGMA trusted_schema").fetchone()[0], 0),
+        "recursive_triggers": (conn.execute("PRAGMA recursive_triggers").fetchone()[0], 1),
     }
     for name, (got, want) in checks.items():
         if got != want:
@@ -99,4 +101,5 @@ def pragma_report(conn: sqlite3.Connection) -> dict:
         "journal_mode": conn.execute("PRAGMA journal_mode").fetchone()[0],
         "synchronous": conn.execute("PRAGMA synchronous").fetchone()[0],
         "trusted_schema": conn.execute("PRAGMA trusted_schema").fetchone()[0],
+        "recursive_triggers": conn.execute("PRAGMA recursive_triggers").fetchone()[0],
     }

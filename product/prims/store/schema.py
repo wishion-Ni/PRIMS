@@ -180,7 +180,7 @@ SEQ = "INTEGER NOT NULL REFERENCES commit_log(seq)"
 TABLES: list[str] = [
     # --- store identity, lineage, writer designation (SC §3) -------------
     f"""CREATE TABLE commit_log (
-  seq INTEGER PRIMARY KEY AUTOINCREMENT,
+  seq INTEGER PRIMARY KEY AUTOINCREMENT REFERENCES commit_seal(seq) DEFERRABLE INITIALLY DEFERRED,
   lineage_id TEXT NOT NULL REFERENCES lineage(lineage_id) DEFERRABLE INITIALLY DEFERRED,
   txn_kind TEXT NOT NULL CHECK (txn_kind IN {_in(TXN_KINDS)}),
   operation_pk TEXT REFERENCES operation(operation_pk) DEFERRABLE INITIALLY DEFERRED,
@@ -188,6 +188,11 @@ TABLES: list[str] = [
   policy_revision INTEGER CHECK (policy_revision IS NULL OR policy_revision >= 1),
   committed_utc TEXT NOT NULL CHECK {_utc('committed_utc')},
   CHECK ((txn_kind IN {_in(NON_OPERATION_TXN_KINDS)}) = (operation_pk IS NULL))
+) STRICT""",
+    # A transaction's last statement seals its commit_log row; the deferred FK above makes an
+    # unsealed transaction fail at COMMIT, and sealed seqs accept no further rows (REL-03).
+    """CREATE TABLE commit_seal (
+  seq INTEGER PRIMARY KEY REFERENCES commit_log(seq)
 ) STRICT""",
     f"""CREATE TABLE store_meta (
   singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
@@ -1036,6 +1041,10 @@ END""",
     f"""CREATE TRIGGER commit_log_writer BEFORE INSERT ON commit_log
 WHEN EXISTS (SELECT 1 FROM store_meta)
 BEGIN
+  {_abort('COMMIT_PREVIOUS_UNSEALED')} WHERE NOT EXISTS (SELECT 1 FROM commit_seal
+    WHERE seq = (SELECT max(seq) FROM commit_log));
+  {_abort('OPERATION_TXN_KIND')} WHERE NEW.operation_pk IS NOT NULL AND EXISTS (SELECT 1 FROM operation
+    WHERE operation_pk = NEW.operation_pk AND operation_kind IS NOT NEW.txn_kind);
   {_abort('COMMIT_LINEAGE')} WHERE NEW.lineage_id IS NOT (SELECT current_lineage_id FROM store_meta);
   {_abort('COMMIT_DESIGNATION')} WHERE NOT (
     ((SELECT designation_state FROM writer_designation WHERE lineage_id = NEW.lineage_id) = 'active'
@@ -1123,6 +1132,12 @@ BEGIN
   {_abort('POLICY_REVISION_SEQUENCE')} WHERE NEW.policy_revision IS NOT
     (SELECT ifnull(max(policy_revision), 0) + 1 FROM domain_policy WHERE domain_id = NEW.domain_id);
 END""",
+    """CREATE TRIGGER domain_policy_advance AFTER INSERT ON domain_policy
+WHEN NEW.policy_revision > 1
+BEGIN
+  UPDATE domain SET current_policy_revision = NEW.policy_revision, status_seq = NEW.created_seq
+   WHERE domain_id = NEW.domain_id;
+END""",
     f"""CREATE TRIGGER grant_insert BEFORE INSERT ON grant_
 BEGIN
   {_abort('GRANT_INITIAL')} WHERE NEW.grant_status <> 'active';
@@ -1170,6 +1185,8 @@ END""",
     f"""CREATE TRIGGER operation_insert BEFORE INSERT ON operation
 BEGIN
   {_abort('OPERATION_INITIAL')} WHERE NEW.operation_state <> 'started';
+  {_abort('OPERATION_TXN_KIND')} WHERE NEW.operation_kind IS NOT
+    (SELECT txn_kind FROM commit_log WHERE seq = NEW.created_seq);
   {_abort('OPERATION_LINEAGE')} WHERE EXISTS (SELECT 1 FROM store_meta) AND (
     NEW.store_instance_id IS NOT (SELECT store_instance_id FROM store_meta)
     OR NEW.lineage_id IS NOT (SELECT current_lineage_id FROM store_meta));
@@ -1193,7 +1210,7 @@ END""",
     f"""CREATE TRIGGER receipt_insert BEFORE INSERT ON receipt
 BEGIN
   {_abort('RECEIPT_OPERATION_STATE')} WHERE (SELECT operation_state FROM operation WHERE operation_pk = NEW.operation_pk)
-    NOT IN ('started', 'effect_pending', 'unknown', 'held');
+    NOT IN ('started', 'effect_pending');
 END""",
     """CREATE TRIGGER receipt_completes_operation AFTER INSERT ON receipt
 BEGIN
@@ -1337,6 +1354,9 @@ END""",
     f"""CREATE TRIGGER identifier_claim_insert BEFORE INSERT ON identifier_claim
 BEGIN
   {_abort('CLAIM_INITIAL')} WHERE NEW.claim_status <> 'active' OR NEW.verification_status = 'verified';
+  {_abort('CLAIM_EVIDENCE')} WHERE NEW.evidence_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM field_evidence WHERE evidence_id = NEW.evidence_id AND target_kind = 'record'
+      AND domain_id = NEW.domain_id AND record_id = NEW.record_id);
   {_abort('SEQ_CURRENT')} WHERE NEW.status_seq IS NOT NEW.created_seq;
 END""",
     f"""CREATE TRIGGER identifier_claim_transition BEFORE UPDATE ON identifier_claim
@@ -1376,6 +1396,9 @@ BEGIN
   {_abort('REQUEST_CONTEXT_CANDIDATES')} WHERE
     ifnull(json_array_length(NEW.context_canonical, '$.candidates'), -1) IS NOT
       (SELECT count(*) FROM request_candidate WHERE request_id = NEW.request_id)
+    OR json_array_length(NEW.context_canonical, '$.candidates') IS NOT (SELECT count(*) FROM (
+      SELECT DISTINCT json_extract(value, '$.object_id'), json_extract(value, '$.revision')
+        FROM json_each(NEW.context_canonical, '$.candidates')))
     OR EXISTS (SELECT 1 FROM json_each(NEW.context_canonical, '$.candidates') j
       WHERE json_type(j.value, '$.revision') IS NOT 'integer' OR NOT EXISTS (
         SELECT 1 FROM request_candidate c WHERE c.request_id = NEW.request_id
@@ -1430,6 +1453,13 @@ BEGIN
     (SELECT current_revision FROM proposal WHERE proposal_id = NEW.proposal_id);
   {_abort('REVISION_INITIAL_EXISTS')} WHERE NEW.revision = 1 AND EXISTS
     (SELECT 1 FROM proposal_revision WHERE proposal_id = NEW.proposal_id);
+  {_abort('REVISION_OPERATION')} WHERE NEW.origin = 'review_edit' AND (
+    (SELECT operation_kind FROM operation WHERE operation_pk = NEW.operation_pk) IS NOT 'review_edit'
+    OR (SELECT domain_id FROM operation WHERE operation_pk = NEW.operation_pk) IS NOT
+       (SELECT domain_id FROM proposal WHERE proposal_id = NEW.proposal_id)
+    OR (SELECT actor_id FROM operation WHERE operation_pk = NEW.operation_pk) IS NOT NEW.actor_id);
+  {_abort('REVISION_ACTIVE_APPROVAL')} WHERE NEW.revision > 1 AND EXISTS (SELECT 1 FROM approval
+    WHERE proposal_id = NEW.proposal_id AND approval_status = 'active');
 END""",
     """CREATE TRIGGER proposal_revision_advance AFTER INSERT ON proposal_revision
 WHEN NEW.revision > 1
@@ -1462,6 +1492,10 @@ END""",
 BEGIN
   {_abort('GENERATION_SEQUENCE')} WHERE NEW.generation IS NOT
     (SELECT ifnull(max(generation), 0) + 1 FROM review_generation WHERE group_id = NEW.group_id);
+  {_abort('GENERATION_OPERATION')} WHERE NEW.cause = 'reopen' AND (
+    (SELECT operation_kind FROM operation WHERE operation_pk = NEW.operation_pk) IS NOT 'review_reopen'
+    OR (SELECT domain_id FROM operation WHERE operation_pk = NEW.operation_pk) IS NOT
+       (SELECT domain_id FROM proposal_group WHERE group_id = NEW.group_id));
   {_abort('GENERATION_REOPEN')} WHERE NEW.generation > 1 AND (
     NOT EXISTS (SELECT 1 FROM group_decision WHERE group_id = NEW.group_id
                 AND generation = NEW.generation - 1 AND decision = 'rejected')
@@ -1472,6 +1506,14 @@ BEGIN
   {_abort('DECISION_GENERATION')} WHERE NEW.generation IS NOT
     (SELECT max(generation) FROM review_generation WHERE group_id = NEW.group_id);
   {_abort('DECISION_ADMITTED')} WHERE EXISTS (SELECT 1 FROM group_admission WHERE group_id = NEW.group_id);
+  {_abort('DECISION_OPERATION')} WHERE
+    (SELECT operation_kind FROM operation WHERE operation_pk = NEW.operation_pk) IS NOT
+      CASE NEW.decision WHEN 'rejected' THEN 'review_reject' ELSE 'review_defer' END
+    OR (SELECT domain_id FROM operation WHERE operation_pk = NEW.operation_pk) IS NOT
+       (SELECT domain_id FROM proposal_group WHERE group_id = NEW.group_id)
+    OR (SELECT actor_id FROM operation WHERE operation_pk = NEW.operation_pk) IS NOT NEW.actor_id;
+  {_abort('DECISION_ACTIVE_APPROVAL')} WHERE NEW.decision = 'rejected' AND EXISTS (SELECT 1 FROM approval
+    WHERE group_id = NEW.group_id AND approval_status = 'active');
 END""",
     # ---- approval: pins-first and acks-first sealing (DC-02, SC §9.1) ---------
     f"""CREATE TRIGGER approval_pin_insert BEFORE INSERT ON approval_pin
@@ -1485,6 +1527,10 @@ END""",
     f"""CREATE TRIGGER approval_insert BEFORE INSERT ON approval
 BEGIN
   {_abort('APPROVAL_INITIAL')} WHERE NEW.approval_status <> 'active' OR NEW.consumed_by_operation_pk IS NOT NULL;
+  {_abort('APPROVAL_OPERATION')} WHERE
+    (SELECT operation_kind FROM operation WHERE operation_pk = NEW.operation_pk) IS NOT 'review_approve'
+    OR (SELECT domain_id FROM operation WHERE operation_pk = NEW.operation_pk) IS NOT NEW.domain_id
+    OR (SELECT actor_id FROM operation WHERE operation_pk = NEW.operation_pk) IS NOT NEW.approved_by;
   {_abort('SEQ_CURRENT')} WHERE NEW.status_seq IS NOT NEW.created_seq;
   {_abort('APPROVAL_LINEAGE')} WHERE NEW.store_instance_id IS NOT (SELECT store_instance_id FROM store_meta)
     OR NEW.lineage_id IS NOT (SELECT current_lineage_id FROM store_meta);
@@ -1545,6 +1591,11 @@ BEGIN
     AND review_generation = NEW.review_generation AND approved_by = NEW.approved_by);
   {_abort('ADMISSION_OPERATION_KIND')} WHERE (SELECT operation_kind FROM operation WHERE operation_pk = NEW.operation_pk)
     IS NOT 'admission';
+  {_abort('ADMISSION_NOT_CURRENT')} WHERE NEW.proposal_revision IS NOT (SELECT p.current_revision FROM proposal p
+      JOIN proposal_group g ON g.proposal_id = p.proposal_id WHERE g.group_id = NEW.group_id)
+    OR NEW.review_generation IS NOT (SELECT max(generation) FROM review_generation WHERE group_id = NEW.group_id)
+    OR EXISTS (SELECT 1 FROM group_decision WHERE group_id = NEW.group_id AND generation = NEW.review_generation
+               AND decision = 'rejected');
 END""",
     # ---- incidents -------------------------------------------------------------
     f"""CREATE TRIGGER integrity_incident_insert BEFORE INSERT ON integrity_incident
@@ -1576,19 +1627,25 @@ END""",
 def _generated_triggers(conn: sqlite3.Connection) -> list[str]:
     """created_seq currency, immutability and lifecycle column allowlists."""
     out = []
+    effect_tables: list[str] = []
     for table in TABLE_NAMES:
         cols = [row[1] for row in conn.execute(f"PRAGMA table_info({table})")]
         if "created_seq" in cols:
             out.append(
                 f"CREATE TRIGGER {table}_created_seq BEFORE INSERT ON {table}\nBEGIN\n"
                 f"  {_abort('CREATED_SEQ_NOT_CURRENT')} WHERE NEW.created_seq IS NOT (SELECT max(seq) FROM commit_log);\n"
+                f"  {_abort('COMMIT_SEALED')} WHERE EXISTS (SELECT 1 FROM commit_seal WHERE seq = NEW.created_seq);\n"
                 "END")
         if "created_seq" in cols and "operation_pk" in cols:
             out.append(
                 f"CREATE TRIGGER {table}_operation_current BEFORE INSERT ON {table}\n"
                 "WHEN NEW.operation_pk IS NOT NULL\nBEGIN\n"
                 f"  {_abort('OPERATION_NOT_CURRENT')} WHERE NEW.operation_pk IS NOT "
-                "(SELECT operation_pk FROM commit_log WHERE seq = NEW.created_seq);\nEND")
+                "(SELECT operation_pk FROM commit_log WHERE seq = NEW.created_seq);\n"
+                f"  {_abort('OPERATION_SETTLED')} WHERE (SELECT operation_state FROM operation "
+                "WHERE operation_pk = NEW.operation_pk) NOT IN ('started', 'effect_pending');\nEND")
+            if table not in ("operation", "receipt", "operation_outcome"):
+                effect_tables.append(table)
         if table in DERIVED_TABLES:
             continue
         out.append(f"CREATE TRIGGER {table}_no_delete BEFORE DELETE ON {table}\nBEGIN\n"
@@ -1608,7 +1665,19 @@ def _generated_triggers(conn: sqlite3.Connection) -> list[str]:
             out.append(
                 f"CREATE TRIGGER {table}_{seq_col}_current BEFORE UPDATE ON {table}\n"
                 f"WHEN {changed}\nBEGIN\n"
-                f"  {_abort('SEQ_CURRENT')} WHERE NEW.{seq_col} IS NOT (SELECT max(seq) FROM commit_log);\nEND")
+                f"  {_abort('SEQ_CURRENT')} WHERE NEW.{seq_col} IS NOT (SELECT max(seq) FROM commit_log);\n"
+                f"  {_abort('COMMIT_SEALED')} WHERE EXISTS (SELECT 1 FROM commit_seal WHERE seq = NEW.{seq_col});\nEND")
+    # An operation that failed without effect has no effect rows (REL-08, SC §8.1).
+    effects = " OR ".join(f"EXISTS (SELECT 1 FROM {t} WHERE operation_pk = NEW.operation_pk)" for t in effect_tables)
+    out.append("CREATE TRIGGER operation_no_effect BEFORE UPDATE OF operation_state ON operation\n"
+               "WHEN NEW.operation_state = 'failed_no_effect'\nBEGIN\n"
+               f"  {_abort('OPERATION_EFFECTS_EXIST')} WHERE {effects};\nEND")
+    # The seal is the transaction's last row: current commit only, and its operation is no longer 'started'
+    # (completed with receipt, failed/unknown/held with outcome, or an explicit effect_pending intent) (REL-03).
+    out.append("CREATE TRIGGER commit_seal_insert BEFORE INSERT ON commit_seal\nBEGIN\n"
+               f"  {_abort('COMMIT_SEAL_CURRENT')} WHERE NEW.seq IS NOT (SELECT max(seq) FROM commit_log);\n"
+               f"  {_abort('COMMIT_OPERATION_OPEN')} WHERE (SELECT o.operation_state FROM commit_log c JOIN operation o "
+               "ON o.operation_pk = c.operation_pk WHERE c.seq = NEW.seq) = 'started';\nEND")
     return out
 
 

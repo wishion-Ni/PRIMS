@@ -18,9 +18,9 @@ from typing import Any
 from .errors import PrimsError
 
 _RFC3339_RE = re.compile(
-    r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d{1,9})?(Z|[+-]\d{2}:\d{2})"
-)
-_OFFSET_RE = re.compile(r"Z|[+-](\d{2}):(\d{2})")
+    r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d{1,9})?(Z|[+-]\d{2}:\d{2})", re.ASCII
+)  # ASCII digits only (CAN-08)
+_OFFSET_RE = re.compile(r"Z|[+-](\d{2}):(\d{2})", re.ASCII)
 
 
 def parse_rfc3339(value: Any, field: str, code: str = "VAL_INVALID") -> datetime:
