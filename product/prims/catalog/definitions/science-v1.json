@@ -1,8 +1,8 @@
 {
   "definition_format": "prims.wp04.logical-definitions/1",
-  "catalog_draft_version": "wp04-science-1",
+  "catalog_draft_version": "wp04-science-2",
   "shared_profiles": {
-    "TimeExpr": "DS-10 §2.3.1; DS-02 temporal §§1–5. Preserve literal, zone, precision and unknown boundaries; IV-T governs ordinary unknown versus explicitly ongoing ends.",
+    "TimeExpr": "DS-10 §2.3.1; DS-02 temporal §§1–5. Preserve literal, zone, precision and explicit unknown boundaries. An absent end supplies no ongoing claim. IV-T owns the physical distinction for explicitly ongoing or unbounded ends.",
     "Qty": "DS-10 §2.3.1; DS-02 data §§3,6. Preserve definition, decimal string, unit, literal, precision and typed uncertainty.",
     "TypeRef": "DS-10 §§2.3.1,2.7. Stable namespaced ID and integer version.",
     "ActorRef": "DS-10 §§2.3.1,2.7; SC §6.3. Resolved stable local actor ID or allowed explicit unknown; lower to actor_slot.",
@@ -16,7 +16,26 @@
     "AspectEnum": "DS-04 §3.3. Values declared by the selected aspect profile.",
     "ParameterEnum": "DS-05 §3.6. Values declared by the selected setting definition."
   },
+  "unresolved_reference": {
+    "contract": "Logical fixture profile for DS-04 §§2,3.4,3.7 and DS-10 §§2.3,2.3.1; proposal wire fields are unchanged.",
+    "required": ["mention", "reason", "scope", "candidates", "source_ref", "anchor"],
+    "candidate_mode": "pinned",
+    "candidate_targets": "The containing role or link endpoint narrows the supported snapshot targets. Each candidate is an exact, distinct snapshot pin; an empty list introduces no identity.",
+    "states": {
+      "missing": "Omit an optional field or edge.",
+      "explicitly_unknown": "Use DS-10 Unknown or a declared unknowns link slot with reason and field evidence.",
+      "unresolved": "Keep attributed mention, reason, scope and exact candidate pins as pending information. For a required relation slot, retain the matching grounded unknowns slot without writing an edge.",
+      "not_applicable": "Use an explicit domain discriminator only where declared. Specimen origin acquired or synthesized has no derivation parent; unknown origin does not establish a root.",
+      "unavailable_historical_reference": "Keep the exact recorded pin and separate availability. No substitution with current data or unresolved-candidate creation."
+    },
+    "wire_lowering": "WP02/WP03 map to DS-10 mention, anchor, reason and snapshot candidate_ids, preserving exact allowed revision associations and scope through shared provenance. This draft does not assign a wire encoding to scope."
+  },
   "common_rules": ["Sources, record identity, revisions, field evidence and rights use the shared kernel. Each scientific assertion requires attributable evidence.", "Attribute schemas describe logical slots. Lower references, actors, shared projections and relation qualifiers through the WP01 interface before installation.", "A required allowed-unknown slot still needs an explicit typed value/reason. The exact unavailable pin, unresolved mention, omission, not applicable and numeric zero remain distinct.", "Relation rows require attributed assertion evidence. Evidence status is stated, inferred or pending within its DS-10 meaning. No automatic causality, transitivity or visibility grants.", "Logical reference mode is for navigation. Evidence uses exact revisions and never falls back to current; PIN-01 binding preimages are produced by WP01.", "Use the accepted canonical profile only when the shared engine installs a catalog. This versioned draft is not a DS-10 catalog preimage."],
+  "fixture_annotations": {
+    "field_evidence.source_ref": "Exact fixture source for an anchored field, including when the record names multiple sources. Lower through the shared field-evidence source revision, without adding a DS-10 wire field.",
+    "revision_kind": "Fixture annotation describing a correction. Shared revision identity, predecessor and audit evidence remain authoritative.",
+    "version_change": "Fixture annotation describing a plan-intent amendment. No additional revision authority."
+  },
   "shared_targets": {
     "dataset": "DS-02 data §§1,5; DS-03 file identity §§1,4. Exact revision with immutable membership and roles.",
     "selection": "DS-02 data §5. Exact frozen selector tied to dataset revision and its member scope.",
@@ -51,10 +70,17 @@
       "rules": ["Pin exact proposition and scope; substantive changes use a distinct related claim as appropriate. EvidenceLink is a scoped assessment."]
     }
   },
+  "role_binding_constraints": {
+    "RoleBinding": {
+      "role_targets": {"operator": ["actor"], "output": ["specimen", "specimen_state", "material"], "specimen": ["specimen"], "instrument": ["instrument"], "configuration_use_binding": ["configuration_use_binding"], "calibration": ["calibration"], "consumable_batch": ["consumable_batch"], "location": ["place"]},
+      "unresolved_status": "pending"
+    }
+  },
   "domain_shapes": {
     "Composition": {"type": "one_of", "required": true, "choices": [{"type": "AttrMap", "required": true}, {"type": "text", "required": true}]},
-    "AspectRef": {"type": "one_of", "required": true, "choices": [{"type": "TypeRef", "required": true}, {"type": "text", "required": true}]},
-    "AspectValue": {"type": "one_of", "required": true, "choices": [{"type": "Qty", "required": true}, {"type": "text", "required": true}, {"type": "ref", "required": true, "mode": "pinned", "targets": ["material", "place", "region", "component", "structure_group"]}, {"type": "AspectEnum", "required": true}]},
+    "AspectRef": {"type": "TypeRef", "required": true},
+    "CustodyAspect": {"type": "TypeRef", "required": true, "value": {"id": "prims.aspect.custody@1", "version": 1}},
+    "AspectValue": {"type": "one_of", "required": true, "allow_unknown": true, "choices": [{"type": "Qty", "required": true}, {"type": "text", "required": true}, {"type": "ref", "required": true, "mode": "pinned", "targets": ["material", "place", "region", "component", "structure_group"]}, {"type": "AspectEnum", "required": true}]},
     "SpecimenOrigin": {
       "kind": {"type": "enum", "required": true, "values": ["synthesized", "acquired", "derived", "unknown"]},
       "event_ref": {"type": "ref", "required": false, "mode": "pinned", "targets": ["event"]}
@@ -251,7 +277,7 @@
         "lifecycle_status": {"type": "SpecimenLifecycle", "required": true}
       },
       "links": {
-        "parent_specimen": {"relation": "derived_from", "direction": "out", "min": 1, "max": 1, "unknown_slot": true},
+        "parent_specimen": {"relation": "derived_from", "direction": "out", "min": 1, "max": 1, "unknown_slot": true, "not_applicable_when": {"field": "origin.kind", "in": ["acquired", "synthesized"]}},
         "location_ref": {"relation": "located_at", "direction": "out", "min": 0, "max": null}
       },
       "read_views": {
@@ -280,8 +306,8 @@
         "subject": {"relation": "state_of", "direction": "out", "min": 1, "max": 1},
         "location_ref": {"relation": "located_at", "direction": "out", "min": 0, "max": null}
       },
-      "rules": ["Custody requires an ActorRef slot and uses no duplicate value. Other aspects require a value typed by the aspect profile. Aspect/scope determines exclusivity. Storage place is a typed located_at relation."],
-      "custody_subjects": ["specimen"]
+      "rules": ["The custody state owns custody; custody_of is a read projection. Ordinary states use their aspect's value. Storage place is a typed located_at relation."],
+      "aspect_constraints": {"custody": {"matches": "CustodyAspect", "require": ["custodian"], "forbid": ["value"], "subject_link": "subject", "subject_targets": ["specimen"]}, "otherwise": {"require": ["value"], "forbid": ["custodian"]}}
     },
     "event": {
       "type_id": "prims.event@1",
@@ -298,7 +324,7 @@
         "parent_event": {"type": "ref", "required": false, "targets": ["event"], "mode": "logical", "allow_unknown": true}
       },
       "read_views": {
-        "output_records": "RoleBinding outputs or separately sourced observations"
+        "output_records": "RoleBinding physical outputs, produced datasets and observation_of_attempt inverse"
       }
     },
     "experiment_plan": {
@@ -336,9 +362,11 @@
         "participants": {"relation": "attempt_participates", "direction": "out", "min": 1, "max": null, "pending_roles": true}
       },
       "read_views": {
-        "configuration_bindings": "binding_of_attempt inverse",
-        "observations": "observation_of_attempt inverse"
-      }
+        "configuration_bindings": "binding_of_attempt inverse, joined to exact instrument/configuration/calibration pins",
+        "observations": "observation_of_attempt inverse",
+        "output_records": "attempt_participates physical outputs, produced datasets and observation_of_attempt inverse"
+      },
+      "ordered_time_fields": [["actual_start", "actual_end"]]
     },
     "observation": {
       "type_id": "prims.observation@1",
@@ -355,7 +383,7 @@
       },
       "links": {
         "measurement_event_ref": {"relation": "observation_of_attempt", "direction": "out", "min": 1, "max": 1, "unknown_slot": true},
-        "subject": {"relation": "observation_of_specimen", "direction": "out", "min": 1, "max": 1, "unknown_slot": true},
+        "subject": {"relation": "observation_of_specimen", "direction": "out", "min": 1, "max": 1, "unknown_slot": true, "unresolved_slot": true},
         "conditions_ref": {"relation": "observation_uses_condition", "direction": "out", "min": 0, "max": null}
       }
     },
@@ -407,8 +435,13 @@
         "overlap": "GROUP_ACTUAL_USE_CONFLICT",
         "indeterminate": "GROUP_ACTUAL_USE_OVERLAP_UNKNOWN",
         "bound_evidence": ["attributes.effective_scope.start", "attributes.effective_scope.end"],
-        "shared_transition_evidence": "attributes.effective_scope.boundary"
+        "shared_transition_evidence": "attributes.effective_scope.boundary",
+        "bound_anchor_value": "literal",
+        "shared_transition_identity": ["source_ref", "anchor.start", "anchor.end"],
+        "shared_transition_requires": "Explicit common actual transition whose endpoint ranges intersect. Equal printed times or equal text from different source revisions are insufficient.",
+        "end_disposition": "An explicit unknown end is indeterminate. Omission carries no ongoing/unbounded claim. A physical discriminator for explicit ongoing/unbounded awaits WP03/IV-T."
       },
+      "required_when": [{"when": "applicability", "in": ["actual"], "field": "evidence_ref", "known": true}],
       "rules": ["Actual applicability requires grounded evidence. Calibration applicability is derived independently from binding lifecycle. Zero calibration pins is an unestablished reference slot.", "An exact point or segment is a scoped selector; its mapping into admission is subject to I-1. A V1 effective_scope attribute is a TimeExpr."]
     },
     "place": {
@@ -616,8 +649,8 @@
         "location_ref": {"relation": "located_at", "direction": "out", "min": 0, "max": null}
       },
       "optional_use": true,
-      "rules": ["Custody uses the custodian slot and no duplicate value. Custody may overlap and confers no access rights."],
-      "custody_subjects": ["instrument"]
+      "rules": ["The custody state owns custody; instrument custody is a read projection. Custody may overlap and confers no access rights."],
+      "aspect_constraints": {"custody": {"matches": "CustodyAspect", "require": ["custodian"], "forbid": ["value"], "subject_link": "subject", "subject_targets": ["instrument"]}, "otherwise": {"require": ["value"], "forbid": ["custodian"]}}
     },
     "analysis_attempt": {
       "type_id": "prims.analysis_attempt@1",
@@ -717,6 +750,7 @@
         "manuscript_status": {"type": "enum", "required": true, "values": ["draft", "submitted", "accepted", "published", "corrected", "retracted", "withdrawn", "unknown"]},
         "version_date": {"type": "TimeExpr", "required": true, "allow_unknown": true},
         "publication_date": {"type": "TimeExpr", "required": false, "allow_unknown": true},
+        "native_version_ref": {"type": "ref", "required": false, "mode": "pinned", "targets": ["artifact_revision"]},
         "venue": {"type": "text", "required": false, "allow_unknown": true},
         "evidence_package_ref": {"type": "ref", "required": false, "targets": ["evidence_package"], "mode": "pinned", "allow_unknown": true}
       },
@@ -725,7 +759,7 @@
         "asserts_claims": {"relation": "manuscript_asserts", "direction": "out", "min": 0, "max": null},
         "supersedes_or_corrects": {"relation": "corrects", "direction": "out", "min": 0, "max": 1}
       },
-      "rules": ["Retain native-version reference and capture provenance in the common source envelope."]
+      "rules": ["The logical native_version_ref pins the native evidence for this version. Its shared provenance lowering is an I-1 request."]
     },
     "evidence_link": {
       "type_id": "prims.evidence_link@1",
@@ -764,7 +798,7 @@
         "frozen_at": {"type": "TimeExpr", "required": false}
       },
       "required_when": [{"field": "frozen_at", "when": "package_status", "in": ["frozen", "shared"]}],
-      "rules": ["An incomplete manifest requires a stated limitation. Authorization precedes inclusion; never disclose unauthorized IDs or inferred counts.", "Preserve known unavailable dependencies as recipient-safe limitations. Byte-level inclusion uses shared digest/retention evidence at export."]
+      "rules": ["An incomplete manifest requires a stated limitation. Authorization precedes inclusion; never disclose unauthorized IDs or inferred counts.", "Preserve known unavailable dependencies as recipient-safe limitations. Byte-level inclusion uses shared digest/retention evidence at export.", "The fixture uses a typed person ActorRef. RecipientScope text is a scope label under DS-07 §3.7. It conveys no resolved identity, authorization or delivery. Typed group and external recipient lowering remains an I-2/WP05 obligation."]
     }
   },
   "relation_types": {
@@ -782,7 +816,9 @@
         "derivation_event_ref": {"type": "ref", "required": true, "mode": "pinned", "targets": ["event"]}
       },
       "rules": "Acyclic. Explicit contribution only, never an input/output cross-product.",
-      "acyclic": true
+      "acyclic": true,
+      "unique_by": ["subject", "object"],
+      "lineage": {"event_qualifier": "derivation_event_ref", "event_type": "derivation", "child_origin_kind": "derived", "child_event_field": "origin.event_ref", "subject_role": "output", "object_role": "input"}
     },
     "state_of": {
       "relation_version": 1,
@@ -819,7 +855,7 @@
     "attempt_participates": {
       "relation_version": 1,
       "subject": ["experiment_attempt"],
-      "object": ["specimen", "specimen_state", "experiment_attempt", "event", "instrument", "component", "structure_group", "configuration_use_binding", "calibration", "consumable_batch", "place", "observation", "material", "actor", "dataset", "region"],
+      "object": ["specimen", "specimen_state", "experiment_attempt", "event", "consumable_batch", "place", "material", "actor", "dataset", "region"],
       "ref_modes": {
         "subject": "pinned",
         "object": "pinned"
@@ -827,19 +863,17 @@
       "contract": "DS-04 §3.6; DS-10 §2.7",
       "cardinality": "many_to_many",
       "qualifiers": {
-        "role": {"type": "enum", "required": true, "values": ["input", "output", "target", "specimen", "operator", "instrument", "configuration_use_binding", "calibration", "consumable_batch", "reference", "location", "other"]},
+        "role": {"type": "enum", "required": true, "values": ["input", "output", "target", "specimen", "operator", "consumable_batch", "reference", "location", "other"]},
         "intent": {"type": "enum", "required": false, "values": ["actual", "planned"]},
         "quantity": {"type": "Qty", "required": false},
         "time": {"type": "TimeExpr", "required": false},
         "selection": {"type": "ref", "required": false, "mode": "pinned", "targets": ["selection"]}
       },
-      "rules": "One typed role per endpoint; configuration and calibration actual-use authority is the binding.",
+      "rules": "Ordinary experiment participation. Actual instrument/configuration/calibration use is represented by the four binding relations. Physical outputs are participation; dataset outputs use produced and observations own their producing-attempt links.",
       "role_targets": {
         "specimen": ["specimen"],
         "operator": ["actor"],
-        "instrument": ["instrument"],
-        "configuration_use_binding": ["configuration_use_binding"],
-        "calibration": ["calibration"],
+        "output": ["specimen", "specimen_state", "material"],
         "consumable_batch": ["consumable_batch"],
         "location": ["place"]
       }
@@ -874,7 +908,7 @@
         "amount": {"type": "Qty", "required": false, "allow_unknown": true},
         "time": {"type": "TimeExpr", "required": false}
       },
-      "rules": "Requires execution evidence."
+      "rules": "Requires execution evidence. Multiple use occurrences may share the same batch and attempt; do not deduplicate by endpoint pair alone."
     },
     "observation_of_specimen": {
       "relation_version": 1,
@@ -931,7 +965,8 @@
       "qualifiers": {
         "role": {"type": "text", "required": true}
       },
-      "rules": "Evidence of dataset output. Observation outputs navigate through observation_of_attempt.",
+      "rules": "Authoritative dataset output. Observation output is the inverse of observation_of_attempt. Event or attempt output participation is limited to physical outputs and cannot repeat either fact.",
+      "unique_by": ["subject", "object"],
       "additional_projection": "observation_of_attempt inverse"
     },
     "binding_of_attempt": {
@@ -1198,13 +1233,13 @@
       "independent_write": false
     },
     "installed_in": {
-      "source": "installation_epoch",
+      "source": "installation_epoch.component_ref + installation_epoch.host_ref when the host is an instrument",
       "fields": ["position_role", "valid_from", "valid_to", "evidence"],
       "contract": "DS-05 §5",
       "independent_write": false
     },
     "group_member_of": {
-      "source": "installation_epoch.host_ref",
+      "source": "installation_epoch.component_ref + installation_epoch.host_ref when the host is a structure_group",
       "fields": ["position_role"],
       "contract": "DS-05 §5",
       "independent_write": false
@@ -1304,22 +1339,12 @@
       "fields": ["role", "inclusion", "digest"],
       "contract": "DS-07 §5",
       "independent_write": false
-    },
-    "package_shared_with": {
-      "source": "authorized share operation and exact package revision",
-      "fields": ["authorization_ref", "time"],
-      "contract": "DS-07 §5",
-      "independent_write": false
-    },
-    "feedback_from": {
-      "source": "new attributed source with exact package/version pin",
-      "fields": ["recipient", "time", "attribution"],
-      "contract": "DS-07 §5",
-      "independent_write": false
     }
   },
-  "prohibited_writable_relations": ["attempt_used_configuration", "attempt_used_calibration", "binding_uses_structure_group"],
+  "prohibited_writable_relations": ["attempt_used_instrument", "attempt_used_configuration", "attempt_used_calibration", "binding_uses_structure_group"],
   "deferred_relations": {
+    "package_shared_with": "DS-07 §5; requires an authorized share-operation source and exact package revision.",
+    "feedback_from": "DS-07 §5; requires a new attributed feedback source with exact package/version pin.",
     "contributed_to": "DS-07 §5 / RV-10",
     "cites": "DS-07 §5 / DS-08"
   }

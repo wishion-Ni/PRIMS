@@ -5,6 +5,8 @@ import copy
 import json
 import re
 import unittest
+from datetime import date, datetime, time
+from decimal import Decimal
 from pathlib import Path
 
 
@@ -12,6 +14,10 @@ ROOT = Path(__file__).resolve().parents[3]
 DEFINITIONS = ROOT / "product/prims/catalog/definitions/science-v1.json"
 FIXTURE = ROOT / "product/fixtures/science/optical-coupon-v1.json"
 DS10 = ROOT / "architecture/DS10_R1_MINIMUM_CONTRACT.md"
+DECIMAL = r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+OFFSET = r"Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9]"
+CLOCK = rf"[0-9]{{2}}(?::[0-9]{{2}}(?::[0-9]{{2}}(?:\.[0-9]+)?)?)?(?:{OFFSET})?"
+ABSOLUTE = re.compile(rf"(?P<day>[0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}})(?:[T ](?P<clock>{CLOCK}))?")
 
 
 def distinct_keys(pairs):
@@ -98,15 +104,13 @@ class ScienceDefinitions(unittest.TestCase):
                 return
             self.fail(f"no declared field shape matched {value!r}")
         elif kind == "ref":
-            if shape.get("allow_unresolved") and isinstance(value, dict) and "mention" in value:
-                self.assertTrue(value["mention"] and value["reason"])
-                self.assertEqual(set(value), {"mention", "reason", "candidate_ids"})
-            else:
-                self.check_ref(value, shape["mode"], shape["targets"])
+            self.check_ref(value, shape["mode"], shape["targets"])
         elif kind in self.shapes:
             child = self.shapes[kind]
             if isinstance(child.get("type"), str):
                 self.check_slot(child, value)
+            elif kind in self.catalog["role_binding_constraints"]:
+                self.check_role_binding(kind, child, value)
             else:
                 self.outline(child, value)
         elif kind == "enum":
@@ -119,6 +123,7 @@ class ScienceDefinitions(unittest.TestCase):
         elif kind == "ActorRef":
             self.assertIsInstance(value, dict)
             self.assertEqual(set(value), {"actor_id"})
+            self.check_slot({"type": "text"}, value["actor_id"])
             self.assertEqual(self.current.get(value["actor_id"], {}).get("type"), "actor")
         elif kind == "TypeRef":
             self.assertIsInstance(value, dict)
@@ -126,6 +131,8 @@ class ScienceDefinitions(unittest.TestCase):
             self.assertRegex(value["id"], r"^[a-z][a-z0-9_.]*@[1-9][0-9]*$")
             self.assertIs(type(value["version"]), int)
             self.assertGreater(value["version"], 0)
+            if "value" in shape:
+                self.assertEqual(value, shape["value"])
         elif kind == "TimeExpr":
             self.check_time_literal(value)
         elif kind == "Qty":
@@ -137,24 +144,85 @@ class ScienceDefinitions(unittest.TestCase):
             self.assertIsInstance(value, dict)
 
     def check_time_literal(self, value):
-        """Check only the absolute/unknown forms used in this example."""
+        """Check encodings and ISO-shaped values without resolving relative times."""
         self.assertIsInstance(value, dict)
-        self.assertIn(value.get("kind"), {"instant", "interval", "unknown"})
+        self.assertIn(value.get("kind"), {"instant", "interval", "relative", "unknown"})
+        for key in ("literal", "value"):
+            if key in value:
+                self.check_slot({"type": "text"}, value[key])
         if value["kind"] == "unknown":
-            self.assertTrue(isinstance(value.get("reason"), str) and value["reason"].strip())
             self.assertNotIn("value", value)
+            self.assertTrue(value.get("reason") or value.get("literal") or value.get("status") == "unknown")
+            if "reason" in value:
+                self.check_slot({"type": "text"}, value["reason"])
         elif value["kind"] == "interval":
-            self.check_time_literal(value["start"])
-            self.check_time_literal(value["end"])
+            for bound in ("start", "end"):
+                if bound in value:
+                    self.check_time_literal(value[bound])
+                    self.assertNotEqual(value[bound]["kind"], "interval")
+            self.check_time_order(value.get("start"), value.get("end"))
+        elif value["kind"] == "relative":
+            self.assertTrue(value.get("literal") or value.get("relative_anchor"))
         else:
-            self.assertIn(value.get("precision"), {"day", "minute"})
-            self.assertTrue(value["literal"])
-            if value["precision"] == "day":
-                self.assertRegex(value["value"], r"^\d{4}-\d{2}-\d{2}$")
-                self.assertEqual(value["timezone"], "unknown")
+            self.assertTrue(value.get("value") or value.get("literal"))
+            zone = value.get("timezone", "unknown")
+            self.assertIsInstance(zone, str)
+            self.assertRegex(zone, rf"^(?:unknown|{OFFSET})$")
+            if "precision" in value:
+                self.check_slot({"type": "text"}, value["precision"])
+            normalized = [self.parse_time(text, zone) for text in (value.get("value"), value.get("literal"))
+                          if text is not None]
+            if "value" in value and re.fullmatch(r"[0-9:T .+Z-]+", value["value"]):
+                self.assertIsNotNone(normalized[0], "malformed normalized calendar or clock")
+            if value.get("timezone") == "unknown":
+                for parsed in normalized:
+                    if isinstance(parsed, (datetime, time)):
+                        self.assertIsNone(parsed.utcoffset())
+            if len(normalized) == 2:
+                canonical, printed = normalized
+                if isinstance(canonical, datetime) and isinstance(printed, time):
+                    canonical = canonical.timetz()
+                if type(canonical) is type(printed) and canonical is not None:
+                    self.assertEqual(canonical, printed)
+
+    def parse_time(self, text, zone):
+        """Recognize dated, partial ISO and time-only shapes used by the pure vectors."""
+        text = re.sub(rf"(?<=\d) (?={OFFSET}$)", "", text)
+        match = ABSOLUTE.fullmatch(text)
+        try:
+            if match:
+                if not match["clock"]:
+                    return date.fromisoformat(text)
+                result = datetime.fromisoformat(text)
+            elif re.fullmatch(r"[0-9]{4}(?:-[0-9]{2})?", text):
+                return date.fromisoformat(text + ("-01-01" if len(text) == 4 else "-01"))
+            elif re.fullmatch(CLOCK, text):
+                result = time.fromisoformat(text)
             else:
-                self.assertEqual(value["timezone"], "+00:00")
-                self.assertRegex(value["value"], r"T\d{2}:\d{2}\+00:00$")
+                return None
+            if text.endswith("-00:00"):
+                result = result.replace(tzinfo=None)
+            if result.utcoffset() is not None:
+                if zone == "unknown":
+                    return result
+                self.assertEqual(result.utcoffset(), time.fromisoformat(f"00:00{zone}").utcoffset())
+            elif zone not in {"unknown", "-00:00"}:
+                result = result.replace(tzinfo=time.fromisoformat(f"00:00{zone}").tzinfo)
+            return result
+        except ValueError as error:
+            self.fail(f"invalid calendar or clock value {text!r}: {error}")
+
+    def check_time_order(self, start, end):
+        if not all(isinstance(bound, dict) and bound.get("kind") == "instant" for bound in (start, end)):
+            return
+        parsed = [self.parse_time(bound.get("value", bound.get("literal")), bound.get("timezone", "unknown"))
+                  for bound in (start, end)]
+        if all(isinstance(bound, datetime) and bound.utcoffset() is not None for bound in parsed):
+            if all(bound.get("timezone") not in {"unknown", "-00:00"} for bound in (start, end)):
+                self.assertLessEqual(*parsed)
+        elif all(type(bound) is date for bound in parsed) and all(
+                bound.get("precision") == "day" for bound in (start, end)):
+            self.assertLessEqual(*parsed)
 
     def check_quantity_literal(self, value):
         self.assertIsInstance(value, dict)
@@ -162,18 +230,26 @@ class ScienceDefinitions(unittest.TestCase):
                               "uncertainty", "reported_precision", "status"}, value.keys())
         self.check_slot({"type": "TypeRef"}, value["definition"])
         self.assertIsInstance(value["value"], str)
-        self.assertRegex(value["value"], r"^-?\d+(?:\.\d+)?$")
-        self.assertIsInstance(value["unit"], str)
-        self.assertTrue(value["unit"].strip())
-        self.assertTrue(value["original_literal"].endswith(" " + value["unit"]))
-        self.assertEqual(value["status"], "known")
-        self.assertEqual(value["uncertainty"], {"kind": "unknown"})
-        self.assertTrue(is_unknown(value["reported_precision"]))
+        self.assertRegex(value["value"], rf"^{DECIMAL}$")
+        for key in ("unit", "original_literal"):
+            self.check_slot({"type": "text"}, value[key])
+        self.assertIn(value["status"], {"known", "unknown"})
+        uncertainty = value["uncertainty"]
+        self.assertIsInstance(uncertainty, dict)
+        self.assertIn(uncertainty.get("kind"), {"unknown", "reported", "standard", "expanded"})
+        self.assertLessEqual(uncertainty.keys(), {"kind", "value", "literal", "coverage"})
+        if "value" in uncertainty:
+            self.assertIsInstance(uncertainty["value"], str)
+            self.assertRegex(uncertainty["value"], rf"^{DECIMAL}$")
+        for key in ("literal", "coverage"):
+            if key in uncertainty:
+                self.check_slot({"type": "text"}, uncertainty[key])
+        self.check_slot({"type": "text", "allow_unknown": True}, value["reported_precision"])
 
     def check_ref(self, value, mode, targets):
         self.assertIsInstance(value, dict)
         self.assertEqual(value.get("mode"), mode)
-        self.assertIsInstance(value.get("id"), str)
+        self.check_slot({"type": "text"}, value.get("id"))
         if mode == "pinned":
             self.assertEqual(set(value), {"mode", "id", "revision"})
             self.assertIs(type(value["revision"]), int)
@@ -188,9 +264,56 @@ class ScienceDefinitions(unittest.TestCase):
 
     def check_source(self, source):
         self.assertIsInstance(source, dict)
+        self.assertEqual(set(source), {"kind", "id", "revision"})
         self.assertEqual(source.get("kind"), "manual_entry")
+        self.check_slot({"type": "text"}, source["id"])
+        self.assertIs(type(source["revision"]), int)
         self.assertIn(source.get("id"), self.fixture["sources"])
         self.assertEqual(source.get("revision"), self.fixture["sources"][source["id"]]["revision"])
+
+    def check_anchor(self, source, anchor):
+        self.check_source(source)
+        self.assertIsInstance(anchor, dict)
+        self.assertEqual(set(anchor), {"start", "end", "quote"})
+        text = self.fixture["sources"][source["id"]]["text"]
+        start, end = anchor["start"], anchor["end"]
+        self.assertIs(type(start), int)
+        self.assertIs(type(end), int)
+        self.assertTrue(0 <= start < end <= len(text))
+        self.assertEqual(text[start:end], anchor["quote"])
+        return anchor["quote"]
+
+    def check_unresolved(self, pending, targets):
+        profile = self.catalog["unresolved_reference"]
+        self.assertIsInstance(pending, dict)
+        self.assertEqual(set(pending), set(profile["required"]))
+        for field in ("mention", "reason", "scope"):
+            self.check_slot({"type": "text"}, pending[field])
+        self.assertEqual(self.check_anchor(pending["source_ref"], pending["anchor"]), pending["mention"])
+        candidates = pending["candidates"]
+        self.assertIsInstance(candidates, list)
+        for candidate in candidates:
+            self.check_ref(candidate, profile["candidate_mode"], targets)
+        self.assertEqual(len({(candidate["id"], candidate["revision"]) for candidate in candidates}),
+                         len(candidates))
+
+    def check_role_binding(self, kind, fields, value):
+        participant_shape = fields["participant"]
+        constraints = self.catalog["role_binding_constraints"][kind]
+        self.assertIsInstance(value, dict)
+        self.assertIn("participant", value)
+        role = value.get("role")
+        self.check_slot(fields["role"], role)
+        targets = constraints["role_targets"].get(role, participant_shape["targets"])
+        participant = value["participant"]
+        pending = value.get("evidence_status") == constraints["unresolved_status"]
+        if pending:
+            self.assertTrue(participant_shape["allow_unresolved"])
+            self.check_unresolved(participant, targets)
+        else:
+            self.check_ref(participant, participant_shape["mode"], targets)
+        self.outline({key: shape for key, shape in fields.items() if key != "participant"},
+                     {key: slot for key, slot in value.items() if key != "participant"})
 
     def check_record(self, row, edges):
         definition = self.types[row["type"]]
@@ -199,16 +322,44 @@ class ScienceDefinitions(unittest.TestCase):
         for source in row["source"]:
             self.check_source(source)
         self.outline(definition["fields"], row["attributes"])
+        values = row["attributes"]
+        for start, end in definition.get("ordered_time_fields", []):
+            self.check_time_order(values.get(start), values.get(end))
+        for path, evidence in row.get("field_evidence", {}).items():
+            if evidence.get("basis") == "source_anchor":
+                self.assertIn(evidence.get("source_ref"), row["source"], path)
+                self.check_anchor(evidence["source_ref"], evidence["anchor"])
         links = definition.get("links", {})
+        for state in row.get("unknowns", []):
+            self.assertEqual(set(state), {"slot", "reason"})
+            self.check_slot({"type": "text"}, state["slot"])
         unknowns = {state["slot"]: state["reason"] for state in row.get("unknowns", [])}
         self.assertEqual(len(unknowns), len(row.get("unknowns", [])))
         self.assertLessEqual(unknowns.keys(), links.keys())
+        pending_slots = set()
+        for pending in row.get("unresolved", []):
+            self.assertIsInstance(pending, dict)
+            self.assertIn(pending.get("slot"), unknowns)
+            name = pending["slot"]
+            self.assertNotIn(name, pending_slots)
+            pending_slots.add(name)
+            link = links[name]
+            self.assertTrue(link.get("unresolved_slot"))
+            self.assertEqual(pending.get("reason"), unknowns[name])
+            self.assertIn(pending.get("source_ref"), row["source"])
+            self.check_unresolved({key: val for key, val in pending.items() if key != "slot"},
+                                  self.relations[link["relation"]]["object"])
         for name, link in links.items():
-            matching = [e for e in edges if e["type"] == link["relation"]]
-            if name in unknowns:
+            matching = [e for e in edges if e["type"] == link["relation"]
+                        and e["subject"] == {"mode": "pinned", "id": row["id"], "revision": row["revision"]}]
+            condition = link.get("not_applicable_when")
+            if condition and self.attribute_at(values, condition["field"]) in condition["in"]:
+                self.assertFalse(matching)
+                self.assertNotIn(name, unknowns)
+            elif name in unknowns:
                 self.assertTrue(link.get("unknown_slot"))
                 self.assertFalse(matching, "known edge and explicit unknown cannot coexist")
-                self.assertTrue(unknowns[name].strip())
+                self.check_slot({"type": "text"}, unknowns[name])
                 entry = row.get("field_evidence", {}).get(f"unknowns.{name}", {})
                 self.assertEqual(entry.get("basis"), "unknown")
                 self.assertEqual(entry.get("reason"), unknowns[name])
@@ -217,20 +368,18 @@ class ScienceDefinitions(unittest.TestCase):
                 if link["max"] is not None:
                     self.assertLessEqual(len(matching), link["max"], f"duplicate {name}")
 
-        values = row["attributes"]
         for condition in definition.get("required_when", []):
             if values[condition["when"]] in condition["in"]:
-                self.assertIn(condition["field"], values)
+                field = condition["field"]
+                self.assertIn(field, values)
+                if condition.get("known"):
+                    self.assertFalse(is_unknown(values[field]))
+                    if values[field].get("kind") == "manual_entry":
+                        self.assertIn(values[field], row["source"])
 
-        if row["type"] in {"specimen_state", "instrument_state"}:
-            slot = "custodian" if values["aspect"] == "custody" else "value"
-            other = "value" if slot == "custodian" else "custodian"
-            self.assertIn(slot, values)
-            self.assertNotIn(other, values)
-            if slot == "custodian":
-                endpoint = next(edge["object"] for edge in edges if edge["type"] == "state_of")
-                self.check_ref(endpoint, "pinned", definition["custody_subjects"])
-        elif row["type"] == "configuration_use_binding":
+        if constraints := definition.get("aspect_constraints"):
+            self.check_aspect_constraints(row, edges, definition, constraints)
+        elif "conflict" in definition:
             self.check_binding_bounds(row)
         elif row["type"] == "figure":
             for panel in values["panels"]:
@@ -251,21 +400,52 @@ class ScienceDefinitions(unittest.TestCase):
             if any(m["availability"] != "available" for m in values["manifest"]):
                 self.assertTrue(values["limitations"], "incomplete fixture needs a stated limitation")
 
+    def attribute_at(self, attributes, path):
+        value = attributes
+        for field in path.split("."):
+            if not isinstance(value, dict):
+                return None
+            value = value.get(field)
+        return value
+
+    def check_aspect_constraints(self, row, edges, definition, constraints):
+        values = row["attributes"]
+        custody = constraints["custody"]
+        aspect = self.shapes[custody["matches"]]
+        if values["aspect"]["id"] == aspect["value"]["id"]:
+            self.check_slot(aspect, values["aspect"])
+            rule = custody
+            link = definition["links"][rule["subject_link"]]
+            [edge] = [edge for edge in edges if edge["type"] == link["relation"]]
+            self.check_ref(edge["object"], self.relations[link["relation"]]["ref_modes"]["object"],
+                           rule["subject_targets"])
+        else:
+            rule = constraints["otherwise"]
+        self.assertLessEqual(set(rule["require"]), values.keys())
+        self.assertTrue(set(rule["forbid"]).isdisjoint(values))
+
     def check_binding_bounds(self, row):
         scope = row["attributes"]["effective_scope"]
         if scope.get("kind") != "interval":
             return
-        source_text = self.fixture["sources"][row["source"][0]["id"]]["text"]
-        for path in self.types[row["type"]]["conflict"]["bound_evidence"]:
-            evidence = row.get("field_evidence", {}).get(path, {})
-            self.assertEqual(evidence.get("basis"), "source_anchor")
-            anchor = evidence["anchor"]
-            self.assertLessEqual(0, anchor["start"])
-            self.assertLess(anchor["start"], anchor["end"])
-            self.assertLessEqual(anchor["end"], len(source_text))
-            self.assertEqual(source_text[anchor["start"]:anchor["end"]], anchor["quote"])
+        conflict = self.types[row["type"]]["conflict"]
+        for path in conflict["bound_evidence"]:
+            bound = path.rsplit(".", 1)[1]
+            self.assertIn(bound, scope)
+            entry = row.get("field_evidence", {}).get(path, {})
+            if scope[bound]["kind"] == "unknown" and entry.get("basis") == "unknown":
+                self.check_slot({"type": "text"}, entry.get("reason"))
+                self.assertEqual(scope[bound].get("reason"), entry["reason"])
+                continue
+            self.assertEqual(entry.get("basis"), "source_anchor")
+            self.assertIn(entry.get("source_ref"), row["source"])
+            quote = self.check_anchor(entry["source_ref"], entry["anchor"])
+            literal = scope[bound].get(conflict["bound_anchor_value"])
+            self.assertIsInstance(literal, str)
+            self.assertRegex(quote, rf"(?<![\w:]){re.escape(literal)}(?![\w:])")
 
     def check_edge(self, edge):
+        self.assertIn(edge["type"], self.relations)
         definition = self.relations[edge["type"]]
         subject, object_ = (
             self.check_ref(edge[end], definition["ref_modes"][end], definition[end])
@@ -278,8 +458,56 @@ class ScienceDefinitions(unittest.TestCase):
         if role in role_targets:
             self.assertIn(object_["type"], role_targets[role])
         self.outline(definition["qualifiers"], edge["qualifiers"])
-        self.assertEqual(edge["evidence_status"], "stated")
+        self.assertIn(edge["evidence_status"], {"stated", "inferred"})
         self.check_source(edge["source"])
+        evidence_entries = edge.get("field_evidence", {}).values()
+        if edge["evidence_status"] == "inferred":
+            self.assertTrue(any(entry.get("basis") == "derived"
+                                and entry.get("certainty") == "inferred_interpretation"
+                                for entry in evidence_entries))
+        for evidence in evidence_entries:
+            self.assertEqual(evidence.get("source_ref"), edge["source"])
+            if evidence.get("basis") == "source_anchor":
+                self.check_anchor(evidence["source_ref"], evidence["anchor"])
+            else:
+                self.assertEqual(evidence.get("basis"), "derived")
+                self.check_slot({"type": "text"}, evidence.get("derivation"))
+        if lineage := definition.get("lineage"):
+            event_ref = edge["qualifiers"][lineage["event_qualifier"]]
+            event = self.check_ref(event_ref, "pinned", ["event"])["attributes"]
+            self.assertEqual(event["event_type"], lineage["event_type"])
+            self.assertEqual(subject["attributes"]["origin"]["kind"], lineage["child_origin_kind"])
+            self.assertEqual(self.attribute_at(subject["attributes"], lineage["child_event_field"]), event_ref)
+            for side in ("subject", "object"):
+                self.assertIn(edge[side], [participant["participant"] for participant in event["participants"]
+                                           if participant["role"] == lineage[f"{side}_role"]
+                                           and participant["evidence_status"] != "pending"])
+
+    def check_unique_relations(self, edges):
+        seen = set()
+        for edge in edges:
+            definition = self.relations[edge["type"]]
+            if "unique_by" in definition:
+                key = (edge["type"], *(json.dumps(edge[field], sort_keys=True)
+                                       for field in definition["unique_by"]))
+                self.assertNotIn(key, seen)
+                seen.add(key)
+
+    def record_edges(self, row):
+        subject = {"mode": "pinned", "id": row["id"], "revision": row["revision"]}
+        return [edge for edge in self.fixture["relations"] if edge["subject"] == subject]
+
+    def assert_fixture_fact(self, row, path, value, source_id, quote):
+        """Check an independently specified fact from this exact synthetic log."""
+        self.assertEqual(self.attribute_at(row, path), value)
+        evidence = row["field_evidence"][path]
+        self.assertEqual(evidence["basis"], "source_anchor")
+        self.assertEqual(evidence["certainty"], "explicit_statement")
+        source = evidence["source_ref"]
+        self.assertEqual(source["id"], f"syn:source:{source_id}")
+        sources = row["source"] if isinstance(row["source"], list) else [row["source"]]
+        self.assertIn(source, sources)
+        self.assertEqual(self.check_anchor(source, evidence["anchor"]), quote)
 
     def test_definition_keys_and_source_version(self):
         self.assertEqual(self.catalog["definition_format"], "prims.wp04.logical-definitions/1")
@@ -320,12 +548,235 @@ class ScienceDefinitions(unittest.TestCase):
                          len(self.fixture["records"]) + len(self.fixture["shared_references"]))
         for row in self.fixture["records"]:
             with self.subTest(record=row["id"], revision=row["revision"]):
-                self.check_record(row, [e for e in self.fixture["relations"]
-                                        if e["subject"] == {"mode": "pinned", "id": row["id"],
-                                                           "revision": row["revision"]}])
+                self.check_record(row, self.record_edges(row))
         for edge in self.fixture["relations"]:
             with self.subTest(relation=edge["type"], subject=edge["subject"]):
                 self.check_edge(edge)
+        self.check_unique_relations(self.fixture["relations"])
+
+    def test_attempt_participation_has_no_actual_use_or_duplicate_output_channel(self):
+        [specimen] = self.edges("attempt_participates", "run")
+        self.check_edge(specimen)
+        definition = self.relations[specimen["type"]]
+        for role, target in (("calibration", "calibration"), ("configuration_use_binding", "bind-c3"),
+                             ("instrument", "instrument"), ("other", "instrument"),
+                             ("other", "pump-path"), ("output", "dataset"), ("output", "signal")):
+            with self.subTest(role=role, target=target), self.assertRaises(AssertionError):
+                self.check_edge({**specimen, "object": ref(target),
+                                 "qualifiers": {"role": role, "intent": "actual"}})
+        for role in ("instrument", "configuration_use_binding", "calibration"):
+            self.assertNotIn(role, definition["qualifiers"]["role"]["values"])
+            self.assertNotIn(role, definition["role_targets"])
+        self.check_edge({**specimen, "qualifiers": {"role": "output"}})
+        dataset = {**specimen, "type": "produced", "object": ref("dataset"),
+                   "qualifiers": {"role": "signal"}}
+        self.check_edge(dataset)
+        with self.assertRaises(AssertionError):
+            self.check_edge({**dataset, "object": ref("signal")})
+        with self.assertRaises(AssertionError):
+            self.check_slot({"type": "RoleBinding"},
+                            {"role": "output", "participant": ref("dataset"), "evidence_status": "stated"})
+        with self.assertRaises(AssertionError):
+            self.check_unique_relations([dataset, {**dataset, "qualifiers": {"role": "alternate label"}}])
+
+    def test_typed_custody_is_the_only_custody_authority(self):
+        custody = self.record("custody")
+        rule = self.types[custody["type"]]["aspect_constraints"]["custody"]
+        aspect = self.shapes[rule["matches"]]["value"]
+        self.assertEqual(aspect, {"id": "prims.aspect.custody@1", "version": 1})
+        self.check_record(custody, self.record_edges(custody))
+        row = copy.deepcopy(custody)
+        attributes = row["attributes"]
+        for bad in ("holder", {**aspect, "version": 2}):
+            attributes["aspect"] = bad
+            with self.subTest(aspect=bad), self.assertRaises(AssertionError):
+                self.check_record(row, self.record_edges(row))
+        attributes["aspect"] = aspect
+        for bad in ("A custodian", {"actor_id": "syn:actor:absent"}):
+            attributes["custodian"] = bad
+            with self.subTest(custodian=bad), self.assertRaises(AssertionError):
+                self.check_record(row, self.record_edges(row))
+        attributes["custodian"] = {"unknown": True, "reason": "holder not identified"}
+        self.check_record(row, self.record_edges(row))
+        attributes["value"] = "A custodian"
+        with self.assertRaises(AssertionError):
+            self.check_record(row, self.record_edges(row))
+        del attributes["custodian"]
+        with self.assertRaises(AssertionError):
+            self.check_record(row, self.record_edges(row))
+        del attributes["value"]
+        row["type"] = "instrument_state"
+        attributes["custodian"] = {"actor_id": "syn:actor:custodian"}
+        [edge] = self.edges("state_of", "custody")
+        self.check_record(row, [{**edge, "object": ref("instrument")}])
+        for wrong in (ref("detector-new"), {"mode": "logical", "id": "syn:instrument"}):
+            with self.subTest(subject=wrong), self.assertRaises(AssertionError):
+                self.check_record(row, [{**edge, "object": wrong}])
+
+    def test_unresolved_entries_keep_scope_and_validate_snapshot_pins(self):
+        pending_role = self.record("rinse")["attributes"]["participants"][1]
+        self.check_slot({"type": "RoleBinding"}, pending_role)
+        for candidates in ("syn:actor:operator", [ref("absent")], [ref("piece-a")],
+                           [{"mode": "logical", "id": "syn:actor:operator"}],
+                           [ref("actor:operator"), ref("actor:operator")], [ref("actor:operator", 2)]):
+            mutated = {**pending_role["participant"], "candidates": candidates}
+            with self.subTest(candidates=candidates), self.assertRaises(AssertionError):
+                self.check_slot({"type": "RoleBinding"}, {**pending_role, "participant": mutated})
+        self.check_slot({"type": "RoleBinding"}, {**pending_role, "participant":
+                        {**pending_role["participant"], "candidates": [ref("actor:operator")]}})
+        with self.assertRaises(AssertionError):
+            self.check_slot({"type": "RoleBinding"}, {**pending_role, "evidence_status": "stated"})
+        row = copy.deepcopy(self.record("unresolved-observation"))
+        self.check_record(row, self.record_edges(row))
+        row["unresolved"][0]["candidates"] = [ref("dataset")]
+        with self.assertRaises(AssertionError):
+            self.check_record(row, self.record_edges(row))
+        row = copy.deepcopy(self.record("unresolved-observation"))
+        row["unresolved"][0]["scope"] = ""
+        with self.assertRaises(AssertionError):
+            self.check_record(row, self.record_edges(row))
+
+    def test_derivation_requires_consistent_event_inputs_and_outputs(self):
+        [edge] = self.edges("derived_from", "piece-b")
+        self.check_edge(edge)
+        for mutation in (
+            {**edge, "qualifiers": {"derivation_event_ref": ref("rinse")}},
+            {**edge, "object": ref("piece-a")},
+        ):
+            with self.subTest(edge=mutation), self.assertRaises(AssertionError):
+                self.check_edge(mutation)
+        for record, field, replacement in (
+            ("piece-b", "origin", {"kind": "derived", "event_ref": ref("rinse")}),
+            ("cut", "participants", self.record("cut")["attributes"]["participants"][:2]),
+        ):
+            attributes = self.record(record)["attributes"]
+            original = attributes[field]
+            try:
+                attributes[field] = replacement
+                with self.assertRaises(AssertionError):
+                    self.check_edge(edge)
+            finally:
+                attributes[field] = original
+        with self.assertRaises(AssertionError):
+            self.check_unique_relations([edge, copy.deepcopy(edge)])
+        parent = self.record("parent")
+        self.check_record(parent, [])
+        self.assertNotIn("unknowns", parent)
+        unknown_origin = {**parent, "attributes": {**parent["attributes"], "origin": {"kind": "unknown"}}}
+        with self.assertRaises(AssertionError):
+            self.check_record(unknown_origin, [])
+
+    def test_actual_applicability_and_binding_anchor_require_support(self):
+        row = copy.deepcopy(self.record("bind-c3"))
+        attrs = row["attributes"]
+        self.check_record(row, self.record_edges(row))
+        attrs["applicability"] = "actual"
+        with self.assertRaises(AssertionError):
+            self.check_record(row, self.record_edges(row))
+        attrs["evidence_ref"] = {"unknown": True, "reason": "not established"}
+        with self.assertRaises(AssertionError):
+            self.check_record(row, self.record_edges(row))
+        attrs["evidence_ref"] = row["source"][0]
+        self.check_record(row, self.record_edges(row))
+        start = attrs["effective_scope"]["start"]
+        start.update(literal="11:15", value="2026-02-08T11:15")
+        with self.assertRaises(AssertionError):
+            self.check_record(row, self.record_edges(row))
+
+    def test_time_offsets_precision_calendar_and_unknown_end(self):
+        cf01 = next(obj for obj in contract_json_section("2.8") if obj.get("group_key") == "cf01")
+        attempt = next(op for op in cf01["operations"] if op.get("type") == "experiment_attempt")
+        cf_start = attempt["attributes"]["actual_start"]
+        self.check_time_literal(cf_start)
+        explicit = {"kind": "instant", "value": "2026-02-08T12:00:00+09:00", "timezone": "+09:00",
+                    "literal": "12:00 +09:00", "precision": "minute"}
+        self.check_time_literal(explicit)
+        self.check_time_literal({"kind": "instant", "value": "2026-02-08T01:45:33.12Z",
+                                 "timezone": "Z", "precision": "millisecond"})
+        self.check_time_literal({"kind": "instant", "literal": "2024-02-29T01", "precision": "hour"})
+        self.check_time_literal({"kind": "relative", "literal": "yesterday"})
+        for bad in (
+            {**explicit, "value": "2026-02-08T25:61+09:00"},
+            {**explicit, "value": "2026-02-30T12:00+09:00"},
+            {**explicit, "timezone": "unknown"},
+            {"kind": "instant", "literal": "2026-02-29", "precision": "day"},
+            {"kind": "instant", "literal": "25:61", "precision": "minute"},
+            {"kind": "ongoing", "evidence": "still installed"},
+        ):
+            with self.subTest(time=bad), self.assertRaises(AssertionError):
+                self.check_time_literal(bad)
+        earlier_utc = {"kind": "instant", "value": "2026-02-08T11:00:00+10:00", "timezone": "+10:00",
+                       "precision": "second"}
+        interval = {"kind": "interval", "start": earlier_utc, "end": explicit}
+        self.check_time_literal(interval)
+        with self.assertRaises(AssertionError):
+            self.check_time_literal({"kind": "interval", "start": explicit, "end": earlier_utc})
+        row = copy.deepcopy(self.record("bind-c3"))
+        scope = row["attributes"]["effective_scope"]
+        end = {"kind": "unknown", "reason": "end not stated"}
+        scope["end"] = end
+        row["field_evidence"]["attributes.effective_scope.end"] = {
+            "basis": "unknown", "reason": end["reason"], "certainty": "unknown", "epistemic_status": "unknown"
+        }
+        self.check_record(row, self.record_edges(row))
+        del scope["end"]
+        with self.assertRaises(AssertionError):
+            self.check_record(row, self.record_edges(row))
+
+    def test_reported_quantity_literal_and_inferred_relation_are_supported(self):
+        cf01 = next(obj for obj in contract_json_section("2.8") if obj.get("group_key") == "cf01")
+        observation = next(op for op in cf01["operations"] if op.get("type") == "observation")
+        self.check_quantity_literal(observation["attributes"]["quantity"])
+        quantity = copy.deepcopy(self.record("signal")["attributes"]["quantity"])
+        quantity.update(value="2.4e1", original_literal="24±2 counts", reported_precision="one count",
+                        uncertainty={"kind": "reported", "value": "2", "literal": "±2", "coverage": "unknown"})
+        self.check_quantity_literal(quantity)
+        with self.assertRaises(AssertionError):
+            self.check_quantity_literal({**quantity, "value": "\u0662\u0664"})
+        [edge] = self.edges("derived_from", "piece-b")
+        inferred = {**edge, "evidence_status": "inferred"}
+        with self.assertRaises(AssertionError):
+            self.check_edge(inferred)
+        inferred["field_evidence"] = {"object": {
+            "basis": "derived", "certainty": "inferred_interpretation", "source_ref": edge["source"],
+            "derivation": "Retain the interpretation of the parent named in the cut account."
+        }}
+        self.check_edge(inferred)
+
+    def test_corrected_synthetic_sources_support_the_asserted_facts(self):
+        manuscript = self.record("version-1")
+        self.assert_fixture_fact(manuscript, "attributes.manuscript_status", "submitted",
+                                 "publication", "submitted version")
+        self.assertNotIn("publication_date", manuscript["attributes"])
+        [planned] = self.edges("planned_for", "batch")
+        [used] = self.edges("actually_used_in", "batch")
+        self.assert_fixture_fact(planned, "qualifiers.amount", planned["qualifiers"]["amount"],
+                                 "preparation", "original plan specified 2 uL")
+        self.assert_fixture_fact(used, "qualifiers.amount", used["qualifiers"]["amount"],
+                                 "run", "Trial two used 2 uL")
+        for edge in (planned, used):
+            amount = edge["qualifiers"]["amount"]
+            self.assertEqual((Decimal(amount["value"]), amount["unit"], amount["original_literal"]),
+                             (Decimal(2), "uL", "2 uL"))
+        for row, path, literal, quote in (
+            (used, "qualifiers.time", "11:15", "at 11:15"),
+            (self.record("run"), "attributes.actual_start", "11:00", "started at 11:00"),
+            (self.record("run", 2), "attributes.actual_end", "12:00", "ended at 12:00"),
+            (self.record("blank"), "attributes.observation_time", "11:20", "At 11:20"),
+            (self.record("signal"), "attributes.observation_time", "11:20", "At 11:20"),
+        ):
+            expected = {"kind": "instant", "value": f"2026-02-08T{literal}", "literal": literal,
+                        "timezone": "unknown", "precision": "minute"}
+            self.assert_fixture_fact(row, path, expected, "run", quote)
+        for key, quantity, window in (("blank", 0, "blank"), ("signal", 24, "signal")):
+            row = self.record(key)
+            value = row["attributes"]["quantity"]
+            self.assert_fixture_fact(row, "attributes.quantity", value, "run",
+                                     f"{quantity} counts in the {window} window")
+            self.assertEqual((Decimal(value["value"]), value["unit"], value["original_literal"]),
+                             (Decimal(quantity), "counts", f"{quantity} counts"))
+        for field in ("actual_start", "actual_end"):
+            self.assertEqual(self.record("failed")["attributes"][field]["kind"], "unknown")
 
     def test_required_optional_and_unknown_fields(self):
         attempt = copy.deepcopy(self.record("failed"))
@@ -442,7 +893,12 @@ class ScienceDefinitions(unittest.TestCase):
         self.assertEqual(updated["valid_to"]["kind"], "unknown")
         self.assertEqual(self.edges("binding_uses_calibration", "bind-c3")[0]["object"], ref("calibration"))
         binding = self.record("bind-c3")["attributes"]
-        self.assertGreater(binding["effective_scope"]["end"]["value"], cal["valid_to"]["value"])
+        self.assertEqual(cal["valid_to"]["literal"], "11:45")
+        replacement = self.record("detector-new")["attributes"]["lifecycle_status"]
+        self.assertEqual(replacement["state"], "in_service")
+        epoch = self.record("epoch-3")["attributes"]
+        self.assertEqual(replacement["effective_time"], epoch["valid_from"])
+        self.assertEqual(epoch["valid_to"]["kind"], "unknown")
         self.assertEqual((binding["binding_status"], binding["applicability"]), ("active", "reported"))
         self.assertNotIn("validity_status", self.types["configuration_use_binding"]["fields"])
         self.assertEqual(self.record("incident")["attributes"]["onset_time"]["kind"], "unknown")
@@ -463,10 +919,12 @@ class ScienceDefinitions(unittest.TestCase):
         self.assertEqual(original_attempt["id"], corrected_attempt["id"])
         path = definition["conflict"]["shared_transition_evidence"]
         left, right = self.record("bind-c2"), self.record("bind-c3")
-        self.assertEqual(left["field_evidence"][path], right["field_evidence"][path])
-        anchor = left["field_evidence"][path]["anchor"]
-        self.assertEqual(self.fixture["sources"][left["source"][0]["id"]]["text"][anchor["start"]:anchor["end"]],
-                         "Switched to C3 at 11:30")
+        identity_fields = definition["conflict"]["shared_transition_identity"]
+        transition = left["field_evidence"][path]
+        right_transition = right["field_evidence"][path]
+        self.assertEqual([self.attribute_at(transition, field) for field in identity_fields],
+                         [self.attribute_at(right_transition, field) for field in identity_fields])
+        self.assertEqual(self.check_anchor(transition["source_ref"], transition["anchor"]), "Switched to C3 at 11:30")
         malformed = copy.deepcopy(left)
         del malformed["field_evidence"]["attributes.effective_scope.end"]
         with self.assertRaises(AssertionError):
@@ -476,8 +934,9 @@ class ScienceDefinitions(unittest.TestCase):
         row = copy.deepcopy(self.record("bind-unresolved"))
         edges = self.edges("binding_of_attempt", "bind-unresolved") + self.edges("binding_uses_instrument", "bind-unresolved")
         self.assertFalse(self.edges("binding_uses_calibration", "bind-unresolved"))
+        [known] = self.edges("binding_uses_configuration", "bind-c2")
         with self.assertRaises(AssertionError):
-            self.check_record(row, edges + self.edges("binding_uses_configuration", "bind-c2"))
+            self.check_record(row, edges + [{**known, "subject": ref("bind-unresolved")}])
         del row["unknowns"]
         with self.assertRaises(AssertionError):
             self.check_record(row, edges)
@@ -506,7 +965,7 @@ class ScienceDefinitions(unittest.TestCase):
         self.assertEqual(self.edges("manuscript_uses_figure", "version-1")[0]["object"], ref("figure"))
         self.assertEqual(self.edges("manuscript_uses_figure", "version-2")[0]["object"], ref("figure", 2))
         self.assertEqual(self.edges("corrects", "version-2")[0]["object"], ref("version-1"))
-        self.assertEqual(self.record("version-1")["attributes"]["manuscript_status"], "published")
+        self.assertEqual(self.record("version-1")["attributes"]["manuscript_status"], "submitted")
         for key, role in (("evidence", "supports"), ("evidence-other", "not_applicable")):
             evidence = self.record(key)["attributes"]
             self.assertEqual(evidence["role"], role)
@@ -592,7 +1051,7 @@ class ScienceDefinitions(unittest.TestCase):
                 self.assertNotEqual(prior_state["id"], key)
                 self.assertNotIn("revision_of", row)
         for revision in (1, 2):
-            native_version = self.record(f"version-{revision}")["native_version_ref"]
+            native_version = self.record(f"version-{revision}")["attributes"]["native_version_ref"]
             self.assertEqual(native_version, ref("native-manuscript", revision))
             self.check_ref(native_version, "pinned", ["artifact_revision"])
 

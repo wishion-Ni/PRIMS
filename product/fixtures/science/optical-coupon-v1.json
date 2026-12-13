@@ -1,43 +1,43 @@
 {
   "fixture_format": "prims.wp04.science-fixtures/1",
-  "catalog_draft_version": "wp04-science-1",
+  "catalog_draft_version": "wp04-science-2",
   "domain": "synthetic-science",
   "sources": {
     "syn:source:preparation": {
       "revision": 1,
-      "text": "A synthetic glass coupon was cut into two pieces. Only piece A was rinsed. The lot was not recorded."
+      "text": "An acquired synthetic glass coupon with no derivation parent was cut into two pieces. Piece A was as cut on 2026-02-06. Only piece A was rinsed, on 2026-02-07. The person who rinsed it was not identified. The solution lot and acquired amount were not recorded. The original plan specified 2 uL of the local rinse batch and 5 mW on piece A."
     },
     "syn:source:run": {
       "revision": 1,
-      "text": "Trial one failed. Trial two was completed on piece A. The detector returned 0 counts in the blank window and 24 counts in the signal window. Rinse solution from the local batch was used in trial two. The plan was subsequently amended to 4.5 mW for later trials."
+      "text": "Trial one on piece A failed; its start, end and operator were not recorded. Both trials followed the original plan. The synthetic operator completed trial two on piece A. On 2026-02-08, trial two started at 11:00 and ended at 12:00. At 11:20 the detector returned 0 counts in the blank window and 24 counts in the signal window. Trial two used 2 uL from the local rinse batch at 11:15. The plan was subsequently amended to 4.5 mW for later trials. A separate report mentioned the coupon without identifying which cut piece, the trial, the reading or the observation date. Trial one used the optical bench; the pump configuration was not recorded."
     },
     "syn:source:switch": {
       "revision": 1,
-      "text": "The pump path used C2 from 11:00 to 11:30. Switched to C3 at 11:30. C3 was used until 12:00."
+      "text": "The pump path used C2 from 11:00 to 11:30. Switched to C3 at 11:30. C3 was used until 12:00. These entries are for trial two on the optical bench on 2026-02-08. The original recorded powers were 4 mW for C2 and 4.5 mW for C3. The run log cites the original reference-emitter calibration for both settings."
     },
     "syn:source:instrument": {
       "revision": 1,
-      "text": "The detector was installed, removed and reinstalled. A different detector was subsequently installed. The detector was calibrated against a reference emitter. The observed count changed from 99 to 100 after adjustment. A scoped verification passed."
+      "text": "On 2026-02-08 the old detector was installed at 08:00, removed at 09:00, reinstalled at 09:15 and removed at 10:30. It was placed in storage at 10:30. The bench was reported available at 10:00. Intermittent response was noticed in the old detector at 08:30; onset was not observed. The replacement detector entered service at 10:45 when it was installed; no end was recorded. The synthetic operator calibrated it against a 100-count reference emitter. The original validity entry was from 10:45 to 11:45. The observed count changed from 99 to 100 after the adjustment at 10:47. The calibration worksheet records errors of -1 counts as found and 0 counts as left. A scoped verification passed at 10:50. The template specifies 5 mW. The vendor labels on both detectors print Example 1; only the old detector identifier was verified."
     },
     "syn:source:analysis": {
       "revision": 1,
-      "text": "Two background estimates were applied to the same frozen signal window. The fits produced 21 and 19 counts respectively. The selected figure shows the first output."
+      "text": "On 2026-02-09 two background estimates of 3 counts and 5 counts were applied to the same frozen signal window. The fits produced 21 and 19 counts respectively. The selected figure shows the first output and was frozen on 2026-02-10."
     },
     "syn:source:publication": {
       "revision": 1,
-      "text": "The figure and the scoped descriptive claim were pinned to the submitted version. A later wording correction created a new version."
+      "text": "The figure and the scoped descriptive claim were pinned to the submitted version dated 2026-02-11. A wording correction dated 2026-02-13 created a new version with its own native revision. The record gives no publication date. The two scoped assessments were made on 2026-02-11."
     },
     "syn:source:custody": {
       "revision": 1,
-      "text": "Piece A was placed in a cabinet and accepted by a synthetic local custodian. A file locator describes a different kind of location."
+      "text": "On 2026-02-07, piece A was placed in a cabinet and accepted by a synthetic local custodian. A file locator describes a different kind of location."
     },
     "syn:source:correction": {
       "revision": 1,
-      "text": "A transcription correction changed the recorded C2 value and left the actual C3 transition intact. An updated calibration record limits the old estimate. The plan deviation was recorded after the run. Review linked the corrected C2 binding to the updated calibration and retained its prior revision."
+      "text": "A transcription correction changed the recorded C2 value to 4.2 mW and left the actual C3 transition intact. The updated calibration record retains 10:45 on 2026-02-08 as the lower bound; the upper bound could not be established. After the run, the operator recorded that the power differed from the planned 5 mW. Review linked the corrected C2 binding to the updated calibration and retained its prior revision. A caption transcription was corrected and the figure frozen again on 2026-02-11."
     },
     "syn:source:package": {
       "revision": 1,
-      "text": "A frozen synthetic review package lists the figure and data reference. One external dependency was unavailable."
+      "text": "The synthetic review package was frozen on 2026-02-11 and lists the figure and data reference. One external dependency was unavailable."
     }
   },
   "identifier_claims": [
@@ -204,13 +204,7 @@
       },
       "source": [
         {"kind": "manual_entry", "id": "syn:source:preparation", "revision": 1}
-      ],
-      "unknowns": [
-        {"slot": "parent_specimen", "reason": "no parent specimen established for this acquired item"}
-      ],
-      "field_evidence": {
-        "unknowns.parent_specimen": {"basis": "unknown", "reason": "no parent specimen established for this acquired item", "certainty": "unknown", "epistemic_status": "unknown"}
-      }
+      ]
     },
     {
       "id": "syn:piece-a",
@@ -265,7 +259,7 @@
       "attributes": {
         "event_type": "treatment",
         "occurrence_time": {"kind": "instant", "value": "2026-02-07", "precision": "day", "timezone": "unknown", "literal": "2026-02-07"},
-        "participants": [{"role": "target", "participant": {"mode": "pinned", "id": "syn:piece-a", "revision": 1}, "evidence_status": "stated"}, {"role": "operator", "participant": {"mention": "the person who rinsed it", "reason": "not identified", "candidate_ids": []}, "evidence_status": "pending"}],
+        "participants": [{"role": "target", "participant": {"mode": "pinned", "id": "syn:piece-a", "revision": 1}, "evidence_status": "stated"}, {"role": "operator", "participant": {"mention": "The person who rinsed it", "reason": "not identified", "scope": "rinse event operator", "candidates": [], "source_ref": {"kind": "manual_entry", "id": "syn:source:preparation", "revision": 1}, "anchor": {"start": 160, "end": 184, "quote": "The person who rinsed it"}}, "evidence_status": "pending"}],
         "status": {"execution": "completed"}
       },
       "source": [
@@ -278,7 +272,7 @@
       "type": "specimen_state",
       "type_version": 1,
       "attributes": {
-        "aspect": "surface",
+        "aspect": {"id": "synthetic.aspect.surface@1", "version": 1},
         "value": "as cut",
         "effective_time": {"kind": "instant", "value": "2026-02-06", "precision": "day", "timezone": "unknown", "literal": "2026-02-06"},
         "epistemic_status": "reported"
@@ -293,7 +287,7 @@
       "type": "specimen_state",
       "type_version": 1,
       "attributes": {
-        "aspect": "surface",
+        "aspect": {"id": "synthetic.aspect.surface@1", "version": 1},
         "value": "rinsed",
         "effective_time": {"kind": "instant", "value": "2026-02-07", "precision": "day", "timezone": "unknown", "literal": "2026-02-07"},
         "epistemic_status": "reported",
@@ -378,9 +372,13 @@
       "type_version": 1,
       "attributes": {
         "operator": {"actor_id": "syn:actor:operator"},
-        "actual_start": {"kind": "instant", "value": "2026-02-08T11:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:00 UTC"},
-        "actual_end": {"kind": "instant", "value": "2026-02-08T12:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "12:00 UTC"},
+        "actual_start": {"kind": "instant", "value": "2026-02-08T11:00", "timezone": "unknown", "precision": "minute", "literal": "11:00"},
+        "actual_end": {"kind": "instant", "value": "2026-02-08T12:00", "timezone": "unknown", "precision": "minute", "literal": "12:00"},
         "status": "completed"
+      },
+      "field_evidence": {
+        "attributes.actual_start": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}, "anchor": {"start": 196, "end": 212, "quote": "started at 11:00"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
+        "attributes.actual_end": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}, "anchor": {"start": 217, "end": 231, "quote": "ended at 12:00"}, "certainty": "explicit_statement", "epistemic_status": "reported"}
       },
       "source": [
         {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}
@@ -395,7 +393,7 @@
         "label": "Synthetic optical bench",
         "instrument_kind": "spectrometer",
         "product_model": {"unknown": true, "reason": "no model reported"},
-        "availability": {"state": "available", "effective_time": {"kind": "instant", "value": "2026-02-08T10:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "10:00 UTC"}}
+        "availability": {"state": "available", "effective_time": {"kind": "instant", "value": "2026-02-08T10:00", "timezone": "unknown", "precision": "minute", "literal": "10:00"}}
       },
       "source": [
         {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}
@@ -423,7 +421,7 @@
       "attributes": {
         "label": "Detector",
         "component_kind": "detector",
-        "lifecycle_status": {"state": "stored", "effective_time": {"kind": "unknown", "reason": "storage date not recorded"}}
+        "lifecycle_status": {"state": "stored", "effective_time": {"kind": "instant", "value": "2026-02-08T10:30", "timezone": "unknown", "precision": "minute", "literal": "10:30"}}
       },
       "source": [
         {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}
@@ -437,7 +435,7 @@
       "attributes": {
         "label": "Detector",
         "component_kind": "detector",
-        "lifecycle_status": {"state": "stored", "effective_time": {"kind": "unknown", "reason": "storage date not recorded"}}
+        "lifecycle_status": {"state": "in_service", "effective_time": {"kind": "instant", "value": "2026-02-08T10:45", "timezone": "unknown", "precision": "minute", "literal": "10:45"}}
       },
       "source": [
         {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}
@@ -452,8 +450,8 @@
         "component_ref": {"mode": "pinned", "id": "syn:detector-old", "revision": 1},
         "host_ref": {"mode": "pinned", "id": "syn:pump-path", "revision": 1},
         "position_role": "detector",
-        "valid_from": {"kind": "instant", "value": "2026-02-08T08:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "08:00 UTC"},
-        "valid_to": {"kind": "instant", "value": "2026-02-08T09:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "09:00 UTC"},
+        "valid_from": {"kind": "instant", "value": "2026-02-08T08:00", "timezone": "unknown", "precision": "minute", "literal": "08:00"},
+        "valid_to": {"kind": "instant", "value": "2026-02-08T09:00", "timezone": "unknown", "precision": "minute", "literal": "09:00"},
         "evidence": {"kind": "reported", "source": {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}}
       },
       "source": [
@@ -469,8 +467,8 @@
         "component_ref": {"mode": "pinned", "id": "syn:detector-old", "revision": 1},
         "host_ref": {"mode": "pinned", "id": "syn:pump-path", "revision": 1},
         "position_role": "detector",
-        "valid_from": {"kind": "instant", "value": "2026-02-08T09:15+00:00", "timezone": "+00:00", "precision": "minute", "literal": "09:15 UTC"},
-        "valid_to": {"kind": "instant", "value": "2026-02-08T10:30+00:00", "timezone": "+00:00", "precision": "minute", "literal": "10:30 UTC"},
+        "valid_from": {"kind": "instant", "value": "2026-02-08T09:15", "timezone": "unknown", "precision": "minute", "literal": "09:15"},
+        "valid_to": {"kind": "instant", "value": "2026-02-08T10:30", "timezone": "unknown", "precision": "minute", "literal": "10:30"},
         "evidence": {"kind": "reported", "source": {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}}
       },
       "source": [
@@ -486,7 +484,7 @@
         "component_ref": {"mode": "pinned", "id": "syn:detector-new", "revision": 1},
         "host_ref": {"mode": "pinned", "id": "syn:pump-path", "revision": 1},
         "position_role": "detector",
-        "valid_from": {"kind": "instant", "value": "2026-02-08T10:45+00:00", "timezone": "+00:00", "precision": "minute", "literal": "10:45 UTC"},
+        "valid_from": {"kind": "instant", "value": "2026-02-08T10:45", "timezone": "unknown", "precision": "minute", "literal": "10:45"},
         "valid_to": {"kind": "unknown", "reason": "end not evidenced"},
         "evidence": {"kind": "reported", "source": {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}}
       },
@@ -516,7 +514,7 @@
       "attributes": {
         "label": "C2",
         "instrument_ref": {"mode": "pinned", "id": "syn:pump-path", "revision": 1},
-        "effective_time": {"kind": "interval", "start": {"kind": "instant", "value": "2026-02-08T11:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:00 UTC"}, "end": {"kind": "instant", "value": "2026-02-08T11:30+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:30 UTC"}},
+        "effective_time": {"kind": "interval", "start": {"kind": "instant", "value": "2026-02-08T11:00", "timezone": "unknown", "precision": "minute", "literal": "11:00"}, "end": {"kind": "instant", "value": "2026-02-08T11:30", "timezone": "unknown", "precision": "minute", "literal": "11:30"}},
         "provenance_kind": "reported",
         "settings": [{"parameter": {"id": "synthetic.parameter.source_power@1", "version": 1}, "value": {"definition": {"id": "prims.quantity.power@1", "version": 1}, "value": "4", "unit": "mW", "original_literal": "4 mW", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "value_kind": "reported"}],
         "component_epochs": [{"mode": "pinned", "id": "syn:epoch-3", "revision": 1}],
@@ -534,13 +532,14 @@
       "attributes": {
         "label": "C2",
         "instrument_ref": {"mode": "pinned", "id": "syn:pump-path", "revision": 1},
-        "effective_time": {"kind": "interval", "start": {"kind": "instant", "value": "2026-02-08T11:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:00 UTC"}, "end": {"kind": "instant", "value": "2026-02-08T11:30+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:30 UTC"}},
+        "effective_time": {"kind": "interval", "start": {"kind": "instant", "value": "2026-02-08T11:00", "timezone": "unknown", "precision": "minute", "literal": "11:00"}, "end": {"kind": "instant", "value": "2026-02-08T11:30", "timezone": "unknown", "precision": "minute", "literal": "11:30"}},
         "provenance_kind": "reported",
         "settings": [{"parameter": {"id": "synthetic.parameter.source_power@1", "version": 1}, "value": {"definition": {"id": "prims.quantity.power@1", "version": 1}, "value": "4.2", "unit": "mW", "original_literal": "4.2 mW", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "value_kind": "reported"}],
         "component_epochs": [{"mode": "pinned", "id": "syn:epoch-3", "revision": 1}],
         "template_ref": {"mode": "pinned", "id": "syn:template", "revision": 1}
       },
       "source": [
+        {"kind": "manual_entry", "id": "syn:source:switch", "revision": 1},
         {"kind": "manual_entry", "id": "syn:source:correction", "revision": 1}
       ],
       "revision_of": {
@@ -559,7 +558,7 @@
       "attributes": {
         "label": "C3",
         "instrument_ref": {"mode": "pinned", "id": "syn:pump-path", "revision": 1},
-        "effective_time": {"kind": "interval", "start": {"kind": "instant", "value": "2026-02-08T11:30+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:30 UTC"}, "end": {"kind": "instant", "value": "2026-02-08T12:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "12:00 UTC"}},
+        "effective_time": {"kind": "interval", "start": {"kind": "instant", "value": "2026-02-08T11:30", "timezone": "unknown", "precision": "minute", "literal": "11:30"}, "end": {"kind": "instant", "value": "2026-02-08T12:00", "timezone": "unknown", "precision": "minute", "literal": "12:00"}},
         "provenance_kind": "reported",
         "settings": [{"parameter": {"id": "synthetic.parameter.source_power@1", "version": 1}, "value": {"definition": {"id": "prims.quantity.power@1", "version": 1}, "value": "4.5", "unit": "mW", "original_literal": "4.5 mW", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "value_kind": "reported"}],
         "component_epochs": [{"mode": "pinned", "id": "syn:epoch-3", "revision": 1}],
@@ -581,8 +580,8 @@
         "reference_standards": ["Synthetic reference emitter"],
         "as_found": [{"quantity": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "99", "unit": "counts", "original_literal": "99 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "reference_value": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "100", "unit": "counts", "original_literal": "100 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "error": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "-1", "unit": "counts", "original_literal": "-1 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "source": {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}}],
         "as_left": [{"quantity": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "100", "unit": "counts", "original_literal": "100 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "reference_value": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "100", "unit": "counts", "original_literal": "100 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "error": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "0", "unit": "counts", "original_literal": "0 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "source": {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}}],
-        "valid_from": {"kind": "instant", "value": "2026-02-08T10:45+00:00", "timezone": "+00:00", "precision": "minute", "literal": "10:45 UTC"},
-        "valid_to": {"kind": "instant", "value": "2026-02-08T11:45+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:45 UTC"},
+        "valid_from": {"kind": "instant", "value": "2026-02-08T10:45", "timezone": "unknown", "precision": "minute", "literal": "10:45"},
+        "valid_to": {"kind": "instant", "value": "2026-02-08T11:45", "timezone": "unknown", "precision": "minute", "literal": "11:45"},
         "validity_status": "valid",
         "performed_by": {"actor_id": "syn:actor:operator"}
       },
@@ -601,13 +600,14 @@
         "reference_standards": ["Synthetic reference emitter"],
         "as_found": [{"quantity": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "99", "unit": "counts", "original_literal": "99 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "reference_value": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "100", "unit": "counts", "original_literal": "100 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "error": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "-1", "unit": "counts", "original_literal": "-1 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "source": {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}}],
         "as_left": [{"quantity": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "100", "unit": "counts", "original_literal": "100 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "reference_value": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "100", "unit": "counts", "original_literal": "100 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "error": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "0", "unit": "counts", "original_literal": "0 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "source": {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}}],
-        "valid_from": {"kind": "instant", "value": "2026-02-08T10:45+00:00", "timezone": "+00:00", "precision": "minute", "literal": "10:45 UTC"},
+        "valid_from": {"kind": "instant", "value": "2026-02-08T10:45", "timezone": "unknown", "precision": "minute", "literal": "10:45"},
         "valid_to": {"kind": "unknown", "reason": "upper bound could not be established"},
         "validity_status": "unknown",
         "performed_by": {"actor_id": "syn:actor:operator"},
         "supersedes": {"mode": "pinned", "id": "syn:calibration", "revision": 1}
       },
       "source": [
+        {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1},
         {"kind": "manual_entry", "id": "syn:source:correction", "revision": 1}
       ]
     },
@@ -619,7 +619,7 @@
       "attributes": {
         "subject": {"mode": "pinned", "id": "syn:detector-new", "revision": 1},
         "changes": [{"parameter": {"id": "synthetic.parameter.detector_response@1", "version": 1}, "before": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "99", "unit": "counts", "original_literal": "99 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "after": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "100", "unit": "counts", "original_literal": "100 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}}],
-        "occurrence_time": {"kind": "instant", "value": "2026-02-08T10:47+00:00", "timezone": "+00:00", "precision": "minute", "literal": "10:47 UTC"}
+        "occurrence_time": {"kind": "instant", "value": "2026-02-08T10:47", "timezone": "unknown", "precision": "minute", "literal": "10:47"}
       },
       "source": [
         {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}
@@ -635,7 +635,7 @@
         "criteria": "Agreement with the reference at the recorded test setting",
         "result": "pass",
         "scope": "Single reference-emitter condition",
-        "occurrence_time": {"kind": "instant", "value": "2026-02-08T10:50+00:00", "timezone": "+00:00", "precision": "minute", "literal": "10:50 UTC"}
+        "occurrence_time": {"kind": "instant", "value": "2026-02-08T10:50", "timezone": "unknown", "precision": "minute", "literal": "10:50"}
       },
       "source": [
         {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}
@@ -648,7 +648,7 @@
       "type_version": 1,
       "attributes": {
         "description": "Intermittent detector response reported",
-        "detection_time": {"kind": "instant", "value": "2026-02-08T08:30+00:00", "timezone": "+00:00", "precision": "minute", "literal": "08:30 UTC"},
+        "detection_time": {"kind": "instant", "value": "2026-02-08T08:30", "timezone": "unknown", "precision": "minute", "literal": "08:30"},
         "onset_time": {"kind": "unknown", "reason": "onset not observed"},
         "affected_scope": "old detector at the recorded position",
         "axes": {"unknown": true, "reason": "investigation status unavailable"}
@@ -664,7 +664,7 @@
       "type_version": 1,
       "attributes": {
         "role": "pump_path",
-        "effective_scope": {"kind": "interval", "start": {"kind": "instant", "value": "2026-02-08T11:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:00 UTC"}, "end": {"kind": "instant", "value": "2026-02-08T11:30+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:30 UTC"}},
+        "effective_scope": {"kind": "interval", "start": {"kind": "instant", "value": "2026-02-08T11:00", "timezone": "unknown", "precision": "minute", "literal": "11:00"}, "end": {"kind": "instant", "value": "2026-02-08T11:30", "timezone": "unknown", "precision": "minute", "literal": "11:30"}},
         "applicability": "reported",
         "binding_status": "active"
       },
@@ -672,9 +672,9 @@
         {"kind": "manual_entry", "id": "syn:source:switch", "revision": 1}
       ],
       "field_evidence": {
-        "attributes.effective_scope.start": {"basis": "source_anchor", "anchor": {"start": 27, "end": 32, "quote": "11:00"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
-        "attributes.effective_scope.end": {"basis": "source_anchor", "anchor": {"start": 36, "end": 41, "quote": "11:30"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
-        "attributes.effective_scope.boundary": {"basis": "source_anchor", "anchor": {"start": 43, "end": 66, "quote": "Switched to C3 at 11:30"}, "certainty": "explicit_statement", "epistemic_status": "reported"}
+        "attributes.effective_scope.start": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:switch", "revision": 1}, "anchor": {"start": 27, "end": 32, "quote": "11:00"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
+        "attributes.effective_scope.end": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:switch", "revision": 1}, "anchor": {"start": 36, "end": 41, "quote": "11:30"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
+        "attributes.effective_scope.boundary": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:switch", "revision": 1}, "anchor": {"start": 43, "end": 66, "quote": "Switched to C3 at 11:30"}, "certainty": "explicit_statement", "epistemic_status": "reported"}
       }
     },
     {
@@ -684,7 +684,7 @@
       "type_version": 1,
       "attributes": {
         "role": "pump_path",
-        "effective_scope": {"kind": "interval", "start": {"kind": "instant", "value": "2026-02-08T11:30+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:30 UTC"}, "end": {"kind": "instant", "value": "2026-02-08T12:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "12:00 UTC"}},
+        "effective_scope": {"kind": "interval", "start": {"kind": "instant", "value": "2026-02-08T11:30", "timezone": "unknown", "precision": "minute", "literal": "11:30"}, "end": {"kind": "instant", "value": "2026-02-08T12:00", "timezone": "unknown", "precision": "minute", "literal": "12:00"}},
         "applicability": "reported",
         "binding_status": "active"
       },
@@ -692,9 +692,9 @@
         {"kind": "manual_entry", "id": "syn:source:switch", "revision": 1}
       ],
       "field_evidence": {
-        "attributes.effective_scope.start": {"basis": "source_anchor", "anchor": {"start": 55, "end": 66, "quote": "C3 at 11:30"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
-        "attributes.effective_scope.end": {"basis": "source_anchor", "anchor": {"start": 86, "end": 91, "quote": "12:00"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
-        "attributes.effective_scope.boundary": {"basis": "source_anchor", "anchor": {"start": 43, "end": 66, "quote": "Switched to C3 at 11:30"}, "certainty": "explicit_statement", "epistemic_status": "reported"}
+        "attributes.effective_scope.start": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:switch", "revision": 1}, "anchor": {"start": 55, "end": 66, "quote": "C3 at 11:30"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
+        "attributes.effective_scope.end": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:switch", "revision": 1}, "anchor": {"start": 86, "end": 91, "quote": "12:00"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
+        "attributes.effective_scope.boundary": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:switch", "revision": 1}, "anchor": {"start": 43, "end": 66, "quote": "Switched to C3 at 11:30"}, "certainty": "explicit_statement", "epistemic_status": "reported"}
       }
     },
     {
@@ -737,10 +737,14 @@
       "type": "specimen_state",
       "type_version": 1,
       "attributes": {
-        "aspect": "custody",
+        "aspect": {"id": "prims.aspect.custody@1", "version": 1},
         "custodian": {"actor_id": "syn:actor:custodian"},
         "effective_time": {"kind": "instant", "value": "2026-02-07", "precision": "day", "timezone": "unknown", "literal": "2026-02-07"},
         "epistemic_status": "reported"
+      },
+      "field_evidence": {
+        "attributes.effective_time": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:custody", "revision": 1}, "anchor": {"start": 3, "end": 13, "quote": "2026-02-07"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
+        "attributes.custodian": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:custody", "revision": 1}, "anchor": {"start": 63, "end": 90, "quote": "a synthetic local custodian"}, "certainty": "explicit_statement", "epistemic_status": "reported"}
       },
       "source": [
         {"kind": "manual_entry", "id": "syn:source:custody", "revision": 1}
@@ -755,7 +759,11 @@
         "quantity": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "0", "unit": "counts", "original_literal": "0 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"},
         "result_ref": {"mode": "pinned", "id": "syn:dataset", "revision": 1},
         "epistemic_status": "measured",
-        "observation_time": {"kind": "instant", "value": "2026-02-08T11:20+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:20 UTC"}
+        "observation_time": {"kind": "instant", "value": "2026-02-08T11:20", "timezone": "unknown", "precision": "minute", "literal": "11:20"}
+      },
+      "field_evidence": {
+        "attributes.observation_time": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}, "anchor": {"start": 233, "end": 241, "quote": "At 11:20"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
+        "attributes.quantity": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}, "anchor": {"start": 264, "end": 292, "quote": "0 counts in the blank window"}, "certainty": "explicit_statement", "epistemic_status": "reported"}
       },
       "source": [
         {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}
@@ -770,7 +778,11 @@
         "quantity": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "24", "unit": "counts", "original_literal": "24 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"},
         "result_ref": {"mode": "pinned", "id": "syn:dataset", "revision": 1},
         "epistemic_status": "measured",
-        "observation_time": {"kind": "instant", "value": "2026-02-08T11:20+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:20 UTC"}
+        "observation_time": {"kind": "instant", "value": "2026-02-08T11:20", "timezone": "unknown", "precision": "minute", "literal": "11:20"}
+      },
+      "field_evidence": {
+        "attributes.observation_time": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}, "anchor": {"start": 233, "end": 241, "quote": "At 11:20"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
+        "attributes.quantity": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}, "anchor": {"start": 297, "end": 327, "quote": "24 counts in the signal window"}, "certainty": "explicit_statement", "epistemic_status": "reported"}
       },
       "source": [
         {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}
@@ -794,7 +806,7 @@
         {"slot": "measurement_event_ref", "reason": "run not identified"}
       ],
       "unresolved": [
-        {"slot": "subject", "mention": "the coupon", "scope": "cut pieces", "candidates": [{"mode": "pinned", "id": "syn:piece-a", "revision": 1}, {"mode": "pinned", "id": "syn:piece-b", "revision": 1}]}
+        {"slot": "subject", "mention": "the coupon", "reason": "two plausible coupons", "scope": "cut pieces", "candidates": [{"mode": "pinned", "id": "syn:piece-a", "revision": 1}, {"mode": "pinned", "id": "syn:piece-b", "revision": 1}], "source_ref": {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}, "anchor": {"start": 476, "end": 486, "quote": "the coupon"}}
       ],
       "field_evidence": {
         "unknowns.subject": {"basis": "unknown", "reason": "two plausible coupons", "certainty": "unknown", "epistemic_status": "unknown"},
@@ -924,7 +936,7 @@
         "panels": [{"panel_id": "a", "sources": [{"role": "quantitative", "result_ref": {"mode": "pinned", "id": "syn:derived-a", "revision": 1}, "dataset_ref": {"mode": "pinned", "id": "syn:dataset", "revision": 1}, "selection_ref": {"mode": "pinned", "id": "syn:selection", "revision": 1}}], "display": {"axes": [{"definition": {"id": "prims.quantity.counts@1", "version": 1}, "unit": "counts", "scale": "linear"}], "transformations": ["Background subtraction performed in the analysis; no display rescaling."]}}, {"panel_id": "b", "sources": [{"role": "illustration", "representation_ref": {"mode": "pinned", "id": "syn:plot-artifact", "revision": 1}, "limitation": "Raster illustration; pixel values cannot recover a quantitative series."}], "display": {"notes": "Representation only."}}],
         "artifacts": [{"ref": {"mode": "pinned", "id": "syn:plot-artifact", "revision": 1}, "role": "raster", "availability": "unverified"}],
         "figure_status": "frozen",
-        "frozen_at": {"kind": "instant", "value": "2026-02-10", "precision": "day", "timezone": "unknown", "literal": "2026-02-10"},
+        "frozen_at": {"kind": "instant", "value": "2026-02-11", "precision": "day", "timezone": "unknown", "literal": "2026-02-11"},
         "caption": "Clarify the display label."
       },
       "source": [
@@ -958,19 +970,17 @@
       "type_version": 1,
       "attributes": {
         "work_ref": {"mode": "logical", "id": "syn:work"},
+        "native_version_ref": {"mode": "pinned", "id": "syn:native-manuscript", "revision": 1},
         "version_label": "v1",
-        "manuscript_status": "published",
-        "version_date": {"kind": "instant", "value": "2026-02-11", "precision": "day", "timezone": "unknown", "literal": "2026-02-11"},
-        "publication_date": {"kind": "instant", "value": "2026-02-12", "precision": "day", "timezone": "unknown", "literal": "2026-02-12"}
+        "manuscript_status": "submitted",
+        "version_date": {"kind": "instant", "value": "2026-02-11", "precision": "day", "timezone": "unknown", "literal": "2026-02-11"}
+      },
+      "field_evidence": {
+        "attributes.manuscript_status": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:publication", "revision": 1}, "anchor": {"start": 63, "end": 80, "quote": "submitted version"}, "certainty": "explicit_statement", "epistemic_status": "reported"}
       },
       "source": [
         {"kind": "manual_entry", "id": "syn:source:publication", "revision": 1}
-      ],
-      "native_version_ref": {
-        "mode": "pinned",
-        "id": "syn:native-manuscript",
-        "revision": 1
-      }
+      ]
     },
     {
       "id": "syn:version-2",
@@ -979,18 +989,14 @@
       "type_version": 1,
       "attributes": {
         "work_ref": {"mode": "logical", "id": "syn:work"},
+        "native_version_ref": {"mode": "pinned", "id": "syn:native-manuscript", "revision": 2},
         "version_label": "v2",
         "manuscript_status": "corrected",
         "version_date": {"kind": "instant", "value": "2026-02-13", "precision": "day", "timezone": "unknown", "literal": "2026-02-13"}
       },
       "source": [
         {"kind": "manual_entry", "id": "syn:source:publication", "revision": 1}
-      ],
-      "native_version_ref": {
-        "mode": "pinned",
-        "id": "syn:native-manuscript",
-        "revision": 2
-      }
+      ]
     },
     {
       "id": "syn:evidence",
@@ -1054,12 +1060,17 @@
       "type_version": 1,
       "attributes": {
         "operator": {"actor_id": "syn:actor:operator"},
-        "actual_start": {"kind": "instant", "value": "2026-02-08T11:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:00 UTC"},
-        "actual_end": {"kind": "instant", "value": "2026-02-08T12:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "12:00 UTC"},
+        "actual_start": {"kind": "instant", "value": "2026-02-08T11:00", "timezone": "unknown", "precision": "minute", "literal": "11:00"},
+        "actual_end": {"kind": "instant", "value": "2026-02-08T12:00", "timezone": "unknown", "precision": "minute", "literal": "12:00"},
         "status": "completed",
         "deviations": [{"from": {"mode": "pinned", "id": "syn:plan", "revision": 1}, "description": "Recorded power differed from the planned 5 mW."}]
       },
+      "field_evidence": {
+        "attributes.actual_start": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}, "anchor": {"start": 196, "end": 212, "quote": "started at 11:00"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
+        "attributes.actual_end": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}, "anchor": {"start": 217, "end": 231, "quote": "ended at 12:00"}, "certainty": "explicit_statement", "epistemic_status": "reported"}
+      },
       "source": [
+        {"kind": "manual_entry", "id": "syn:source:run", "revision": 1},
         {"kind": "manual_entry", "id": "syn:source:correction", "revision": 1}
       ],
       "revision_kind": "correction",
@@ -1077,7 +1088,7 @@
       "type_version": 1,
       "attributes": {
         "role": "pump_path",
-        "effective_scope": {"kind": "interval", "start": {"kind": "instant", "value": "2026-02-08T11:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:00 UTC"}, "end": {"kind": "instant", "value": "2026-02-08T11:30+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:30 UTC"}},
+        "effective_scope": {"kind": "interval", "start": {"kind": "instant", "value": "2026-02-08T11:00", "timezone": "unknown", "precision": "minute", "literal": "11:00"}, "end": {"kind": "instant", "value": "2026-02-08T11:30", "timezone": "unknown", "precision": "minute", "literal": "11:30"}},
         "applicability": "reported",
         "binding_status": "active"
       },
@@ -1086,9 +1097,9 @@
         {"kind": "manual_entry", "id": "syn:source:correction", "revision": 1}
       ],
       "field_evidence": {
-        "attributes.effective_scope.start": {"basis": "source_anchor", "anchor": {"start": 27, "end": 32, "quote": "11:00"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
-        "attributes.effective_scope.end": {"basis": "source_anchor", "anchor": {"start": 36, "end": 41, "quote": "11:30"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
-        "attributes.effective_scope.boundary": {"basis": "source_anchor", "anchor": {"start": 43, "end": 66, "quote": "Switched to C3 at 11:30"}, "certainty": "explicit_statement", "epistemic_status": "reported"}
+        "attributes.effective_scope.start": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:switch", "revision": 1}, "anchor": {"start": 27, "end": 32, "quote": "11:00"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
+        "attributes.effective_scope.end": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:switch", "revision": 1}, "anchor": {"start": 36, "end": 41, "quote": "11:30"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
+        "attributes.effective_scope.boundary": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:switch", "revision": 1}, "anchor": {"start": 43, "end": 66, "quote": "Switched to C3 at 11:30"}, "certainty": "explicit_statement", "epistemic_status": "reported"}
       },
       "revision_kind": "correction",
       "revision_of": {
@@ -1198,6 +1209,9 @@
       },
       "qualifiers": {
         "amount": {"definition": {"id": "synthetic.quantity.volume@1", "version": 1}, "value": "2", "unit": "uL", "original_literal": "2 uL", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}
+      },
+      "field_evidence": {
+        "qualifiers.amount": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:preparation", "revision": 1}, "anchor": {"start": 265, "end": 293, "quote": "original plan specified 2 uL"}, "certainty": "explicit_statement", "epistemic_status": "reported"}
       },
       "source": {
         "kind": "manual_entry",
@@ -1310,7 +1324,11 @@
       },
       "qualifiers": {
         "amount": {"definition": {"id": "synthetic.quantity.volume@1", "version": 1}, "value": "2", "unit": "uL", "original_literal": "2 uL", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"},
-        "time": {"kind": "instant", "value": "2026-02-08T11:15+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:15 UTC"}
+        "time": {"kind": "instant", "value": "2026-02-08T11:15", "timezone": "unknown", "precision": "minute", "literal": "11:15"}
+      },
+      "field_evidence": {
+        "qualifiers.amount": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}, "anchor": {"start": 329, "end": 348, "quote": "Trial two used 2 uL"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
+        "qualifiers.time": {"basis": "source_anchor", "source_ref": {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}, "anchor": {"start": 376, "end": 384, "quote": "at 11:15"}, "certainty": "explicit_statement", "epistemic_status": "reported"}
       },
       "source": {
         "kind": "manual_entry",
