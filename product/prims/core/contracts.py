@@ -436,25 +436,30 @@ AdmissionOutcome = Union[AdmissionResult, AdmissionConflict]
 # Group-level outcomes (DS-10 §5.3 fault table; RP02 R02-09C)
 
 
+ENVELOPE_GROUP_CODES = ("GROUP_IDENTITY_MISMATCH",)  # DS-09 §7.2: a re-keyed group rejects the revision
+
+
 def proposal_outcome(envelope_code: str | None, groups: Mapping[str, list]) -> dict:
     """Classify one validated response from its envelope code and each group's codes.
 
-    An envelope code (``RESP_``/``REQ_``/``REC_``/``AUTH_``) decides the whole response and stores no
-    proposal. A ``GROUP_`` code never rejects the envelope. A group with a ``blocked`` (or ``conflict``
+    An envelope code (``RESP_``/``REQ_``/``REC_``/``AUTH_``, or the envelope-scope
+    ``GROUP_IDENTITY_MISMATCH``) decides the whole response and stores no proposal. Any other
+    ``GROUP_`` code never rejects the envelope. A group with a ``blocked`` (or ``conflict``
     or ``rejected``) group code is blocked on its own; ``warning`` codes are advisory. A proposal is stored
     when at least one group is valid; if every group is blocked, the result is ``held/NO_REVIEWABLE_GROUP``.
     """
     from prims.core.errors import CODES  # local: errors imports nothing from here
 
     if envelope_code is not None:
-        if envelope_code.startswith("GROUP_") or envelope_code not in CODES:
+        if envelope_code not in CODES or (envelope_code.startswith("GROUP_")
+                                          and envelope_code not in ENVELOPE_GROUP_CODES):
             raise ValueError("not an envelope code")
         return {"outcome": CODES[envelope_code].outcome, "code": envelope_code, "proposal_stored": False,
                 "groups": {}}
     states = {}
     for group_id, codes in groups.items():
-        if any(not c.startswith("GROUP_") or c not in CODES for c in codes):
-            raise ValueError("group results carry only registered GROUP_ codes")
+        if any(not c.startswith("GROUP_") or c not in CODES or c in ENVELOPE_GROUP_CODES for c in codes):
+            raise ValueError("group results carry only registered group-scope GROUP_ codes")
         blocking = [c for c in codes if CODES[c].outcome in ("blocked", "conflict", "rejected")]
         states[group_id] = "blocked" if blocking else "valid"
     if not states:

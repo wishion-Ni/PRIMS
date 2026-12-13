@@ -797,6 +797,9 @@ class R0209ConsumerContracts(_Kit):
                 self.assertRaises(ValueError, C.proposal_outcome, code, {})
         self.assertEqual(C.proposal_outcome("RESP_SCHEMA", {}),
                          {"outcome": "rejected", "code": "RESP_SCHEMA", "proposal_stored": False, "groups": {}})
+        # A re-keyed group is envelope scope (DS-09 §7.2: the revision is rejected), never one blocked group.
+        self.assertEqual(C.proposal_outcome("GROUP_IDENTITY_MISMATCH", {})["outcome"], "rejected")
+        self.assertRaises(ValueError, C.proposal_outcome, None, {"grp_a": ["GROUP_IDENTITY_MISMATCH"]})
 
     def test_candidate_page_has_the_ds09_shape_with_exact_revision_bindings(self) -> None:
         version = load_fixture("ds10/catalog.json")["version"]
