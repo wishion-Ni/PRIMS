@@ -21,6 +21,7 @@ from prims.core.errors import PrimsError
 from prims.core.ids import is_id
 from prims.service.records import _authorized_read
 from prims.store import authority as auth
+from prims.store import kernel_guard
 from prims.store import schema
 from prims.store.lifecycle import Store, fmt_utc
 
@@ -147,10 +148,19 @@ def refresh_projection(store: Store, *, actor: Any, batch: int = 500) -> dict:
     Each marker's rows get rowids derived from its ``marker_seq``; projecting a newer marker for
     the same target deletes exactly the rowid range of the target's previous marker, so the cost
     per marker does not depend on the size of the index.
+
+    Authority (RP02 R02-08): the run is genesis-Owner-only Store-wide maintenance, and each domain
+    is processed only while the same actor currently holds ``read`` and ``search`` there. The check
+    runs before any marker, source text or record label of that domain is read. A domain that is
+    unauthorized, restricted, retired or held by its authority keeps its markers pending, so its
+    searches keep reporting incomplete coverage. The result counts only processed domains and
+    reports nothing per domain.
     """
     store.require_writable()
+    kernel_guard.guard_of(store).require_idle()
     conn = store.conn
     done = {}
+    now = store.now()
     conn.execute("BEGIN IMMEDIATE")
     try:
         meta = conn.execute("SELECT s.store_instance_id, s.current_lineage_id, s.store_role, d.designation_state "
@@ -162,6 +172,8 @@ def refresh_projection(store: Store, *, actor: Any, batch: int = 500) -> dict:
             raise PrimsError("STORE_NOT_WRITABLE", "the writer designation does not admit writes", state=meta[3])
         auth.authorize_owner(conn, actor)  # Store-wide maintenance; its count spans every domain (RP01 F-03)
         for domain_id, through in conn.execute("SELECT domain_id, projected_through FROM projection_state").fetchall():
+            if not _may_project(conn, actor, domain_id, now):
+                continue  # stays pending; nothing of the domain is read
             table = _fts(conn, domain_id)
             markers = conn.execute("SELECT marker_seq, target_kind, target_id FROM projection_marker WHERE "
                                    "domain_id = ? AND marker_seq > ? ORDER BY marker_seq LIMIT ?",
@@ -202,6 +214,18 @@ def refresh_projection(store: Store, *, actor: Any, batch: int = 500) -> dict:
             conn.execute("ROLLBACK")
         raise
     return {"indexed": sum(done.values())}
+
+
+def _may_project(conn, actor: Any, domain_id: str, now) -> bool:
+    """Current read and search in the domain (R02-08); a denial or an authority hold skips the domain."""
+    try:
+        auth.authorize(conn, actor, domain_id, "read", now=now)
+        auth.authorize(conn, actor, domain_id, "search", now=now)
+    except PrimsError as exc:
+        if exc.outcome in ("denied", "held"):
+            return False
+        raise
+    return True
 
 
 def projection_lag(conn, domain_id: str) -> int:

@@ -54,6 +54,24 @@ MAX_TYPES = 32
 UNSUPPORTED_MODES = ("label_normalized_key_index",)
 
 
+SEARCHED_FIELDS = ("identifier", "alias", "label")
+
+
+def _matched_value(text: str, key: str, field: str, basis: str, label: str, aliases: list) -> str:
+    """The stored value that matched (R02-09D): the identifier's normalized value (equal to the mention),
+    the label, or the stored alias: the exact one, else the first (sorted) normalized-key or containing one."""
+    if field == "identifier":
+        return text
+    if field == "label" or not aliases:
+        return label
+    if basis == "exact" and text in aliases:
+        return text
+    for alias in aliases:
+        if alias_key(alias) == key if basis == "normalized_key" else text in alias:
+            return alias
+    return label
+
+
 def _aliases(conn, record_id: str) -> list[str]:
     return [a for (a,) in conn.execute("SELECT alias_text FROM record_alias WHERE record_id = ? AND "
                                        "alias_status = 'active'", (record_id,))]
@@ -89,8 +107,10 @@ def find_candidates(store, *, actor: Any, domain_id: Any, mention: Any, limit: A
         def full() -> bool:
             return len(found) >= need
 
-        # Identifier: the domain's schemes by index skip-scan, then one ordered probe per scheme (each reads at
-        # most ``need`` rows in record-id order); the merged, de-duplicated first ``need`` ids form the page.
+        # Identifier: the domain's schemes by index skip-scan, then one ordered probe per scheme that returns at
+        # most ``need`` *distinct* records in record-id order: one record's claims in several issuer namespaces
+        # are adjacent in the index and collapse before the limit (RP02 R02-04), so repeated claims cannot use
+        # up the allowance and hide other records. The merged, de-duplicated first ``need`` ids form the page.
         schemes = [sc for (sc,) in conn.execute(
             "WITH RECURSIVE s(scheme) AS (SELECT (SELECT min(scheme) FROM identifier_claim WHERE domain_id = ? AND "
             "claim_status = 'active') UNION ALL SELECT (SELECT min(scheme) FROM identifier_claim WHERE domain_id = ? "
@@ -99,7 +119,7 @@ def find_candidates(store, *, actor: Any, domain_id: Any, mention: Any, limit: A
         ids: set = set()
         for scheme in schemes:
             ids.update(r for (r,) in conn.execute(
-                "SELECT c.record_id FROM identifier_claim c JOIN record r ON r.record_id = c.record_id AND "
+                "SELECT DISTINCT c.record_id FROM identifier_claim c JOIN record r ON r.record_id = c.record_id AND "
                 f"r.domain_id = c.domain_id{typed} WHERE c.domain_id = ? AND c.claim_status = 'active' AND "
                 "c.scheme = ? AND c.normalized_value = ? ORDER BY c.record_id LIMIT ?",
                 (*targs, domain_id, scheme, text, need)))
@@ -168,16 +188,31 @@ def find_candidates(store, *, actor: Any, domain_id: Any, mention: Any, limit: A
                     found.setdefault(record_id, ("substring", "alias", "exact"))
             searched.append("substring_" + mode)
         ranked = sorted(found.items(), key=lambda kv: (CLASS_ORDER.index(kv[1][0]), kv[0]))[:need]
+        per_class: dict = {}
+        for klass, _f, _b in found.values():
+            per_class[klass] = per_class.get(klass, 0) + 1
         items = []
         for record_id, (klass, field, basis) in ranked:
+            # One snapshot read: the exact current revision, its label and active aliases (R02-09D).
             row = conn.execute("SELECT r.type_key, r.current_revision, v.label FROM record r JOIN record_revision v ON "
                                "v.record_id = r.record_id AND v.revision = r.current_revision WHERE r.record_id = ?",
                                (record_id,)).fetchone()
+            aliases = sorted(_aliases(conn, record_id))
+            flags = []
+            if per_class[klass] > 1:
+                flags.append("multiple_matches")
+            if basis == "normalized_key":
+                flags.append("normalized_match")
+            if klass == "substring":
+                flags.append("substring_only")
             items.append({"object_id": record_id, "revision": row[1], "match_class": klass, "matched_field": field,
-                          "match_basis": basis, "type": row[0], "label": row[2]})
+                          "match_basis": basis, "type": row[0], "label": row[2], "aliases": aliases,
+                          "matched_value": _matched_value(text, key, field, basis, row[2], aliases),
+                          "ambiguity_flags": flags})
     finally:
         conn.execute("ROLLBACK")
     truncated = len(items) > limit or scan_capped
     return {"items": items[:limit], "truncated": truncated, "scan_capped": scan_capped, "mode": mode,
-            "coverage": {"scope": domain_id, "searched_modes": searched, "complete_within_scope": not scan_capped,
+            "coverage": {"scope": domain_id, "searched_fields": list(SEARCHED_FIELDS), "searched_modes": searched,
+                         "complete_within_scope": not scan_capped,
                          "truncated": truncated, "unsupported_modes": list(UNSUPPORTED_MODES)}}

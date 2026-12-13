@@ -97,12 +97,12 @@ _SPECS = [
     _spec("ADM_IDENTITY_CONFLICT", CONFLICT, False, "review", "ds10"),
     _spec("APPR_DIGEST_MISMATCH", REJECTED, False, "review", "ds10"),
     _spec("APPR_STALE", CONFLICT, False, "review", "ds10"),
-    _spec("GROUP_REF_UNAVAILABLE", REJECTED, False, "edit", "ds10"),
-    _spec("GROUP_SEMANTIC", REJECTED, False, "edit", "ds10"),
-    _spec("GROUP_ANCHOR", REJECTED, False, "edit", "ds10"),
-    _spec("GROUP_TRUSTED_CONTEXT", REJECTED, False, "edit", "ds10"),
+    _spec("GROUP_REF_UNAVAILABLE", BLOCKED, False, "edit", "ds10"),  # DS-10 §5.3 table: group-level (RP02 R02-09C)
+    _spec("GROUP_SEMANTIC", BLOCKED, False, "edit", "ds10"),  # DS-10 §5.3 table: group-level (RP02 R02-09C)
+    _spec("GROUP_ANCHOR", BLOCKED, False, "edit", "ds10"),  # DS-10 §5.3 table: group-level (RP02 R02-09C)
+    _spec("GROUP_TRUSTED_CONTEXT", BLOCKED, False, "edit", "ds10"),  # DS-10 §5.3 table: group-level (RP02 R02-09C)
     _spec("GROUP_IDENTITY_MISMATCH", REJECTED, False, "edit", "ds10"),
-    _spec("GROUP_SCOPE", REJECTED, False, "edit", "ds10"),
+    _spec("GROUP_SCOPE", BLOCKED, False, "edit", "ds10"),  # DS-10 §5.3 table: group-level (RP02 R02-09C)
     # RP01 F-02: the rest of the DS-10 §4.2/§4.3/§8 and DS-09 §4.4/§6.5 tables. Codes WP01 never raises
     # are registered so WP02/WP03 raise them unchanged; ``GROUP_REF_NOT_IN_CONTEXT`` is deliberately
     # absent (DS-10 §4.3: not an outward code).

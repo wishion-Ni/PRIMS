@@ -194,7 +194,7 @@ class F02TypedInterface(unittest.TestCase):
 
     # -- signatures and shapes -------------------------------------------------------
     def test_every_boundary_method_has_an_inspectable_typed_signature(self) -> None:
-        self.assertEqual(PrimsFacade.interface_revision, "wp01-i1/3")
+        self.assertEqual(PrimsFacade.interface_revision, "wp01-i1/4")  # RP02 (was wp01-i1/3 at RP01)
         for name, spec in facade_module.INTERFACES.items():
             with self.subTest(method=name):
                 method = getattr(PrimsFacade, name)

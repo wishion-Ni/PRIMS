@@ -1,4 +1,4 @@
-"""PRIMS WP01 service facade — interface revision ``wp01-i1/3`` (I-1 candidate, not frozen).
+"""PRIMS WP01 service facade — interface revision ``wp01-i1/4`` (I-1 candidate, not frozen).
 
 This is the single entry point other packages (WP02 stream/AI, WP03 review/
 admission, WP04 scientific workflow, WP05 recovery, WP06 desktop) and the
@@ -111,6 +111,32 @@ Revision history
     ``current_revision``, ``is_current`` and ``match_basis`` and the result a
     ``coverage`` object (F-05/F-06). The schema adds structural lifecycle
     guards (F-04) and re-keys five equality indexes (new schema digest).
+
+    ``wp01-i1/4`` (RP02 Owner-authorized repair after review R1-I01-R02):
+
+    - ``run_system_transaction`` derives its capability from the
+      transaction kind; a different ``capability`` argument is refused
+      (R02-01).
+    - Kernel callbacks get rows without a ``connection``. Transaction
+      control and ``commit_log``/``commit_seal`` writes are refused by the
+      kernel guard (R02-02). A ``COMMIT`` that raises is settled by reading
+      the store (R02-03).
+    - A replay and ``get_operation`` need current ``read`` as well as the
+      kind's capability (R02-05).
+    - The admission operation is snapshotted before the callback, with
+      exact types (R02-06).
+    - ``refresh_projection`` processes a domain only with current
+      ``read`` + ``search`` there (R02-08).
+    - The five DS-10 group fault codes are ``blocked``.
+      ``contracts.proposal_outcome`` classifies a response without ever
+      turning a group fault into an envelope rejection.
+    - ``HeldView``/``HeldDecision``/``DispositionAck`` follow the stored
+      held row and the new kernel operation ``held_dispose``
+      (``prims.store.held``).
+    - ``find_candidates`` items add ``aliases``, ``matched_value`` and
+      ``ambiguity_flags``, and coverage adds ``searched_fields``.
+      ``contracts.candidate_page`` gives the DS-09 page (R02-09).
+    - Local receipts must bind their operation, domain and commit.
 """
 
 from __future__ import annotations
@@ -132,7 +158,7 @@ from prims.store import lifecycle as _lifecycle
 from prims.store import operations as _operations
 from prims.store import schema as _schema
 
-INTERFACE_REVISION = "wp01-i1/3"
+INTERFACE_REVISION = "wp01-i1/4"
 
 #: Implemented in WP01 at I-1 (everything else on the facade is a typed stub).
 IMPLEMENTED = (
@@ -166,7 +192,8 @@ class InterfaceSpec:
         return not self.unimplemented
 
 
-_OP_REPLAY = "operation scope (DS-10 §5.3); same payload → stored receipt after the current authority recheck"
+_OP_REPLAY = ("operation scope (DS-10 §5.3); same payload → stored receipt after the current authority recheck "
+              "(the kind's capability and current read, RP02 R02-05)")
 _STUB_NOTE = "procedure body; WP01 provides the shapes, codes, kernel contract and transaction primitive"
 _AUTH = ("AUTH_",)
 
@@ -206,11 +233,13 @@ INTERFACES = {spec.method: spec for spec in (
        _AUTH + ("REQ_", "RESP_", "GROUP_", "NO_REVIEWABLE_GROUP"), "propose",
        "run_system_transaction('ingest')", "one proposal per request (DC-02); a late response is request_consumed",
        "WP02", "context digest, catalog digest, source pin, disclosed candidate pairs (pins), group keys"),
-    _i("get_held", "DS-09 §8.4/§9; DS-10 §7", dict, C.HeldView, ("REQ_", "REC_"), "propose", "read transaction",
-       "read", "WP02", "request_id; requested vs current store instance"),
-    _i("dispose_held", "DS-09 §9", C.HeldDecision, C.DispositionAck, _AUTH + ("REQ_", "REC_"), "propose",
-       "run_system_transaction('ingest')", "explicit disposition; never an automatic resend", "WP02",
-       "request_id; operation_id"),
+    _i("get_held", "DS-09 §8.4/§9; DS-10 §7", dict, C.HeldView, _AUTH + ("REQ_", "REC_"), "read",
+       "read transaction (kernel view: prims.store.held.view by held_id)", "read", "WP02",
+       "request_id → held ids; claimed request (None if unattributable), request_matched, requested instance "
+       "(None if unknown), receiving actor from commit_log"),
+    _i("dispose_held", "DS-09 §7.4/§9; DS-10 §7", C.HeldDecision, C.DispositionAck, _AUTH + ("REQ_", "REC_"),
+       "propose", "run_operation('held_dispose') (kernel: prims.store.held.dispose)", _OP_REPLAY, "WP02",
+       "held_id; operation_id; decision ∈ discard | fresh_capture; never an automatic resend"),
     _i("open_review", "DS-09 §6.5", dict, C.ReviewBatch, _AUTH + ("GROUP_",), "review", "read transaction",
        "read", "WP03", "request_id → proposal id + current revision; per-group review generation and digest"),
     _i("decide_group", "DS-09 §6.2/§6.4/§6.5; DS-10 §5.2", C.GroupDecision, C.ApprovalAck,

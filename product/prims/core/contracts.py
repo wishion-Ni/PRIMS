@@ -23,7 +23,7 @@ exactly as the facade's other writes do; there is no second envelope.
 
 from __future__ import annotations
 
-from typing import Literal, TypedDict, Union
+from typing import Any, Literal, Mapping, TypedDict, Union
 
 Digest = str        # "sha256:" + 64 lowercase hex (DS-10 §3.2)
 Id = str            # opaque local identifier (never meaning, order or domain)
@@ -270,29 +270,45 @@ class ValidationResult(TypedDict):
 
 
 class HeldView(TypedDict):
-    """DS-10 §7: request, actor, requested/current instance, reason, raw hash and size (no fabricated id)."""
-    request_id: Id
-    held_state: Literal["held_persisted", "held_non_persisted"]
+    """DS-10 §7 held response as stored (RP02 R02-09B): nothing is filled in that the store does not hold.
+
+    ``claimed_request_id`` is the request the response claimed, ``None`` when it was not attributable;
+    ``request_matched`` says whether that claim names a request this store holds. ``requested_store_instance_id``
+    is ``None`` when the requested instance is unknown. ``received_by`` and ``received_seq`` come from the
+    commit that stored the hold (the authoritative commit-log association), never from the response.
+    """
+    held_id: Id
+    held_state: Literal["held_persisted"]   # inspection stores persist nothing and expose no held id
     reason_code: str
-    requested_store_instance_id: Id
+    claimed_request_id: Id | None
+    request_matched: bool
+    requested_store_instance_id: Id | None
     current_store_instance_id: Id
     raw_sha256: Digest
     raw_size: int
+    received_by: Id
+    received_seq: int
+
+
+HeldDisposition = Literal["discard", "fresh_capture"]   # DS-09 §7.4: never an automatic resend
 
 
 class HeldDecision(TypedDict):
+    """One disposition of one persisted held response: kernel operation ``held_dispose`` (idempotent by
+    ``operation_id``; a replay returns the stored receipt and needs current read)."""
     operation_id: str
     actor: Id
     domain_id: Id
-    request_id: Id
-    decision: str         # values are WP02's (DS-09 §8.4); never an automatic resend
+    held_id: Id
+    decision: HeldDisposition
     reason: str
 
 
 class DispositionAck(TypedDict):
-    request_id: Id
-    decision: str
-    receipt: dict
+    held_id: Id
+    decision: HeldDisposition
+    operation_id: str
+    receipt: dict         # the kernel's local receipt (prims.store.local_receipt/1), operation-bound
     replayed: bool
 
 
@@ -414,3 +430,80 @@ class AdmissionConflict(TypedDict):
 
 
 AdmissionOutcome = Union[AdmissionResult, AdmissionConflict]
+
+
+# ---------------------------------------------------------------------------
+# Group-level outcomes (DS-10 §5.3 fault table; RP02 R02-09C)
+
+
+def proposal_outcome(envelope_code: str | None, groups: Mapping[str, list]) -> dict:
+    """Classify one validated response from its envelope code and each group's codes.
+
+    An envelope code (``RESP_``/``REQ_``/``REC_``/``AUTH_``) decides the whole response and stores no
+    proposal. A ``GROUP_`` code never rejects the envelope. A group with a ``blocked`` (or ``conflict``
+    or ``rejected``) group code is blocked on its own; ``warning`` codes are advisory. A proposal is stored
+    when at least one group is valid; if every group is blocked, the result is ``held/NO_REVIEWABLE_GROUP``.
+    """
+    from prims.core.errors import CODES  # local: errors imports nothing from here
+
+    if envelope_code is not None:
+        if envelope_code.startswith("GROUP_") or envelope_code not in CODES:
+            raise ValueError("not an envelope code")
+        return {"outcome": CODES[envelope_code].outcome, "code": envelope_code, "proposal_stored": False,
+                "groups": {}}
+    states = {}
+    for group_id, codes in groups.items():
+        if any(not c.startswith("GROUP_") or c not in CODES for c in codes):
+            raise ValueError("group results carry only registered GROUP_ codes")
+        blocking = [c for c in codes if CODES[c].outcome in ("blocked", "conflict", "rejected")]
+        states[group_id] = "blocked" if blocking else "valid"
+    if not states:
+        raise ValueError("a response without groups is an envelope fault")
+    if all(v == "blocked" for v in states.values()):
+        return {"outcome": "held", "code": "NO_REVIEWABLE_GROUP", "proposal_stored": False, "groups": states}
+    return {"outcome": "ok", "code": None, "proposal_stored": True, "groups": states}
+
+
+# ---------------------------------------------------------------------------
+# Candidate page (DS-09 §5.4; RP02 R02-09D)
+
+
+class CandidateItem(TypedDict):
+    object_id: Id
+    revision: int                 # the exact current revision read in the candidate snapshot
+    type: str
+    label: str
+    aliases: list
+    match_class: Literal["identifier", "exact_alias", "scoped_context", "substring"]
+    matched_field: Literal["identifier", "alias", "label"]
+    matched_value: str            # the stored value that matched (never the mention echoed back)
+    ambiguity_flags: list
+
+
+class CandidateCoverage(TypedDict):
+    scope: Id
+    searched_fields: list
+    searched_modes: list
+    complete_within_scope: bool
+    truncated: bool
+    unsupported_modes: list
+
+
+class CandidatePage(TypedDict):
+    schema: Literal["prims.candidate_page/1"]
+    query_id: str
+    items: list                   # [CandidateItem]
+    coverage: CandidateCoverage
+    page: dict                    # {"next_cursor": None}: paging is deferred (R-13), truncation is declared
+
+
+CANDIDATE_ITEM_KEYS = tuple(CandidateItem.__annotations__)
+CANDIDATE_COVERAGE_KEYS = tuple(CandidateCoverage.__annotations__)
+
+
+def candidate_page(result: Mapping[str, Any], *, query_id: str) -> CandidatePage:
+    """Normalize a ``find_candidates`` result to the DS-09 page shape (exact keys; nothing invented)."""
+    items = [{k: item[k] for k in CANDIDATE_ITEM_KEYS} for item in result["items"]]
+    coverage = {k: result["coverage"][k] for k in CANDIDATE_COVERAGE_KEYS}
+    return {"schema": "prims.candidate_page/1", "query_id": query_id, "items": items, "coverage": coverage,
+            "page": {"next_cursor": None}}
