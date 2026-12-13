@@ -1,0 +1,2116 @@
+{
+  "fixture_format": "prims.wp04.science-fixtures/1",
+  "catalog_draft_version": "wp04-science-1",
+  "domain": "synthetic-science",
+  "sources": {
+    "syn:source:preparation": {
+      "revision": 1,
+      "text": "A synthetic glass coupon was cut into two pieces. Only piece A was rinsed. The lot was not recorded."
+    },
+    "syn:source:run": {
+      "revision": 1,
+      "text": "Trial one failed. Trial two was completed on piece A. The detector returned 0 counts in the blank window and 24 counts in the signal window. Rinse solution from the local batch was used in trial two. The plan was subsequently amended to 4.5 mW for later trials."
+    },
+    "syn:source:switch": {
+      "revision": 1,
+      "text": "The pump path used C2 from 11:00 to 11:30. Switched to C3 at 11:30. C3 was used until 12:00."
+    },
+    "syn:source:instrument": {
+      "revision": 1,
+      "text": "The detector was installed, removed and reinstalled. A different detector was subsequently installed. The detector was calibrated against a reference emitter. The observed count changed from 99 to 100 after adjustment. A scoped verification passed."
+    },
+    "syn:source:analysis": {
+      "revision": 1,
+      "text": "Two background estimates were applied to the same frozen signal window. The fits produced 21 and 19 counts respectively. The selected figure shows the first output."
+    },
+    "syn:source:publication": {
+      "revision": 1,
+      "text": "The figure and the scoped descriptive claim were pinned to the submitted version. A later wording correction created a new version."
+    },
+    "syn:source:custody": {
+      "revision": 1,
+      "text": "Piece A was placed in a cabinet and accepted by a synthetic local custodian. A file locator describes a different kind of location."
+    },
+    "syn:source:correction": {
+      "revision": 1,
+      "text": "A transcription correction changed the recorded C2 value and left the actual C3 transition intact. An updated calibration record limits the old estimate. The plan deviation was recorded after the run. Review linked the corrected C2 binding to the updated calibration and retained its prior revision."
+    },
+    "syn:source:package": {
+      "revision": 1,
+      "text": "A frozen synthetic review package lists the figure and data reference. One external dependency was unavailable."
+    }
+  },
+  "identifier_claims": [
+    {
+      "record_ref": {
+        "mode": "pinned",
+        "id": "syn:detector-old",
+        "revision": 1
+      },
+      "scheme": "serial",
+      "issuer_namespace": "syn:vendor-one",
+      "scope": "syn:scope-one",
+      "original_value": "Example 1",
+      "normalized_value": "example 1",
+      "verification_status": "verified",
+      "claim_status": "active",
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:instrument",
+        "revision": 1
+      }
+    },
+    {
+      "record_ref": {
+        "mode": "pinned",
+        "id": "syn:detector-new",
+        "revision": 1
+      },
+      "scheme": "serial",
+      "issuer_namespace": "syn:vendor-two",
+      "scope": "syn:scope-two",
+      "original_value": "Example 1",
+      "normalized_value": "example 1",
+      "verification_status": "unverified",
+      "claim_status": "active",
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:instrument",
+        "revision": 1
+      }
+    }
+  ],
+  "shared_references": [
+    {
+      "id": "syn:actor:operator",
+      "revision": 1,
+      "type": "actor"
+    },
+    {
+      "id": "syn:actor:custodian",
+      "revision": 1,
+      "type": "actor"
+    },
+    {
+      "id": "syn:location",
+      "revision": 1,
+      "type": "file_location",
+      "availability": "unverified"
+    },
+    {
+      "id": "syn:signal-artifact",
+      "revision": 1,
+      "type": "artifact_revision",
+      "availability": "external_offline"
+    },
+    {
+      "id": "syn:plot-artifact",
+      "revision": 1,
+      "type": "artifact_revision",
+      "availability": "unverified"
+    },
+    {
+      "id": "syn:native-manuscript",
+      "revision": 1,
+      "type": "artifact_revision",
+      "availability": "external_offline"
+    },
+    {
+      "id": "syn:dataset",
+      "revision": 1,
+      "type": "dataset",
+      "members": [
+        {"key": "signal", "role": "signal", "artifact_ref": {"mode": "pinned", "id": "syn:signal-artifact", "revision": 1}},
+        {"key": "background", "role": "background", "location_ref": {"mode": "pinned", "id": "syn:location", "revision": 1}, "unresolved_reason": "source locator has no established artifact revision"}
+      ]
+    },
+    {
+      "id": "syn:dataset",
+      "revision": 2,
+      "type": "dataset",
+      "members": [
+        {"key": "signal", "role": "signal", "artifact_ref": {"mode": "pinned", "id": "syn:signal-artifact", "revision": 1}},
+        {"key": "background", "role": "background", "artifact_ref": {"mode": "pinned", "id": "syn:background-artifact", "revision": 1}}
+      ]
+    },
+    {
+      "id": "syn:selection",
+      "revision": 1,
+      "type": "selection",
+      "dataset_ref": {
+        "mode": "pinned",
+        "id": "syn:dataset",
+        "revision": 1
+      },
+      "selector": {
+        "kind": "index_slice",
+        "member_key": "signal",
+        "start_inclusive": 2,
+        "stop_exclusive": 8
+      },
+      "frozen": true
+    },
+    {
+      "id": "syn:claim",
+      "revision": 1,
+      "type": "claim",
+      "wording": "In the selected synthetic window, the background-adjusted count was positive.",
+      "scope": "selected signal window"
+    },
+    {
+      "id": "syn:claim-other",
+      "revision": 1,
+      "type": "claim",
+      "wording": "The selected synthetic window diagnoses long-term detector drift.",
+      "scope": "long-term stability"
+    },
+    {
+      "id": "syn:authorization",
+      "revision": 1,
+      "type": "authorization",
+      "availability": "fixture_only"
+    },
+    {
+      "id": "syn:index",
+      "revision": 1,
+      "type": "reader_index",
+      "description": "Synthetic package index"
+    },
+    {
+      "id": "syn:background-artifact",
+      "revision": 1,
+      "type": "artifact_revision",
+      "availability": "external_offline"
+    }
+  ],
+  "records": [
+    {
+      "id": "syn:parent",
+      "revision": 1,
+      "type": "specimen",
+      "type_version": 1,
+      "attributes": {
+        "label": "Glass coupon",
+        "material_ref": {"unknown": true, "reason": "composition not characterized"},
+        "material_text": "glass as labeled",
+        "origin": {"kind": "acquired"},
+        "lifecycle_status": {"state": "available", "effective_time": {"kind": "unknown", "reason": "start not recorded"}}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:preparation", "revision": 1}
+      ],
+      "unknowns": [
+        {"slot": "parent_specimen", "reason": "no parent specimen established for this acquired item"}
+      ],
+      "field_evidence": {
+        "unknowns.parent_specimen": {"basis": "unknown", "reason": "no parent specimen established for this acquired item", "certainty": "unknown", "epistemic_status": "unknown"}
+      }
+    },
+    {
+      "id": "syn:piece-a",
+      "revision": 1,
+      "type": "specimen",
+      "type_version": 1,
+      "attributes": {
+        "label": "Piece A",
+        "material_ref": {"unknown": true, "reason": "composition not characterized"},
+        "origin": {"kind": "derived", "event_ref": {"mode": "pinned", "id": "syn:cut", "revision": 1}},
+        "lifecycle_status": {"state": "available", "effective_time": {"kind": "unknown", "reason": "start not recorded"}}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:preparation", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:piece-b",
+      "revision": 1,
+      "type": "specimen",
+      "type_version": 1,
+      "attributes": {
+        "label": "Piece B",
+        "material_ref": {"unknown": true, "reason": "composition not characterized"},
+        "origin": {"kind": "derived", "event_ref": {"mode": "pinned", "id": "syn:cut", "revision": 1}},
+        "lifecycle_status": {"state": "available", "effective_time": {"kind": "unknown", "reason": "start not recorded"}}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:preparation", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:cut",
+      "revision": 1,
+      "type": "event",
+      "type_version": 1,
+      "attributes": {
+        "event_type": "derivation",
+        "occurrence_time": {"kind": "unknown", "reason": "no timestamp for the cut"},
+        "participants": [{"role": "input", "participant": {"mode": "pinned", "id": "syn:parent", "revision": 1}, "evidence_status": "stated"}, {"role": "output", "participant": {"mode": "pinned", "id": "syn:piece-a", "revision": 1}, "evidence_status": "stated"}, {"role": "output", "participant": {"mode": "pinned", "id": "syn:piece-b", "revision": 1}, "evidence_status": "stated"}],
+        "status": {"execution": "completed"}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:preparation", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:rinse",
+      "revision": 1,
+      "type": "event",
+      "type_version": 1,
+      "attributes": {
+        "event_type": "treatment",
+        "occurrence_time": {"kind": "instant", "value": "2026-02-07", "precision": "day", "timezone": "unknown", "literal": "2026-02-07"},
+        "participants": [{"role": "target", "participant": {"mode": "pinned", "id": "syn:piece-a", "revision": 1}, "evidence_status": "stated"}, {"role": "operator", "participant": {"mention": "the person who rinsed it", "reason": "not identified", "candidate_ids": []}, "evidence_status": "pending"}],
+        "status": {"execution": "completed"}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:preparation", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:surface-before",
+      "revision": 1,
+      "type": "specimen_state",
+      "type_version": 1,
+      "attributes": {
+        "aspect": "surface",
+        "value": "as cut",
+        "effective_time": {"kind": "instant", "value": "2026-02-06", "precision": "day", "timezone": "unknown", "literal": "2026-02-06"},
+        "epistemic_status": "reported"
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:preparation", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:surface-after",
+      "revision": 1,
+      "type": "specimen_state",
+      "type_version": 1,
+      "attributes": {
+        "aspect": "surface",
+        "value": "rinsed",
+        "effective_time": {"kind": "instant", "value": "2026-02-07", "precision": "day", "timezone": "unknown", "literal": "2026-02-07"},
+        "epistemic_status": "reported",
+        "supersedes": {"mode": "pinned", "id": "syn:surface-before", "revision": 1}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:preparation", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:batch",
+      "revision": 1,
+      "type": "consumable_batch",
+      "type_version": 1,
+      "attributes": {
+        "product": {"name": "Rinse solution"},
+        "manufacturer_lot": {"unknown": true, "reason": "lot not recorded"},
+        "local_batch_label": "Local rinse batch",
+        "quantity": {"unknown": true, "reason": "acquired amount not recorded"},
+        "acquisition_event_ref": {"unknown": true, "reason": "acquisition event unavailable"}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:preparation", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:plan",
+      "revision": 1,
+      "type": "experiment_plan",
+      "type_version": 1,
+      "attributes": {
+        "title": "Glass coupon repeatability",
+        "intended_specimen": {"specimen_refs": [{"mode": "logical", "id": "syn:piece-a"}]},
+        "intended_parameters": [{"parameter": {"id": "synthetic.parameter.source_power@1", "version": 1}, "target": {"definition": {"id": "prims.quantity.power@1", "version": 1}, "value": "5", "unit": "mW", "original_literal": "5 mW", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}}],
+        "configuration_template_ref": {"mode": "pinned", "id": "syn:template", "revision": 1}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:plan",
+      "revision": 2,
+      "type": "experiment_plan",
+      "type_version": 1,
+      "attributes": {
+        "title": "Glass coupon repeatability",
+        "intended_specimen": {"specimen_refs": [{"mode": "logical", "id": "syn:piece-a"}]},
+        "intended_parameters": [{"parameter": {"id": "synthetic.parameter.source_power@1", "version": 1}, "target": {"definition": {"id": "prims.quantity.power@1", "version": 1}, "value": "4.5", "unit": "mW", "original_literal": "4.5 mW", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}}],
+        "configuration_template_ref": {"mode": "pinned", "id": "syn:template", "revision": 1}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}
+      ],
+      "revision_of": {
+        "mode": "pinned",
+        "id": "syn:plan",
+        "revision": 1
+      },
+      "reason": "Amend the versioned intention for later trials",
+      "version_change": "plan_intent"
+    },
+    {
+      "id": "syn:failed",
+      "revision": 1,
+      "type": "experiment_attempt",
+      "type_version": 1,
+      "attributes": {
+        "operator": {"unknown": true, "reason": "operator not recorded"},
+        "actual_start": {"kind": "unknown", "reason": "start not recorded"},
+        "actual_end": {"kind": "unknown", "reason": "end not recorded"},
+        "status": "failed"
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:run",
+      "revision": 1,
+      "type": "experiment_attempt",
+      "type_version": 1,
+      "attributes": {
+        "operator": {"actor_id": "syn:actor:operator"},
+        "actual_start": {"kind": "instant", "value": "2026-02-08T11:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:00 UTC"},
+        "actual_end": {"kind": "instant", "value": "2026-02-08T12:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "12:00 UTC"},
+        "status": "completed"
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:instrument",
+      "revision": 1,
+      "type": "instrument",
+      "type_version": 1,
+      "attributes": {
+        "label": "Synthetic optical bench",
+        "instrument_kind": "spectrometer",
+        "product_model": {"unknown": true, "reason": "no model reported"},
+        "availability": {"state": "available", "effective_time": {"kind": "instant", "value": "2026-02-08T10:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "10:00 UTC"}}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:pump-path",
+      "revision": 1,
+      "type": "structure_group",
+      "type_version": 1,
+      "attributes": {
+        "label": "Synthetic pump path",
+        "group_kind": "optical_path",
+        "host_ref": {"mode": "logical", "id": "syn:instrument"}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:detector-old",
+      "revision": 1,
+      "type": "component",
+      "type_version": 1,
+      "attributes": {
+        "label": "Detector",
+        "component_kind": "detector",
+        "lifecycle_status": {"state": "stored", "effective_time": {"kind": "unknown", "reason": "storage date not recorded"}}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:detector-new",
+      "revision": 1,
+      "type": "component",
+      "type_version": 1,
+      "attributes": {
+        "label": "Detector",
+        "component_kind": "detector",
+        "lifecycle_status": {"state": "stored", "effective_time": {"kind": "unknown", "reason": "storage date not recorded"}}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:epoch-1",
+      "revision": 1,
+      "type": "installation_epoch",
+      "type_version": 1,
+      "attributes": {
+        "component_ref": {"mode": "pinned", "id": "syn:detector-old", "revision": 1},
+        "host_ref": {"mode": "pinned", "id": "syn:pump-path", "revision": 1},
+        "position_role": "detector",
+        "valid_from": {"kind": "instant", "value": "2026-02-08T08:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "08:00 UTC"},
+        "valid_to": {"kind": "instant", "value": "2026-02-08T09:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "09:00 UTC"},
+        "evidence": {"kind": "reported", "source": {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:epoch-2",
+      "revision": 1,
+      "type": "installation_epoch",
+      "type_version": 1,
+      "attributes": {
+        "component_ref": {"mode": "pinned", "id": "syn:detector-old", "revision": 1},
+        "host_ref": {"mode": "pinned", "id": "syn:pump-path", "revision": 1},
+        "position_role": "detector",
+        "valid_from": {"kind": "instant", "value": "2026-02-08T09:15+00:00", "timezone": "+00:00", "precision": "minute", "literal": "09:15 UTC"},
+        "valid_to": {"kind": "instant", "value": "2026-02-08T10:30+00:00", "timezone": "+00:00", "precision": "minute", "literal": "10:30 UTC"},
+        "evidence": {"kind": "reported", "source": {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:epoch-3",
+      "revision": 1,
+      "type": "installation_epoch",
+      "type_version": 1,
+      "attributes": {
+        "component_ref": {"mode": "pinned", "id": "syn:detector-new", "revision": 1},
+        "host_ref": {"mode": "pinned", "id": "syn:pump-path", "revision": 1},
+        "position_role": "detector",
+        "valid_from": {"kind": "instant", "value": "2026-02-08T10:45+00:00", "timezone": "+00:00", "precision": "minute", "literal": "10:45 UTC"},
+        "valid_to": {"kind": "unknown", "reason": "end not evidenced"},
+        "evidence": {"kind": "reported", "source": {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:template",
+      "revision": 1,
+      "type": "configuration_template",
+      "type_version": 1,
+      "attributes": {
+        "label": "Optical measurement preset",
+        "template_version": "v2",
+        "settings": [{"parameter": {"id": "synthetic.parameter.source_power@1", "version": 1}, "value": {"definition": {"id": "prims.quantity.power@1", "version": 1}, "value": "5", "unit": "mW", "original_literal": "5 mW", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "value_kind": "intended"}]
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:c2",
+      "revision": 1,
+      "type": "configuration_revision",
+      "type_version": 1,
+      "attributes": {
+        "label": "C2",
+        "instrument_ref": {"mode": "pinned", "id": "syn:pump-path", "revision": 1},
+        "effective_time": {"kind": "interval", "start": {"kind": "instant", "value": "2026-02-08T11:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:00 UTC"}, "end": {"kind": "instant", "value": "2026-02-08T11:30+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:30 UTC"}},
+        "provenance_kind": "reported",
+        "settings": [{"parameter": {"id": "synthetic.parameter.source_power@1", "version": 1}, "value": {"definition": {"id": "prims.quantity.power@1", "version": 1}, "value": "4", "unit": "mW", "original_literal": "4 mW", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "value_kind": "reported"}],
+        "component_epochs": [{"mode": "pinned", "id": "syn:epoch-3", "revision": 1}],
+        "template_ref": {"mode": "pinned", "id": "syn:template", "revision": 1}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:switch", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:c2",
+      "revision": 2,
+      "type": "configuration_revision",
+      "type_version": 1,
+      "attributes": {
+        "label": "C2",
+        "instrument_ref": {"mode": "pinned", "id": "syn:pump-path", "revision": 1},
+        "effective_time": {"kind": "interval", "start": {"kind": "instant", "value": "2026-02-08T11:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:00 UTC"}, "end": {"kind": "instant", "value": "2026-02-08T11:30+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:30 UTC"}},
+        "provenance_kind": "reported",
+        "settings": [{"parameter": {"id": "synthetic.parameter.source_power@1", "version": 1}, "value": {"definition": {"id": "prims.quantity.power@1", "version": 1}, "value": "4.2", "unit": "mW", "original_literal": "4.2 mW", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "value_kind": "reported"}],
+        "component_epochs": [{"mode": "pinned", "id": "syn:epoch-3", "revision": 1}],
+        "template_ref": {"mode": "pinned", "id": "syn:template", "revision": 1}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:correction", "revision": 1}
+      ],
+      "revision_of": {
+        "mode": "pinned",
+        "id": "syn:c2",
+        "revision": 1
+      },
+      "revision_kind": "correction",
+      "reason": "Correct a recorded setting; no physical transition"
+    },
+    {
+      "id": "syn:c3",
+      "revision": 1,
+      "type": "configuration_revision",
+      "type_version": 1,
+      "attributes": {
+        "label": "C3",
+        "instrument_ref": {"mode": "pinned", "id": "syn:pump-path", "revision": 1},
+        "effective_time": {"kind": "interval", "start": {"kind": "instant", "value": "2026-02-08T11:30+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:30 UTC"}, "end": {"kind": "instant", "value": "2026-02-08T12:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "12:00 UTC"}},
+        "provenance_kind": "reported",
+        "settings": [{"parameter": {"id": "synthetic.parameter.source_power@1", "version": 1}, "value": {"definition": {"id": "prims.quantity.power@1", "version": 1}, "value": "4.5", "unit": "mW", "original_literal": "4.5 mW", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "value_kind": "reported"}],
+        "component_epochs": [{"mode": "pinned", "id": "syn:epoch-3", "revision": 1}],
+        "template_ref": {"mode": "pinned", "id": "syn:template", "revision": 1},
+        "supersedes": {"mode": "pinned", "id": "syn:c2", "revision": 1}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:switch", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:calibration",
+      "revision": 1,
+      "type": "calibration",
+      "type_version": 1,
+      "attributes": {
+        "subject": {"mode": "pinned", "id": "syn:detector-new", "revision": 1},
+        "method": "Reference emitter check",
+        "reference_standards": ["Synthetic reference emitter"],
+        "as_found": [{"quantity": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "99", "unit": "counts", "original_literal": "99 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "reference_value": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "100", "unit": "counts", "original_literal": "100 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "error": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "-1", "unit": "counts", "original_literal": "-1 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "source": {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}}],
+        "as_left": [{"quantity": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "100", "unit": "counts", "original_literal": "100 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "reference_value": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "100", "unit": "counts", "original_literal": "100 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "error": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "0", "unit": "counts", "original_literal": "0 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "source": {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}}],
+        "valid_from": {"kind": "instant", "value": "2026-02-08T10:45+00:00", "timezone": "+00:00", "precision": "minute", "literal": "10:45 UTC"},
+        "valid_to": {"kind": "instant", "value": "2026-02-08T11:45+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:45 UTC"},
+        "validity_status": "valid",
+        "performed_by": {"actor_id": "syn:actor:operator"}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:calibration-updated",
+      "revision": 1,
+      "type": "calibration",
+      "type_version": 1,
+      "attributes": {
+        "subject": {"mode": "pinned", "id": "syn:detector-new", "revision": 1},
+        "method": "Reference emitter check",
+        "reference_standards": ["Synthetic reference emitter"],
+        "as_found": [{"quantity": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "99", "unit": "counts", "original_literal": "99 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "reference_value": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "100", "unit": "counts", "original_literal": "100 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "error": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "-1", "unit": "counts", "original_literal": "-1 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "source": {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}}],
+        "as_left": [{"quantity": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "100", "unit": "counts", "original_literal": "100 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "reference_value": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "100", "unit": "counts", "original_literal": "100 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "error": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "0", "unit": "counts", "original_literal": "0 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "source": {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}}],
+        "valid_from": {"kind": "instant", "value": "2026-02-08T10:45+00:00", "timezone": "+00:00", "precision": "minute", "literal": "10:45 UTC"},
+        "valid_to": {"kind": "unknown", "reason": "upper bound could not be established"},
+        "validity_status": "unknown",
+        "performed_by": {"actor_id": "syn:actor:operator"},
+        "supersedes": {"mode": "pinned", "id": "syn:calibration", "revision": 1}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:correction", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:adjustment",
+      "revision": 1,
+      "type": "adjustment",
+      "type_version": 1,
+      "attributes": {
+        "subject": {"mode": "pinned", "id": "syn:detector-new", "revision": 1},
+        "changes": [{"parameter": {"id": "synthetic.parameter.detector_response@1", "version": 1}, "before": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "99", "unit": "counts", "original_literal": "99 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "after": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "100", "unit": "counts", "original_literal": "100 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}}],
+        "occurrence_time": {"kind": "instant", "value": "2026-02-08T10:47+00:00", "timezone": "+00:00", "precision": "minute", "literal": "10:47 UTC"}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:verify",
+      "revision": 1,
+      "type": "configuration_verification",
+      "type_version": 1,
+      "attributes": {
+        "subject": {"mode": "pinned", "id": "syn:calibration", "revision": 1},
+        "criteria": "Agreement with the reference at the recorded test setting",
+        "result": "pass",
+        "scope": "Single reference-emitter condition",
+        "occurrence_time": {"kind": "instant", "value": "2026-02-08T10:50+00:00", "timezone": "+00:00", "precision": "minute", "literal": "10:50 UTC"}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:incident",
+      "revision": 1,
+      "type": "incident",
+      "type_version": 1,
+      "attributes": {
+        "description": "Intermittent detector response reported",
+        "detection_time": {"kind": "instant", "value": "2026-02-08T08:30+00:00", "timezone": "+00:00", "precision": "minute", "literal": "08:30 UTC"},
+        "onset_time": {"kind": "unknown", "reason": "onset not observed"},
+        "affected_scope": "old detector at the recorded position",
+        "axes": {"unknown": true, "reason": "investigation status unavailable"}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:instrument", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:bind-c2",
+      "revision": 1,
+      "type": "configuration_use_binding",
+      "type_version": 1,
+      "attributes": {
+        "role": "pump_path",
+        "effective_scope": {"kind": "interval", "start": {"kind": "instant", "value": "2026-02-08T11:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:00 UTC"}, "end": {"kind": "instant", "value": "2026-02-08T11:30+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:30 UTC"}},
+        "applicability": "reported",
+        "binding_status": "active"
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:switch", "revision": 1}
+      ],
+      "field_evidence": {
+        "attributes.effective_scope.start": {"basis": "source_anchor", "anchor": {"start": 27, "end": 32, "quote": "11:00"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
+        "attributes.effective_scope.end": {"basis": "source_anchor", "anchor": {"start": 36, "end": 41, "quote": "11:30"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
+        "attributes.effective_scope.boundary": {"basis": "source_anchor", "anchor": {"start": 43, "end": 66, "quote": "Switched to C3 at 11:30"}, "certainty": "explicit_statement", "epistemic_status": "reported"}
+      }
+    },
+    {
+      "id": "syn:bind-c3",
+      "revision": 1,
+      "type": "configuration_use_binding",
+      "type_version": 1,
+      "attributes": {
+        "role": "pump_path",
+        "effective_scope": {"kind": "interval", "start": {"kind": "instant", "value": "2026-02-08T11:30+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:30 UTC"}, "end": {"kind": "instant", "value": "2026-02-08T12:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "12:00 UTC"}},
+        "applicability": "reported",
+        "binding_status": "active"
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:switch", "revision": 1}
+      ],
+      "field_evidence": {
+        "attributes.effective_scope.start": {"basis": "source_anchor", "anchor": {"start": 55, "end": 66, "quote": "C3 at 11:30"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
+        "attributes.effective_scope.end": {"basis": "source_anchor", "anchor": {"start": 86, "end": 91, "quote": "12:00"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
+        "attributes.effective_scope.boundary": {"basis": "source_anchor", "anchor": {"start": 43, "end": 66, "quote": "Switched to C3 at 11:30"}, "certainty": "explicit_statement", "epistemic_status": "reported"}
+      }
+    },
+    {
+      "id": "syn:bind-unresolved",
+      "revision": 1,
+      "type": "configuration_use_binding",
+      "type_version": 1,
+      "attributes": {
+        "role": "pump_path",
+        "effective_scope": {"kind": "unknown", "reason": "not recorded"},
+        "applicability": "unknown",
+        "binding_status": "active"
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}
+      ],
+      "unknowns": [
+        {"slot": "configuration_ref", "reason": "trial record did not establish the configuration"}
+      ],
+      "field_evidence": {
+        "unknowns.configuration_ref": {"basis": "unknown", "reason": "trial record did not establish the configuration", "certainty": "unknown", "epistemic_status": "unknown"}
+      }
+    },
+    {
+      "id": "syn:cabinet",
+      "revision": 1,
+      "type": "place",
+      "type_version": 1,
+      "attributes": {
+        "label": "Synthetic cabinet A",
+        "place_kind": "cabinet"
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:custody", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:custody",
+      "revision": 1,
+      "type": "specimen_state",
+      "type_version": 1,
+      "attributes": {
+        "aspect": "custody",
+        "custodian": {"actor_id": "syn:actor:custodian"},
+        "effective_time": {"kind": "instant", "value": "2026-02-07", "precision": "day", "timezone": "unknown", "literal": "2026-02-07"},
+        "epistemic_status": "reported"
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:custody", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:blank",
+      "revision": 1,
+      "type": "observation",
+      "type_version": 1,
+      "attributes": {
+        "quantity": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "0", "unit": "counts", "original_literal": "0 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"},
+        "result_ref": {"mode": "pinned", "id": "syn:dataset", "revision": 1},
+        "epistemic_status": "measured",
+        "observation_time": {"kind": "instant", "value": "2026-02-08T11:20+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:20 UTC"}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:signal",
+      "revision": 1,
+      "type": "observation",
+      "type_version": 1,
+      "attributes": {
+        "quantity": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "24", "unit": "counts", "original_literal": "24 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"},
+        "result_ref": {"mode": "pinned", "id": "syn:dataset", "revision": 1},
+        "epistemic_status": "measured",
+        "observation_time": {"kind": "instant", "value": "2026-02-08T11:20+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:20 UTC"}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:unresolved-observation",
+      "revision": 1,
+      "type": "observation",
+      "type_version": 1,
+      "attributes": {
+        "quantity": {"unknown": true, "reason": "reading unavailable"},
+        "epistemic_status": "reported",
+        "observation_time": {"kind": "unknown", "reason": "reported without date"}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:run", "revision": 1}
+      ],
+      "unknowns": [
+        {"slot": "subject", "reason": "two plausible coupons"},
+        {"slot": "measurement_event_ref", "reason": "run not identified"}
+      ],
+      "unresolved": [
+        {"slot": "subject", "mention": "the coupon", "scope": "cut pieces", "candidates": [{"mode": "pinned", "id": "syn:piece-a", "revision": 1}, {"mode": "pinned", "id": "syn:piece-b", "revision": 1}]}
+      ],
+      "field_evidence": {
+        "unknowns.subject": {"basis": "unknown", "reason": "two plausible coupons", "certainty": "unknown", "epistemic_status": "unknown"},
+        "unknowns.measurement_event_ref": {"basis": "unknown", "reason": "run not identified", "certainty": "unknown", "epistemic_status": "unknown"}
+      }
+    },
+    {
+      "id": "syn:analysis-a",
+      "revision": 1,
+      "type": "analysis_attempt",
+      "type_version": 1,
+      "attributes": {
+        "method": "Background subtraction",
+        "tool": {"name": "Synthetic worksheet", "version": {"unknown": true, "reason": "worksheet program version unavailable"}},
+        "parameters": [{"parameter": {"id": "synthetic.parameter.background_estimate@1", "version": 1}, "value": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "3", "unit": "counts", "original_literal": "3 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "value_kind": "derived"}],
+        "operator": {"actor_id": "syn:actor:operator"},
+        "occurrence_time": {"kind": "instant", "value": "2026-02-09", "precision": "day", "timezone": "unknown", "literal": "2026-02-09"},
+        "status": "completed"
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:analysis", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:input-a",
+      "revision": 1,
+      "type": "analysis_input_binding",
+      "type_version": 1,
+      "attributes": {
+        "role": "signal",
+        "applicability": "assumed",
+        "artifact_refs": [{"mode": "pinned", "id": "syn:signal-artifact", "revision": 1}]
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:analysis", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:derived-a",
+      "revision": 1,
+      "type": "derived_value",
+      "type_version": 1,
+      "attributes": {
+        "analysis_ref": {"mode": "pinned", "id": "syn:analysis-a", "revision": 1},
+        "quantity": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "21", "unit": "counts", "original_literal": "21 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"},
+        "selection_ref": {"mode": "pinned", "id": "syn:selection", "revision": 1},
+        "input_binding_refs": [{"mode": "pinned", "id": "syn:input-a", "revision": 1}],
+        "epistemic_status": "derived"
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:analysis", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:analysis-b",
+      "revision": 1,
+      "type": "analysis_attempt",
+      "type_version": 1,
+      "attributes": {
+        "method": "Background subtraction",
+        "tool": {"name": "Synthetic worksheet", "version": {"unknown": true, "reason": "worksheet program version unavailable"}},
+        "parameters": [{"parameter": {"id": "synthetic.parameter.background_estimate@1", "version": 1}, "value": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "5", "unit": "counts", "original_literal": "5 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}, "value_kind": "derived"}],
+        "operator": {"actor_id": "syn:actor:operator"},
+        "occurrence_time": {"kind": "instant", "value": "2026-02-09", "precision": "day", "timezone": "unknown", "literal": "2026-02-09"},
+        "status": "completed",
+        "alternative_of": {"mode": "pinned", "id": "syn:analysis-a", "revision": 1}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:analysis", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:input-b",
+      "revision": 1,
+      "type": "analysis_input_binding",
+      "type_version": 1,
+      "attributes": {
+        "role": "signal",
+        "applicability": "assumed",
+        "artifact_refs": [{"mode": "pinned", "id": "syn:signal-artifact", "revision": 1}]
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:analysis", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:derived-b",
+      "revision": 1,
+      "type": "derived_value",
+      "type_version": 1,
+      "attributes": {
+        "analysis_ref": {"mode": "pinned", "id": "syn:analysis-b", "revision": 1},
+        "quantity": {"definition": {"id": "prims.quantity.counts@1", "version": 1}, "value": "19", "unit": "counts", "original_literal": "19 counts", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"},
+        "selection_ref": {"mode": "pinned", "id": "syn:selection", "revision": 1},
+        "input_binding_refs": [{"mode": "pinned", "id": "syn:input-b", "revision": 1}],
+        "epistemic_status": "derived"
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:analysis", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:figure",
+      "revision": 1,
+      "type": "figure",
+      "type_version": 1,
+      "attributes": {
+        "title": "Synthetic signal window",
+        "figure_kind": "composite",
+        "panels": [{"panel_id": "a", "sources": [{"role": "quantitative", "result_ref": {"mode": "pinned", "id": "syn:derived-a", "revision": 1}, "dataset_ref": {"mode": "pinned", "id": "syn:dataset", "revision": 1}, "selection_ref": {"mode": "pinned", "id": "syn:selection", "revision": 1}}], "display": {"axes": [{"definition": {"id": "prims.quantity.counts@1", "version": 1}, "unit": "counts", "scale": "linear"}], "transformations": ["Background subtraction performed in the analysis; no display rescaling."]}}, {"panel_id": "b", "sources": [{"role": "illustration", "representation_ref": {"mode": "pinned", "id": "syn:plot-artifact", "revision": 1}, "limitation": "Raster illustration; pixel values cannot recover a quantitative series."}], "display": {"notes": "Representation only."}}],
+        "artifacts": [{"ref": {"mode": "pinned", "id": "syn:plot-artifact", "revision": 1}, "role": "raster", "availability": "unverified"}],
+        "figure_status": "frozen",
+        "frozen_at": {"kind": "instant", "value": "2026-02-10", "precision": "day", "timezone": "unknown", "literal": "2026-02-10"}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:analysis", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:figure",
+      "revision": 2,
+      "type": "figure",
+      "type_version": 1,
+      "attributes": {
+        "title": "Synthetic signal window",
+        "figure_kind": "composite",
+        "panels": [{"panel_id": "a", "sources": [{"role": "quantitative", "result_ref": {"mode": "pinned", "id": "syn:derived-a", "revision": 1}, "dataset_ref": {"mode": "pinned", "id": "syn:dataset", "revision": 1}, "selection_ref": {"mode": "pinned", "id": "syn:selection", "revision": 1}}], "display": {"axes": [{"definition": {"id": "prims.quantity.counts@1", "version": 1}, "unit": "counts", "scale": "linear"}], "transformations": ["Background subtraction performed in the analysis; no display rescaling."]}}, {"panel_id": "b", "sources": [{"role": "illustration", "representation_ref": {"mode": "pinned", "id": "syn:plot-artifact", "revision": 1}, "limitation": "Raster illustration; pixel values cannot recover a quantitative series."}], "display": {"notes": "Representation only."}}],
+        "artifacts": [{"ref": {"mode": "pinned", "id": "syn:plot-artifact", "revision": 1}, "role": "raster", "availability": "unverified"}],
+        "figure_status": "frozen",
+        "frozen_at": {"kind": "instant", "value": "2026-02-10", "precision": "day", "timezone": "unknown", "literal": "2026-02-10"},
+        "caption": "Clarify the display label."
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:correction", "revision": 1}
+      ],
+      "revision_of": {
+        "mode": "pinned",
+        "id": "syn:figure",
+        "revision": 1
+      },
+      "revision_kind": "correction",
+      "reason": "Caption transcription correction"
+    },
+    {
+      "id": "syn:work",
+      "revision": 1,
+      "type": "manuscript_work",
+      "type_version": 1,
+      "attributes": {
+        "title": "A synthetic optical readout example",
+        "work_kind": "article"
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:publication", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:version-1",
+      "revision": 1,
+      "type": "manuscript_version",
+      "type_version": 1,
+      "attributes": {
+        "work_ref": {"mode": "logical", "id": "syn:work"},
+        "version_label": "v1",
+        "manuscript_status": "published",
+        "version_date": {"kind": "instant", "value": "2026-02-11", "precision": "day", "timezone": "unknown", "literal": "2026-02-11"},
+        "publication_date": {"kind": "instant", "value": "2026-02-12", "precision": "day", "timezone": "unknown", "literal": "2026-02-12"}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:publication", "revision": 1}
+      ],
+      "native_version_ref": {
+        "mode": "pinned",
+        "id": "syn:native-manuscript",
+        "revision": 1
+      }
+    },
+    {
+      "id": "syn:version-2",
+      "revision": 1,
+      "type": "manuscript_version",
+      "type_version": 1,
+      "attributes": {
+        "work_ref": {"mode": "logical", "id": "syn:work"},
+        "version_label": "v2",
+        "manuscript_status": "corrected",
+        "version_date": {"kind": "instant", "value": "2026-02-13", "precision": "day", "timezone": "unknown", "literal": "2026-02-13"}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:publication", "revision": 1}
+      ],
+      "native_version_ref": {
+        "mode": "pinned",
+        "id": "syn:native-manuscript",
+        "revision": 1
+      }
+    },
+    {
+      "id": "syn:evidence",
+      "revision": 1,
+      "type": "evidence_link",
+      "type_version": 1,
+      "attributes": {
+        "claim_revision": {"mode": "pinned", "id": "syn:claim", "revision": 1},
+        "evidence": {"kind": "analysis_output", "ref": {"mode": "pinned", "id": "syn:derived-a", "revision": 1}},
+        "role": "supports",
+        "scope_conditions": {"scope": "selected signal window"},
+        "assessor": {"actor_id": "syn:actor:operator"},
+        "assessed_at": {"kind": "instant", "value": "2026-02-11", "precision": "day", "timezone": "unknown", "literal": "2026-02-11"}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:publication", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:evidence-other",
+      "revision": 1,
+      "type": "evidence_link",
+      "type_version": 1,
+      "attributes": {
+        "claim_revision": {"mode": "pinned", "id": "syn:claim-other", "revision": 1},
+        "evidence": {"kind": "analysis_output", "ref": {"mode": "pinned", "id": "syn:derived-a", "revision": 1}},
+        "role": "not_applicable",
+        "scope_conditions": {"scope": "long-term stability"},
+        "assessor": {"actor_id": "syn:actor:operator"},
+        "assessed_at": {"kind": "instant", "value": "2026-02-11", "precision": "day", "timezone": "unknown", "literal": "2026-02-11"}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:publication", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:package",
+      "revision": 1,
+      "type": "evidence_package",
+      "type_version": 1,
+      "attributes": {
+        "purpose": "Synthetic review",
+        "recipient_scope": {"kind": "person", "ref": {"actor_id": "syn:actor:custodian"}, "authorization_ref": {"mode": "pinned", "id": "syn:authorization", "revision": 1}},
+        "manifest": [{"record_ref": {"mode": "pinned", "id": "syn:figure", "revision": 1}, "role": "figure", "inclusion": "representation", "availability": "unverified"}, {"record_ref": {"mode": "pinned", "id": "syn:dataset", "revision": 1}, "role": "data", "inclusion": "reference", "availability": "external_offline"}],
+        "definitions": [{"id": "prims.quantity.counts@1", "version": 1}],
+        "reader_index": {"mode": "pinned", "id": "syn:index", "revision": 1},
+        "format_version": "prims.package/1",
+        "limitations": [{"kind": "unavailable", "description": "External dependency unavailable; this package is incomplete."}],
+        "package_status": "frozen",
+        "created_at": {"kind": "instant", "value": "2026-02-11", "precision": "day", "timezone": "unknown", "literal": "2026-02-11"},
+        "frozen_at": {"kind": "instant", "value": "2026-02-11", "precision": "day", "timezone": "unknown", "literal": "2026-02-11"}
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:package", "revision": 1}
+      ]
+    },
+    {
+      "id": "syn:run",
+      "revision": 2,
+      "type": "experiment_attempt",
+      "type_version": 1,
+      "attributes": {
+        "operator": {"actor_id": "syn:actor:operator"},
+        "actual_start": {"kind": "instant", "value": "2026-02-08T11:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:00 UTC"},
+        "actual_end": {"kind": "instant", "value": "2026-02-08T12:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "12:00 UTC"},
+        "status": "completed",
+        "deviations": [{"from": {"mode": "pinned", "id": "syn:plan", "revision": 1}, "description": "Recorded power differed from the planned 5 mW."}]
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:correction", "revision": 1}
+      ],
+      "revision_kind": "correction",
+      "revision_of": {
+        "mode": "pinned",
+        "id": "syn:run",
+        "revision": 1
+      },
+      "reason": "Record the separately attested plan deviation"
+    },
+    {
+      "id": "syn:bind-c2",
+      "revision": 2,
+      "type": "configuration_use_binding",
+      "type_version": 1,
+      "attributes": {
+        "role": "pump_path",
+        "effective_scope": {"kind": "interval", "start": {"kind": "instant", "value": "2026-02-08T11:00+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:00 UTC"}, "end": {"kind": "instant", "value": "2026-02-08T11:30+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:30 UTC"}},
+        "applicability": "reported",
+        "binding_status": "active"
+      },
+      "source": [
+        {"kind": "manual_entry", "id": "syn:source:switch", "revision": 1},
+        {"kind": "manual_entry", "id": "syn:source:correction", "revision": 1}
+      ],
+      "field_evidence": {
+        "attributes.effective_scope.start": {"basis": "source_anchor", "anchor": {"start": 27, "end": 32, "quote": "11:00"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
+        "attributes.effective_scope.end": {"basis": "source_anchor", "anchor": {"start": 36, "end": 41, "quote": "11:30"}, "certainty": "explicit_statement", "epistemic_status": "reported"},
+        "attributes.effective_scope.boundary": {"basis": "source_anchor", "anchor": {"start": 43, "end": 66, "quote": "Switched to C3 at 11:30"}, "certainty": "explicit_statement", "epistemic_status": "reported"}
+      },
+      "revision_kind": "correction",
+      "revision_of": {
+        "mode": "pinned",
+        "id": "syn:bind-c2",
+        "revision": 1
+      },
+      "reason": "Correct the calibration link while preserving the earlier binding"
+    }
+  ],
+  "relations": [
+    {
+      "type": "derived_from",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:piece-a",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:parent",
+        "revision": 1
+      },
+      "qualifiers": {
+        "derivation_event_ref": {"mode": "pinned", "id": "syn:cut", "revision": 1}
+      },
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:preparation",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "derived_from",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:piece-b",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:parent",
+        "revision": 1
+      },
+      "qualifiers": {
+        "derivation_event_ref": {"mode": "pinned", "id": "syn:cut", "revision": 1}
+      },
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:preparation",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "state_of",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:surface-before",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:piece-a",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:preparation",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "state_of",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:surface-after",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:piece-a",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:preparation",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "planned_for",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:batch",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:plan",
+        "revision": 1
+      },
+      "qualifiers": {
+        "amount": {"definition": {"id": "synthetic.quantity.volume@1", "version": 1}, "value": "2", "unit": "uL", "original_literal": "2 uL", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"}
+      },
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:preparation",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "attempt_realizes_plan",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:failed",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:plan",
+        "revision": 1
+      },
+      "qualifiers": {
+        "intent": "actual"
+      },
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:run",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "attempt_participates",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:failed",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:piece-a",
+        "revision": 1
+      },
+      "qualifiers": {
+        "role": "specimen",
+        "intent": "actual"
+      },
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:run",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "attempt_realizes_plan",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:run",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:plan",
+        "revision": 1
+      },
+      "qualifiers": {
+        "intent": "actual"
+      },
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:run",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "attempt_participates",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:run",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:piece-a",
+        "revision": 1
+      },
+      "qualifiers": {
+        "role": "specimen",
+        "intent": "actual"
+      },
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:run",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "actually_used_in",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:batch",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:run",
+        "revision": 1
+      },
+      "qualifiers": {
+        "amount": {"definition": {"id": "synthetic.quantity.volume@1", "version": 1}, "value": "2", "unit": "uL", "original_literal": "2 uL", "uncertainty": {"kind": "unknown"}, "reported_precision": {"unknown": true, "reason": "source did not give precision"}, "status": "known"},
+        "time": {"kind": "instant", "value": "2026-02-08T11:15+00:00", "timezone": "+00:00", "precision": "minute", "literal": "11:15 UTC"}
+      },
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:run",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "replaces",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:detector-new",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:detector-old",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:instrument",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "binding_of_attempt",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:bind-c2",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:run",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:switch",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "binding_uses_instrument",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:bind-c2",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:instrument",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:switch",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "binding_uses_configuration",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:bind-c2",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:c2",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:switch",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "binding_uses_calibration",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:bind-c2",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:calibration",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:switch",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "binding_of_attempt",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:bind-c3",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:run",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:switch",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "binding_uses_instrument",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:bind-c3",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:instrument",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:switch",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "binding_uses_configuration",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:bind-c3",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:c3",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:switch",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "binding_uses_calibration",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:bind-c3",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:calibration",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:switch",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "binding_of_attempt",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:bind-unresolved",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:failed",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:run",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "binding_uses_instrument",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:bind-unresolved",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:instrument",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:run",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "state_of",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:custody",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:piece-a",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:custody",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "located_at",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:piece-a",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:cabinet",
+        "revision": 1
+      },
+      "qualifiers": {
+        "effective_time": {"kind": "instant", "value": "2026-02-07", "precision": "day", "timezone": "unknown", "literal": "2026-02-07"}
+      },
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:custody",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "observation_of_attempt",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:blank",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:run",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:run",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "observation_of_specimen",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:blank",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:piece-a",
+        "revision": 1
+      },
+      "qualifiers": {
+        "role": "specimen"
+      },
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:run",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "observation_uses_condition",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:blank",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:bind-c2",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:run",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "observation_of_attempt",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:signal",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:run",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:run",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "observation_of_specimen",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:signal",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:piece-a",
+        "revision": 1
+      },
+      "qualifiers": {
+        "role": "specimen"
+      },
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:run",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "observation_uses_condition",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:signal",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:bind-c2",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:run",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "binding_of_analysis",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:input-a",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:analysis-a",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:analysis",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "input_uses_dataset",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:input-a",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:dataset",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:analysis",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "input_uses_selection",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:input-a",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:selection",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:analysis",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "input_uses_configuration",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:input-a",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:c2",
+        "revision": 2
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:analysis",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "input_uses_calibration",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:input-a",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:calibration",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:analysis",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "binding_of_analysis",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:input-b",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:analysis-b",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:analysis",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "input_uses_dataset",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:input-b",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:dataset",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:analysis",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "input_uses_selection",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:input-b",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:selection",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:analysis",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "input_uses_configuration",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:input-b",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:c2",
+        "revision": 2
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:analysis",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "input_uses_calibration",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:input-b",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:calibration",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:analysis",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "manuscript_uses_figure",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:version-1",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:figure",
+        "revision": 1
+      },
+      "qualifiers": {
+        "placement": "Figure 1"
+      },
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:publication",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "manuscript_uses_figure",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:version-2",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:figure",
+        "revision": 2
+      },
+      "qualifiers": {
+        "placement": "Figure 1"
+      },
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:publication",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "manuscript_asserts",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:version-1",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:claim",
+        "revision": 1
+      },
+      "qualifiers": {
+        "section": "Results"
+      },
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:publication",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "corrects",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:version-2",
+        "revision": 1
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:version-1",
+        "revision": 1
+      },
+      "qualifiers": {
+        "reason": "Caption wording correction"
+      },
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:publication",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "attempt_realizes_plan",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:run",
+        "revision": 2
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:plan",
+        "revision": 1
+      },
+      "qualifiers": {
+        "intent": "actual"
+      },
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:correction",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "attempt_participates",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:run",
+        "revision": 2
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:piece-a",
+        "revision": 1
+      },
+      "qualifiers": {
+        "role": "specimen",
+        "intent": "actual"
+      },
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:correction",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "binding_of_attempt",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:bind-c2",
+        "revision": 2
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:run",
+        "revision": 2
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:switch",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "binding_uses_instrument",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:bind-c2",
+        "revision": 2
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:instrument",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:switch",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "binding_uses_configuration",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:bind-c2",
+        "revision": 2
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:c2",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:switch",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    },
+    {
+      "type": "binding_uses_calibration",
+      "subject": {
+        "mode": "pinned",
+        "id": "syn:bind-c2",
+        "revision": 2
+      },
+      "object": {
+        "mode": "pinned",
+        "id": "syn:calibration-updated",
+        "revision": 1
+      },
+      "qualifiers": {},
+      "source": {
+        "kind": "manual_entry",
+        "id": "syn:source:correction",
+        "revision": 1
+      },
+      "evidence_status": "stated"
+    }
+  ]
+}

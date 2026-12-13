@@ -1,0 +1,1326 @@
+{
+  "definition_format": "prims.wp04.logical-definitions/1",
+  "catalog_draft_version": "wp04-science-1",
+  "shared_profiles": {
+    "TimeExpr": "DS-10 §2.3.1; DS-02 temporal §§1–5. Preserve literal, zone, precision and unknown boundaries; IV-T governs ordinary unknown versus explicitly ongoing ends.",
+    "Qty": "DS-10 §2.3.1; DS-02 data §§3,6. Preserve definition, decimal string, unit, literal, precision and typed uncertainty.",
+    "TypeRef": "DS-10 §§2.3.1,2.7. Stable namespaced ID and integer version.",
+    "ActorRef": "DS-10 §§2.3.1,2.7; SC §6.3. Resolved stable local actor ID or allowed explicit unknown; lower to actor_slot.",
+    "IdentifierClaim": "DS-02 identity §§1,3; SC §§5,6.3. Authoritative shared claim rows; external IDs and serials are read projections.",
+    "SrcRef": "DS-04 §2; DS-10 §§2.3.1,2.4; SC §6.2. Attributable source and exact revision, plus locator when available.",
+    "Ref": "DS-04 §2 (logical notation); DS-10 §§2.3,5.6 and SC §§5,6 (resolution and physical modes). Pinned is exact; logical is navigation; mutation base is separate.",
+    "Unknown": "DS-10 §2.3.1. Explicit reason for unresolved required slots; optional omission is distinct. Unknown slots never resolve IDs.",
+    "Uncertainty": "DS-02 data §6 and DS-10 §2.3.1. Preserve the reported convention, value and coverage.",
+    "ContentDigest": "DS-03 file identity §1; DS-10 §3.1. Shared digest evidence/profile; the draft defines no serializer or digest.",
+    "AttrMap": "DS-02 core §3. Versioned, typed extension data.",
+    "AspectEnum": "DS-04 §3.3. Values declared by the selected aspect profile.",
+    "ParameterEnum": "DS-05 §3.6. Values declared by the selected setting definition."
+  },
+  "common_rules": ["Sources, record identity, revisions, field evidence and rights use the shared kernel. Each scientific assertion requires attributable evidence.", "Attribute schemas describe logical slots. Lower references, actors, shared projections and relation qualifiers through the WP01 interface before installation.", "A required allowed-unknown slot still needs an explicit typed value/reason. The exact unavailable pin, unresolved mention, omission, not applicable and numeric zero remain distinct.", "Relation rows require attributed assertion evidence. Evidence status is stated, inferred or pending within its DS-10 meaning. No automatic causality, transitivity or visibility grants.", "Logical reference mode is for navigation. Evidence uses exact revisions and never falls back to current; PIN-01 binding preimages are produced by WP01.", "Use the accepted canonical profile only when the shared engine installs a catalog. This versioned draft is not a DS-10 catalog preimage."],
+  "shared_targets": {
+    "dataset": "DS-02 data §§1,5; DS-03 file identity §§1,4. Exact revision with immutable membership and roles.",
+    "selection": "DS-02 data §5. Exact frozen selector tied to dataset revision and its member scope.",
+    "artifact_revision": "DS-03 file identity §1; SC §10. Exact bytes/manifest evidence or explicit unavailability.",
+    "file_location": "DS-03 file identity §1; SC §10. Native locator, not a physical place.",
+    "claim": "DS-02 assertion §§1–5; SC §5.1. Existing claim/precise proposition revision.",
+    "assertion": "DS-02 assertion §§1–5; SC §5.1.",
+    "source_excerpt": "DS-02 assertion §2; DS-10 §2.4. Shared exact source revision and locator.",
+    "actor": "DS-10 §§2.3.1,2.7; SC §6.3. Shared ActorRef reference space; not a catalog record endpoint until mapped.",
+    "authorization": "DS-02 version authority §6; SC §2. Recipient/purpose proof.",
+    "reader_index": "DS-07 §3.7; DS-03 manifest. Exact reader-index reference; shared mapping to be confirmed.",
+    "research_question": "DS-02 assertion §3. Optional shared question reference.",
+    "series": "DS-04 §5. Optional organizational reference.",
+    "region": "DS-02 identity §6. Region and frame-resolved target.",
+    "method": "DS-02 data §5. Shared method/definition reference."
+  },
+  "usage_profiles": {
+    "dataset_member": {
+      "contract": "DS-02 data §§1,5; DS-03 file identity §§1,4; SC §10",
+      "owner": "shared",
+      "bindings": ["exact artifact revision", "unresolved native locator plus reason"],
+      "rules": ["Frozen dataset membership retains member keys, roles, selection and coverage.", "An unresolved member may be resolved in a later revision only."]
+    },
+    "selection": {
+      "contract": "DS-02 data §5; DS-07 §3.1",
+      "owner": "shared",
+      "rules": ["Pin a frozen selection and its exact dataset revision. A live query or raster does not substitute for a quantitative source."]
+    },
+    "claim": {
+      "contract": "DS-02 assertion §§1–5; DS-07 §3.6",
+      "owner": "shared",
+      "rules": ["Pin exact proposition and scope; substantive changes use a distinct related claim as appropriate. EvidenceLink is a scoped assessment."]
+    }
+  },
+  "domain_shapes": {
+    "Composition": {"type": "one_of", "required": true, "choices": [{"type": "AttrMap", "required": true}, {"type": "text", "required": true}]},
+    "AspectRef": {"type": "one_of", "required": true, "choices": [{"type": "TypeRef", "required": true}, {"type": "text", "required": true}]},
+    "AspectValue": {"type": "one_of", "required": true, "choices": [{"type": "Qty", "required": true}, {"type": "text", "required": true}, {"type": "ref", "required": true, "mode": "pinned", "targets": ["material", "place", "region", "component", "structure_group"]}, {"type": "AspectEnum", "required": true}]},
+    "SpecimenOrigin": {
+      "kind": {"type": "enum", "required": true, "values": ["synthesized", "acquired", "derived", "unknown"]},
+      "event_ref": {"type": "ref", "required": false, "mode": "pinned", "targets": ["event"]}
+    },
+    "SpecimenLifecycle": {
+      "state": {"type": "enum", "required": true, "values": ["available", "transferred", "consumed", "destroyed", "lost", "unknown"]},
+      "effective_time": {"type": "TimeExpr", "required": true, "allow_unknown": true}
+    },
+    "RoleBinding": {
+      "role": {"type": "enum", "required": true, "values": ["input", "output", "target", "specimen", "operator", "instrument", "configuration_use_binding", "calibration", "consumable_batch", "reference", "location", "other"]},
+      "participant": {"type": "ref", "required": true, "mode": "pinned", "targets": ["specimen", "specimen_state", "experiment_attempt", "event", "instrument", "component", "structure_group", "configuration_use_binding", "calibration", "consumable_batch", "place", "observation", "material", "actor", "dataset", "region"], "allow_unresolved": true},
+      "qualifiers": {"type": "ParticipantQualifiers", "required": false},
+      "evidence_status": {"type": "enum", "required": true, "values": ["stated", "inferred", "pending"]}
+    },
+    "ParticipantQualifiers": {
+      "quantity": {"type": "Qty", "required": false, "allow_unknown": true},
+      "selection": {"type": "ref", "required": false, "mode": "pinned", "targets": ["selection"]},
+      "time": {"type": "TimeExpr", "required": false},
+      "intent": {"type": "enum", "required": false, "values": ["actual", "planned"]},
+      "evidence": {"type": "SrcRef", "required": false}
+    },
+    "Condition": {
+      "parameter": {"type": "TypeRef", "required": true},
+      "value": {"type": "one_of", "required": true, "choices": [{"type": "Qty", "required": true}, {"type": "text", "required": true}], "allow_unknown": true},
+      "source": {"type": "SrcRef", "required": false}
+    },
+    "EventStatus": {
+      "execution": {"type": "enum", "required": true, "values": ["completed", "partial", "aborted", "failed", "ongoing", "unknown"]},
+      "evidence_ref": {"type": "ref", "required": false, "mode": "pinned", "targets": ["assertion"]}
+    },
+    "IntendedSpecimen": {
+      "criteria": {"type": "text", "required": false},
+      "specimen_refs": {"type": "list", "required": false, "items": {"type": "ref", "required": true, "mode": "logical", "targets": ["specimen"]}}
+    },
+    "IntendedParameter": {
+      "parameter": {"type": "TypeRef", "required": true},
+      "target": {"type": "one_of", "required": true, "choices": [{"type": "Qty", "required": true}, {"type": "text", "required": true}], "allow_unknown": true},
+      "tolerance": {"type": "Qty", "required": false}
+    },
+    "Protocol": {"type": "one_of", "required": true, "choices": [{"type": "text", "required": true}, {"type": "list", "required": true, "items": {"type": "ProtocolStep", "required": true}}]},
+    "ProtocolStep": {
+      "step": {"type": "text", "required": true},
+      "intended_time": {"type": "TimeExpr", "required": false},
+      "note": {"type": "text", "required": false}
+    },
+    "Deviation": {
+      "from": {"type": "one_of", "required": true, "choices": [{"type": "text", "required": true}, {"type": "ref", "required": true, "mode": "pinned", "targets": ["experiment_plan", "configuration_template"]}]},
+      "description": {"type": "text", "required": true},
+      "reason": {"type": "text", "required": false}
+    },
+    "ObservationQuality": {
+      "status": {"type": "enum", "required": true, "values": ["valid", "suspect", "excluded", "unknown"]},
+      "reason": {"type": "text", "required": false}
+    },
+    "Product": {
+      "name": {"type": "text", "required": true},
+      "material_ref": {"type": "ref", "required": false, "mode": "logical", "targets": ["material"]},
+      "manufacturer": {"type": "text", "required": false},
+      "model": {"type": "text", "required": false}
+    },
+    "Availability": {
+      "state": {"type": "enum", "required": true, "values": ["available", "in_use", "maintenance", "fault", "unknown"]},
+      "effective_time": {"type": "TimeExpr", "required": true, "allow_unknown": true}
+    },
+    "ComponentLifecycle": {
+      "state": {"type": "enum", "required": true, "values": ["in_service", "removed", "stored", "discarded", "unknown"]},
+      "effective_time": {"type": "TimeExpr", "required": true, "allow_unknown": true}
+    },
+    "InstallationEvidence": {
+      "kind": {"type": "enum", "required": true, "values": ["reported", "observed", "readback", "derived"]},
+      "source": {"type": "SrcRef", "required": true}
+    },
+    "Setting": {
+      "parameter": {"type": "TypeRef", "required": true},
+      "value": {"type": "one_of", "required": true, "choices": [{"type": "Qty", "required": true}, {"type": "text", "required": true}, {"type": "ParameterEnum", "required": true}], "allow_unknown": true},
+      "value_kind": {"type": "enum", "required": true, "values": ["intended", "reported", "readback", "measured", "derived", "assumed"]},
+      "source": {"type": "SrcRef", "required": false},
+      "uncertainty": {"type": "Uncertainty", "required": false}
+    },
+    "IntendedComponent": {
+      "role": {"type": "text", "required": true},
+      "component_kind": {"type": "TypeRef", "required": true}
+    },
+    "Method": {"type": "one_of", "required": true, "choices": [{"type": "TypeRef", "required": true}, {"type": "text", "required": true}]},
+    "Standard": {"type": "one_of", "required": true, "choices": [{"type": "text", "required": true}, {"type": "ref", "required": true, "mode": "pinned", "targets": ["component", "artifact_revision", "assertion"]}], "allow_unknown": true},
+    "Measurement": {
+      "quantity": {"type": "Qty", "required": true},
+      "reference_value": {"type": "Qty", "required": true, "allow_unknown": true},
+      "error": {"type": "Qty", "required": true, "allow_unknown": true},
+      "conditions": {"type": "AttrMap", "required": false},
+      "source": {"type": "SrcRef", "required": true}
+    },
+    "Change": {
+      "parameter": {"type": "TypeRef", "required": true},
+      "before": {"type": "Qty", "required": false},
+      "after": {"type": "Qty", "required": false}
+    },
+    "IncidentAxes": {
+      "investigation": {"type": "enum", "required": true, "values": ["open", "under_investigation", "closed", "unknown"]},
+      "intervention": {"type": "enum", "required": true, "values": ["planned", "attempted", "completed", "failed", "unknown"]},
+      "availability": {"type": "enum", "required": true, "values": ["unknown", "unavailable", "limited", "operating_as_reported"]},
+      "suitability": {"type": "enum", "required": true, "values": ["not_assessed", "pass", "fail", "conditional", "unknown"]},
+      "formal_safety": {"type": "enum", "required": true, "values": ["external_not_cleared", "external_cleared", "unknown"]}
+    },
+    "Tool": {
+      "name": {"type": "text", "required": true},
+      "version": {"type": "text", "required": true, "allow_unknown": true},
+      "code_ref": {"type": "text", "required": false},
+      "environment": {"type": "AttrMap", "required": false}
+    },
+    "Panel": {
+      "panel_id": {"type": "text", "required": true},
+      "sources": {"type": "list", "required": true, "items": {"type": "PanelSource", "required": true}, "min_items": 1},
+      "display": {"type": "Display", "required": true}
+    },
+    "PanelSource": {
+      "role": {"type": "enum", "required": true, "values": ["quantitative", "illustration", "composite"]},
+      "result_ref": {"type": "ref", "required": false, "mode": "pinned", "targets": ["derived_value"]},
+      "dataset_ref": {"type": "ref", "required": false, "mode": "pinned", "targets": ["dataset"]},
+      "selection_ref": {"type": "ref", "required": false, "mode": "pinned", "targets": ["selection"]},
+      "representation_ref": {"type": "ref", "required": false, "mode": "pinned", "targets": ["artifact_revision"]},
+      "limitation": {"type": "text", "required": false}
+    },
+    "Display": {
+      "axes": {"type": "list", "required": false, "items": {"type": "Axis", "required": true}},
+      "transformations": {"type": "list", "required": false, "items": {"type": "text", "required": true}},
+      "notes": {"type": "text", "required": false}
+    },
+    "Axis": {
+      "definition": {"type": "TypeRef", "required": true, "allow_unknown": true},
+      "unit": {"type": "text", "required": true, "allow_unknown": true},
+      "scale": {"type": "text", "required": false},
+      "limits": {"type": "list", "required": false, "items": {"type": "Qty", "required": true}},
+      "orientation": {"type": "text", "required": false}
+    },
+    "FigureArtifact": {
+      "ref": {"type": "ref", "required": true, "mode": "pinned", "targets": ["artifact_revision"]},
+      "role": {"type": "enum", "required": true, "values": ["editable", "raster", "vector", "preview"]},
+      "availability": {"type": "enum", "required": true, "values": ["available", "external_offline", "missing", "unverified"]}
+    },
+    "EvidenceTarget": {
+      "kind": {"type": "enum", "required": true, "values": ["observation", "dataset", "analysis_output", "figure_panel", "source_excerpt", "prior_assertion"]},
+      "ref": {"type": "ref", "required": true, "mode": "pinned", "targets": ["observation", "dataset", "derived_value", "figure", "source_excerpt", "assertion"], "targets_by_kind": {"observation": ["observation"], "dataset": ["dataset"], "analysis_output": ["derived_value"], "figure_panel": ["figure"], "source_excerpt": ["source_excerpt"], "prior_assertion": ["assertion"]}},
+      "panel_id": {"type": "text", "required": false}
+    },
+    "RecipientScope": {
+      "kind": {"type": "enum", "required": true, "values": ["person", "group", "external"]},
+      "ref": {"type": "one_of", "required": true, "choices": [{"type": "text", "required": true}, {"type": "ActorRef", "required": true}]},
+      "authorization_ref": {"type": "ref", "required": true, "mode": "pinned", "targets": ["authorization"]}
+    },
+    "ManifestEntry": {
+      "record_ref": {"type": "ref", "required": true, "mode": "pinned", "targets": ["dataset", "selection", "derived_value", "observation", "figure", "claim", "assertion", "artifact_revision", "reader_index"]},
+      "role": {"type": "enum", "required": true, "values": ["data", "figure", "provenance", "readme"]},
+      "inclusion": {"type": "enum", "required": true, "values": ["bytes", "reference", "representation"]},
+      "digest": {"type": "ContentDigest", "required": false},
+      "availability": {"type": "enum", "required": true, "values": ["available", "external_offline", "missing", "unverified"]}
+    },
+    "Limitation": {
+      "kind": {"type": "enum", "required": true, "values": ["missing", "unavailable", "not_authorized", "not_convertible", "unknown"]},
+      "description": {"type": "text", "required": true}
+    },
+    "SegmentScope": {
+      "selection_ref": {"type": "ref", "required": true, "mode": "pinned", "targets": ["selection"]}
+    }
+  },
+  "object_types": {
+    "material": {
+      "type_id": "prims.material@1",
+      "type_version": 1,
+      "kind": "material",
+      "contract": "DS-04 §3.1",
+      "identity": "Optional concept. A specimen may retain material text and an unknown referent.",
+      "fields": {
+        "label": {"type": "text", "required": true},
+        "composition": {"type": "Composition", "required": true, "allow_unknown": true},
+        "structure": {"type": "AttrMap", "required": false}
+      },
+      "optional_use": true,
+      "read_views": {
+        "external_ids": "IdentifierClaim"
+      }
+    },
+    "specimen": {
+      "type_id": "prims.specimen@1",
+      "type_version": 1,
+      "kind": "specimen",
+      "contract": "DS-04 §3.2",
+      "identity": "Retain the physical identity across treatment, relocation, consumption and correction. A cut yields a distinct child.",
+      "fields": {
+        "label": {"type": "text", "required": true},
+        "material_ref": {"type": "ref", "required": true, "targets": ["material"], "mode": "logical", "allow_unknown": true},
+        "material_text": {"type": "text", "required": false},
+        "origin": {"type": "SpecimenOrigin", "required": true, "allow_unknown": true},
+        "lifecycle_status": {"type": "SpecimenLifecycle", "required": true}
+      },
+      "links": {
+        "parent_specimen": {"relation": "derived_from", "direction": "out", "min": 1, "max": 1, "unknown_slot": true},
+        "location_ref": {"relation": "located_at", "direction": "out", "min": 0, "max": null}
+      },
+      "read_views": {
+        "external_ids": "IdentifierClaim",
+        "location_ref": "located_at",
+        "custody_of": "state_of (custody)"
+      }
+    },
+    "specimen_state": {
+      "type_id": "prims.specimen_state@1",
+      "type_version": 1,
+      "kind": "specimen_state",
+      "contract": "DS-04 §3.3; SC §§7,10.1",
+      "identity": "Record a distinct state for a physical transition. A correction appends a revision of the same state.",
+      "fields": {
+        "aspect": {"type": "AspectRef", "required": true},
+        "value": {"type": "AspectValue", "required": false},
+        "custodian": {"type": "ActorRef", "required": false, "allow_unknown": true},
+        "effective_time": {"type": "TimeExpr", "required": true, "allow_unknown": true},
+        "epistemic_status": {"type": "enum", "required": true, "values": ["reported", "measured", "derived", "estimated", "assumed", "unknown"]},
+        "method_ref": {"type": "ref", "required": false, "targets": ["method"], "mode": "pinned", "allow_unknown": true},
+        "region_ref": {"type": "ref", "required": false, "targets": ["region"], "mode": "pinned", "allow_unknown": true},
+        "supersedes": {"type": "ref", "required": false, "targets": ["specimen_state"], "mode": "pinned"}
+      },
+      "links": {
+        "subject": {"relation": "state_of", "direction": "out", "min": 1, "max": 1},
+        "location_ref": {"relation": "located_at", "direction": "out", "min": 0, "max": null}
+      },
+      "rules": ["Custody requires an ActorRef slot and uses no duplicate value. Other aspects require a value typed by the aspect profile. Aspect/scope determines exclusivity. Storage place is a typed located_at relation."],
+      "custody_subjects": ["specimen"]
+    },
+    "event": {
+      "type_id": "prims.event@1",
+      "type_version": 1,
+      "kind": "event",
+      "contract": "DS-04 §3.4; DS-02 relation §3",
+      "identity": "One actual or reported occurrence with n-ary role bindings. Preserve pending roles and explicit contribution mapping.",
+      "fields": {
+        "event_type": {"type": "enum", "required": true, "values": ["derivation", "treatment", "acquisition", "measurement", "transfer", "custody_change", "acquisition_of_consumable", "other"]},
+        "occurrence_time": {"type": "TimeExpr", "required": true, "allow_unknown": true},
+        "participants": {"type": "list", "required": true, "items": {"type": "RoleBinding", "required": true}, "min_items": 1},
+        "conditions": {"type": "list", "required": false, "items": {"type": "Condition", "required": true}},
+        "status": {"type": "EventStatus", "required": true, "allow_unknown": true},
+        "parent_event": {"type": "ref", "required": false, "targets": ["event"], "mode": "logical", "allow_unknown": true}
+      },
+      "read_views": {
+        "output_records": "RoleBinding outputs or separately sourced observations"
+      }
+    },
+    "experiment_plan": {
+      "type_id": "prims.experiment_plan@1",
+      "type_version": 1,
+      "kind": "plan",
+      "contract": "DS-04 §3.5",
+      "identity": "Versioned intention; past attempts pin the plan revision.",
+      "fields": {
+        "title": {"type": "text", "required": true},
+        "research_question_ref": {"type": "ref", "required": false, "targets": ["research_question"], "mode": "logical", "allow_unknown": true},
+        "intended_specimen": {"type": "IntendedSpecimen", "required": true, "allow_unknown": true},
+        "intended_parameters": {"type": "list", "required": true, "items": {"type": "IntendedParameter", "required": true}},
+        "protocol": {"type": "Protocol", "required": false},
+        "configuration_template_ref": {"type": "ref", "required": false, "targets": ["configuration_template"], "mode": "pinned", "allow_unknown": true},
+        "expected_outputs": {"type": "list", "required": false, "items": {"type": "text", "required": true}}
+      }
+    },
+    "experiment_attempt": {
+      "type_id": "prims.experiment_attempt@1",
+      "type_version": 1,
+      "kind": "attempt",
+      "contract": "DS-04 §3.6; DS-10 §2.7",
+      "identity": "A distinct execution, including a failed or aborted repeat.",
+      "fields": {
+        "operator": {"type": "ActorRef", "required": true, "allow_unknown": true},
+        "actual_start": {"type": "TimeExpr", "required": true, "allow_unknown": true},
+        "actual_end": {"type": "TimeExpr", "required": true, "allow_unknown": true},
+        "status": {"type": "enum", "required": true, "values": ["started", "paused", "resumed", "completed", "aborted", "failed", "unknown"], "allow_unknown": true},
+        "deviations": {"type": "list", "required": false, "items": {"type": "Deviation", "required": true}},
+        "series_ref": {"type": "ref", "required": false, "targets": ["series"], "mode": "logical", "allow_unknown": true}
+      },
+      "links": {
+        "plan_ref": {"relation": "attempt_realizes_plan", "direction": "out", "min": 1, "max": 1, "unknown_slot": true},
+        "participants": {"relation": "attempt_participates", "direction": "out", "min": 1, "max": null, "pending_roles": true}
+      },
+      "read_views": {
+        "configuration_bindings": "binding_of_attempt inverse",
+        "observations": "observation_of_attempt inverse"
+      }
+    },
+    "observation": {
+      "type_id": "prims.observation@1",
+      "type_version": 1,
+      "kind": "observation",
+      "contract": "DS-04 §3.7; DS-10 §2.7",
+      "identity": "Each measurement has its own identity. A reanalysis is a derived result.",
+      "fields": {
+        "quantity": {"type": "Qty", "required": true, "allow_unknown": true},
+        "result_ref": {"type": "ref", "required": false, "targets": ["dataset", "artifact_revision"], "mode": "pinned", "allow_unknown": true},
+        "epistemic_status": {"type": "enum", "required": true, "values": ["observed", "measured", "derived", "estimated", "reported", "unknown"]},
+        "quality": {"type": "ObservationQuality", "required": false},
+        "observation_time": {"type": "TimeExpr", "required": true, "allow_unknown": true}
+      },
+      "links": {
+        "measurement_event_ref": {"relation": "observation_of_attempt", "direction": "out", "min": 1, "max": 1, "unknown_slot": true},
+        "subject": {"relation": "observation_of_specimen", "direction": "out", "min": 1, "max": 1, "unknown_slot": true},
+        "conditions_ref": {"relation": "observation_uses_condition", "direction": "out", "min": 0, "max": null}
+      }
+    },
+    "consumable_batch": {
+      "type_id": "prims.consumable_batch@1",
+      "type_version": 1,
+      "kind": "batch",
+      "contract": "DS-04 §3.8",
+      "identity": "Local acquisition batch distinct from product, vendor lot and container.",
+      "fields": {
+        "product": {"type": "Product", "required": true},
+        "manufacturer_lot": {"type": "text", "required": true, "allow_unknown": true},
+        "local_batch_label": {"type": "text", "required": true},
+        "quantity": {"type": "Qty", "required": true, "allow_unknown": true},
+        "acquisition_event_ref": {"type": "ref", "required": true, "targets": ["event"], "mode": "pinned", "allow_unknown": true},
+        "opened": {"type": "TimeExpr", "required": false, "allow_unknown": true},
+        "expiry": {"type": "TimeExpr", "required": false, "allow_unknown": true}
+      },
+      "links": {
+        "storage_location_ref": {"relation": "located_at", "direction": "out", "min": 0, "max": null}
+      },
+      "rules": ["Record planned and actual use separately. No implied stock arithmetic."]
+    },
+    "configuration_use_binding": {
+      "type_id": "prims.configuration_use_binding@1",
+      "type_version": 1,
+      "kind": "configuration_use_binding",
+      "contract": "DS-04 §3.9; DS-10 §§2.3.1,2.7; SC §§7,10.1",
+      "identity": "One actual-use occurrence. Corrections append a revision with a reason and mutation base.",
+      "fields": {
+        "role": {"type": "enum", "required": true, "values": ["pump_path", "probe_path", "analyzer_path", "detector_chain", "environment", "other"]},
+        "effective_scope": {"type": "one_of", "required": true, "choices": [{"type": "TimeExpr", "required": true, "allow_unknown": true}, {"type": "SegmentScope", "required": true}]},
+        "applicability": {"type": "enum", "required": true, "values": ["actual", "reported", "assumed", "unknown"]},
+        "binding_status": {"type": "enum", "required": true, "values": ["active", "superseded", "withdrawn"], "storage": "trusted_local"},
+        "evidence_ref": {"type": "one_of", "required": false, "choices": [{"type": "ref", "required": true, "targets": ["assertion"], "mode": "pinned"}, {"type": "SrcRef", "required": true}], "allow_unknown": true},
+        "supersedes": {"type": "ref", "required": false, "targets": ["configuration_use_binding"], "mode": "pinned"}
+      },
+      "links": {
+        "attempt_ref": {"relation": "binding_of_attempt", "direction": "out", "min": 1, "max": 1},
+        "instrument_ref": {"relation": "binding_uses_instrument", "direction": "out", "min": 1, "max": 1},
+        "configuration_ref": {"relation": "binding_uses_configuration", "direction": "out", "min": 1, "max": 1, "unknown_slot": true},
+        "calibration_refs": {"relation": "binding_uses_calibration", "direction": "out", "min": 0, "max": null, "unknown_slot": true}
+      },
+      "conflict": {
+        "family": "actual_use",
+        "key": ["attempt.record_id", "instrument.record_id", "role"],
+        "active_status": "active",
+        "interval": "half_open",
+        "overlap": "GROUP_ACTUAL_USE_CONFLICT",
+        "indeterminate": "GROUP_ACTUAL_USE_OVERLAP_UNKNOWN",
+        "bound_evidence": ["attributes.effective_scope.start", "attributes.effective_scope.end"],
+        "shared_transition_evidence": "attributes.effective_scope.boundary"
+      },
+      "rules": ["Actual applicability requires grounded evidence. Calibration applicability is derived independently from binding lifecycle. Zero calibration pins is an unestablished reference slot.", "An exact point or segment is a scoped selector; its mapping into admission is subject to I-1. A V1 effective_scope attribute is a TimeExpr."]
+    },
+    "place": {
+      "type_id": "prims.place@1",
+      "type_version": 1,
+      "kind": "place",
+      "contract": "SC §10.1 (PIN-03)",
+      "identity": "An identified physical scientific place. Corrections and renames preserve identity.",
+      "fields": {
+        "label": {"type": "text", "required": true},
+        "place_kind": {"type": "enum", "required": true, "values": ["room", "cabinet", "chamber_position", "mount", "other"]}
+      }
+    },
+    "instrument": {
+      "type_id": "prims.instrument@1",
+      "type_version": 1,
+      "kind": "instrument",
+      "contract": "DS-05 §3.1; SC §§6.3,10.1",
+      "identity": "Instrument persists across configuration and component changes.",
+      "fields": {
+        "label": {"type": "text", "required": true},
+        "instrument_kind": {"type": "enum", "required": true, "values": ["laser_system", "microscope", "spectrometer", "chamber", "deposition_system", "detector_chain", "other"]},
+        "product_model": {"type": "text", "required": true, "allow_unknown": true},
+        "manufacturer": {"type": "text", "required": false, "allow_unknown": true},
+        "availability": {"type": "Availability", "required": true, "allow_unknown": true}
+      },
+      "links": {
+        "location_ref": {"relation": "located_at", "direction": "out", "min": 0, "max": null}
+      },
+      "read_views": {
+        "serial_claims": "IdentifierClaim",
+        "custody": "state_of (custody)"
+      }
+    },
+    "component": {
+      "type_id": "prims.component@1",
+      "type_version": 1,
+      "kind": "component",
+      "contract": "DS-05 §3.2; SC §6.3",
+      "identity": "Replacement creates a new physical identity. Reinstallation creates a new epoch.",
+      "fields": {
+        "label": {"type": "text", "required": true},
+        "component_kind": {"type": "enum", "required": true, "values": ["laser_source", "mirror", "lens", "stage", "detector", "pressure_gauge", "source", "other"]},
+        "product_model": {"type": "text", "required": false, "allow_unknown": true},
+        "manufacturer": {"type": "text", "required": false, "allow_unknown": true},
+        "physical_parent": {"type": "ref", "required": false, "targets": ["instrument", "component", "structure_group"], "mode": "logical", "allow_unknown": true},
+        "lifecycle_status": {"type": "ComponentLifecycle", "required": true, "allow_unknown": true}
+      },
+      "links": {
+        "replaces": {"relation": "replaces", "direction": "out", "min": 0, "max": 1}
+      },
+      "read_views": {
+        "serial_claims": "IdentifierClaim"
+      }
+    },
+    "structure_group": {
+      "type_id": "prims.structure_group@1",
+      "type_version": 1,
+      "kind": "structure_group",
+      "contract": "DS-05 §3.3; SC §10.1",
+      "identity": "Optional assembly or optical path, with membership derived from installation epochs.",
+      "fields": {
+        "label": {"type": "text", "required": true},
+        "group_kind": {"type": "enum", "required": true, "values": ["optical_path", "chamber", "detector_chain", "beamline", "other"]},
+        "host_ref": {"type": "ref", "required": false, "targets": ["instrument", "structure_group"], "mode": "logical", "allow_unknown": true}
+      },
+      "optional_use": true,
+      "read_views": {
+        "members": "InstallationEpoch records"
+      }
+    },
+    "installation_epoch": {
+      "type_id": "prims.installation_epoch@1",
+      "type_version": 1,
+      "kind": "installation_epoch",
+      "contract": "DS-05 §3.4; SC §7",
+      "identity": "One installation interval. Reinstallation creates another epoch.",
+      "fields": {
+        "component_ref": {"type": "ref", "required": true, "targets": ["component"], "mode": "pinned"},
+        "host_ref": {"type": "ref", "required": true, "targets": ["instrument", "structure_group"], "mode": "pinned"},
+        "position_role": {"type": "text", "required": true, "allow_unknown": true},
+        "valid_from": {"type": "TimeExpr", "required": true, "allow_unknown": true},
+        "valid_to": {"type": "TimeExpr", "required": true, "allow_unknown": true},
+        "evidence": {"type": "InstallationEvidence", "required": true},
+        "installation_event_ref": {"type": "ref", "required": false, "targets": ["event"], "mode": "pinned", "allow_unknown": true},
+        "supersedes": {"type": "ref", "required": false, "targets": ["installation_epoch"], "mode": "pinned"}
+      },
+      "rules": ["Exclusive position overlap requires review. Preserve unknown ends independently from ongoing or unbounded validity."]
+    },
+    "configuration_template": {
+      "type_id": "prims.configuration_template@1",
+      "type_version": 1,
+      "kind": "configuration_template",
+      "contract": "DS-05 §3.5",
+      "identity": "Material template changes create distinct template records and declared versions. Corrected entries retain the declared version.",
+      "fields": {
+        "label": {"type": "text", "required": true},
+        "template_version": {"type": "text", "required": true},
+        "intended_for": {"type": "TypeRef", "required": false, "allow_unknown": true},
+        "settings": {"type": "list", "required": true, "items": {"type": "Setting", "required": true}},
+        "intended_components": {"type": "list", "required": false, "items": {"type": "IntendedComponent", "required": true}},
+        "supersedes": {"type": "ref", "required": false, "targets": ["configuration_template"], "mode": "pinned"}
+      }
+    },
+    "configuration_revision": {
+      "type_id": "prims.configuration_revision@1",
+      "type_version": 1,
+      "kind": "configuration_revision",
+      "contract": "DS-05 §3.6; SC §5.2",
+      "identity": "Real changes create distinct state IDs with supersedes. Corrections append a revision of that state's ID.",
+      "fields": {
+        "label": {"type": "text", "required": false},
+        "instrument_ref": {"type": "ref", "required": true, "targets": ["instrument", "structure_group"], "mode": "pinned"},
+        "effective_time": {"type": "TimeExpr", "required": true, "allow_unknown": true},
+        "provenance_kind": {"type": "enum", "required": true, "values": ["reported", "observed", "readback", "derived", "assumed"]},
+        "settings": {"type": "list", "required": true, "items": {"type": "Setting", "required": true}},
+        "component_epochs": {"type": "list", "required": false, "items": {"type": "ref", "required": true, "targets": ["installation_epoch"], "mode": "pinned"}},
+        "template_ref": {"type": "ref", "required": false, "targets": ["configuration_template"], "mode": "pinned", "allow_unknown": true},
+        "supersedes": {"type": "ref", "required": false, "targets": ["configuration_revision"], "mode": "pinned"}
+      }
+    },
+    "calibration": {
+      "type_id": "prims.calibration@1",
+      "type_version": 1,
+      "kind": "calibration",
+      "contract": "DS-05 §3.7",
+      "identity": "Document calibration validity and reference standards. A replacement or corrected calibration preserves prior use pins.",
+      "fields": {
+        "label": {"type": "text", "required": false},
+        "subject": {"type": "ref", "required": true, "targets": ["instrument", "component", "structure_group"], "mode": "pinned"},
+        "method": {"type": "Method", "required": true},
+        "reference_standards": {"type": "list", "required": true, "items": {"type": "Standard", "required": true}, "allow_unknown": true},
+        "range_conditions": {"type": "AttrMap", "required": false},
+        "as_found": {"type": "list", "required": false, "items": {"type": "Measurement", "required": true}},
+        "as_left": {"type": "list", "required": false, "items": {"type": "Measurement", "required": true}},
+        "uncertainty": {"type": "Uncertainty", "required": false},
+        "valid_from": {"type": "TimeExpr", "required": true, "allow_unknown": true},
+        "valid_to": {"type": "TimeExpr", "required": true, "allow_unknown": true},
+        "validity_status": {"type": "enum", "required": true, "values": ["valid", "expired", "superseded", "unknown"]},
+        "performed_by": {"type": "ActorRef", "required": false, "allow_unknown": true},
+        "certificate_ref": {"type": "ref", "required": false, "targets": ["artifact_revision", "assertion"], "mode": "pinned", "allow_unknown": true},
+        "supersedes": {"type": "ref", "required": false, "targets": ["calibration"], "mode": "pinned"}
+      }
+    },
+    "adjustment": {
+      "type_id": "prims.adjustment@1",
+      "type_version": 1,
+      "kind": "adjustment",
+      "contract": "DS-05 §3.8",
+      "identity": "Setting intervention, recorded separately from calibration and verification.",
+      "fields": {
+        "subject": {"type": "ref", "required": true, "targets": ["instrument", "component", "structure_group"], "mode": "pinned"},
+        "changes": {"type": "list", "required": true, "items": {"type": "Change", "required": true}},
+        "reason": {"type": "text", "required": false},
+        "occurrence_time": {"type": "TimeExpr", "required": true},
+        "performed_by": {"type": "ActorRef", "required": false, "allow_unknown": true}
+      }
+    },
+    "configuration_verification": {
+      "type_id": "prims.configuration_verification@1",
+      "type_version": 1,
+      "kind": "verification",
+      "contract": "DS-05 §3.8; SC §5.1",
+      "identity": "A scoped check, with its own occurrence and result.",
+      "fields": {
+        "subject": {"type": "ref", "required": true, "targets": ["calibration", "adjustment", "incident", "component"], "mode": "pinned"},
+        "criteria": {"type": "one_of", "required": true, "choices": [{"type": "text", "required": true}, {"type": "Qty", "required": true}]},
+        "result": {"type": "enum", "required": true, "values": ["pass", "fail", "inconclusive", "unknown"]},
+        "scope": {"type": "text", "required": true},
+        "occurrence_time": {"type": "TimeExpr", "required": true}
+      }
+    },
+    "incident": {
+      "type_id": "prims.incident@1",
+      "type_version": 1,
+      "kind": "incident",
+      "contract": "DS-05 §3.9",
+      "identity": "Optional grouping of reports, intervention and checks. Detection does not establish onset or cause.",
+      "fields": {
+        "description": {"type": "text", "required": true},
+        "detection_time": {"type": "TimeExpr", "required": true, "allow_unknown": true},
+        "onset_time": {"type": "TimeExpr", "required": true, "allow_unknown": true},
+        "affected_scope": {"type": "one_of", "required": true, "choices": [{"type": "text", "required": true}, {"type": "ref", "required": true, "targets": ["instrument", "component", "experiment_attempt"], "mode": "pinned"}], "allow_unknown": true},
+        "axes": {"type": "IncidentAxes", "required": true, "allow_unknown": true},
+        "related_events": {"type": "list", "required": false, "items": {"type": "ref", "required": true, "targets": ["event", "adjustment", "configuration_verification"], "mode": "pinned"}}
+      },
+      "optional_use": true
+    },
+    "instrument_state": {
+      "type_id": "prims.instrument_state@1",
+      "type_version": 1,
+      "kind": "instrument_state",
+      "contract": "DS-05 §3.10; SC §10.1",
+      "identity": "Scoped instrument condition or custody assertion. Optional usage clocks and trends are separate.",
+      "fields": {
+        "aspect": {"type": "AspectRef", "required": true},
+        "value": {"type": "AspectValue", "required": false},
+        "custodian": {"type": "ActorRef", "required": false, "allow_unknown": true},
+        "effective_time": {"type": "TimeExpr", "required": true, "allow_unknown": true},
+        "epistemic_status": {"type": "enum", "required": true, "values": ["reported", "measured", "derived", "estimated", "assumed", "unknown"]},
+        "supersedes": {"type": "ref", "required": false, "targets": ["instrument_state"], "mode": "pinned"}
+      },
+      "links": {
+        "subject": {"relation": "state_of", "direction": "out", "min": 1, "max": 1},
+        "location_ref": {"relation": "located_at", "direction": "out", "min": 0, "max": null}
+      },
+      "optional_use": true,
+      "rules": ["Custody uses the custodian slot and no duplicate value. Custody may overlap and confers no access rights."],
+      "custody_subjects": ["instrument"]
+    },
+    "analysis_attempt": {
+      "type_id": "prims.analysis_attempt@1",
+      "type_version": 1,
+      "kind": "analysis_attempt",
+      "contract": "DS-07 §3.2",
+      "identity": "Each execution/rerun is distinct. An alternative is retained alongside the original.",
+      "fields": {
+        "method": {"type": "Method", "required": true},
+        "tool": {"type": "Tool", "required": true, "allow_unknown": true},
+        "parameters": {"type": "list", "required": true, "items": {"type": "Setting", "required": true}, "allow_unknown": true},
+        "operator": {"type": "ActorRef", "required": true, "allow_unknown": true},
+        "occurrence_time": {"type": "TimeExpr", "required": true, "allow_unknown": true},
+        "status": {"type": "enum", "required": true, "values": ["started", "completed", "aborted", "failed", "unknown"]},
+        "alternative_of": {"type": "ref", "required": false, "targets": ["analysis_attempt"], "mode": "pinned"}
+      },
+      "read_views": {
+        "inputs": "binding_of_analysis inverse"
+      }
+    },
+    "analysis_input_binding": {
+      "type_id": "prims.analysis_input_binding@1",
+      "type_version": 1,
+      "kind": "analysis_input_binding",
+      "contract": "DS-07 §3.2.1",
+      "identity": "Separate analysis context with exact pins. May use a reprocessed configuration or superseded calibration.",
+      "fields": {
+        "role": {"type": "enum", "required": true, "values": ["signal", "reference", "background", "calibration", "configuration", "mask", "auxiliary", "metadata"]},
+        "artifact_refs": {"type": "list", "required": false, "items": {"type": "ref", "required": true, "targets": ["artifact_revision"], "mode": "pinned"}},
+        "applicability": {"type": "enum", "required": true, "values": ["actual", "reported", "assumed", "unknown"]},
+        "evidence_ref": {"type": "one_of", "required": false, "choices": [{"type": "ref", "required": true, "targets": ["assertion"], "mode": "pinned"}, {"type": "SrcRef", "required": true}], "allow_unknown": true}
+      },
+      "links": {
+        "analysis_ref": {"relation": "binding_of_analysis", "direction": "out", "min": 1, "max": 1},
+        "dataset_ref": {"relation": "input_uses_dataset", "direction": "out", "min": 1, "max": 1, "unknown_slot": true},
+        "selection_ref": {"relation": "input_uses_selection", "direction": "out", "min": 0, "max": 1, "unknown_slot": true},
+        "configuration_ref": {"relation": "input_uses_configuration", "direction": "out", "min": 0, "max": 1, "unknown_slot": true},
+        "calibration_refs": {"relation": "input_uses_calibration", "direction": "out", "min": 0, "max": null}
+      }
+    },
+    "derived_value": {
+      "type_id": "prims.derived_value@1",
+      "type_version": 1,
+      "kind": "derived_value",
+      "contract": "DS-07 §3.3; DS-02 data §§3,5",
+      "identity": "Versioned quantity with exact analysis and selection lineage.",
+      "fields": {
+        "analysis_ref": {"type": "ref", "required": true, "targets": ["analysis_attempt"], "mode": "pinned"},
+        "quantity": {"type": "Qty", "required": true, "allow_unknown": true},
+        "selection_ref": {"type": "ref", "required": true, "targets": ["selection"], "mode": "pinned", "allow_unknown": true},
+        "method_ref": {"type": "one_of", "required": false, "choices": [{"type": "text", "required": true}, {"type": "ref", "required": true, "targets": ["method"], "mode": "pinned"}]},
+        "input_binding_refs": {"type": "list", "required": false, "items": {"type": "ref", "required": true, "targets": ["analysis_input_binding"], "mode": "pinned"}},
+        "epistemic_status": {"type": "enum", "required": true, "values": ["derived", "fitted", "estimated", "simulated"]}
+      }
+    },
+    "figure": {
+      "type_id": "prims.figure@1",
+      "type_version": 1,
+      "kind": "figure",
+      "contract": "DS-07 §3.4",
+      "identity": "Figure identity persists across display/content revisions. Exact old panel sources remain pinned.",
+      "fields": {
+        "title": {"type": "text", "required": true},
+        "figure_kind": {"type": "enum", "required": true, "values": ["plot", "micrograph", "schematic", "composite", "other"]},
+        "panels": {"type": "list", "required": true, "items": {"type": "Panel", "required": true}, "min_items": 1},
+        "caption": {"type": "text", "required": false, "allow_unknown": true},
+        "artifacts": {"type": "list", "required": true, "items": {"type": "FigureArtifact", "required": true}, "allow_unknown": true},
+        "figure_status": {"type": "enum", "required": true, "values": ["draft", "selected", "frozen", "used_in_manuscript", "superseded"]},
+        "frozen_at": {"type": "TimeExpr", "required": false}
+      },
+      "required_when": [{"field": "frozen_at", "when": "figure_status", "in": ["frozen", "used_in_manuscript"]}],
+      "rules": ["A quantitative panel pins an exact result or dataset and its selection. A representation-only panel records its quantitative limitation."]
+    },
+    "manuscript_work": {
+      "type_id": "prims.manuscript_work@1",
+      "type_version": 1,
+      "kind": "manuscript_work",
+      "contract": "DS-07 §3.5",
+      "identity": "Continuing work identity across distinct versions.",
+      "fields": {
+        "title": {"type": "text", "required": true},
+        "work_kind": {"type": "enum", "required": true, "values": ["article", "preprint", "thesis", "report", "other"]}
+      },
+      "read_views": {
+        "external_ids": "IdentifierClaim"
+      }
+    },
+    "manuscript_version": {
+      "type_id": "prims.manuscript_version@1",
+      "type_version": 1,
+      "kind": "manuscript_version",
+      "contract": "DS-07 §§3.5,4",
+      "identity": "Published content is immutable; corrections create distinct versions. Status events/revisions preserve published content.",
+      "fields": {
+        "work_ref": {"type": "ref", "required": true, "targets": ["manuscript_work"], "mode": "logical"},
+        "version_label": {"type": "text", "required": true},
+        "manuscript_status": {"type": "enum", "required": true, "values": ["draft", "submitted", "accepted", "published", "corrected", "retracted", "withdrawn", "unknown"]},
+        "version_date": {"type": "TimeExpr", "required": true, "allow_unknown": true},
+        "publication_date": {"type": "TimeExpr", "required": false, "allow_unknown": true},
+        "venue": {"type": "text", "required": false, "allow_unknown": true},
+        "evidence_package_ref": {"type": "ref", "required": false, "targets": ["evidence_package"], "mode": "pinned", "allow_unknown": true}
+      },
+      "links": {
+        "uses_figures": {"relation": "manuscript_uses_figure", "direction": "out", "min": 0, "max": null},
+        "asserts_claims": {"relation": "manuscript_asserts", "direction": "out", "min": 0, "max": null},
+        "supersedes_or_corrects": {"relation": "corrects", "direction": "out", "min": 0, "max": 1}
+      },
+      "rules": ["Retain native-version reference and capture provenance in the common source envelope."]
+    },
+    "evidence_link": {
+      "type_id": "prims.evidence_link@1",
+      "type_version": 1,
+      "kind": "evidence_link",
+      "contract": "DS-07 §3.6; DS-02 assertion §§1–5",
+      "identity": "Versioned assessment of exact claim/evidence in stated scope. No support propagation.",
+      "fields": {
+        "claim_revision": {"type": "ref", "required": true, "targets": ["claim"], "mode": "pinned"},
+        "evidence": {"type": "EvidenceTarget", "required": true},
+        "role": {"type": "enum", "required": true, "values": ["supports", "opposes", "consistent_non_discriminating", "challenges", "constrains", "control", "background", "missing", "inconclusive", "not_applicable"]},
+        "scope_conditions": {"type": "AttrMap", "required": true, "allow_unknown": true},
+        "rationale": {"type": "text", "required": false},
+        "assessor": {"type": "ActorRef", "required": true},
+        "assessed_at": {"type": "TimeExpr", "required": true},
+        "limitations": {"type": "list", "required": false, "items": {"type": "text", "required": true}}
+      },
+      "rules": ["Evidence kind restricts the endpoint kind. Figure-panel evidence names its exact panel."]
+    },
+    "evidence_package": {
+      "type_id": "prims.evidence_package@1",
+      "type_version": 1,
+      "kind": "evidence_package",
+      "contract": "DS-07 §3.7; DS-02 authority §6",
+      "identity": "Versioned recipient-scoped export. A new share creates a new package revision.",
+      "fields": {
+        "purpose": {"type": "text", "required": true},
+        "recipient_scope": {"type": "RecipientScope", "required": true},
+        "manifest": {"type": "list", "required": true, "items": {"type": "ManifestEntry", "required": true}},
+        "definitions": {"type": "list", "required": true, "items": {"type": "TypeRef", "required": true}},
+        "reader_index": {"type": "ref", "required": true, "targets": ["reader_index"], "mode": "pinned"},
+        "format_version": {"type": "text", "required": true},
+        "limitations": {"type": "list", "required": true, "items": {"type": "Limitation", "required": true}, "allow_unknown": true},
+        "package_status": {"type": "enum", "required": true, "values": ["draft", "frozen", "shared", "superseded"]},
+        "created_at": {"type": "TimeExpr", "required": true},
+        "frozen_at": {"type": "TimeExpr", "required": false}
+      },
+      "required_when": [{"field": "frozen_at", "when": "package_status", "in": ["frozen", "shared"]}],
+      "rules": ["An incomplete manifest requires a stated limitation. Authorization precedes inclusion; never disclose unauthorized IDs or inferred counts.", "Preserve known unavailable dependencies as recipient-safe limitations. Byte-level inclusion uses shared digest/retention evidence at export."]
+    }
+  },
+  "relation_types": {
+    "derived_from": {
+      "relation_version": 1,
+      "subject": ["specimen"],
+      "object": ["specimen"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-04 §5",
+      "cardinality": "many_to_many",
+      "qualifiers": {
+        "derivation_event_ref": {"type": "ref", "required": true, "mode": "pinned", "targets": ["event"]}
+      },
+      "rules": "Acyclic. Explicit contribution only, never an input/output cross-product.",
+      "acyclic": true
+    },
+    "state_of": {
+      "relation_version": 1,
+      "subject": ["specimen_state", "instrument_state"],
+      "object": ["specimen", "region", "instrument", "component"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-04 §5; DS-05 §5; SC §10.1",
+      "cardinality": "many_to_one",
+      "qualifiers": {},
+      "rules": "The state owns aspect and effective time. Custody targets a pinned specimen or instrument.",
+      "allowed_pairs": {
+        "specimen_state": ["specimen", "region"],
+        "instrument_state": ["instrument", "component"]
+      }
+    },
+    "attempt_realizes_plan": {
+      "relation_version": 1,
+      "subject": ["experiment_attempt"],
+      "object": ["experiment_plan"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-04 §5; DS-10 §2.7",
+      "cardinality": "many_to_one",
+      "qualifiers": {
+        "intent": {"type": "enum", "required": true, "values": ["actual", "planned"]}
+      },
+      "rules": "Plan is pinned; planned intent carries no execution evidence."
+    },
+    "attempt_participates": {
+      "relation_version": 1,
+      "subject": ["experiment_attempt"],
+      "object": ["specimen", "specimen_state", "experiment_attempt", "event", "instrument", "component", "structure_group", "configuration_use_binding", "calibration", "consumable_batch", "place", "observation", "material", "actor", "dataset", "region"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-04 §3.6; DS-10 §2.7",
+      "cardinality": "many_to_many",
+      "qualifiers": {
+        "role": {"type": "enum", "required": true, "values": ["input", "output", "target", "specimen", "operator", "instrument", "configuration_use_binding", "calibration", "consumable_batch", "reference", "location", "other"]},
+        "intent": {"type": "enum", "required": false, "values": ["actual", "planned"]},
+        "quantity": {"type": "Qty", "required": false},
+        "time": {"type": "TimeExpr", "required": false},
+        "selection": {"type": "ref", "required": false, "mode": "pinned", "targets": ["selection"]}
+      },
+      "rules": "One typed role per endpoint; configuration and calibration actual-use authority is the binding.",
+      "role_targets": {
+        "specimen": ["specimen"],
+        "operator": ["actor"],
+        "instrument": ["instrument"],
+        "configuration_use_binding": ["configuration_use_binding"],
+        "calibration": ["calibration"],
+        "consumable_batch": ["consumable_batch"],
+        "location": ["place"]
+      }
+    },
+    "planned_for": {
+      "relation_version": 1,
+      "subject": ["consumable_batch"],
+      "object": ["experiment_attempt", "experiment_plan"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-04 §5",
+      "cardinality": "many_to_many",
+      "qualifiers": {
+        "amount": {"type": "Qty", "required": false, "allow_unknown": true},
+        "time": {"type": "TimeExpr", "required": false}
+      },
+      "rules": "Intended batch use."
+    },
+    "actually_used_in": {
+      "relation_version": 1,
+      "subject": ["consumable_batch"],
+      "object": ["experiment_attempt", "event"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-04 §5",
+      "cardinality": "many_to_many",
+      "qualifiers": {
+        "amount": {"type": "Qty", "required": false, "allow_unknown": true},
+        "time": {"type": "TimeExpr", "required": false}
+      },
+      "rules": "Requires execution evidence."
+    },
+    "observation_of_specimen": {
+      "relation_version": 1,
+      "subject": ["observation"],
+      "object": ["specimen", "region"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-04 §5; DS-10 §2.7",
+      "cardinality": "many_to_one",
+      "qualifiers": {
+        "role": {"type": "enum", "required": true, "values": ["specimen", "target"]},
+        "selection": {"type": "ref", "required": false, "mode": "pinned", "targets": ["selection"]}
+      },
+      "rules": "Subject may remain unresolved with scope and explicit reason."
+    },
+    "observation_of_attempt": {
+      "relation_version": 1,
+      "subject": ["observation"],
+      "object": ["experiment_attempt", "event"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-04 §5; DS-10 §2.7",
+      "cardinality": "many_to_one",
+      "qualifiers": {},
+      "rules": "Pin the producing attempt/event."
+    },
+    "observation_uses_condition": {
+      "relation_version": 1,
+      "subject": ["observation"],
+      "object": ["configuration_use_binding", "configuration_revision", "calibration", "assertion"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-04 §3.7; DS-10 §2.7",
+      "cardinality": "many_to_many",
+      "qualifiers": {},
+      "rules": "Pin condition evidence; binding is the V1 restricted endpoint."
+    },
+    "produced": {
+      "relation_version": 1,
+      "subject": ["experiment_attempt", "event"],
+      "object": ["dataset"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-04 §5",
+      "cardinality": "one_to_many",
+      "qualifiers": {
+        "role": {"type": "text", "required": true}
+      },
+      "rules": "Evidence of dataset output. Observation outputs navigate through observation_of_attempt.",
+      "additional_projection": "observation_of_attempt inverse"
+    },
+    "binding_of_attempt": {
+      "relation_version": 1,
+      "subject": ["configuration_use_binding"],
+      "object": ["experiment_attempt"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-04 §3.9; DS-10 §2.7",
+      "cardinality": "many_to_one",
+      "qualifiers": {},
+      "rules": "Role and effective scope come from the binding record."
+    },
+    "binding_uses_instrument": {
+      "relation_version": 1,
+      "subject": ["configuration_use_binding"],
+      "object": ["instrument"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-04 §3.9; DS-10 §2.7; SC §10.1 (PIN-03/04)",
+      "cardinality": "many_to_one",
+      "qualifiers": {},
+      "rules": "Pin the instrument revision; the path role is on the binding."
+    },
+    "binding_uses_configuration": {
+      "relation_version": 1,
+      "subject": ["configuration_use_binding"],
+      "object": ["configuration_revision"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-04 §3.9; DS-10 §2.7",
+      "cardinality": "many_to_one",
+      "qualifiers": {},
+      "rules": "Pin exact configuration state revision; an explicit unknown slot can replace this edge."
+    },
+    "binding_uses_calibration": {
+      "relation_version": 1,
+      "subject": ["configuration_use_binding"],
+      "object": ["calibration"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-04 §3.9; DS-10 §2.7",
+      "cardinality": "many_to_many",
+      "qualifiers": {},
+      "rules": "Optional exact pins; computed validity is separate."
+    },
+    "located_at": {
+      "relation_version": 1,
+      "subject": ["specimen", "specimen_state", "instrument", "instrument_state", "consumable_batch"],
+      "object": ["place"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-04 §5; SC §10.1 (PIN-03)",
+      "cardinality": "many_to_many",
+      "qualifiers": {
+        "effective_time": {"type": "TimeExpr", "required": true, "allow_unknown": true}
+      },
+      "rules": "Physical place and time evidence; file location and custody remain separate."
+    },
+    "replaces": {
+      "relation_version": 1,
+      "subject": ["component"],
+      "object": ["component"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-05 §5",
+      "cardinality": "many_to_one",
+      "qualifiers": {
+        "event_ref": {"type": "ref", "required": false, "mode": "pinned", "targets": ["event"]},
+        "time": {"type": "TimeExpr", "required": false}
+      },
+      "rules": "Replacement event/time when known; preserve physical identity history."
+    },
+    "repair_of": {
+      "relation_version": 1,
+      "subject": ["event"],
+      "object": ["component", "incident"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-05 §5",
+      "cardinality": "many_to_many",
+      "qualifiers": {
+        "time": {"type": "TimeExpr", "required": true, "allow_unknown": true}
+      },
+      "rules": "Repair evidence and time do not establish verified performance."
+    },
+    "binding_of_analysis": {
+      "relation_version": 1,
+      "subject": ["analysis_input_binding"],
+      "object": ["analysis_attempt"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-07 §5",
+      "cardinality": "many_to_one",
+      "qualifiers": {},
+      "rules": "Authoritative analysis occurrence; role is on binding."
+    },
+    "input_uses_dataset": {
+      "relation_version": 1,
+      "subject": ["analysis_input_binding"],
+      "object": ["dataset"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-07 §5",
+      "cardinality": "many_to_one",
+      "qualifiers": {},
+      "rules": "Exact dataset revision; explicit unknown when unresolved."
+    },
+    "input_uses_selection": {
+      "relation_version": 1,
+      "subject": ["analysis_input_binding"],
+      "object": ["selection"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-07 §5",
+      "cardinality": "many_to_one",
+      "qualifiers": {},
+      "rules": "Frozen selection of that dataset revision."
+    },
+    "input_uses_configuration": {
+      "relation_version": 1,
+      "subject": ["analysis_input_binding"],
+      "object": ["configuration_revision"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-07 §5",
+      "cardinality": "many_to_one",
+      "qualifiers": {},
+      "rules": "Exact configuration revision used/assumed in analysis; applicability from binding."
+    },
+    "input_uses_calibration": {
+      "relation_version": 1,
+      "subject": ["analysis_input_binding"],
+      "object": ["calibration"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-07 §5",
+      "cardinality": "many_to_many",
+      "qualifiers": {},
+      "rules": "Exact calibration references used by the analysis."
+    },
+    "analysis_generated": {
+      "relation_version": 1,
+      "subject": ["analysis_attempt"],
+      "object": ["dataset", "figure"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-07 §5",
+      "cardinality": "one_to_many",
+      "qualifiers": {
+        "role": {"type": "text", "required": true}
+      },
+      "rules": "Epistemic status of outputs is independent of execution.",
+      "additional_projection": "derived_value.analysis_ref inverse"
+    },
+    "manuscript_uses_figure": {
+      "relation_version": 1,
+      "subject": ["manuscript_version"],
+      "object": ["figure"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-07 §5",
+      "cardinality": "many_to_many",
+      "qualifiers": {
+        "placement": {"type": "text", "required": false}
+      },
+      "rules": "Historical figure pin held across later figure revisions."
+    },
+    "manuscript_asserts": {
+      "relation_version": 1,
+      "subject": ["manuscript_version"],
+      "object": ["claim"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-07 §5",
+      "cardinality": "many_to_many",
+      "qualifiers": {
+        "section": {"type": "text", "required": false},
+        "role": {"type": "text", "required": false}
+      },
+      "rules": "Exact proposition and scope."
+    },
+    "corrects": {
+      "relation_version": 1,
+      "subject": ["manuscript_version"],
+      "object": ["manuscript_version"],
+      "ref_modes": {
+        "subject": "pinned",
+        "object": "pinned"
+      },
+      "contract": "DS-07 §5",
+      "cardinality": "many_to_one",
+      "qualifiers": {
+        "reason": {"type": "text", "required": true}
+      },
+      "rules": "New version under same work; original published content remains immutable."
+    }
+  },
+  "relation_views": {
+    "realizes": {
+      "source": "attempt_realizes_plan",
+      "fields": ["intent"],
+      "contract": "DS-04 §5",
+      "independent_write": false
+    },
+    "participates_in": {
+      "source": "event.participants + attempt_participates inverse",
+      "fields": ["role", "intent", "evidence_status"],
+      "contract": "DS-04 §5",
+      "independent_write": false
+    },
+    "observed_on": {
+      "source": "observation_of_specimen",
+      "fields": ["role", "selection"],
+      "contract": "DS-04 §5",
+      "independent_write": false
+    },
+    "part_of_series": {
+      "source": "experiment_attempt.series_ref",
+      "fields": [],
+      "contract": "DS-04 §5",
+      "independent_write": false
+    },
+    "custody_of": {
+      "source": "custody state_of relations + custodian ActorRef",
+      "fields": ["effective_time"],
+      "contract": "SC §10.1",
+      "independent_write": false
+    },
+    "supersedes": {
+      "source": "typed record supersedes slots; use corrects for a manuscript correction",
+      "fields": ["reason"],
+      "contract": "DS-04 §5; DS-05 §5; DS-07 §5",
+      "independent_write": false
+    },
+    "installed_in": {
+      "source": "installation_epoch",
+      "fields": ["position_role", "valid_from", "valid_to", "evidence"],
+      "contract": "DS-05 §5",
+      "independent_write": false
+    },
+    "group_member_of": {
+      "source": "installation_epoch.host_ref",
+      "fields": ["position_role"],
+      "contract": "DS-05 §5",
+      "independent_write": false
+    },
+    "configuration_of": {
+      "source": "configuration_revision.instrument_ref",
+      "fields": ["effective_time"],
+      "contract": "DS-05 §5",
+      "independent_write": false
+    },
+    "includes_epoch": {
+      "source": "configuration_revision.component_epochs",
+      "fields": [],
+      "contract": "DS-05 §5",
+      "independent_write": false
+    },
+    "applies_template": {
+      "source": "configuration_revision.template_ref",
+      "fields": [],
+      "contract": "DS-05 §5",
+      "independent_write": false
+    },
+    "calibrated_by": {
+      "source": "calibration.subject",
+      "fields": ["method", "valid_from", "valid_to"],
+      "contract": "DS-05 §5",
+      "independent_write": false
+    },
+    "adjusted_by": {
+      "source": "adjustment.subject",
+      "fields": ["changes"],
+      "contract": "DS-05 §5",
+      "independent_write": false
+    },
+    "verified_by": {
+      "source": "configuration_verification.subject",
+      "fields": ["criteria", "scope"],
+      "contract": "DS-05 §5",
+      "independent_write": false
+    },
+    "configuration_used_by_binding": {
+      "source": "binding_uses_configuration inverse",
+      "fields": [],
+      "contract": "DS-05 §5",
+      "independent_write": false
+    },
+    "calibration_valid_for_binding": {
+      "source": "binding_uses_calibration inverse plus applicability at bound scope",
+      "fields": [],
+      "contract": "DS-05 §5",
+      "independent_write": false
+    },
+    "incident_concerns": {
+      "source": "incident.affected_scope",
+      "fields": [],
+      "contract": "DS-05 §5",
+      "independent_write": false
+    },
+    "analysis_input_binding": {
+      "source": "binding_of_analysis inverse",
+      "fields": ["role"],
+      "contract": "DS-07 §5",
+      "independent_write": false
+    },
+    "analysis_used": {
+      "source": "analysis input binding relations",
+      "fields": ["role", "applicability"],
+      "contract": "DS-07 §5",
+      "independent_write": false
+    },
+    "alternative_of": {
+      "source": "analysis_attempt.alternative_of",
+      "fields": [],
+      "contract": "DS-07 §5",
+      "independent_write": false
+    },
+    "figure_panel_uses": {
+      "source": "figure.panels.sources",
+      "fields": ["panel_id", "role"],
+      "contract": "DS-07 §5",
+      "independent_write": false
+    },
+    "claim_supported_by": {
+      "source": "evidence_link with role=supports",
+      "fields": ["scope_conditions", "rationale", "assessor"],
+      "contract": "DS-07 §5",
+      "independent_write": false
+    },
+    "claim_opposed_by": {
+      "source": "evidence_link with role=opposes",
+      "fields": ["scope_conditions", "rationale", "assessor"],
+      "contract": "DS-07 §5",
+      "independent_write": false
+    },
+    "package_contains": {
+      "source": "evidence_package.manifest",
+      "fields": ["role", "inclusion", "digest"],
+      "contract": "DS-07 §5",
+      "independent_write": false
+    },
+    "package_shared_with": {
+      "source": "authorized share operation and exact package revision",
+      "fields": ["authorization_ref", "time"],
+      "contract": "DS-07 §5",
+      "independent_write": false
+    },
+    "feedback_from": {
+      "source": "new attributed source with exact package/version pin",
+      "fields": ["recipient", "time", "attribution"],
+      "contract": "DS-07 §5",
+      "independent_write": false
+    }
+  },
+  "prohibited_writable_relations": ["attempt_used_configuration", "attempt_used_calibration", "binding_uses_structure_group"],
+  "deferred_relations": {
+    "contributed_to": "DS-07 §5 / RV-10",
+    "cites": "DS-07 §5 / DS-08"
+  }
+}
