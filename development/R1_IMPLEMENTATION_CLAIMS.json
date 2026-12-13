@@ -18,13 +18,13 @@
   ],
   "claims": [
     {
-      "claim_id": "R1-I01-A01",
+      "claim_id": "R1-I01-A02",
       "task_id": "R1-I01",
-      "owner": "Claude Core",
-      "attempt": "R1-I01-A01",
-      "baseline": "9430790fd8232ded9b7a2646d14ba6e99d6b9c51",
+      "owner": "Codex Foundation",
+      "attempt": "R1-I01-A02",
+      "baseline": "95827164c43621826852a8c0f6f5aa427f0db36d",
       "status": "reserved_authorized",
-      "scope": "Full WP01 ownership and first checkpoint I-1. Foundation store, canonicalization, catalog engine, capture/records/candidates/query and shared service facade.",
+      "scope": "Owner-approved bounded BD01 kernel boundary redesign (BD02) only. Preserve validated Foundation, physical schema and historical digest profiles; central authority policy, transaction/store lifecycle coordination, immutable execution identity and kernel-owned receipts, unified outcome settlement including journal and CLI. No expansion to I-2 or full scientific catalog lowering.",
       "allowed_paths": [
         "product/prims/__init__.py",
         "product/prims/core/",
@@ -45,12 +45,12 @@
         "I-1 produced by this claim",
         "I-2 produced after the 24–48 h slice"
       ],
-      "checkpoint": "I-1 first checkpoint. DC-02 and DC-04 must be implemented and negatively tested on actual DDL before I-1 freeze; DS-10 vectors/digests and V1-P13/N29 must reproduce.",
+      "checkpoint": "Candidate wp01-i1/5, not frozen. BD-T01–T17 plus historical regressions; independent acceptance before separate owner freeze/integration approval.",
       "stop_criteria": [
-        "P0 or contract contradiction.",
-        "Any SC ambiguity that changes a key or foreign key.",
-        "Any needed out-of-scope path.",
-        "Third failed revision of a critical package."
+        "New unresolved P0 or accepted-contract contradiction.",
+        "Any required physical schema, key/FK, historical digest or out-of-scope change.",
+        "Any I-2 or cross-package implementation dependency beyond bounded interface adaptation.",
+        "Failed independent BD02 acceptance requires coordinator reassessment; no automatic repair cycle."
       ],
       "not_authorized": [
         "Provider or network operation.",
@@ -58,22 +58,37 @@
         "Release acceptance.",
         "I-2 file/recovery/migration implementation before the 24–48 h slice."
       ],
-      "repair_authorization": {
-        "attempt": "R1-I01-A01-RP02",
+      "replaces": "R1-I01-A01",
+      "boundary_authorization": {
+        "attempt": "R1-I01-A02-BD02",
         "owner_approval_date_jst": "2026-12-13",
-        "reviewed_head": "5024bd095dee5ab5c48d01d6b7eb3b4bfe5a0a57",
-        "reviewed_tree": "9f674c077f4b8210697783cfc7bf523494e15e51",
-        "review": "R1-I01-R02 — HOLD; three P0 and six P1 finding groups",
-        "scope": "Explicit bounded resumption after P0 stop, limited to R02-01 through R02-09 and interaction regressions; Claude Core remains sole writer. Current read for historical receipts in addition to operation authority; genesis Owner-only store-wide administration; current domain read/search for projection, otherwise pending. Bounded held-disposition, local review receipt, group outcome and CandidatePage contract closure; no unreviewed logical contract/key/FK change.",
-        "publication": "Existing task/R1-I01-A01-foundation only, non-force; synthetic tests and deterministic regression authorized.",
-        "limits": "No automatic I-1 freeze, main integration of product, I-2, real data, provider calls, additional expenditure or release. Original scope, stop criteria and deferred obligations remain. Third failed critical candidate requires reassessment."
+        "design": "R1-I01-BD01 — bounded kernel boundary reassessment following R03 HOLD (2 P0, 2 P1 and 1 P1 interpretation item)",
+        "reviewed_tree": "36566a487b1dac35644cdb967436c24f3095b174",
+        "publication_branch": "task/R1-I01-A02-kernel-boundary",
+        "schema_digest": "sha256:9dc4a0228c5055eca7b53059e3f2df6e0a17acbfd9341d07430eacf8b3262210",
+        "decisions": {
+          "BD-O1": "Held disposition requires current read and propose; unmatched additionally Owner-only.",
+          "BD-O2": "Current read before historical state, payload comparison or receipt disclosure; authorized conflict semantics preserved.",
+          "BD-O3": "Preserve capture-only first write; accept limited observable difference between new and existing operation.",
+          "BD-O4": "Retain held_dispose and operation-ID idempotency; multiple disposition semantics deferred to WP02.",
+          "BD-O5": "Unknown results require reconciliation; no ordinary retry or replacement operation ID.",
+          "BD-O6": "Narrow consumer callback interfaces and produce unfrozen wp01-i1/5; preserve physical schema, historical digests and validated behavior."
+        },
+        "acceptance": [
+          "BD-T01–T05: consistent current authority, held disposition and historical access; legal first capture, replay and conflict.",
+          "BD-T06–T08: exclusive transaction and lifecycle ownership, restricted result interface, refusal handling and durable integrity.",
+          "BD-T09–T11: three transaction paths and fault outcomes, cleanup and journal/CLI reconciliation.",
+          "BD-T12–T14: immutable execution identity and payload, correct four receipt profiles and integrity checks.",
+          "BD-T15–T17: actual synthetic consumer path, 51 historical RP02 probes, canonical/PIN-01/DC-02/DC-04/CO-1 and all prior regression obligations."
+        ],
+        "limits": "Original allowed paths only; no real data, provider calls, extra spending, I-2, new dependencies, host permission changes, automatic freeze, product integration or release. Original independent evidence preserved; reviewer not a product writer."
       }
     },
     {
-      "claim_id": "R1-I02-A01",
+      "claim_id": "R1-I02-A02",
       "task_id": "R1-I02",
-      "owner": "DSH Intelligence",
-      "attempt": "R1-I02-A01",
+      "owner": "Claude Intelligence",
+      "attempt": "R1-I02-A02",
       "baseline": "9430790fd8232ded9b7a2646d14ba6e99d6b9c51",
       "status": "reserved_authorized",
       "scope": "Early pure V1 parsing, canonical fixture consumers and validator tests within WP02-owned paths only. No request/approval schema writes, provider operation or integration against unfrozen service signatures. Full WP02 implementation requires an explicit next-stage claim update after I-1.",
@@ -98,7 +113,8 @@
         "Provider operation or activation.",
         "Integration against unfrozen service signatures.",
         "RV-04 evidence or real data."
-      ]
+      ],
+      "replaces": "R1-I02-A01"
     },
     {
       "claim_id": "R1-I04-A02",
@@ -106,7 +122,7 @@
       "owner": "Codex Domain",
       "attempt": "R1-I04-A02",
       "baseline": "9430790fd8232ded9b7a2646d14ba6e99d6b9c51",
-      "status": "reserved_authorized",
+      "status": "checkpoint_review_passed",
       "scope": "Early versioned scientific catalog definition drafts and pure synthetic validation fixtures only. No DDL, shared catalog engine, native file effects or I-2-dependent work. Full WP04 implementation requires an explicit next-stage claim update.",
       "allowed_paths": [
         "product/prims/catalog/definitions/",
@@ -130,7 +146,22 @@
         "I-2-dependent work.",
         "Real data or file paths."
       ],
-      "replaces": "R1-I04-A01"
+      "replaces": "R1-I04-A01",
+      "checkpoint_result": {
+        "review": "R1-I04-R02",
+        "reviewed_head": "3c5b07c18499d90b023f8f2e0185db07819e8dce",
+        "reviewed_tree": "034ce0bff9f083c49ebd289f73b2642c91c935b2",
+        "definition": "wp04-science-2",
+        "owner_approval_date_jst": "2026-12-13",
+        "result": "PASS WITH SPECIFIC LATER INTEGRATION OBLIGATIONS; early definition checkpoint only, not integrated or accepted as full WP04.",
+        "independent_evidence": "26 WP04 and 55 governance tests passed, no skips; F-01–F-06 closed; no P0/P1.",
+        "later_obligations": [
+          "P2 plan@1 5 mW source attribution.",
+          "P3 dataset/event participation, produced example, explicit-zone and point-scope tests, custody type reservation, package source evidence and original literals.",
+          "Four catalog lowering groups; PIN-02–04 mapping, IV-T discriminator and transition identity, unresolved scope, recipient mapping, 17 integration cases."
+        ],
+        "write_status": "Early definition work stopped. Further WP04 writes need a new explicit claim update. Preserve reviewed candidate for planned integration after WP03."
+      }
     }
   ],
   "ui01_continuation": {
@@ -143,6 +174,7 @@
     "Other registered packages remain unclaimed until the coordinator issues a scope.",
     "The owner submits execution prompts; this file is reservation evidence, not dispatch.",
     "No claim is an interface freeze, integration, activation, installed verification or release acceptance.",
-    "2026-12-13 JST Owner authorization: R1-I04-A01 (DSH Domain) withdrawn before dispatch, per owner report; prior record retained at b4ff07def14577a426c123b2265589b915720947. R1-I04-A02 is the sole replacement claim, same registration baseline, paths, checkpoint, dependencies and restrictions. Old attempt may not write or integrate. Owner must manually dispatch the replacement."
+    "2026-12-13 JST Owner authorization: R1-I04-A01 (DSH Domain) withdrawn before dispatch, per owner report; prior record retained at b4ff07def14577a426c123b2265589b915720947. R1-I04-A02 is the sole replacement claim, same registration baseline, paths, checkpoint, dependencies and restrictions. Old attempt may not write or integrate. Owner must manually dispatch the replacement.",
+    "2026-12-13 JST: Owner accepted R1-I04-R02 early checkpoint only. No product merge, no full WP04 acceptance. Owner approved BD01 after R03 HOLD and replaced R1-I01-A01 (Claude Core), preserving its branch and evidence, with R1-I01-A02 (Codex Foundation). Previous RP02 authority remains historical at 4e6a4998f2d7078cb64075bab1a1d54526c6f046 and no longer permits writes. R1-I02-A01 (DSH Intelligence) withdrawn before dispatch per owner report; R1-I02-A02 (Claude Intelligence) retains original baseline and early pure scope. Only replacement attempts may write, after manual Owner dispatch."
   ]
 }
