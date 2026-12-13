@@ -40,6 +40,7 @@ from prims.core.errors import PrimsError
 from prims.core.ids import is_id, is_operation_id, new_id
 from prims.core.text import require_text
 from prims.store import connection, integrity, schema
+from prims.store.kernel_guard import KernelGuard
 from prims.store.lock import WriterLock
 
 DB_NAME = "prims-store.sqlite3"
@@ -206,6 +207,8 @@ class Store:
     clock: Clock = system_clock
     held_reasons: tuple = ()
     closed: bool = field(default=False)
+    #: Kernel execution state and statement authorizer (RP02 R02-02); installed at open.
+    guard: KernelGuard | None = field(default=None, repr=False)
 
     def now(self) -> datetime:
         value = self.clock()
@@ -479,4 +482,4 @@ def _checked_open(target, conn, lock, descriptor, *, read_only, clock, full_chec
     if integrity.open_incidents(conn):                                                      # O-12
         mode, reasons = "held", reasons + ["open_incident"]
     identity = StoreIdentity(store_id, inst, lin, True)
-    return Store(target, conn, lock, identity, mode, clock, tuple(reasons))
+    return Store(target, conn, lock, identity, mode, clock, tuple(reasons), guard=KernelGuard(conn))

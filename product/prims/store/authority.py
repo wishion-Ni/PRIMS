@@ -74,6 +74,7 @@ CAPABILITY_FOR_KIND = {
     "review_defer": "review",
     "review_approve": "review",
     "admission": "admit",
+    "held_dispose": "propose",  # DS-09 §7.4 / DS-10 §7: the request path's capability (RP02 R02-09A)
 }
 
 

@@ -476,20 +476,27 @@ class F02TypedInterface(unittest.TestCase):
         self.refused(lambda: sys_txn("ingest", lambda conn, seq, now: operations.run_operation(
             store, nested, self.receipt_body(nested))), "STORE_CONSTRAINT", rule="NESTED_TRANSACTION")
         # No transaction control from a body, in either primitive.
-        for sql in ("COMMIT", "  commit;", "END", "ROLLBACK", "SAVEPOINT s", "RELEASE s", "BEGIN",
-                    "PRAGMA foreign_keys = OFF", "ATTACH DATABASE ':memory:' AS x"):
+        # (RP02 R02-02: refused at statement preparation by the kernel guard, so connection control is
+        # its own rule; RP01 only inspected the first token.)
+        for sql, rule in (("COMMIT", "TRANSACTION_CONTROL"), ("  commit;", "TRANSACTION_CONTROL"),
+                          ("END", "TRANSACTION_CONTROL"), ("ROLLBACK", "TRANSACTION_CONTROL"),
+                          ("SAVEPOINT s", "TRANSACTION_CONTROL"), ("RELEASE s", "TRANSACTION_CONTROL"),
+                          ("BEGIN", "TRANSACTION_CONTROL"), ("PRAGMA foreign_keys = OFF", "CONNECTION_CONTROL"),
+                          ("ATTACH DATABASE ':memory:' AS x", "CONNECTION_CONTROL")):
             with self.subTest(sql=sql):
                 self.refused(lambda: sys_txn("ingest", lambda conn, seq, now: conn.execute(sql)),
-                             "STORE_CONSTRAINT", rule="TRANSACTION_CONTROL")
+                             "STORE_CONSTRAINT", rule=rule)
                 spec = self.admission(op_id="adm-ctl")
                 self.refused(lambda: operations.run_operation(store, spec, lambda ctx: ctx.x(sql)),
-                             "STORE_CONSTRAINT", rule="TRANSACTION_CONTROL")
-        # A raw COMMIT through the underlying handle cannot commit before the kernel's seal (deferred FK).
+                             "STORE_CONSTRAINT", rule=rule)
+        # A raw COMMIT through the underlying handle is refused by the guard before it runs (RP02); the
+        # deferred commit_seal foreign key remains the second line (DC-02 suites).
         raw = self.admission(op_id="adm-raw")
 
         def bypass(ctx):
             ctx.store.conn.execute("COMMIT")
-        self.refused(lambda: operations.run_operation(store, raw, bypass), "STORE_CONSTRAINT", rule="FOREIGN_KEY")
+        self.refused(lambda: operations.run_operation(store, raw, bypass), "STORE_CONSTRAINT",
+                     rule="TRANSACTION_CONTROL")
         # A consumer-opened transaction is never joined.
         store.conn.execute("BEGIN")
         try:
@@ -921,8 +928,13 @@ class F04StructuralTransactionIntegrity(unittest.TestCase):
             db.x("INSERT INTO lineage_retirement VALUES (?,?,?,?,NULL,?,?)", db.lin, t.seq - 1,
                  "sha256:" + "cd" * 32, t.op, T0, t.seq)
             # Not in the retiring transaction itself: the successor is activated (and verified) later.
-            self.assertRaises(sqlite3.IntegrityError, db.x,
-                              "UPDATE lineage_retirement SET successor_lineage_id = 'lin_00000000ff01'")
+            with self.assertRaises(sqlite3.IntegrityError) as cm:
+                db.x("UPDATE lineage_retirement SET successor_lineage_id = 'lin_00000000ff01'")
+            self.assertIn("PRIMS:RETIREMENT_SUCCESSOR_TXN", str(cm.exception))
+            # (RP02 R02-07: the retirement completes in the same transaction, else the seal refuses it.)
+            db.x("UPDATE writer_designation SET designation_state = 'retired', state_seq = ? WHERE lineage_id = ?",
+                 t.seq, db.lin)
+            db.x("UPDATE store_meta SET store_role = 'retired'")
         self.assertIsNone(db.one("SELECT successor_lineage_id FROM lineage_retirement"))
 
     def test_genesis_initialization_and_issuer_seed_remain_legal(self) -> None:

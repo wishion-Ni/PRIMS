@@ -128,7 +128,16 @@ def _remove_sidecars(db: Path) -> None:
 def kernel_txn(store: lifecycle.Store, txn_kind: str, *, actor: str, domain: str, op_kind: str | None = None,
                op_id: str | None = None, body=None, receipt: bool = True) -> tuple[int, str | None]:
     """One properly formed ``BEGIN IMMEDIATE`` transaction on the store connection: a commit_log
-    row, an optional ``cli`` operation (+ local receipt, which completes it), the body, seal, COMMIT."""
+    row, an optional ``cli`` operation (+ local receipt, which completes it), the body, seal, COMMIT.
+
+    It stands in for kernel procedures I-1 does not expose, so it runs inside the kernel's private
+    section (RP02 R02-02: ``commit_log``/``commit_seal`` writes are refused anywhere else)."""
+    with store.guard.section():
+        return _kernel_txn(store, txn_kind, actor=actor, domain=domain, op_kind=op_kind, op_id=op_id, body=body,
+                           receipt=receipt)
+
+
+def _kernel_txn(store, txn_kind, *, actor, domain, op_kind, op_id, body, receipt):
     conn = store.conn
     ident = store.identity
     now = fmt_utc(store.now())
@@ -254,8 +263,14 @@ class RefusalAssertions(unittest.TestCase):
             close()
         self.fail(f"expected PrimsError {sorted(codes)}; the call succeeded")
 
-    def raw_refused(self, rule: str, conn: sqlite3.Connection, *statements) -> None:
-        """Run raw statements in one transaction; the schema must abort with ``PRIMS:<rule>``."""
+    def raw_refused(self, rule: str, conn: sqlite3.Connection, *statements, guard=None) -> None:
+        """Run raw statements in one transaction; the schema must abort with ``PRIMS:<rule>``.
+
+        A store connection is kernel-guarded (RP02 R02-02): pass its guard to test the DDL rule itself
+        from inside the kernel's private section; outside it, ``commit_log`` writes are refused earlier."""
+        if guard is not None:
+            with guard.section():
+                return self.raw_refused(rule, conn, *statements)
         conn.execute("BEGIN IMMEDIATE")
         try:
             with self.assertRaises(sqlite3.IntegrityError) as cm:
@@ -1278,9 +1293,13 @@ class LineageRetirement(RefusalAssertions):
             for kind in schema.TXN_KINDS:
                 with self.subTest(txn_kind=kind):
                     op = None if kind in schema.NON_OPERATION_TXN_KINDS else new_id("op")
-                    self.raw_refused("COMMIT_DESIGNATION", conn, (
-                        "INSERT INTO commit_log(lineage_id, txn_kind, operation_pk, actor_id, policy_revision, "
-                        "committed_utc) VALUES (?,?,?,?,1,?)", (ident.lineage_id, kind, op, kit.actor, now)))
+                    stmt = ("INSERT INTO commit_log(lineage_id, txn_kind, operation_pk, actor_id, policy_revision, "
+                            "committed_utc) VALUES (?,?,?,?,1,?)", (ident.lineage_id, kind, op, kit.actor, now))
+                    # Outside the kernel the write never reaches the DDL (RP02 R02-02) ...
+                    with self.assertRaisesRegex(sqlite3.DatabaseError, "not authorized"):
+                        conn.execute(*stmt)
+                    # ... and inside the kernel's own section the DDL refuses it on the retired lineage.
+                    self.raw_refused("COMMIT_DESIGNATION", conn, stmt, guard=store.guard)
             # The designation is terminal even for a raw status update: with no admissible commit on the
             # retired lineage, the update can only reuse the last (sealed) seq and is refused as such. (The
             # DESIGNATION_TERMINAL transition rule itself is pinned in test_schema_structure.)

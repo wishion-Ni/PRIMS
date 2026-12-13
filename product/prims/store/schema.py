@@ -68,7 +68,7 @@ SC_LOCAL_OPERATION_KINDS = ("capture_correction", "manual_create", "manual_revis
 #: WP01 physical-only additions (never emitted in a DS-09/10 preimage).
 WP01_LOCAL_OPERATION_KINDS = ("genesis", "catalog_load", "actor_create", "domain_create", "policy_revise",
                               "grant_issue", "grant_revoke", "incident_resolve", "alias_add", "identifier_claim_add",
-                              "route_register")
+                              "route_register", "held_dispose")
 OPERATION_KINDS = WIRE_OPERATION_KINDS + SC_LOCAL_OPERATION_KINDS + WP01_LOCAL_OPERATION_KINDS
 
 #: Commit kinds an ``active`` primary lineage accepts (everything ordinary).
@@ -1161,6 +1161,9 @@ BEGIN
     OR (OLD.designation_state = 'blocked' AND NEW.designation_state = 'ready'));
   {_abort('DESIGNATION_RETIREMENT_ROW')} WHERE NEW.designation_state = 'retired'
     AND NOT EXISTS (SELECT 1 FROM lineage_retirement WHERE lineage_id = NEW.lineage_id);
+  {_abort('DESIGNATION_TXN')} WHERE NOT ({_CUR_OPEN}) OR NOT (
+       (NEW.designation_state IN ('quiescing', 'retired') AND {_CUR_KIND} IS 'retire')
+    OR (NEW.designation_state NOT IN ('quiescing', 'retired') AND ifnull({_CUR_KIND}, '') IN {_in(RECOVERY_TXN_KINDS)}));
 END""",
     # RP01 F-04: a retirement is recorded by its own 'retire' operation for the current lineage, at an
     # earlier cutoff; the successor is bound later (after the successor's verified activation), once.
@@ -1176,6 +1179,7 @@ END""",
 BEGIN
   {_abort('RETIREMENT_SUCCESSOR_ONCE')} WHERE OLD.successor_lineage_id IS NOT NULL
     OR NEW.successor_lineage_id IS NULL;
+  {_abort('RETIREMENT_SUCCESSOR_SELF')} WHERE NEW.successor_lineage_id IS OLD.lineage_id;
   {_abort('RETIREMENT_SUCCESSOR_TXN')} WHERE NOT ({_CUR_OPEN}) OR ifnull({_CUR_KIND}, '') NOT IN {_in(STORE_META_TXN_KINDS)}
     OR OLD.created_seq = {_CUR_SEQ};
 END""",
@@ -1184,6 +1188,9 @@ END""",
 BEGIN
   {_abort('ISSUER_REGISTRATION')} WHERE ifnull((SELECT txn_kind FROM commit_log WHERE seq = NEW.created_seq), '')
     NOT IN {_in(ISSUER_TXN_KINDS)};
+  {_abort('ISSUER_MIGRATION_EVIDENCE')} WHERE (SELECT txn_kind FROM commit_log WHERE seq = NEW.created_seq) = 'migrate'
+    AND NOT EXISTS (SELECT 1 FROM schema_migration WHERE applied_seq = NEW.created_seq AND outcome = 'applied'
+                    AND to_version = (SELECT schema_version FROM store_meta));
 END""",
     # ---- authority (SC §4) ------------------------------------------------
     f"""CREATE TRIGGER domain_insert BEFORE INSERT ON domain
@@ -1746,10 +1753,28 @@ def _generated_triggers(conn: sqlite3.Connection) -> list[str]:
                f"  {_abort('OPERATION_EFFECTS_EXIST')} WHERE {effects};\nEND")
     # The seal is the transaction's last row: current commit only, and its operation is no longer 'started'
     # (completed with receipt, failed/unknown/held with outcome, or an explicit effect_pending intent) (REL-03).
+    # RP02 R02-07: at the seal, the lifecycle rows of the transaction agree with each other. A retirement
+    # row, the retired designation (same seq) and the retired role exist together or not at all; the role
+    # and the current lineage's designation never disagree; a migration commit carries its applied
+    # migration row for the store's schema version.
+    cur_designation = ("(SELECT designation_state FROM writer_designation WHERE lineage_id = "
+                       "(SELECT current_lineage_id FROM store_meta))")
     out.append("CREATE TRIGGER commit_seal_insert BEFORE INSERT ON commit_seal\nBEGIN\n"
                f"  {_abort('COMMIT_SEAL_CURRENT')} WHERE NEW.seq IS NOT (SELECT max(seq) FROM commit_log);\n"
                f"  {_abort('COMMIT_OPERATION_OPEN')} WHERE (SELECT o.operation_state FROM commit_log c JOIN operation o "
-               "ON o.operation_pk = c.operation_pk WHERE c.seq = NEW.seq) = 'started';\nEND")
+               "ON o.operation_pk = c.operation_pk WHERE c.seq = NEW.seq) = 'started';\n"
+               f"  {_abort('RETIREMENT_INCOMPLETE')} WHERE EXISTS (SELECT 1 FROM lineage_retirement r JOIN "
+               "writer_designation w USING (lineage_id) WHERE r.created_seq = NEW.seq AND NOT (w.designation_state = "
+               "'retired' AND w.state_seq = NEW.seq AND r.lineage_id = (SELECT current_lineage_id FROM store_meta) "
+               "AND (SELECT store_role FROM store_meta) = 'retired'))\n"
+               "    OR EXISTS (SELECT 1 FROM writer_designation w WHERE w.designation_state = 'retired' AND "
+               "w.state_seq = NEW.seq AND NOT EXISTS (SELECT 1 FROM lineage_retirement r WHERE r.lineage_id = "
+               "w.lineage_id AND r.created_seq = NEW.seq));\n"
+               f"  {_abort('LIFECYCLE_ROLE')} WHERE ((SELECT store_role FROM store_meta) = 'retired') IS NOT "
+               f"({cur_designation} = 'retired');\n"
+               f"  {_abort('MIGRATION_UNRECORDED')} WHERE (SELECT txn_kind FROM commit_log WHERE seq = NEW.seq) = "
+               "'migrate' AND NOT EXISTS (SELECT 1 FROM schema_migration WHERE applied_seq = NEW.seq AND outcome = "
+               "'applied' AND to_version = (SELECT schema_version FROM store_meta));\nEND")
     return out
 
 

@@ -206,7 +206,9 @@ class _Base(unittest.TestCase):
                           grant_id)
                     ctx.x("INSERT INTO grant_ VALUES (?,?,?,?,?,NULL,NULL,'active',?,?,?,?)", new_id("grant"), domain,
                           new, grantee, cap, gvalid, ctx.operation_pk, ctx.seq, ctx.seq)
-            return {"schema": LOCAL_RECEIPT, "simulated": "policy_revision", "commit_seq": ctx.seq,
+            # A local receipt names its operation, domain and commit (RP02: enforced by the kernel).
+            return {"schema": LOCAL_RECEIPT, "operation": {"kind": "policy_revise", "operation_id": spec.operation_id},
+                    "domain_id": domain, "simulated": "policy_revision", "commit_seq": ctx.seq,
                     "policy_revision": new}
 
         return operations.run_operation(self.f.store, spec, body)
@@ -746,6 +748,14 @@ class OperationScope(_Base):
         self.assertEqual(sorted((k, a, d) for k, a, d, _ in rows), sorted(results))
         for kind, _a, _d, issuer in rows:
             self.assertEqual(issuer, None if kind == "capture" else "cli")
+        # Historical access needs current read (RP02 R02-05): B is capture-only so far, so its own
+        # receipt is neither looked up nor replayed; the first acknowledgment above still reached it.
+        for call in (lambda: self.f.get_operation(actor=B, domain_id=self.D, kind="capture", operation_id=shared),
+                     lambda: self.capture(shared, actor=B)):
+            with self.assertRaises(PrimsError) as cm:
+                call()
+            self.assertEqual(cm.exception.code, "CAP_SCOPE_DENIED")
+        self.grant(B, "read")
         for (kind, actor, dom), res in results.items():
             with self.subTest(lookup=kind, same_actor=actor == self.A, same_domain=dom == self.D):
                 view = self.f.get_operation(actor=actor, domain_id=dom, kind=kind, operation_id=shared)
@@ -1233,6 +1243,11 @@ class GetOperation(_Base):
         D2 = self.create_domain("Synthetic Lookup Two")
         self.capture("scoped-1")
         get = self.f.get_operation
+        # Without current read nothing is looked up at all (RP02 R02-05) ...
+        self.assert_same_denial(lambda: get(actor=B, domain_id=self.D, kind="capture", operation_id="scoped-1"),
+                                "CAP_SCOPE_DENIED")
+        # ... and with it, the lookup stays scoped to the caller's own operations.
+        self.grant(B, "read")
         for actor, dom, kind in ((B, self.D, "capture"), (self.A, D2, "capture"),
                                  (self.A, self.D, "capture_correction"), (self.A, self.D, "actor_create")):
             with self.subTest(other_actor=actor != self.A, other_domain=dom != self.D, kind=kind):
