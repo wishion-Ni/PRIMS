@@ -57,7 +57,17 @@
         "Real data.",
         "Release acceptance.",
         "I-2 file/recovery/migration implementation before the 24–48 h slice."
-      ]
+      ],
+      "repair_authorization": {
+        "attempt": "R1-I01-A01-RP02",
+        "owner_approval_date_jst": "2026-12-13",
+        "reviewed_head": "5024bd095dee5ab5c48d01d6b7eb3b4bfe5a0a57",
+        "reviewed_tree": "9f674c077f4b8210697783cfc7bf523494e15e51",
+        "review": "R1-I01-R02 — HOLD; three P0 and six P1 finding groups",
+        "scope": "Explicit bounded resumption after P0 stop, limited to R02-01 through R02-09 and interaction regressions; Claude Core remains sole writer. Current read for historical receipts in addition to operation authority; genesis Owner-only store-wide administration; current domain read/search for projection, otherwise pending. Bounded held-disposition, local review receipt, group outcome and CandidatePage contract closure; no unreviewed logical contract/key/FK change.",
+        "publication": "Existing task/R1-I01-A01-foundation only, non-force; synthetic tests and deterministic regression authorized.",
+        "limits": "No automatic I-1 freeze, main integration of product, I-2, real data, provider calls, additional expenditure or release. Original scope, stop criteria and deferred obligations remain. Third failed critical candidate requires reassessment."
+      }
     },
     {
       "claim_id": "R1-I02-A01",
@@ -91,10 +101,10 @@
       ]
     },
     {
-      "claim_id": "R1-I04-A01",
+      "claim_id": "R1-I04-A02",
       "task_id": "R1-I04",
-      "owner": "DSH Domain",
-      "attempt": "R1-I04-A01",
+      "owner": "Codex Domain",
+      "attempt": "R1-I04-A02",
       "baseline": "9430790fd8232ded9b7a2646d14ba6e99d6b9c51",
       "status": "reserved_authorized",
       "scope": "Early versioned scientific catalog definition drafts and pure synthetic validation fixtures only. No DDL, shared catalog engine, native file effects or I-2-dependent work. Full WP04 implementation requires an explicit next-stage claim update.",
@@ -119,7 +129,8 @@
         "Native file effects.",
         "I-2-dependent work.",
         "Real data or file paths."
-      ]
+      ],
+      "replaces": "R1-I04-A01"
     }
   ],
   "ui01_continuation": {
@@ -131,6 +142,7 @@
   "notes": [
     "Other registered packages remain unclaimed until the coordinator issues a scope.",
     "The owner submits execution prompts; this file is reservation evidence, not dispatch.",
-    "No claim is an interface freeze, integration, activation, installed verification or release acceptance."
+    "No claim is an interface freeze, integration, activation, installed verification or release acceptance.",
+    "2026-12-13 JST Owner authorization: R1-I04-A01 (DSH Domain) withdrawn before dispatch, per owner report; prior record retained at b4ff07def14577a426c123b2265589b915720947. R1-I04-A02 is the sole replacement claim, same registration baseline, paths, checkpoint, dependencies and restrictions. Old attempt may not write or integrate. Owner must manually dispatch the replacement."
   ]
 }
