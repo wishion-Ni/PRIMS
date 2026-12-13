@@ -1,5 +1,10 @@
 # R1-I01-A01-RP01 — bounded repair after independent I-1 review R1-I01-R01
 
+> **Superseded in part by RP02.** This supplement records `5024bd0` (interface `wp01-i1/3`, schema digest
+> `sha256:d3242144…`) and stays as historical evidence. The Owner-authorized repair after independent review
+> R1-I01-R02 is recorded in [`EVIDENCE_R1-I01-A01-RP02.md`](EVIDENCE_R1-I01-A01-RP02.md): interface
+> `wp01-i1/4`, a new schema digest, and new kernel rules that some §4/§6 statements here predate.
+
 Status: **implementer claim, not accepted.** This supplement records the repair of the findings of the
 independent review R1-I01-R01 (verdict *HOLD FOR BOUNDED I-1 REPAIR*). It does not accept, freeze or merge I-1,
 and it starts no I-2 work. Everything here is synthetic: no research data, provider call, credential or host detail

@@ -8,6 +8,8 @@ document. Everything here is synthetic; no research data, provider call, credent
 > `wp01-i1/2`, schema digest `sha256:5e19236e…`) and stays as historical evidence. The bounded repair after
 > independent review R1-I01-R01 is recorded in [`EVIDENCE_R1-I01-A01-RP01.md`](EVIDENCE_R1-I01-A01-RP01.md):
 > interface `wp01-i1/3`, a new schema digest, and §5 candidate/search latencies that now describe superseded code.
+> The Owner-authorized repair RP02 after review R1-I01-R02 is recorded in
+> [`EVIDENCE_R1-I01-A01-RP02.md`](EVIDENCE_R1-I01-A01-RP02.md) (interface `wp01-i1/4`).
 
 ## 1. Identity
 
