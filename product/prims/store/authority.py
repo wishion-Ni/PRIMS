@@ -37,6 +37,7 @@ authority into a denial.
 from __future__ import annotations
 
 import sqlite3
+from types import MappingProxyType
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -51,7 +52,7 @@ CAPABILITIES = ("capture", "read", "search", "propose", "review", "admit", "corr
                 "restore", "export", "ai_egress", "setup_repair")
 
 #: Operation kind -> capability (S2/S3 interim decisions, reported for owner review).
-CAPABILITY_FOR_KIND = {
+CAPABILITY_FOR_KIND = MappingProxyType({
     "capture": "capture",
     "capture_correction": "correct",
     "manual_create": "admit",
@@ -75,7 +76,8 @@ CAPABILITY_FOR_KIND = {
     "review_approve": "review",
     "admission": "admit",
     "held_dispose": "propose",  # DS-09 §7.4 / DS-10 §7: the request path's capability (RP02 R02-09A)
-}
+})
+SYSTEM_TXN_CAPABILITY = MappingProxyType(dict.fromkeys(("request", "dispatch", "ingest"), "propose"))
 
 
 #: Operation kinds that change Store-wide administration: Owner-only in addition to the domain grant.
@@ -169,3 +171,25 @@ def authorize_owner(conn: sqlite3.Connection, actor_id: object, *, deny_code: st
     if actor_id != store_owner(conn):
         raise deny(deny_code)
     return actor_id
+
+
+def operation(conn, spec, now, *, historical=False):
+    """Explicit history requires read even for a miss. Held dispositions always read evidence."""
+    if historical or spec.kind == "held_dispose":
+        authorize(conn, spec.actor_id, spec.domain_id, "read", now=now, deny_code=spec.deny_code)
+    if spec.store_owner or spec.kind in OWNER_ONLY_KINDS:
+        authorize_owner(conn, spec.actor_id, deny_code=spec.deny_code)
+    return authorize(conn, spec.actor_id, spec.domain_id, CAPABILITY_FOR_KIND.get(spec.kind, "read"),
+                     now=now, deny_code=spec.deny_code)
+
+
+def held_target(conn, actor, domain, held_id):
+    """Unmatched evidence has no attributable domain. Only the genesis Owner can use it."""
+    row = conn.execute("SELECT q.domain_id FROM held_response h LEFT JOIN proposal_request q "
+                       "ON q.request_id=h.claimed_request_id WHERE h.held_id=?", (held_id,)).fetchone()
+    if not row:
+        raise deny()
+    if row[0] is None:
+        authorize_owner(conn, actor)
+    elif row[0] != domain:
+        raise deny()

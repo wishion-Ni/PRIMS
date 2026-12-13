@@ -1,66 +1,22 @@
-"""Operation identity, serialized short transactions and receipts (SC §8.1; DS-09 §3.3; DC-04).
-
-Every state-changing call is exactly one SQLite transaction:
-
-    BEGIN IMMEDIATE → identity recheck → authorize (deny before content)
-    → operation lookup by scope → commit_log row → operation row → effect rows
-    → receipt → COMMIT
-
-Idempotency (scope = store instance, lineage, domain, actor, kind, operation
-id, plus issuer for non-capture kinds): the same operation id with the same
-payload digest replays the stored receipt byte-for-byte (after the current
-authority check) and writes nothing; a different payload is a conflict and
-writes nothing. Text equality is never identity.
-
-Kernel transaction protocol (RP01 F-02, RP02 R02-02/R02-03). The kernel owns
-every write transaction on a store handle: :func:`run_operation` (one registered
-operation kind, see :data:`OPERATION_CONTRACTS`) and :func:`run_system_transaction`
-(WP02 request/dispatch/ingest, no operation row). Each is exactly one
-``BEGIN IMMEDIATE … COMMIT``; a multi-stage flow (request → dispatch → ingest →
-review → admission) is a *sequence* of such transactions, never a nested or
-consumer-opened one. Ownership is structural (:mod:`prims.store.kernel_guard`):
-an SQLite authorizer refuses, at statement preparation, transaction control,
-connection control and writes to ``commit_log``/``commit_seal`` while a callback
-runs, and ``commit_log``/``commit_seal`` writes outside the kernel. The guard's
-mode is the kernel execution state, so a nested entry is refused even when a
-callback managed to end the SQLite transaction. A callback receives query results
-without a ``connection`` attribute; a refusal it swallows still aborts the
-transaction. Operation kinds without a contract (I-2/WP05 lifecycle kinds,
-genesis) never reach the kernel; a spec may not override the contract's
-capability, receipt kind or payload domain, and a system transaction's capability
-is fixed by its kind.
-
-Outcomes are verified, never inferred from ``in_transaction`` (R02-03). An error
-before ``COMMIT`` rolls back. When ``COMMIT`` itself raises, the kernel rolls
-back what is still open and then reads the store. If its own sealed commit row is
-there, the call succeeds; if the row is absent, the result is a verified no-effect
-failure; if the store cannot be read, the result is ``unknown`` with
-``reconciliation_required``. Nothing is retried automatically. Refusals (denied,
-held, rejected, conflict) do not create durable operation rows in I-1; durable
-``held``/``unknown``/``failed`` operation states exist in the schema for later
-multi-transaction packages.
-
-Historical evidence (R02-05): a stored receipt is returned again, by replay or by
-:func:`get_operation`, only with the operation's capability **and** current
-``read`` in the domain. The first acknowledgment of a new operation needs only
-the operation's capability, so a capture-only actor still receives its capture
-receipt.
+"""WP01 operation registry and entry points. The coordinator owns every transaction.
+Callbacks receive a single-use effects view and return facts. Identity, authorization,
+profile selection, receipt construction and outcome settlement stay in the kernel.
 """
 
 from __future__ import annotations
 
 import re
-import sqlite3
-from dataclasses import dataclass, field
+from dataclasses import dataclass, replace
+from types import MappingProxyType
 from datetime import datetime
-from typing import Any, Callable
+from typing import Any, Callable, NamedTuple
 
 from prims.core import canonical
 from prims.core.errors import PrimsError
 from prims.core.ids import is_id, is_key, is_operation_id, new_id, require_revision
 from prims.core.timeutil import parse_rfc3339
 from prims.store import authority as auth
-from prims.store import kernel_guard as kg
+from prims.store.coordinator import KernelConnection, _transaction, _read, _session
 from prims.store import schema
 from prims.store.lifecycle import Store, fmt_utc
 
@@ -76,7 +32,7 @@ STATE_CODE = {"held": "OP_HELD", "unknown": "OP_UNKNOWN_OUTCOME", "failed_no_eff
 
 
 ReceiptProfile = schema.ReceiptProfile
-RECEIPT_PROFILES = schema.RECEIPT_PROFILES
+RECEIPT_PROFILES = MappingProxyType(dict(schema.RECEIPT_PROFILES))
 RECEIPT_SCHEMA = {kind: profile.schema for kind, profile in RECEIPT_PROFILES.items()}
 OPERATION_PAYLOAD = "prims.store.operation_payload/1"
 ADMISSION_OPERATION = "prims.admission.operation/1"
@@ -99,7 +55,7 @@ def _contract(kind: str, receipt_kind: str, source: str, payload_domain: str = O
 #: ``authority.CAPABILITY_FOR_KIND``; nothing here grants one. ``genesis`` runs in
 #: lifecycle; intake, checkpoint, backup, restore and the lineage kinds have no
 #: I-1 kernel path and are refused.
-OPERATION_CONTRACTS = {c.kind: c for c in (
+OPERATION_CONTRACTS = MappingProxyType({c.kind: c for c in (
     _contract("capture", "capture", "DS-09 §3.3; SC §4.2", "prims.capture.request/1"),
     _contract("capture_correction", "capture", "DS-09 §3.5; SC §4.2"),
     _contract("manual_create", "manual", "SC §4.2 S2"),
@@ -121,7 +77,7 @@ OPERATION_CONTRACTS = {c.kind: c for c in (
     _contract("review_approve", "local", "DS-09 §6.4; SC §8.1 T-APPROVE"),
     _contract("admission", "admission", "DS-10 §5.3/§5.5; SC §8.1 T-ADMIT", ADMISSION_OPERATION),
     _contract("held_dispose", "local", "DS-09 §7.4/§9 dispose_held; DS-10 §7 (RP02 R02-09A)"),
-)}
+)})
 
 
 @dataclass(frozen=True)
@@ -147,106 +103,38 @@ class OperationSpec:
         return canonical.digest(self.payload_domain or self.contract.payload_domain, self.payload)
 
 
-class KernelRows:
-    """Query results for a transaction callback: rows only, no ``connection`` to reach transaction control."""
-
-    __slots__ = ("_cursor",)
-
-    def __init__(self, cursor: sqlite3.Cursor) -> None:
-        self._cursor = cursor
-
-    def fetchone(self):
-        return self._cursor.fetchone()
-
-    def fetchall(self) -> list:
-        return self._cursor.fetchall()
-
-    def fetchmany(self, size: int = 1) -> list:
-        return self._cursor.fetchmany(size)
-
-    def __iter__(self):
-        return iter(self._cursor)
-
-    @property
-    def rowcount(self) -> int:
-        return self._cursor.rowcount
-
-    @property
-    def lastrowid(self):
-        return self._cursor.lastrowid
-
-    @property
-    def description(self):
-        return self._cursor.description
-
-
-class KernelConnection:
-    """The connection view a transaction body receives: statements only; the guard refuses control."""
-
-    __slots__ = ("_conn", "_guard")
-
-    def __init__(self, conn: sqlite3.Connection, guard: kg.KernelGuard) -> None:
-        self._conn = conn
-        self._guard = guard
-
-    def _run(self, call, sql: str, params):
-        before = self._guard.denied
-        try:
-            return KernelRows(call(sql, params))
-        except sqlite3.DatabaseError:
-            if self._guard.denied is not None and before is None:
-                raise kg.refusal(self._guard.denied) from None
-            raise
-
-    def execute(self, sql: str, params=()) -> KernelRows:
-        return self._run(self._conn.execute, sql, params)
-
-    def executemany(self, sql: str, seq_of_params) -> KernelRows:
-        return self._run(self._conn.executemany, sql, seq_of_params)
-
-    @property
-    def in_transaction(self) -> bool:
-        return self._conn.in_transaction
-
-
-def _begin(store: Store, conn: sqlite3.Connection) -> None:
-    if conn.in_transaction:  # a consumer-opened transaction: the kernel never joins one
-        raise PrimsError("STORE_CONSTRAINT", "a transaction is already open on this handle",
-                         rule="NESTED_TRANSACTION")
-    try:
-        conn.execute("BEGIN IMMEDIATE")
-    except sqlite3.OperationalError:
-        raise PrimsError("STORE_LOCKED", "the store database is busy") from None
-
-
-@dataclass
-class TxnContext:
-    store: Store
-    _raw: sqlite3.Connection = field(repr=False)
+class TxnContext(NamedTuple):
+    """Detached context. Only statement execution leases live resources."""
+    conn: KernelConnection
     seq: int
     operation_pk: str
-    spec: OperationSpec
-    authority: auth.Authority
+    policy_revision: int
     now: datetime
-    receipt_id: str = ""
-    #: A private copy of the canonical payload snapshot the operation is bound to (mutating it changes nothing).
-    payload: Any = None
-    _guard: kg.KernelGuard | None = field(default=None, repr=False)
+    payload: Any  # detached admission input, never the trusted bytes
 
     @property
-    def conn(self) -> KernelConnection:
-        return KernelConnection(self._raw, self._guard)
-
-    @property
-    def now_s(self) -> str:
+    def now_s(self):
         return fmt_utc(self.now)
 
-    def x(self, sql: str, *args) -> KernelRows:
+    def x(self, sql, *args):
         return self.conn.execute(sql, args)
 
-    def marker(self, domain_id: str, target_kind: str, target_id: str, revision: int) -> None:
+    def marker(self, domain_id, target_kind, target_id, revision):
         self.x("INSERT INTO projection_marker(domain_id, target_kind, target_id, target_revision, created_seq) "
                "VALUES (?,?,?,?,?)", domain_id, target_kind, target_id, revision, self.seq)
+
+
+class _Execution(NamedTuple):
+    scope: tuple
+    policy_revision: int
+    grant_id: str
+    payload: bytes
+    digest: str
+    operation_pk: str
+    seq: int
+    now: datetime
+    receipt_id: str
+    profile: ReceiptProfile
 
 
 @dataclass(frozen=True)
@@ -254,14 +142,6 @@ class OperationResult:
     receipt: dict
     replayed: bool
     operation_pk: str
-
-
-def _constraint_error(exc: sqlite3.IntegrityError) -> PrimsError:
-    text = str(exc)
-    rule = text[6:] if text.startswith("PRIMS:") else ("FOREIGN_KEY" if "FOREIGN KEY" in text else
-                                                       "UNIQUE" if "UNIQUE" in text else
-                                                       "CHECK" if "CHECK" in text else "CONSTRAINT")
-    return PrimsError("STORE_CONSTRAINT", "the store refused the write", rule=rule[:60])
 
 
 def _refuse(rule: str) -> PrimsError:
@@ -283,77 +163,6 @@ def _validate_spec(spec: OperationSpec) -> OperationContract:
     if (spec.kind == "capture") != (spec.issuer is None):
         raise AssertionError("DC-04: capture has no issuer; every other kind has one")
     return contract
-
-
-#: The commit identity the kernel wrote (lineage, kind, operation, actor, instant); verified after COMMIT.
-CommitIdentity = tuple
-
-
-def _still_open(conn: sqlite3.Connection, seq: int, ident: CommitIdentity) -> bool:
-    """The kernel's own commit row is still the open, unsealed, newest one (independent of ``in_transaction``)."""
-    if not conn.in_transaction:
-        return False
-    row = conn.execute("SELECT c.lineage_id, c.txn_kind, c.operation_pk, c.actor_id, c.committed_utc, "
-                       "c.seq = (SELECT max(seq) FROM commit_log), "
-                       "EXISTS (SELECT 1 FROM commit_seal s WHERE s.seq = c.seq) FROM commit_log c WHERE c.seq = ?",
-                       (seq,)).fetchone()
-    return row is not None and tuple(row[:5]) == ident and row[5] == 1 and row[6] == 0
-
-
-def _settle(conn: sqlite3.Connection, seq: int, ident: CommitIdentity) -> str:
-    """After a failed or interrupted COMMIT: ``committed``, ``no_effect`` or ``unknown`` — read, not inferred."""
-    try:
-        if conn.in_transaction:
-            conn.execute("ROLLBACK")
-    except sqlite3.Error:
-        return "unknown"
-    try:
-        row = conn.execute("SELECT c.lineage_id, c.txn_kind, c.operation_pk, c.actor_id, c.committed_utc, "
-                           "EXISTS (SELECT 1 FROM commit_seal s WHERE s.seq = c.seq) FROM commit_log c "
-                           "WHERE c.seq = ?", (seq,)).fetchone()
-    except sqlite3.Error:
-        return "unknown"
-    if row is None or tuple(row[:5]) != ident:
-        return "no_effect"  # the store holds no commit of ours at this sequence
-    return "committed" if row[5] else "unknown"
-
-
-def _commit(conn: sqlite3.Connection, seq: int, ident: CommitIdentity, *, capture: bool) -> None:
-    """COMMIT with a verified outcome; returns only when the kernel's sealed commit is durable."""
-    try:
-        conn.execute("COMMIT")
-        return
-    except sqlite3.Error:
-        pass
-    outcome = _settle(conn, seq, ident)
-    if outcome == "committed":
-        return
-    code = "CAP_NOT_DURABLE" if capture else ("OP_FAILED_NO_EFFECT" if outcome == "no_effect" else "OP_UNKNOWN_OUTCOME")
-    raise PrimsError(code, "the commit did not complete", durability="pending",
-                     reconciliation_required=outcome == "unknown")
-
-
-def _run_body(guard: kg.KernelGuard, call):
-    """Run a transaction callback under the body guard; a refusal it raised or swallowed aborts the transaction."""
-    with guard.body():
-        try:
-            result = call()
-        except sqlite3.DatabaseError:
-            if guard.denied is not None:
-                raise kg.refusal(guard.denied) from None
-            raise
-    if guard.denied is not None:
-        raise kg.refusal(guard.denied)
-    return result
-
-
-def _snapshot(spec: OperationSpec, contract: OperationContract) -> tuple[str, Any]:
-    """The operation binding taken once, before any callback (R02-06): the payload digest and, for an
-    admission, a private canonical copy that every later kernel check uses (callers' objects stay mutable)."""
-    digest = canonical.digest(contract.payload_domain, spec.payload)
-    if contract.receipt_kind != "admission":
-        return digest, None
-    return digest, canonical.loads_canonical(canonical.canonical_text(spec.payload).encode("utf-8"), _RECEIPT_LIMITS)
 
 
 ADMISSION_OPERATION_KEYS = ("operation_id", "scope", "proposal_id", "proposal_revision", "group_id", "group_digest")
@@ -415,16 +224,15 @@ def _check_admission_payload(store: Store, spec: OperationSpec, p: Any) -> None:
         raise bad("group_digest")
 
 
-def _check_admission_receipt(ctx: "TxnContext", receipt: Any, payload_digest: str, op: dict) -> None:
-    """The receipt body binds the kernel's snapshot ``op``, scope, commit and payload digest exactly."""
-    spec, profile = ctx.spec, RECEIPT_PROFILES["admission"]
+def _check_admission_receipt(receipt, op, receipt_id, seq, now, payload_digest):
+    profile = RECEIPT_PROFILES["admission"]
 
     def bad(field: str) -> PrimsError:
         return PrimsError("ADM_RECEIPT_INTEGRITY", "the admission receipt does not bind its operation", field=field)
     if not isinstance(receipt, dict) or set(receipt) != set(ADMISSION_RECEIPT_KEYS):
         raise bad("$")
-    checks = (("schema", profile.schema), ("receipt_id", ctx.receipt_id), ("operation_id", op["operation_id"]),
-              ("scope", op["scope"]), ("commit_seq", ctx.seq), ("payload_digest", payload_digest),
+    checks = (("schema", profile.schema), ("receipt_id", receipt_id), ("operation_id", op["operation_id"]),
+              ("scope", op["scope"]), ("commit_seq", seq), ("payload_digest", payload_digest),
               ("digest_profile", canonical.CANONICAL_PROFILE), ("group_digest", op["group_digest"]))
     for field, expected in checks:
         if not _same(receipt[field], expected):
@@ -441,18 +249,9 @@ def _check_admission_receipt(ctx: "TxnContext", receipt: Any, payload_digest: st
     for field in ("records", "relations", "source_links", "unanchored_evidence"):
         if not isinstance(receipt[field], list):
             raise bad(field)
-    if parse_rfc3339(receipt["committed_at"], "committed_at", "ADM_RECEIPT_INTEGRITY") != ctx.now.replace(
-            microsecond=ctx.now.microsecond // 1000 * 1000):
+    if parse_rfc3339(receipt["committed_at"], "committed_at", "ADM_RECEIPT_INTEGRITY") != now.replace(
+            microsecond=now.microsecond // 1000 * 1000):
         raise bad("committed_at")
-
-
-def _check_local_receipt(ctx: "TxnContext", receipt: Any) -> None:
-    """A local receipt names its own operation, domain and commit (RP02 R02-09: explicit operation binding)."""
-    profile = RECEIPT_PROFILES["local"]
-    expected = {"schema": profile.schema, "operation": {"kind": ctx.spec.kind, "operation_id": ctx.spec.operation_id},
-                "domain_id": ctx.spec.domain_id, "commit_seq": ctx.seq}
-    if not isinstance(receipt, dict) or any(k not in receipt or not _same(receipt[k], v) for k, v in expected.items()):
-        raise PrimsError("STORE_CONSTRAINT", "the local receipt does not bind its operation", rule="RECEIPT_BINDING")
 
 
 def receipt_digest(receipt_kind: str, receipt: Any) -> str:
@@ -460,223 +259,290 @@ def receipt_digest(receipt_kind: str, receipt: Any) -> str:
     return canonical.digest(RECEIPT_PROFILES[receipt_kind].digest_domain, receipt)
 
 
-def lookup(conn: sqlite3.Connection, store: Store, spec: OperationSpec):
-    # The two scope indexes are partial on the kind; a bound kind parameter cannot satisfy their
-    # predicate, so the literal term below is what lets the lookup use an index instead of a scan.
-    partial = "o.operation_kind = 'capture'" if spec.kind == "capture" else "o.operation_kind <> 'capture'"
+_RECEIPT_LIMITS = canonical.Limits(max_bytes=1 << 20, max_depth=24, max_object_keys=4096, max_list_items=100000,
+                                   max_string=20000)
+_ADMISSION_FACTS = {"proposal", "context_digest", "authority_binding_digest", "records", "relations",
+                    "source_links", "unanchored_evidence"}
+_LOCAL_FACTS = {
+    "held_dispose": {"held_id", "decision"}, "route_register": {"route_id"},
+    "actor_create": {"actor_id"}, "domain_create": {"created_domain_id"},
+    "grant_issue": {"grant_id"}, "grant_revoke": {"revoked"},
+    "catalog_load": {"catalog_version", "catalog_digest", "object_types", "relation_types"},
+    "policy_revise": {"policy_revision", "grants_carried", "domain_status"},
+}
+
+
+def _bind(ok):
+    if not ok:
+        raise _refuse("RECEIPT_BINDING")
+
+
+def _scope(store, spec):
+    return (store.identity.store_instance_id, store.identity.lineage_id, spec.domain_id,
+            spec.issuer, spec.actor_id, spec.kind, spec.operation_id)
+
+
+def _assemble(conn, x, facts):
+    """Kernel-only assembly. Never merge a caller's unfiltered dict into the wire object."""
+    inst, lineage, domain, issuer, actor, kind, oid = x.scope
+    at = fmt_utc(x.now, "milliseconds")
+    profile = x.profile.receipt_kind
+    if profile == "admission":
+        if type(facts) is not dict or facts.keys() != _ADMISSION_FACTS:
+            reserved = set(ADMISSION_RECEIPT_KEYS) - _ADMISSION_FACTS
+            field = next((k for k in facts if k in reserved), "$") if type(facts) is dict else "$"
+            raise PrimsError("ADM_RECEIPT_INTEGRITY", "expected admission effect facts", field=field)
+        op = canonical.loads_canonical(x.payload, _RECEIPT_LIMITS)
+        receipt = dict(facts, schema=x.profile.schema, receipt_id=x.receipt_id, operation_id=oid,
+                       scope=op["scope"], group_digest=op["group_digest"], digest_profile=canonical.CANONICAL_PROFILE,
+                       commit_seq=x.seq, payload_digest=x.digest, committed_at=at)
+        _check_admission_receipt(receipt, op, x.receipt_id, x.seq, x.now, x.digest)
+        return receipt
+
+    _bind(type(facts) is dict)
+    if profile == "capture":
+        payload = canonical.strict_loads(x.payload, _RECEIPT_LIMITS)
+        _bind(payload.get("actor") == actor and payload.get("domain_id") == domain)
+        _bind(payload.get("capture_operation_id" if kind == "capture" else "operation_id") == oid)
+        row = conn.execute("SELECT original_text FROM source_capture WHERE source_id=? AND revision=?",
+                           (facts.get("source_id"), facts.get("revision"))).fetchone()
+        _bind(row == (payload["original"]["text"],))
+        fields = {"source_id", "revision"}
+        if kind == "capture":
+            _bind(facts.keys() == fields)
+            return dict(facts, capture_operation_id=oid, outcome="committed", durability="committed",
+                        payload_digest=x.digest, committed_at=at)
+        _bind(facts.keys() == fields | {"base_revision"})
+        _bind(facts["source_id"] == payload["source_id"] and facts["base_revision"] == payload["base_revision"])
+        return dict(facts, operation_id=oid, outcome="committed", durability="committed",
+                    payload_digest=x.digest, committed_at=at)
+
+    op = {"kind": kind, "operation_id": oid}
+    if profile == "manual":
+        _bind(facts.keys() == {"record_id", "revision", "revision_id", "source_id", "catalog_version"})
+        return dict(facts, schema=x.profile.schema, operation=op, domain_id=domain,
+                    payload_digest=x.digest, committed_at=at)
+    allowed = _LOCAL_FACTS.get(kind, set())
+    _bind(facts.keys() == allowed or (kind == "policy_revise" and facts.keys() == {"policy_revision"}))
+    receipt = dict(facts, schema=x.profile.schema, operation=op, domain_id=domain, commit_seq=x.seq, committed_at=at)
+    if kind == "domain_create":
+        row = conn.execute("SELECT domain_ordinal FROM domain WHERE domain_id=? AND created_seq=?",
+                           (facts["created_domain_id"], x.seq)).fetchone()
+        _bind(row is not None)
+        conn.execute(schema.fts_table_ddl(row[0]))
+    if kind == "held_dispose":
+        payload = canonical.loads_canonical(x.payload, _RECEIPT_LIMITS)
+        _bind(all(facts[k] == payload[k] for k in allowed) and facts["decision"] in ("discard", "fresh_capture"))
+        receipt["raw_sha256"] = conn.execute("SELECT raw_sha256 FROM held_response WHERE held_id=?",
+                                             (facts["held_id"],)).fetchone()[0]
+    return receipt
+
+
+def _validate_effect(conn, scope, pk, seq, instant, rid, digest, r):
+    inst, lineage, domain, issuer, actor, kind, oid = scope
+    profile = OPERATION_CONTRACTS[kind].receipt_kind if kind in OPERATION_CONTRACTS else "local"
+    if kind == "genesis":
+        _bind(r["schema"] == RECEIPT_PROFILES["local"].schema and
+              (r["store_id"],) == conn.execute("SELECT store_id FROM store_meta").fetchone())
+        _bind(r["operation"] == {"kind": kind, "operation_id": oid, "operation_pk": pk}
+              and (r["domain_id"], r["actor_id"], r["store_instance_id"], r["lineage_id"],
+                   r["commit_seq"], r["committed_utc"]) == (domain, actor, inst, lineage, seq, instant))
+        return
+    now = parse_rfc3339(instant, "committed_utc")
+    if "committed_at" in r or kind in OPERATION_CONTRACTS:
+        _bind(r["committed_at"] == fmt_utc(now, "milliseconds") or
+              (profile == "local" and r["committed_at"] == instant))
+    if profile != "local":
+        _bind(r["payload_digest"] == digest)
+    if profile in ("manual", "local"):
+        _bind(r["operation"] == {"kind": kind, "operation_id": oid} and r["domain_id"] == domain
+              and r["schema"] == RECEIPT_PROFILES[profile].schema)
+    if profile in ("manual", "capture"):
+        rev = r["revision"] if profile == "capture" else 1
+        _bind(_is_revision(r["revision"]))
+        source = conn.execute("SELECT operation_pk, domain_id, actor_id, created_seq, recorded_seq, recorded_utc, "
+                              "base_revision FROM source_capture WHERE source_id=? AND revision=?",
+                              (r["source_id"], rev)).fetchone()
+        _bind(source is not None and source[:6] == (pk, domain, actor, seq, seq, instant))
+        if profile == "manual":
+            row = conn.execute("SELECT operation_pk, domain_id, actor_id, created_seq, revision_id, "
+                               "validated_catalog_version, recorded_utc FROM record_revision "
+                               "WHERE record_id=? AND revision=?", (r["record_id"], r["revision"])).fetchone()
+            _bind(row == (pk, domain, actor, seq, r["revision_id"], r["catalog_version"], instant))
+        else:
+            _bind(r["durability"] == r["outcome"] == "committed")
+            if kind == "capture":
+                _bind(r["capture_operation_id"] == oid and rev == 1)
+            else:
+                _bind(r["operation_id"] == oid and _same(r["base_revision"], source[6]))
+    elif profile == "admission":
+        p = r["proposal"]
+        op = {"operation_id": oid, "scope": dict(issuer=issuer, actor=actor, domain_id=domain,
+              store_instance_id=inst, lineage_id=lineage, operation_kind=kind),
+              "proposal_id": p["proposal_id"], "proposal_revision": p["revision"],
+              "group_id": p["group_id"], "group_digest": r["group_digest"]}
+        _bind(canonical.digest(ADMISSION_OPERATION, op) == digest)
+        _check_admission_receipt(r, op, rid, seq, now, digest)
+    else:
+        _bind(_same(r["commit_seq"], seq))
+        if kind == "policy_revise":
+            _bind(_is_revision(r["policy_revision"]) and conn.execute(
+                "SELECT 1 FROM domain_policy WHERE domain_id=? AND policy_revision=? AND created_seq=?",
+                (domain, r["policy_revision"], seq)).fetchone())
+        if kind == "held_dispose":
+            _bind(r["decision"] in ("discard", "fresh_capture"))
+            _bind(conn.execute("SELECT raw_sha256 FROM held_response WHERE held_id=?",
+                               (r["held_id"],)).fetchone() == (r["raw_sha256"],))
+        if kind in ("actor_create", "domain_create", "grant_issue", "catalog_load", "route_register"):
+            table, key, field = {
+                "actor_create": ("actor", "actor_id", "actor_id"),
+                "domain_create": ("domain", "domain_id", "created_domain_id"),
+                "grant_issue": ("grant_", "grant_id", "grant_id"),
+                "catalog_load": ("catalog_version", "catalog_version", "catalog_version"),
+                "route_register": ("route", "route_id", "route_id"),
+            }[kind]
+            _bind(conn.execute(f"SELECT 1 FROM {table} WHERE {key}=? AND created_seq=?", (r[field], seq)).fetchone())
+
+
+def _stored(conn, pk):
+    row = conn.execute(
+        "SELECT o.store_instance_id,o.lineage_id,o.domain_id,o.issuer,o.actor_id,o.operation_kind,o.operation_id,"
+        "o.payload_digest,o.operation_state,o.created_seq,o.state_seq,c.committed_utc,c.lineage_id,c.actor_id,"
+        "c.txn_kind,c.operation_pk,r.receipt_id,r.receipt_kind,r.receipt_schema,r.receipt_canonical,r.receipt_digest "
+        "FROM operation o JOIN receipt r USING(operation_pk) JOIN commit_log c ON c.seq=r.commit_seq "
+        "JOIN commit_seal s ON c.seq=s.seq WHERE o.operation_pk=? AND o.state_seq=c.seq", (pk,)).fetchone()
+    try:
+        _bind(row is not None)
+        scope = row[:7]
+        digest, state, created, seq, instant = row[7:12]
+        kind = scope[5]
+        _bind(state == "completed" and row[12:16] == (scope[1], scope[4], kind, pk))
+        if kind in OPERATION_CONTRACTS or kind == "genesis":
+            _bind(created == seq)
+        rid, profile, name, text, checksum = row[16:]
+        expected = OPERATION_CONTRACTS[kind].receipt_kind if kind in OPERATION_CONTRACTS else "local"
+        _bind(profile == expected and name == RECEIPT_PROFILES[profile].schema)
+        receipt = canonical.loads_canonical(text.encode("utf-8"), _RECEIPT_LIMITS)
+        _bind(receipt_digest(profile, receipt) == checksum)
+        _validate_effect(conn, scope, pk, seq, instant, rid, digest, receipt)
+        return receipt
+    except (KeyError, TypeError, ValueError, PrimsError, IndexError):
+        raise PrimsError("ADM_RECEIPT_INTEGRITY", "the stored receipt cannot be verified") from None
+
+
+def _find(conn, scope):
+    # Cover both partial unique indexes. This is deliberately only an existence probe.
+    predicate = "=" if scope[5] == "capture" else "<>"
     return conn.execute(
-        "SELECT o.operation_pk, o.payload_digest, o.operation_state, r.receipt_canonical FROM operation o "
-        "LEFT JOIN receipt r USING (operation_pk) WHERE o.store_instance_id = ? AND o.lineage_id = ? "
-        "AND o.domain_id = ? AND o.actor_id = ? AND o.operation_kind = ? AND o.operation_id = ? AND o.issuer IS ? "
-        f"AND {partial}",
-        (store.identity.store_instance_id, store.identity.lineage_id, spec.domain_id, spec.actor_id, spec.kind,
-         spec.operation_id, spec.issuer)).fetchone()
+        "SELECT 1 FROM operation WHERE store_instance_id=? AND lineage_id=? AND domain_id=? AND issuer IS ? "
+        "AND actor_id=? AND operation_kind=? AND operation_id=? "
+        f"AND operation_kind {predicate} 'capture'", scope).fetchone()
 
 
-def _pre_commit_failure(conn: sqlite3.Connection, seq: int | None, ident: CommitIdentity | None, capture: bool):
-    """A store error before COMMIT: verified no effect unless the store cannot be read back."""
-    outcome = "no_effect" if seq is None else _settle(conn, seq, ident)
-    if outcome == "committed":  # impossible without the kernel's seal; never reported as no effect
-        outcome = "unknown"
-    code = "CAP_NOT_DURABLE" if capture else ("OP_FAILED_NO_EFFECT" if outcome == "no_effect" else "OP_UNKNOWN_OUTCOME")
-    return PrimsError(code, "the store could not complete the write", durability="pending",
-                      reconciliation_required=outcome == "unknown")
+def _history(conn, scope):
+    predicate = "=" if scope[5] == "capture" else "<>"
+    return conn.execute("SELECT operation_pk,payload_digest,operation_state FROM operation "
+                        "WHERE store_instance_id=? AND lineage_id=? AND domain_id=? AND issuer IS ? "
+                        "AND actor_id=? AND operation_kind=? AND operation_id=? "
+                        f"AND operation_kind {predicate} 'capture'", scope).fetchone()
+
+
+def _historical_receipt(conn, scope, pk):
+    receipt = _stored(conn, pk)
+    if scope[5] == "held_dispose":
+        auth.held_target(conn, scope[4], scope[2], receipt["held_id"])
+    return receipt
 
 
 def run_operation(store: Store, spec: OperationSpec, body: Callable[[TxnContext], dict]) -> OperationResult:
-    """Run one operation as one transaction; ``body`` writes effect rows and returns the receipt body."""
+    _session(store).guard.require_idle()
     contract = _validate_spec(spec)
-    store.require_writable()
-    guard = kg.guard_of(store)
-    guard.require_idle()
-    conn = store.conn
     if not (is_id(spec.domain_id) and is_id(spec.actor_id)):
         raise auth.deny(spec.deny_code)
-    payload_digest, op = _snapshot(spec, contract)
-    if contract.receipt_kind == "admission":
-        _check_admission_payload(store, spec, op)
-    capability = contract.capability
-    profile = RECEIPT_PROFILES[contract.receipt_kind]
-    capture = spec.kind in ("capture", "capture_correction")
-    now = store.now()
-    seq = ident = None
-    with guard.section():
-        _begin(store, conn)
-        done = False
-        try:
-            meta = conn.execute("SELECT s.store_instance_id, s.current_lineage_id, s.store_role, d.designation_state "
-                                "FROM store_meta s JOIN writer_designation d ON d.lineage_id = s.current_lineage_id"
-                                ).fetchone()
-            if meta[:2] != (store.identity.store_instance_id, store.identity.lineage_id):
-                raise PrimsError("STORE_WRITER_IDENTITY_CHANGED", "the store identity changed while open")
-            if meta[2:] != ("primary", "active"):
-                raise PrimsError("STORE_NOT_WRITABLE", "the writer designation does not admit writes", state=meta[3])
-            authority = auth.authorize(conn, spec.actor_id, spec.domain_id, capability, now=now,
-                                       deny_code=spec.deny_code)
-            if spec.store_owner or spec.kind in auth.OWNER_ONLY_KINDS:  # before any lookup, replay or effect
-                auth.authorize_owner(conn, spec.actor_id, deny_code=spec.deny_code)
-            found = lookup(conn, store, spec)
-            if found is not None:
-                op_pk, digest, state, receipt_text = found
-                if digest != payload_digest:
-                    raise PrimsError(CONFLICT_CODE.get(spec.kind, "OP_CONFLICT"),
-                                     "the operation id was already used with a different payload",
-                                     operation_kind=spec.kind)
-                if state != "completed" or receipt_text is None:
-                    raise PrimsError(STATE_CODE.get(state, "OP_UNKNOWN_OUTCOME"), "the operation is not completed",
-                                     state=state)
-                # Historical evidence (R02-05): the stored receipt needs current read as well.
-                auth.authorize(conn, spec.actor_id, spec.domain_id, "read", now=now, deny_code=spec.deny_code)
-                conn.execute("ROLLBACK")
-                done = True
-                return OperationResult(canonical.loads_canonical(receipt_text.encode("utf-8"), _RECEIPT_LIMITS),
-                                       True, op_pk)
-            op_pk = new_id("op")
-            committed_utc = fmt_utc(now)
-            conn.execute("INSERT INTO commit_log(lineage_id, txn_kind, operation_pk, actor_id, policy_revision, "
-                         "committed_utc) VALUES (?,?,?,?,?,?)", (store.identity.lineage_id, spec.kind, op_pk,
-                                                                  spec.actor_id, authority.policy_revision, committed_utc))
-            seq = conn.execute("SELECT max(seq) FROM commit_log").fetchone()[0]
-            ident = (store.identity.lineage_id, spec.kind, op_pk, spec.actor_id, committed_utc)
-            conn.execute("INSERT INTO operation VALUES (?,?,?,?,?,?,?,?,?,'started',?,?)",
-                         (op_pk, store.identity.store_instance_id, store.identity.lineage_id, spec.domain_id,
-                          spec.issuer, spec.actor_id, spec.kind, spec.operation_id, payload_digest, seq, seq))
-            body_payload = None if op is None else canonical.loads_canonical(
-                canonical.canonical_text(op).encode("utf-8"), _RECEIPT_LIMITS)
-            ctx = TxnContext(store, conn, seq, op_pk, spec, authority, now, new_id("rcpt"), body_payload, guard)
-            receipt = _run_body(guard, lambda: body(ctx))
-            if not _still_open(conn, seq, ident):
-                raise kg.refusal("TRANSACTION_CONTROL")
-            if profile.receipt_kind == "admission":
-                _check_admission_receipt(ctx, receipt, payload_digest, op)
-            elif profile.receipt_kind == "local":
-                _check_local_receipt(ctx, receipt)
-            conn.execute("INSERT INTO receipt VALUES (?,?,?,?,?,?,?,?)",
-                         (ctx.receipt_id, op_pk, profile.receipt_kind, profile.schema, canonical.canonical_text(receipt),
-                          receipt_digest(profile.receipt_kind, receipt), seq, seq))
-            conn.execute("INSERT INTO commit_seal VALUES (?)", (seq,))
-            done = True
-            _commit(conn, seq, ident, capture=capture)
-            return OperationResult(receipt, False, op_pk)
-        except sqlite3.IntegrityError as exc:
-            raise _constraint_error(exc) from None
-        except (sqlite3.ProgrammingError, sqlite3.InterfaceError, OverflowError):
-            # A request value SQLite cannot bind (non-scalar, integer beyond 64 bits) (TRA-07 / INT-09).
-            raise PrimsError("VAL_INVALID", "a request value has an unsupported type or range") from None
-        except sqlite3.OperationalError:
-            done = True
-            raise _pre_commit_failure(conn, seq, ident, capture) from None
-        finally:
-            if not done and conn.in_transaction:
-                try:
-                    conn.execute("ROLLBACK")
-                except sqlite3.Error:
-                    pass
-
-
-#: Receipts were written by this store; re-read them under store bounds, still canonical-only.
-_RECEIPT_LIMITS = canonical.Limits(max_bytes=1 << 20, max_depth=24, max_object_keys=4096, max_list_items=100000,
-                                   max_string=20000)
+    data = canonical.canonical_bytes(spec.payload)
+    spec = replace(spec, payload=None)
+    digest = canonical.raw_sha256(contract.payload_domain.encode("utf-8") + b"\n" + data)
+    scope = _scope(store, spec)
+    admission = contract.receipt_kind == "admission"
+    if admission:
+        _check_admission_payload(store, spec, canonical.loads_canonical(data, _RECEIPT_LIMITS))
+    with _transaction(store, write=True, capture=contract.receipt_kind == "capture") as tx:
+        conn, now = tx.conn, store.now()
+        authority = auth.operation(conn, spec, now)
+        if _find(conn, scope):
+            auth.operation(conn, spec, now, historical=True)
+            pk, prior, state = _history(conn, scope)
+            if digest != prior:
+                raise PrimsError(CONFLICT_CODE.get(spec.kind, "OP_CONFLICT"),
+                                 "the operation id was already used with a different payload", operation_kind=spec.kind)
+            if state != "completed":
+                detail = {"reconciliation_required": True} if state == "unknown" else {}
+                raise PrimsError(STATE_CODE.get(state, "OP_UNKNOWN_OUTCOME"), "the operation is not completed",
+                                 state=state, **detail)
+            return OperationResult(_historical_receipt(conn, scope, pk), True, pk)
+        if spec.kind == "held_dispose":
+            decision = canonical.loads_canonical(data, _RECEIPT_LIMITS)
+            if type(decision) is not dict or not is_id(decision.get("held_id")):
+                raise auth.deny()
+            auth.held_target(conn, spec.actor_id, spec.domain_id, decision["held_id"])
+        pk = new_id("op")
+        seq = tx.start(scope[1], spec.kind, pk, authority, fmt_utc(now))
+        x = _Execution(scope, authority.policy_revision, authority.grant_id, data, digest, pk, seq, now,
+                       new_id("rcpt"), RECEIPT_PROFILES[contract.receipt_kind])
+        conn.execute("INSERT INTO operation VALUES (?,?,?,?,?,?,?,?,?,'started',?,?)", (pk, *scope, digest, seq, seq))
+        facts = tx.effects(lambda db: body(TxnContext(db, seq, pk, x.policy_revision, now,
+                           canonical.loads_canonical(data, _RECEIPT_LIMITS) if admission else None)))
+        receipt = _assemble(conn, x, facts)
+        text = canonical.canonical_text(receipt)
+        receipt = canonical.loads_canonical(text.encode("utf-8"), _RECEIPT_LIMITS)
+        _validate_effect(conn, scope, pk, seq, fmt_utc(now), x.receipt_id, digest, receipt)
+        profile = x.profile.receipt_kind
+        conn.execute("INSERT INTO receipt VALUES (?,?,?,?,?,?,?,?)",
+                     (x.receipt_id, pk, profile, x.profile.schema, text, receipt_digest(profile, receipt), seq, seq))
+        tx.seal()
+        return OperationResult(receipt, False, pk)
 
 
 def get_operation(store: Store, *, domain_id: str, actor_id: str, kind: str, operation_id: str,
                   issuer: str | None = "cli") -> dict:
-    """Operation status by client scope: historical access, so current read plus the kind's capability."""
-    store.require_open()
     if not is_operation_id(operation_id):
         raise PrimsError("VAL_INVALID", "invalid operation id", field="operation_id")
     if not isinstance(kind, str) or kind not in schema.OPERATION_KINDS:
         raise PrimsError("VAL_INVALID", "unknown operation kind", field="kind")
-    kg.guard_of(store).require_idle()
-    conn = store.conn
-    contract = OPERATION_CONTRACTS.get(kind)
-    capability = contract.capability if contract else "read"
-    if conn.in_transaction:
-        raise PrimsError("STORE_CONSTRAINT", "a transaction is already open on this handle",
-                         rule="NESTED_TRANSACTION")
-    deny_code = "CAP_SCOPE_DENIED" if kind == "capture" else auth.DENY_CODE
-    now = store.now()
-    conn.execute("BEGIN")
-    try:
-        auth.authorize(conn, actor_id, domain_id, "read", now=now, deny_code=deny_code)  # R02-05, before lookup
-        auth.authorize(conn, actor_id, domain_id, capability, now=now, deny_code=deny_code)
-        if kind in auth.OWNER_ONLY_KINDS:
-            auth.authorize_owner(conn, actor_id)
-        spec = OperationSpec(kind, operation_id, domain_id, actor_id, None, issuer=issuer)
-        found = lookup(conn, store, spec)
-    finally:
-        conn.execute("ROLLBACK")
-    if found is None:
-        return {"state": "not_found"}
-    op_pk, digest, state, receipt_text = found
-    out = {"state": state, "payload_digest": digest}
-    if receipt_text is not None:
-        out["receipt"] = canonical.loads_canonical(receipt_text.encode("utf-8"), _RECEIPT_LIMITS)
-    return out
+    spec = OperationSpec(kind, operation_id, domain_id, actor_id, None, issuer=issuer,
+                         deny_code="CAP_SCOPE_DENIED" if kind == "capture" else auth.DENY_CODE)
+    with _read(store) as conn:
+        auth.operation(conn, spec, store.now(), historical=True)
+        scope = _scope(store, spec)
+        found = _history(conn, scope)
+        if not found:
+            return {"state": "not_found"}
+        pk, digest, state = found
+        out = {"state": state, "payload_digest": digest}
+        if state == "completed":
+            out["receipt"] = _historical_receipt(conn, scope, pk)
+        if state == "unknown":
+            out["reconciliation_required"] = True
+        return out
 
 
-SYSTEM_TXN_KINDS = ("request", "dispatch", "ingest")
-
-
-#: Capability each WP02 system transaction is authorized by (SC §8.3; DS-09 §4.3): the request owner
-#: proposes, dispatch rechecks disclosure (``ai_egress`` is route-bound and WP02's), ingest stores the
-#: response. Fixed by the kind (R02-01); a caller cannot substitute another capability.
-SYSTEM_TXN_CAPABILITY = {"request": "propose", "dispatch": "propose", "ingest": "propose"}
+SYSTEM_TXN_CAPABILITY = auth.SYSTEM_TXN_CAPABILITY
+SYSTEM_TXN_KINDS = tuple(SYSTEM_TXN_CAPABILITY)
 
 
 def run_system_transaction(store: Store, txn_kind: str, *, actor_id: str, domain_id: str,
                            body: Callable[[KernelConnection, int, datetime], Any], capability: str | None = None) -> Any:
-    """Kernel primitive for WP02 non-operation transactions (SC §8.3 T-REQ/T-DISPATCH/T-INGEST).
-
-    One ``BEGIN IMMEDIATE`` transaction: identity recheck, then ``authorize`` of
-    the capability registered for ``txn_kind`` (``capability``, if given, must be
-    exactly that one), then a ``commit_log`` row without an operation, all before
-    ``body(conn, seq, now)`` writes the request-path rows through a
-    :class:`KernelConnection` under the kernel guard. The outcome is verified as
-    for :func:`run_operation`; an ambiguous dispatch or ingest is never retried.
-    WP01 provides the transaction boundary only; the request/dispatch/ingest
-    procedures, ``ai_egress`` and disclosure rechecks are WP02's.
-    """
+    """WP02 adds route-bound egress and disclosure checks before dispatch. No transport here."""
+    _session(store).guard.require_idle()
     if txn_kind not in SYSTEM_TXN_KINDS:
         raise _refuse("SYSTEM_TXN_UNREGISTERED")
     required = SYSTEM_TXN_CAPABILITY[txn_kind]
     if capability is not None and capability != required:
         raise _refuse("SYSTEM_TXN_CAPABILITY")
-    store.require_writable()
-    guard = kg.guard_of(store)
-    guard.require_idle()
-    conn = store.conn
-    now = store.now()
-    seq = ident = None
-    with guard.section():
-        _begin(store, conn)
-        done = False
-        try:
-            meta = conn.execute("SELECT store_instance_id, current_lineage_id FROM store_meta").fetchone()
-            if meta != (store.identity.store_instance_id, store.identity.lineage_id):
-                raise PrimsError("STORE_WRITER_IDENTITY_CHANGED", "the store identity changed while open")
-            authority = auth.authorize(conn, actor_id, domain_id, required, now=now)
-            committed_utc = fmt_utc(now)
-            conn.execute("INSERT INTO commit_log(lineage_id, txn_kind, operation_pk, actor_id, policy_revision, "
-                         "committed_utc) VALUES (?,?,NULL,?,?,?)", (store.identity.lineage_id, txn_kind, actor_id,
-                                                                    authority.policy_revision, committed_utc))
-            seq = conn.execute("SELECT max(seq) FROM commit_log").fetchone()[0]
-            ident = (store.identity.lineage_id, txn_kind, None, actor_id, committed_utc)
-            result = _run_body(guard, lambda: body(KernelConnection(conn, guard), seq, now))
-            if not _still_open(conn, seq, ident):
-                raise kg.refusal("TRANSACTION_CONTROL")
-            conn.execute("INSERT INTO commit_seal VALUES (?)", (seq,))
-            done = True
-            _commit(conn, seq, ident, capture=False)
-            return result
-        except sqlite3.IntegrityError as exc:
-            raise _constraint_error(exc) from None
-        except sqlite3.OperationalError:
-            done = True
-            raise _pre_commit_failure(conn, seq, ident, False) from None
-        finally:
-            if not done and conn.in_transaction:
-                try:
-                    conn.execute("ROLLBACK")
-                except sqlite3.Error:
-                    pass
+    with _transaction(store, write=True) as tx:
+        now = store.now()
+        authority = auth.authorize(tx.conn, actor_id, domain_id, required, now=now)
+        seq = tx.start(store.identity.lineage_id, txn_kind, None, authority, fmt_utc(now))
+        result = tx.effects(lambda db: body(db, seq, now))
+        tx.seal()
+        return result

@@ -21,8 +21,8 @@ from prims.core.errors import PrimsError
 from prims.core.ids import is_id
 from prims.service.records import _authorized_read
 from prims.store import authority as auth
-from prims.store import kernel_guard
 from prims.store import schema
+from prims.store.coordinator import _transaction
 from prims.store.lifecycle import Store, fmt_utc
 
 #: Page maxima (DS-09 §9 / DS-10 §3.3: stream page default 50, maximum 200; candidate page default 20,
@@ -90,8 +90,7 @@ _SOURCE_COLS = ("s.source_id, s.revision, s.channel, s.submission_mode, s.origin
 def get_source(store: Store, *, actor: Any, domain_id: Any, source_id: Any, revision: Any = None) -> dict:
     if revision is not None:
         _int_param(revision, "revision", 1)
-    conn = _authorized_read(store, actor, domain_id)
-    try:
+    with _authorized_read(store, actor, domain_id) as conn:
         row = None
         if is_id(source_id):
             if revision is None:
@@ -102,8 +101,6 @@ def get_source(store: Store, *, actor: Any, domain_id: Any, source_id: Any, revi
                                    "s.domain_id = ? AND s.revision = ?", (source_id, domain_id, revision)).fetchone()
         latest = conn.execute("SELECT max(revision) FROM source_capture WHERE source_id = ? AND domain_id = ?",
                               (source_id, domain_id)).fetchone()[0] if row else None
-    finally:
-        conn.execute("ROLLBACK")
     if row is None:
         raise auth.deny()
     view = _source_row_view(row, full=True)
@@ -116,14 +113,11 @@ def list_stream(store: Store, *, actor: Any, domain_id: Any, after_seq: Any = 0,
     """Stream page ordered by durable recording sequence (never by asserted capture time)."""
     limit = _limit(limit, STREAM_MAX)
     _int_param(after_seq, "after_seq", 0)
-    conn = _authorized_read(store, actor, domain_id)
-    try:
+    with _authorized_read(store, actor, domain_id) as conn:
         rows = conn.execute(
             f"SELECT {_SOURCE_COLS} FROM source_capture s WHERE s.domain_id = ? AND s.recorded_seq > ? AND "
             "s.revision = (SELECT max(revision) FROM source_capture t WHERE t.source_id = s.source_id) "
             "ORDER BY s.recorded_seq LIMIT ?", (domain_id, after_seq, limit + 1)).fetchall()
-    finally:
-        conn.execute("ROLLBACK")
     items = [_source_row_view(r, full=False) for r in rows[:limit]]
     return {"items": items, "next_after_seq": items[-1]["recorded_seq"] if len(rows) > limit else None}
 
@@ -156,20 +150,10 @@ def refresh_projection(store: Store, *, actor: Any, batch: int = 500) -> dict:
     searches keep reporting incomplete coverage. The result counts only processed domains and
     reports nothing per domain.
     """
-    store.require_writable()
-    kernel_guard.guard_of(store).require_idle()
-    conn = store.conn
     done = {}
-    now = store.now()
-    conn.execute("BEGIN IMMEDIATE")
-    try:
-        meta = conn.execute("SELECT s.store_instance_id, s.current_lineage_id, s.store_role, d.designation_state "
-                            "FROM store_meta s JOIN writer_designation d ON d.lineage_id = s.current_lineage_id"
-                            ).fetchone()
-        if meta[:2] != (store.identity.store_instance_id, store.identity.lineage_id):
-            raise PrimsError("STORE_WRITER_IDENTITY_CHANGED", "the store identity changed while open")
-        if meta[2:] != ("primary", "active"):
-            raise PrimsError("STORE_NOT_WRITABLE", "the writer designation does not admit writes", state=meta[3])
+    with _transaction(store, write=True) as tx:
+        conn = tx.conn
+        now = store.now()
         auth.authorize_owner(conn, actor)  # Store-wide maintenance; its count spans every domain (RP01 F-03)
         for domain_id, through in conn.execute("SELECT domain_id, projected_through FROM projection_state").fetchall():
             if not _may_project(conn, actor, domain_id, now):
@@ -208,11 +192,7 @@ def refresh_projection(store: Store, *, actor: Any, batch: int = 500) -> dict:
                 conn.execute("UPDATE projection_state SET projected_through = ?, updated_utc = ? WHERE domain_id = ?",
                              (through, fmt_utc(store.now()), domain_id))
                 done[domain_id] = len(markers)
-        conn.execute("COMMIT")
-    except BaseException:
-        if conn.in_transaction:
-            conn.execute("ROLLBACK")
-        raise
+        tx.commit = True
     return {"indexed": sum(done.values())}
 
 
@@ -254,8 +234,7 @@ def search_sources(store: Store, *, actor: Any, domain_id: Any, query: Any, limi
     limit = _limit(limit)
     text = _query_text(query)
     scan_capped = False
-    conn = _authorized_read(store, actor, domain_id, "search")
-    try:
+    with _authorized_read(store, actor, domain_id, "search") as conn:
         if len(text) >= 3:
             table = _fts(conn, domain_id)
             rows = conn.execute(f"SELECT target_id, target_revision FROM {table} WHERE {table} MATCH ? AND "
@@ -283,8 +262,6 @@ def search_sources(store: Store, *, actor: Any, domain_id: Any, query: Any, limi
             view["match_basis"] = ("exact_substring_scan" if mode == "bounded_scan" else
                                    "exact_substring" if exact else "case_folded_index")
             items.append(view)
-    finally:
-        conn.execute("ROLLBACK")
     truncated = len(rows) > limit or scan_capped
     out = {"items": items, "truncated": truncated, "mode": mode, "projection_lag": lag,
            "coverage": {"scope": "domain_sources", "searched_fields": ["text"], "searched_modes": [mode],

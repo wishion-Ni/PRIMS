@@ -166,6 +166,9 @@ def build_parser() -> argparse.ArgumentParser:
     co.add_argument("--language", default="und")
     jr = writer(store_cmd("journal-replay"))
     jr.add_argument("--journal", required=True)
+    jc = scoped(store_cmd("journal-reconcile"))
+    jc.add_argument("--journal", required=True)
+    jc.add_argument("--draft-id", required=True)
     so = scoped(store_cmd("source-show"))
     so.add_argument("--source-id", required=True)
     so.add_argument("--revision", type=int)
@@ -229,6 +232,11 @@ def _capture_request(args, op: str, text: str, captured_at: str) -> dict:
             "original": {"encoding": "UTF-8", "language": args.language, "normalization": "none", "text": text}}
 
 
+def _unknown(out, result):
+    out.update(operation_id=result["operation_id"], draft_id=result["draft_id"])
+    raise PrimsError("OP_UNKNOWN_OUTCOME", "the draft requires reconciliation", reconciliation_required=True)
+
+
 def _run(args, out: dict) -> Any:
     root = args.dev_root
     if args.cmd == "features":
@@ -258,16 +266,26 @@ def _run(args, out: dict) -> Any:
                            "lineage_id": st["lineage_id"], "domain_id": args.domain, "actor": args.actor}
                 draft = journal.stage(request, binding)
                 res = journal.submit(draft, lambda r: f.capture_source(r)["receipt"], binding)
+                if res["state"] == "reconciliation_required":
+                    _unknown(out, res)
                 if res["state"] != "acknowledged":
                     raise PrimsError(res["code"], "the draft is kept in the journal")
                 return dict(out, receipt=res["ack"], draft_id=draft)
             return dict(out, **f.capture_source(request))
-        if cmd == "journal-replay":
+        if cmd in ("journal-replay", "journal-reconcile"):
             journal = capture_service.DraftJournal(args.journal)
             st = _identity(f)
             binding = {"store_id": st["store_id"], "store_instance_id": st["store_instance_id"],
                        "lineage_id": st["lineage_id"], "domain_id": args.domain, "actor": args.actor}
-            return {"results": journal.replay(lambda r: f.capture_source(r)["receipt"], binding)}
+            if cmd == "journal-reconcile":
+                res = journal.reconcile(args.draft_id, f, binding)
+                if res["state"] == "reconciliation_required":
+                    _unknown(out, res)
+                return res
+            results = journal.replay(lambda r: f.capture_source(r)["receipt"], binding)
+            if results and results[-1]["state"] == "reconciliation_required":
+                _unknown(out, results[-1])
+            return {"results": results}
         if cmd == "import":
             op = _op(args, out)
             return dict(out, **f.import_source(_read_file(args.file), operation_id=op, actor=args.actor,
@@ -352,6 +370,10 @@ def main(argv: list[str] | None = None, stdout=None) -> int:
         code, exit_code = "CLI_INTERNAL", 70
     if not doc["ok"] and "generated_operation_id" in out:  # keep the id: the caller may retry with it (INT-03)
         doc["generated_operation_id"] = out["generated_operation_id"]
+    if code == "OP_UNKNOWN_OUTCOME":
+        doc["operation_id"] = out.get("operation_id") or out.get("generated_operation_id") or getattr(args, "operation_id", None)
+        if "draft_id" in out:
+            doc["draft_id"] = out["draft_id"]
     _emit(stdout, doc)
     _diagnose(args, code, exit_code)
     return exit_code

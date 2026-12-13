@@ -95,8 +95,7 @@ def find_candidates(store, *, actor: Any, domain_id: Any, mention: Any, limit: A
     need = limit + 1  # one row past the page detects omitted results
     typed = "" if types is None else f" AND r.type_key IN ({','.join('?' * len(types))})"
     targs = () if types is None else types
-    conn = _authorized_read(store, actor, domain_id, "search")
-    try:
+    with _authorized_read(store, actor, domain_id, "search") as conn:
         found: dict[str, tuple[str, str, str]] = {}   # record_id -> (class, matched field, basis)
         searched: list[str] = []
 
@@ -209,8 +208,6 @@ def find_candidates(store, *, actor: Any, domain_id: Any, mention: Any, limit: A
                           "match_basis": basis, "type": row[0], "label": row[2], "aliases": aliases,
                           "matched_value": _matched_value(text, key, field, basis, row[2], aliases),
                           "ambiguity_flags": flags})
-    finally:
-        conn.execute("ROLLBACK")
     truncated = len(items) > limit or scan_capped
     return {"items": items[:limit], "truncated": truncated, "scan_capped": scan_capped, "mode": mode,
             "coverage": {"scope": domain_id, "searched_fields": list(SEARCHED_FIELDS), "searched_modes": searched,

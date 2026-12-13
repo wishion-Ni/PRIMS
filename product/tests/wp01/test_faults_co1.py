@@ -47,6 +47,7 @@ from prims.service import capture as capture_mod
 from prims.service.capture import DraftJournal
 from prims.service.facade import PrimsFacade
 from prims.store import lifecycle
+from tests.support.storekit import session
 from tests.support import PRODUCT_ROOT, lab_root, new_case_dir, remove_case_dir, owner_of
 from tests.support.storekit import SYNTHETIC_TEXT, FakeClock, synthetic_store
 
@@ -80,7 +81,7 @@ def binding_for(kit) -> dict:
 
 def scalar(kit, sql: str, *args: Any) -> Any:
     """Read-only inspection through the open store connection."""
-    return kit.facade.store.conn.execute(sql, args).fetchone()[0]
+    return session(kit.facade.store).conn.execute(sql, args).fetchone()[0]
 
 
 def source_count(kit) -> int:
@@ -218,13 +219,14 @@ def main():
             facade.capture_source(req)   # COMMIT has returned
             os._exit(17)                 # crash before the ack is returned, recorded or printed
     elif mode == "die_before_commit":
+        from tests.support.storekit import session
         # small page cache: uncommitted pages may spill into the WAL before the crash
-        facade.store.conn.execute("PRAGMA cache_size=1")
+        session(facade.store).conn.execute("PRAGMA cache_size=1")
         original = cap._insert_source
 
         def dying_insert(ctx, *args, **kwargs):
             original(ctx, *args, **kwargs)  # operation, commit_log, source and marker rows exist in the open txn
-            os._exit(23 if ctx.conn.in_transaction else 24)
+            os._exit(23 if session(facade.store).conn.in_transaction else 24)
 
         cap._insert_source = dying_insert
 
@@ -666,7 +668,7 @@ class JournalStoreCO1(unittest.TestCase):
             self.assertEqual(res, {"draft_id": draft, "state": "retry", "code": "STORE_LOCKED"})
             self.assertEqual(cm.exception.outcome, "locked")
             self.assertTrue(cm.exception.retryable)
-            self.assertFalse(kit.facade.store.conn.in_transaction)
+            self.assertFalse(session(kit.facade.store).conn.in_transaction)
             self.assertEqual(scalar(kit, "SELECT max(seq) FROM commit_log"), seq)
             self.assertEqual(source_count(kit), 0)
             [res] = journal.replay(lambda r: kit.facade.capture_source(r), binding)
@@ -679,7 +681,7 @@ class JournalStoreCO1(unittest.TestCase):
             path = kit.case / "drafts.jsonl"
             journal = DraftJournal(path)
             binding = binding_for(kit)
-            conn = kit.facade.store.conn
+            conn = session(kit.facade.store).conn
             before = {t: scalar(kit, f"SELECT count(*) FROM {t}")
                       for t in ("commit_log", "operation", "receipt", "source_capture", "projection_marker")}
             pages = conn.execute("PRAGMA page_count").fetchone()[0]
@@ -707,7 +709,7 @@ class JournalStoreCO1(unittest.TestCase):
             self.assertEqual(kit.facade.status(actor=owner_of(kit.facade))["mode"], "writable")
             # lift the simulated limit (it is per connection) and resubmit the same operation id
             kit.reopen()
-            self.assertGreater(kit.facade.store.conn.execute("PRAGMA max_page_count").fetchone()[0], pages)
+            self.assertGreater(session(kit.facade.store).conn.execute("PRAGMA max_page_count").fetchone()[0], pages)
             [res] = journal.replay(lambda r: kit.facade.capture_source(r), binding)
             self.assertEqual(res["state"], "acknowledged")
             self.assertFalse(res["ack"]["replayed"])

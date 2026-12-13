@@ -32,6 +32,7 @@ from prims.service import capture as capture_service
 from prims.service import facade as facade_module
 from prims.service.facade import PrimsFacade
 from prims.service.records import alias_key
+from tests.support.storekit import session
 from tests.support import PRODUCT_ROOT, lab_root, load_fixture, manifest, owner_of
 from tests.support.storekit import synthetic_store
 
@@ -120,7 +121,7 @@ class StoreCase(unittest.TestCase):
 
     @property
     def conn(self) -> sqlite3.Connection:
-        return self.kit.facade.store.conn
+        return session(self.kit.facade.store).conn
 
     def seq(self) -> int:
         return self.conn.execute("SELECT max(seq) FROM commit_log").fetchone()[0]

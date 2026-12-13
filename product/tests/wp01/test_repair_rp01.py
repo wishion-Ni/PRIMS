@@ -25,6 +25,7 @@ from prims.service.facade import PrimsFacade
 from prims.store import authority, integrity, operations, schema
 from prims.store.lifecycle import fmt_utc
 from tests.wp01.test_authority_operations import table_counts, unknown_id
+from tests.support.storekit import session
 from tests.support import design_doc, load_fixture, owner_of
 from tests.support.rawdb import T0, RawDB
 from tests.support.storekit import synthetic_store
@@ -194,7 +195,7 @@ class F02TypedInterface(unittest.TestCase):
 
     # -- signatures and shapes -------------------------------------------------------
     def test_every_boundary_method_has_an_inspectable_typed_signature(self) -> None:
-        self.assertEqual(PrimsFacade.interface_revision, "wp01-i1/4")  # RP02 (was wp01-i1/3 at RP01)
+        self.assertEqual(PrimsFacade.interface_revision, "wp01-i1/5")  # BD02
         for name, spec in facade_module.INTERFACES.items():
             with self.subTest(method=name):
                 method = getattr(PrimsFacade, name)
@@ -251,7 +252,7 @@ class F02TypedInterface(unittest.TestCase):
 
     def test_stubs_raise_typed_not_implemented_and_write_nothing(self) -> None:
         with synthetic_store("rp01-f02-stubs") as kit:
-            before = table_counts(kit.facade.store.conn)
+            before = table_counts(session(kit.facade.store).conn)
             for name, (owner, checkpoint) in sorted(facade_module.STUBS.items()):
                 with self.subTest(stub=name):
                     method = getattr(kit.facade, name)
@@ -262,7 +263,7 @@ class F02TypedInterface(unittest.TestCase):
                         method(*args, **kwargs)
                     self.assertEqual((cm.exception.code, cm.exception.detail),
                                      ("WP_NOT_IMPLEMENTED", {"owner_package": owner, "checkpoint": checkpoint}))
-            self.assertEqual(table_counts(kit.facade.store.conn), before)
+            self.assertEqual(table_counts(session(kit.facade.store).conn), before)
 
     # -- error registry -------------------------------------------------------------------
     def test_every_contract_code_is_registered_and_constructible(self) -> None:
@@ -329,7 +330,7 @@ class F02TypedInterface(unittest.TestCase):
             self.f, self.store = self.kit.facade, self.kit.facade.store
 
     def counts(self) -> dict:
-        return table_counts(self.store.conn)
+        return table_counts(session(self.store).conn)
 
     def refused(self, fn, code, **detail) -> PrimsError:
         before = self.counts()
@@ -339,7 +340,7 @@ class F02TypedInterface(unittest.TestCase):
         if detail:
             self.assertEqual(cm.exception.detail, detail)
         self.assertEqual(self.counts(), before)
-        self.assertFalse(self.store.conn.in_transaction)
+        self.assertFalse(session(self.store).conn.in_transaction)
         return cm.exception
 
     def admission(self, op_id="adm-rp01-1", group_digest=None, **over):
@@ -357,7 +358,7 @@ class F02TypedInterface(unittest.TestCase):
         fx = load_fixture("ds10/receipt.json")
 
         def body(ctx):
-            receipt = {"schema": "prims.admission.receipt/1", "receipt_id": ctx.receipt_id,
+            receipt = {"schema": "prims.admission.receipt/1", "receipt_id": "rcpt_synthetic",
                        "operation_id": spec.operation_id, "scope": spec.payload["scope"],
                        "proposal": dict(fx["proposal"], proposal_id=spec.payload["proposal_id"],
                                         revision=spec.payload["proposal_revision"], group_id=spec.payload["group_id"]),
@@ -371,7 +372,10 @@ class F02TypedInterface(unittest.TestCase):
                     del receipt[key]
                 else:
                     receipt[key] = value(receipt) if callable(value) else value
-            return receipt
+            # Pass only facts plus the specific forbidden override being tested.
+            facts = {"proposal", "context_digest", "authority_binding_digest", "records", "relations",
+                     "source_links", "unanchored_evidence"}
+            return {k: v for k, v in receipt.items() if k in facts or k in tamper}
         return body
 
     def test_kernel_refuses_unregistered_kinds_and_contract_overrides(self) -> None:
@@ -401,7 +405,7 @@ class F02TypedInterface(unittest.TestCase):
         spec = self.admission()
         result = operations.run_operation(self.store, spec, self.receipt_body(spec))
         self.assertFalse(result.replayed)
-        row = self.store.conn.execute("SELECT receipt_id, receipt_kind, receipt_schema, receipt_canonical, receipt_digest "
+        row = session(self.store).conn.execute("SELECT receipt_id, receipt_kind, receipt_schema, receipt_canonical, receipt_digest "
                                       "FROM receipt WHERE operation_pk = ?", (result.operation_pk,)).fetchone()
         self.assertEqual(row[:3], (result.receipt["receipt_id"], "admission", "prims.admission.receipt/1"))
         self.assertEqual(row[3], canonical.canonical_text(result.receipt))
@@ -427,7 +431,7 @@ class F02TypedInterface(unittest.TestCase):
                      "AUTH_NOT_FOUND_OR_DENIED")
         self.refused(lambda: self.f.get_operation(actor=self.kit.actor, domain_id=self.kit.domain, kind="admission",
                                                   operation_id=spec.operation_id), "AUTH_NOT_FOUND_OR_DENIED")
-        self.assertEqual(self.store.conn.execute("SELECT receipt_digest FROM receipt WHERE operation_pk = ?",
+        self.assertEqual(session(self.store).conn.execute("SELECT receipt_digest FROM receipt WHERE operation_pk = ?",
                                                  (result.operation_pk,)).fetchone()[0], row[4])
 
     def test_admission_receipt_body_must_bind_its_operation(self) -> None:
@@ -456,7 +460,7 @@ class F02TypedInterface(unittest.TestCase):
 
     def test_kernel_transaction_protocol(self) -> None:
         store, actor, dom = self.store, self.kit.actor, self.kit.domain
-        start = store.conn.execute("SELECT max(seq) FROM commit_log").fetchone()[0]
+        start = session(store).conn.execute("SELECT max(seq) FROM commit_log").fetchone()[0]
 
         def sys_txn(kind, body=lambda conn, seq, now: seq):
             return operations.run_system_transaction(store, kind, actor_id=actor, domain_id=dom,
@@ -464,10 +468,10 @@ class F02TypedInterface(unittest.TestCase):
         # Legal multi-stage use: request → dispatch → ingest → an operation, each its own sealed transaction.
         seqs = [sys_txn("request"), sys_txn("dispatch"), sys_txn("ingest")]
         spec = self.admission(op_id="adm-after-stages")
-        seqs.append(store.conn.execute("SELECT commit_seq FROM receipt WHERE receipt_id = ?", (
+        seqs.append(session(store).conn.execute("SELECT commit_seq FROM receipt WHERE receipt_id = ?", (
             operations.run_operation(store, spec, self.receipt_body(spec)).receipt["receipt_id"],)).fetchone()[0])
         self.assertEqual(seqs, list(range(start + 1, start + 5)))
-        rows = store.conn.execute("SELECT c.txn_kind, c.operation_pk IS NULL, s.seq IS NOT NULL FROM commit_log c "
+        rows = session(store).conn.execute("SELECT c.txn_kind, c.operation_pk IS NULL, s.seq IS NOT NULL FROM commit_log c "
                                   "LEFT JOIN commit_seal s USING (seq) WHERE c.seq > ? ORDER BY c.seq",
                                   (start,)).fetchall()
         self.assertEqual(rows, [("request", 1, 1), ("dispatch", 1, 1), ("ingest", 1, 1), ("admission", 0, 1)])
@@ -494,18 +498,18 @@ class F02TypedInterface(unittest.TestCase):
         raw = self.admission(op_id="adm-raw")
 
         def bypass(ctx):
-            ctx.store.conn.execute("COMMIT")
+            session(store).conn.execute("COMMIT")
         self.refused(lambda: operations.run_operation(store, raw, bypass), "STORE_CONSTRAINT",
                      rule="TRANSACTION_CONTROL")
         # A consumer-opened transaction is never joined.
-        store.conn.execute("BEGIN")
+        session(store).conn.execute("BEGIN")
         try:
             with self.assertRaises(PrimsError) as cm:
                 self.f.capture_source(self.kit.capture_request("rp01-in-consumer-txn"))
             self.assertEqual((cm.exception.code, cm.exception.detail),
                              ("STORE_CONSTRAINT", {"rule": "NESTED_TRANSACTION"}))
         finally:
-            store.conn.execute("ROLLBACK")
+            session(store).conn.execute("ROLLBACK")
 
 
 class F05F06SourceSearch(unittest.TestCase):
@@ -597,7 +601,7 @@ class F03StoreWideOwner(unittest.TestCase):
         self.f.capture_source(k.capture_request("f03-cap", actor=self.a2))  # a pending projection marker
 
     def counts(self) -> dict:
-        return table_counts(self.f.store.conn)
+        return table_counts(session(self.f.store).conn)
 
     def denied(self, fn) -> dict:
         before = self.counts()
@@ -605,7 +609,7 @@ class F03StoreWideOwner(unittest.TestCase):
             fn()
         err = cm.exception
         self.assertEqual((err.code, err.outcome, err.detail), (DENY, "denied", {}), err.as_dict())
-        self.assertFalse(self.f.store.conn.in_transaction)
+        self.assertFalse(session(self.f.store).conn.in_transaction)
         self.assertEqual(self.counts(), before)
         return {"doc": err.as_dict(), "text": str(err)}
 
@@ -623,7 +627,7 @@ class F03StoreWideOwner(unittest.TestCase):
 
     def test_domain_creation_hidden_and_nonexistent_labels_are_indistinguishable(self) -> None:
         f, base = self.f, {"actor": self.a2, "domain_id": self.D}
-        genesis_label = f.store.conn.execute("SELECT label FROM domain WHERE domain_id = ?", (self.D,)).fetchone()[0]
+        genesis_label = session(f.store).conn.execute("SELECT label FROM domain WHERE domain_id = ?", (self.D,)).fetchone()[0]
         shapes = [self.denied(lambda: f.create_domain(dict(base, operation_id=op, label=label)))
                   for op, label in (("f03-d1", "Synthetic Hidden Label"), ("f03-d2", "Synthetic Never Used Label"),
                                     ("f03-d3", genesis_label))]
@@ -673,7 +677,7 @@ class F03StoreWideOwner(unittest.TestCase):
                                          operation_id="f03-own-1")["receipt"], receipt)
 
     def test_fake_owner_assertions_do_not_establish_the_owner(self) -> None:
-        f, conn = self.f, self.f.store.conn
+        f, conn = self.f, session(self.f.store).conn
         owner_label = conn.execute("SELECT display_label FROM actor WHERE actor_id = ?", (self.owner,)).fetchone()[0]
         twin = f.create_actor({"operation_id": "f03-twin", "actor": self.owner, "domain_id": self.D,
                                "actor_kind": "person", "display_label": owner_label})["receipt"]["actor_id"]

@@ -17,6 +17,7 @@ from prims.service import facade as F
 from prims.service import records
 from prims.store import operations
 from prims.store.lifecycle import fmt_utc
+from tests.support.storekit import session
 from tests.support import load_fixture
 from tests.support.rawdb import RawDB
 from tests.support.storekit import synthetic_store
@@ -73,17 +74,17 @@ def r0201():
         for kind in ("request", "dispatch", "ingest"):
             for who, label, cap in ((kit.actor, "substituted capability 'read'", "read"),
                                     (reader, "read-only actor", "read")):
-                start = max_seq(store.conn)
+                start = max_seq(session(store).conn)
                 try:
                     sys_txn(store, kind, who, kit.domain, lambda conn, seq, now: seq, cap)
                 except PrimsError:
                     pass
-                durable = committed_kinds(kit.reopen().store.conn, start)
+                durable = committed_kinds(session(kit.reopen().store).conn, start)
                 store = kit.facade.store
                 report("R02-01", f"{kind}: {label} committed a transaction", bool(durable))
-            start = max_seq(store.conn)
+            start = max_seq(session(store).conn)
             sys_txn(store, kind, kit.actor, kit.domain, lambda conn, seq, now: seq, "propose")
-            ok = committed_kinds(kit.reopen().store.conn, start) == [kind]
+            ok = committed_kinds(session(kit.reopen().store).conn, start) == [kind]
             store = kit.facade.store
             report("R02-01", f"{kind}: legal propose transaction missing", not ok)
 
@@ -111,15 +112,15 @@ def system_attacks(store, kit):
 
 
 def settle(store):
-    if store.conn.in_transaction:
+    if session(store).conn.in_transaction:
         try:
-            store.conn.execute("ROLLBACK")
+            session(store).conn.execute("ROLLBACK")
         except Exception:
             pass
 
 
 def durable_effects(kit):
-    conn = kit.reopen().store.conn
+    conn = session(kit.reopen().store).conn
     return (conn.execute("SELECT count(*) FROM held_response").fetchone()[0] +
             conn.execute("SELECT count(*) FROM source_capture").fetchone()[0])
 
@@ -140,7 +141,8 @@ def r0202():
                 except ValueError:
                     ran["executed"] = True  # every statement ran; the callback then failed on purpose
                     raise
-                except Exception:
+                except PrimsError as exc:
+                    assert exc.code == "STORE_CONSTRAINT"
                     ran["executed"] = False
                 return seq
             try:
@@ -149,7 +151,7 @@ def r0202():
             except Exception:
                 raised = True
             settle(store)
-            report("R02-02", f"{name}: executed inside the callback", ran.get("executed", False))
+            report("R02-02", f"{name}: executed inside the callback", ran.get("executed", True))
             report("R02-02", f"{name}: failure reported with durable effects", raised and durable_effects(kit) > 0)
     with synthetic_store("rp02p-02-op") as kit:  # operation primitive: cursor rollback, then a child capture
         store = kit.facade.store
@@ -157,10 +159,20 @@ def r0202():
 
         def body(ctx):
             try:
-                ctx.x("SELECT 1").connection.rollback()
+                rows = ctx.x("SELECT 1")
+                assert rows.fetchone() == (1,)
+                if hasattr(rows, "connection"):
+                    rows.connection.rollback()
+                else:
+                    # Exercise the underlying rollback refusal as well as the removed cursor route.
+                    try:
+                        session(store).conn.rollback()
+                    except sqlite3.DatabaseError:
+                        pass
                 kit.facade.capture_source(kit.capture_request(op_id()))
                 ran["executed"] = True
-            except Exception:
+            except PrimsError as exc:
+                assert exc.code == "STORE_CONSTRAINT"
                 ran["executed"] = False
             raise ValueError("synthetic failure after a child operation")
         try:
@@ -170,15 +182,15 @@ def r0202():
         except Exception:
             raised = True
         settle(store)
-        report("R02-02", "operation: cursor rollback then child capture executed", ran.get("executed", False))
+        report("R02-02", "operation: cursor rollback then child capture executed", ran.get("executed", True))
         report("R02-02", "operation: failure reported with durable effects", raised and durable_effects(kit) > 0)
     with synthetic_store("rp02p-02-legal") as kit:
-        start = max_seq(kit.facade.store.conn)
+        start = max_seq(session(kit.facade.store).conn)
         for kind in ("request", "dispatch", "ingest"):
             sys_txn(kit.facade.store, kind, kit.actor, kit.domain, lambda conn, seq, now: seq, "propose")
         kit.facade.capture_source(kit.capture_request(op_id()))
         report("R02-02", "legal sequential transactions missing",
-               committed_kinds(kit.reopen().store.conn, start) != ["request", "dispatch", "ingest", "capture"])
+               committed_kinds(session(kit.reopen().store).conn, start) != ["request", "dispatch", "ingest", "capture"])
 
 
 # R02-03: an error raised after a real COMMIT
@@ -203,9 +215,9 @@ class AfterCommit:
 def r0203():
     with synthetic_store("rp02p-03") as kit:
         store = kit.facade.store
-        start = max_seq(store.conn)
-        real = store.conn
-        store.conn = AfterCommit(real)
+        start = max_seq(session(store).conn)
+        real = session(store).conn
+        session(store).conn = AfterCommit(real)
         code = None
         try:
             sys_txn(store, "ingest", kit.actor, kit.domain,
@@ -213,8 +225,8 @@ def r0203():
         except PrimsError as e:
             code = e.code
         finally:
-            store.conn = real
-        durable = committed_kinds(kit.reopen().store.conn, start) == ["ingest"]
+            session(store).conn = real
+        durable = committed_kinds(session(kit.reopen().store).conn, start) == ["ingest"]
         report("R02-03", "committed ingest reported as an error (" + str(code) + ")", durable and code is not None)
         report("R02-03", "OP_FAILED_NO_EFFECT with committed effects", durable and code == "OP_FAILED_NO_EFFECT")
 
@@ -275,18 +287,13 @@ def receipt_from(spec, mutate=None):
     fx = load_fixture("ds10/receipt.json")
 
     def body(ctx):
-        before = canonical.digest("prims.admission.operation/1", spec.payload)
         if mutate:
             mutate(spec)
         p = spec.payload
-        return {"schema": "prims.admission.receipt/1", "receipt_id": ctx.receipt_id, "operation_id": p["operation_id"],
-                "scope": p["scope"], "proposal": dict(fx["proposal"], proposal_id=p["proposal_id"],
-                                                      revision=p["proposal_revision"], group_id=p["group_id"]),
-                "group_digest": p["group_digest"], "context_digest": fx["context_digest"],
-                "authority_binding_digest": fx["authority_binding_digest"],
-                "digest_profile": canonical.CANONICAL_PROFILE, "records": [], "relations": [], "source_links": [],
-                "unanchored_evidence": [], "commit_seq": ctx.seq,
-                "payload_digest": before, "committed_at": fmt_utc(ctx.now, "milliseconds")}
+        return {"proposal": dict(fx["proposal"], proposal_id=p["proposal_id"],
+                                 revision=p["proposal_revision"], group_id=p["group_id"]),
+                "context_digest": fx["context_digest"], "authority_binding_digest": fx["authority_binding_digest"],
+                "records": [], "relations": [], "source_links": [], "unanchored_evidence": []}
     return body
 
 
@@ -382,7 +389,7 @@ def r0208():
         revoke(kit, kit.actor, "read", doms["read-revoked"])
         while f.refresh_projection(actor=kit.actor)["indexed"]:
             pass
-        conn = f.store.conn
+        conn = session(f.store).conn
         for label, dom in doms.items():
             ordinal = conn.execute("SELECT domain_ordinal FROM domain WHERE domain_id = ?", (dom,)).fetchone()[0]
             rows = conn.execute(f"SELECT count(*) FROM fts_d{ordinal}").fetchone()[0]
@@ -419,4 +426,4 @@ for probe in (r0201, r0202, r0203, r0204, r0205, r0206, r0207, r0208, r0209):
 
 defects = [r for r in results if r[2] == "DEFECT"]
 print(f"TOTAL {len(results)} probes, {len(defects)} DEFECT")
-sys.exit(0)
+sys.exit(int(len(results) != 51 or bool(defects)))

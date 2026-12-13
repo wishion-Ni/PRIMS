@@ -17,6 +17,7 @@ from unittest.mock import patch
 
 from prims.core.ids import new_id
 from prims.service import records
+from tests.support.storekit import session
 from tests.support import load_fixture
 from tests.support.storekit import synthetic_store
 
@@ -47,7 +48,7 @@ def dedup(claims: int) -> dict:
                              "catalog_version": CATALOG, "type": "instrument", "label": f"Synthetic {i}",
                              "attributes": {}, "identifiers": [{"scheme": "lot", "value": "DUP99",
                                                                 "issuer_namespace": f"n{j}"} for j in range(n)]})
-        n, out = steps(f.store.conn, lambda: f.find_candidates(actor=kit.actor, domain_id=kit.domain, mention="DUP99",
+        n, out = steps(session(f.store).conn, lambda: f.find_candidates(actor=kit.actor, domain_id=kit.domain, mention="DUP99",
                                                                limit=2, type_keys=["instrument"]))
         return {"claims_on_first_record": claims, "vm_steps": n, "items": len(out["items"]),
                 "truncated": out["truncated"]}
@@ -63,7 +64,7 @@ def projection(domains: int) -> dict:
         f.capture_source(kit.capture_request("home", text="Synthetic note"))
         total, rounds = 0, 0
         while True:
-            n, out = steps(f.store.conn, lambda: f.refresh_projection(actor=kit.actor))
+            n, out = steps(session(f.store).conn, lambda: f.refresh_projection(actor=kit.actor))
             total += n
             rounds += 1
             if not out["indexed"]:
@@ -77,7 +78,7 @@ def kernel(captures: int) -> dict:
         f.capture_source(kit.capture_request("warm", text="Synthetic warm-up"))
         vm, t0 = 0, time.perf_counter()
         for i in range(captures):
-            n, _ = steps(f.store.conn, lambda: f.capture_source(kit.capture_request(f"k{i}", text=f"Synthetic {i}")))
+            n, _ = steps(session(f.store).conn, lambda: f.capture_source(kit.capture_request(f"k{i}", text=f"Synthetic {i}")))
             vm += n
         wall = time.perf_counter() - t0
         return {"captures": captures, "vm_steps_per_capture": vm // captures,

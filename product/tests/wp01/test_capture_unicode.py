@@ -26,6 +26,7 @@ from prims.core.errors import PrimsError
 from prims.core.text import CAPTURE_TEXT_LIMIT
 from prims.service import capture as capture_mod
 from prims.service.capture import DraftJournal
+from tests.support.storekit import session
 from tests.support import load_fixture, owner_of
 from tests.support.storekit import SYNTHETIC_TEXT, synthetic_store
 
@@ -57,7 +58,7 @@ def source_count(conn: sqlite3.Connection) -> int:
 class ExactText(unittest.TestCase):
     def test_every_case_round_trips_exactly_on_both_transports(self) -> None:
         with synthetic_store("cu-exact") as kit:
-            f, conn = kit.facade, kit.facade.store.conn
+            f, conn = kit.facade, session(kit.facade.store).conn
             seen = {}
             for n, (name, text) in enumerate(sorted(EXACT_CASES.items())):
                 for transport in ("dict", "bytes"):
@@ -118,7 +119,7 @@ class ExactText(unittest.TestCase):
 
     def test_text_that_cannot_be_stored_is_refused_without_writing(self) -> None:
         with synthetic_store("cu-bad") as kit:
-            f, conn = kit.facade, kit.facade.store.conn
+            f, conn = kit.facade, session(kit.facade.store).conn
             before = source_count(conn)
             for name, text in (("lone_high", "a\ud800b"), ("lone_low", "\udc00"), ("nul", "a\x00b"),
                                ("not_text", 42), ("none", None)):
@@ -132,7 +133,7 @@ class ExactText(unittest.TestCase):
 class Limits(unittest.TestCase):
     def test_capture_limit_counts_scalar_values_on_both_transports(self) -> None:
         with synthetic_store("cu-limit") as kit:
-            f, conn = kit.facade, kit.facade.store.conn
+            f, conn = kit.facade, session(kit.facade.store).conn
             for unit in ("x", "氧", "\U0001D400"):
                 at, over = unit * CAPTURE_TEXT_LIMIT, unit * (CAPTURE_TEXT_LIMIT + 1)
                 with self.subTest(unit=repr(unit)):
@@ -153,7 +154,7 @@ class Limits(unittest.TestCase):
 
     def test_import_is_strict_utf8_and_byte_exact(self) -> None:
         with synthetic_store("cu-import") as kit:
-            f, conn = kit.facade, kit.facade.store.conn
+            f, conn = kit.facade, session(kit.facade.store).conn
             good = "﻿BOM first\r\nCRLF line\rCR only\nµ μ \U0001F9EA".encode("utf-8")
             ack = f.import_source(good, operation_id="cu-imp-ok", actor=kit.actor, domain_id=kit.domain,
                                   captured_at="2026-12-11T09:30:00+09:00", language="en")["receipt"]
@@ -254,7 +255,7 @@ class Corrections(unittest.TestCase):
 
     def test_correction_is_a_new_revision_and_the_original_is_immutable(self) -> None:
         with synthetic_store("cu-corr") as kit:
-            f, conn = kit.facade, kit.facade.store.conn
+            f, conn = kit.facade, session(kit.facade.store).conn
             ack = f.capture_source(kit.capture_request("cu-corr-src", captured_at="2026-12-11T08:00:00+09:00",
                                                        captured_at_status="user_stated"))["receipt"]
             sid = ack["source_id"]
@@ -331,7 +332,7 @@ class DS09CaptureCases(unittest.TestCase):
 
     def test_ns02_ns03_ns04_idempotency_conflict_and_distinct_sources(self) -> None:
         with synthetic_store("cu-ns02") as kit:
-            f, conn = kit.facade, kit.facade.store.conn
+            f, conn = kit.facade, session(kit.facade.store).conn
             first = f.capture_source(kit.capture_request("cu-ns02"))
             again = f.capture_source(kit.capture_request("cu-ns02"))
             self.assertEqual((first["replayed"], again["replayed"], again["receipt"]),
@@ -339,13 +340,13 @@ class DS09CaptureCases(unittest.TestCase):
             kit.reopen()
             f = kit.facade
             self.assertEqual(f.capture_source(kit.capture_request("cu-ns02"))["receipt"], first["receipt"])
-            before = source_count(kit.facade.store.conn)
+            before = source_count(session(kit.facade.store).conn)
             with self.assertRaises(PrimsError) as cm:
                 f.capture_source(kit.capture_request("cu-ns02", text=SYNTHETIC_TEXT + " "))
             self.assertEqual(cm.exception.code, "CAP_OPERATION_CONFLICT")
             other = f.capture_source(kit.capture_request("cu-ns04"))["receipt"]
             self.assertNotEqual(other["source_id"], first["receipt"]["source_id"])
-            self.assertEqual(source_count(kit.facade.store.conn), before + 1)
+            self.assertEqual(source_count(session(kit.facade.store).conn), before + 1)
 
     def test_ns05_draft_after_forced_close_is_never_saved(self) -> None:
         with synthetic_store("cu-ns05") as kit:
@@ -355,13 +356,13 @@ class DS09CaptureCases(unittest.TestCase):
                        "lineage_id": st["lineage_id"], "domain_id": kit.domain, "actor": kit.actor}
             draft = DraftJournal(path).stage(kit.capture_request("cu-ns05"), binding)
             kit.reopen()  # forced close before submission
-            self.assertEqual(source_count(kit.facade.store.conn), 0)
+            self.assertEqual(source_count(session(kit.facade.store).conn), 0)
             self.assertEqual(DraftJournal(path).state()[draft]["state"], "pending")  # never "saved"
             view = kit.facade.get_operation(actor=kit.actor, domain_id=kit.domain, kind="capture",
                                             operation_id="cu-ns05")
             self.assertEqual(view["state"], "not_found")
             [res] = DraftJournal(path).replay(lambda r: kit.facade.capture_source(r)["receipt"], binding)
-            self.assertEqual((res["state"], source_count(kit.facade.store.conn)), ("acknowledged", 1))
+            self.assertEqual((res["state"], source_count(session(kit.facade.store).conn)), ("acknowledged", 1))
 
     def test_ns06_hidden_domain_candidates_leak_nothing(self) -> None:
         with synthetic_store("cu-ns06", catalog=True) as kit:

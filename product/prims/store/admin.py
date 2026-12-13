@@ -34,7 +34,6 @@ from prims.store import schema
 from prims.store.lifecycle import OWNER_CAPABILITIES, Store, fmt_utc
 from prims.store.operations import OperationResult, OperationSpec, TxnContext, run_operation
 
-LOCAL_RECEIPT = "prims.store.local_receipt/1"
 
 OFFLINE_RULES = ("durable_local", "bounded_offline", "online_dependent")
 
@@ -45,12 +44,6 @@ def _check(request: Any, keys: tuple, optional: tuple = ()) -> dict:
     if not is_operation_id(request["operation_id"]):
         raise PrimsError("VAL_INVALID", "invalid operation id", field="operation_id")
     return request
-
-
-def _receipt(ctx: TxnContext, **body: Any) -> dict:
-    return {"schema": LOCAL_RECEIPT, "operation": {"kind": ctx.spec.kind, "operation_id": ctx.spec.operation_id},
-            "domain_id": ctx.spec.domain_id, "commit_seq": ctx.seq, "committed_at": fmt_utc(ctx.now, "milliseconds"),
-            **body}
 
 
 def _label(value: Any, field: str) -> str:
@@ -70,7 +63,7 @@ def create_actor(store: Store, request: Any) -> OperationResult:
     def body(ctx: TxnContext) -> dict:
         actor_id = new_id("actor")
         ctx.x("INSERT INTO actor VALUES (?,?,?,?)", actor_id, r["actor_kind"], label, ctx.seq)
-        return _receipt(ctx, actor_id=actor_id)
+        return dict(actor_id=actor_id)
 
     return run_operation(store, spec, body)
 
@@ -98,9 +91,8 @@ def create_domain(store: Store, request: Any) -> OperationResult:
               ctx.now_s, ctx.seq)
         for cap in OWNER_CAPABILITIES:
             _issue(ctx, domain_id, 1, r["actor"], cap, None)
-        ctx.x(schema.fts_table_ddl(ordinal))
         ctx.x("INSERT INTO projection_state VALUES (?, 0, ?)", domain_id, ctx.now_s)
-        return _receipt(ctx, created_domain_id=domain_id)
+        return dict(created_domain_id=domain_id)
 
     return run_operation(store, spec, body)
 
@@ -127,8 +119,8 @@ def issue_grant(store: Store, request: Any) -> OperationResult:
                  "grant_status = 'active' AND route_id IS NULL", r["domain_id"], r["grantee"],
                  r["capability"]).fetchone():
             raise PrimsError("OP_CONFLICT", "an active grant already exists", field="capability")
-        grant_id = _issue(ctx, r["domain_id"], ctx.authority.policy_revision, r["grantee"], r["capability"], valid_to)
-        return _receipt(ctx, grant_id=grant_id)
+        grant_id = _issue(ctx, r["domain_id"], ctx.policy_revision, r["grantee"], r["capability"], valid_to)
+        return dict(grant_id=grant_id)
 
     return run_operation(store, spec, body)
 
@@ -147,7 +139,7 @@ def revoke_grant(store: Store, request: Any) -> OperationResult:
                   r["grantee"], r["capability"]).rowcount
         if n == 0:
             raise PrimsError("OP_CONFLICT", "no active grant to revoke", field="capability")
-        return _receipt(ctx, revoked=n)
+        return dict(revoked=n)
 
     return run_operation(store, spec, body)
 
@@ -168,7 +160,7 @@ def revise_policy(store: Store, request: Any) -> OperationResult:
     spec = OperationSpec("policy_revise", r["operation_id"], r["domain_id"], r["actor"], r)
 
     def body(ctx: TxnContext) -> dict:
-        old = ctx.authority.policy_revision
+        old = ctx.policy_revision
         new = old + 1
         cur_status, cur_valid_to = ctx.x("SELECT d.domain_status, p.valid_to_utc FROM domain d JOIN domain_policy p "
                                          "ON p.domain_id = d.domain_id AND p.policy_revision = d.current_policy_revision "
@@ -190,7 +182,7 @@ def revise_policy(store: Store, request: Any) -> OperationResult:
                   r["domain_id"], grantee, capability)
             _issue(ctx, r["domain_id"], new, grantee, capability, gvalid)
             carried += 1
-        return _receipt(ctx, policy_revision=new, grants_carried=carried, domain_status=new_status)
+        return dict(policy_revision=new, grants_carried=carried, domain_status=new_status)
 
     return run_operation(store, spec, body)
 
@@ -202,6 +194,6 @@ def install_catalog(store: Store, request: Any) -> OperationResult:
                          {"catalog_digest": catalog.digest, "operation_id": r["operation_id"]})
 
     def body(ctx: TxnContext) -> dict:
-        return _receipt(ctx, **catalog_engine.install(ctx, catalog))
+        return catalog_engine.install(ctx, catalog)
 
     return run_operation(store, spec, body)

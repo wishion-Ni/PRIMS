@@ -209,9 +209,7 @@ def capture_source(store: Store, request: Any, *, submission_mode: str | None = 
     def body(ctx: TxnContext) -> dict:
         source_id = new_id("src")
         _insert_source(ctx, source_id, 1, f, clock_status=_clock_status(ctx, f))
-        return {"outcome": "committed", "capture_operation_id": f.request["capture_operation_id"],
-                "source_id": source_id, "revision": 1, "durability": "committed",
-                "payload_digest": spec.payload_digest, "committed_at": fmt_utc(ctx.now, "milliseconds")}
+        return {"source_id": source_id, "revision": 1}
 
     return run_operation(store, spec, body)
 
@@ -293,9 +291,7 @@ def correct_capture(store: Store, request: Any) -> OperationResult:
         g = CaptureFields(f.request, f.text, channel, mode, f.language, cat, cus, lit, clock, event_time, declared)
         _insert_source(ctx, request["source_id"], latest + 1, g, clock_status=clock, base=base, reason=reason,
                        captured=(cat, cus, lit))
-        return {"outcome": "committed", "operation_id": request["operation_id"], "source_id": request["source_id"],
-                "revision": latest + 1, "base_revision": base, "durability": "committed",
-                "payload_digest": spec.payload_digest, "committed_at": fmt_utc(ctx.now, "milliseconds")}
+        return {"source_id": request["source_id"], "revision": latest + 1, "base_revision": base}
 
     return run_operation(store, spec, body)
 
@@ -422,21 +418,63 @@ class DraftJournal:
 
     def submit(self, draft_id: str, submit: Callable[[dict], dict], binding: dict) -> dict:
         """Submit one draft through ``submit(request) -> ack``; records the outcome."""
-        draft = self.state().get(draft_id) if isinstance(draft_id, str) else None
+        drafts = self.state()
+        draft = drafts.get(draft_id) if isinstance(draft_id, str) else None
         if draft is None:
             raise _reject("draft_id", "unknown draft")
         if draft["binding"] != binding:
+            if draft["state"] == "reconciliation_required":
+                return {"draft_id": draft_id, "state": "attention", "code": "BINDING_MISMATCH"}
             self.record(draft_id, "attention", code="BINDING_MISMATCH")
             return {"draft_id": draft_id, "state": "attention", "code": "BINDING_MISMATCH"}
+        # A second draft carrying the same operation ID must not bypass an unresolved first draft.
+        for prior_id, prior in drafts.items():
+            if (prior["state"] == "reconciliation_required" and prior["binding"] == binding and
+                    prior["request"]["capture_operation_id"] == draft["request"]["capture_operation_id"]):
+                return self._unknown(prior_id, prior)
         try:
             ack = submit(draft["request"])
         except PrimsError as exc:
-            state = "retry" if exc.retryable or exc.outcome in ("locked", "unknown", "held") else "attention"
+            if exc.outcome == "unknown" or exc.detail.get("reconciliation_required"):
+                self.record(draft_id, "reconciliation_required", code="OP_UNKNOWN_OUTCOME")
+                return self._unknown(draft_id, draft)
+            state = "retry" if exc.retryable or exc.outcome in ("locked", "held") else "attention"
             self.record(draft_id, state, code=exc.code)
             return {"draft_id": draft_id, "state": state, "code": exc.code}
         self.record(draft_id, "acknowledged", ack=ack)
         return {"draft_id": draft_id, "state": "acknowledged", "ack": ack}
 
+    @staticmethod
+    def _unknown(draft_id, draft):
+        return {"draft_id": draft_id, "operation_id": draft["request"]["capture_operation_id"],
+                "state": "reconciliation_required", "code": "OP_UNKNOWN_OUTCOME", "outcome": "unknown",
+                "retryable": False, "user_action": "reconcile", "detail": {"reconciliation_required": True}}
+
+    def reconcile(self, draft_id, facade, binding):
+        """Authorized lookup only. A confirmed miss queues the original draft for explicit replay."""
+        draft = self.state().get(draft_id)
+        if not draft or draft["state"] != "reconciliation_required":
+            raise _reject("draft_id", "no unknown draft")
+        req, ident = draft["request"], facade.store.identity
+        expected = dict(store_id=ident.store_id, store_instance_id=ident.store_instance_id,
+                        lineage_id=ident.lineage_id, actor=req["actor"], domain_id=req["domain_id"])
+        if draft["binding"] != expected or expected != binding:
+            return self._unknown(draft_id, draft)
+        view = facade.get_operation(actor=req["actor"], domain_id=req["domain_id"], kind="capture",
+                                    operation_id=req["capture_operation_id"])
+        if view["state"] == "not_found":
+            self.record(draft_id, "retry", code="CAP_NOT_DURABLE")
+            return {"draft_id": draft_id, "state": "retry", "code": "CAP_NOT_DURABLE"}
+        if view["state"] == "completed" and view["payload_digest"] == canonical.digest(CAPTURE_DOMAIN, req):
+            self.record(draft_id, "acknowledged", ack=view["receipt"])
+            return {"draft_id": draft_id, "state": "acknowledged", "ack": view["receipt"]}
+        return self._unknown(draft_id, draft)
+
     def replay(self, submit: Callable[[dict], dict], binding: dict) -> list[dict]:
         # Staging order: recorded_seq orders the stream, so replay keeps the order the drafts were made in.
-        return [self.submit(d, submit, binding) for d in self.pending()]
+        results = []
+        for draft_id in self.pending():
+            results.append(self.submit(draft_id, submit, binding))
+            if results[-1]["state"] == "reconciliation_required":
+                break
+        return results

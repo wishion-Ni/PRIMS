@@ -40,8 +40,7 @@ from prims.core.errors import PrimsError
 from prims.core.ids import is_id
 from prims.core.text import require_text
 from prims.store import authority as auth
-from prims.store import kernel_guard
-from prims.store.admin import _receipt
+from prims.store.coordinator import _read
 from prims.store.lifecycle import Store
 from prims.store.operations import OperationSpec, TxnContext, run_operation
 
@@ -60,11 +59,7 @@ def _visible_row(conn, actor: Any, domain_id: Any, held_id: Any):
     row = conn.execute(_ROW, (held_id,)).fetchone() if is_id(held_id) else None
     if row is None:
         raise auth.deny()
-    request_domain = row[10]
-    if request_domain is None:  # no matched request: no domain to attribute it to
-        auth.authorize_owner(conn, actor)
-    elif request_domain != domain_id:
-        raise auth.deny()
+    auth.held_target(conn, actor, domain_id, held_id)
     return row
 
 
@@ -77,15 +72,9 @@ def _view(row) -> C.HeldView:
 
 def view(store: Store, *, actor: Any, domain_id: Any, held_id: Any) -> C.HeldView:
     """One persisted held response, as stored (read transaction; current read first)."""
-    store.require_open()
-    kernel_guard.guard_of(store).require_idle()
-    conn = store.conn
-    conn.execute("BEGIN")
-    try:
+    with _read(store) as conn:
         auth.authorize(conn, actor, domain_id, "read", now=store.now())
         return _view(_visible_row(conn, actor, domain_id, held_id))
-    finally:
-        conn.execute("ROLLBACK")
 
 
 def dispose(store: Store, decision: Any) -> C.DispositionAck:
@@ -100,8 +89,7 @@ def dispose(store: Store, decision: Any) -> C.DispositionAck:
     payload = {"held_id": decision["held_id"], "decision": decision["decision"], "reason": reason}
 
     def body(ctx: TxnContext) -> dict:
-        row = _visible_row(ctx.conn, ctx.spec.actor_id, ctx.spec.domain_id, payload["held_id"])
-        return _receipt(ctx, held_id=row[0], decision=payload["decision"], raw_sha256=row[5])
+        return {"held_id": payload["held_id"], "decision": payload["decision"]}
 
     spec = OperationSpec("held_dispose", decision["operation_id"], decision["domain_id"], decision["actor"], payload)
     result = run_operation(store, spec, body)

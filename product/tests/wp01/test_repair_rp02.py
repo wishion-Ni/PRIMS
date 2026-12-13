@@ -18,8 +18,8 @@ from prims.core.errors import CODES, PrimsError
 from prims.core.ids import new_id
 from prims.service import records
 from prims.store import held, operations, schema
-from prims.store.admin import _receipt
 from prims.store.lifecycle import fmt_utc
+from tests.support.storekit import session
 from tests.support import design_doc, load_fixture
 from tests.support.rawdb import PROFILE, T0, RawDB
 from tests.support.storekit import synthetic_store
@@ -69,24 +69,24 @@ class _Kit(unittest.TestCase):
 
     def reopened(self) -> sqlite3.Connection:
         """Persisted state, read through a fresh open (not the handle that ran the call)."""
-        return self.kit.reopen().store.conn
+        return session(self.kit.reopen().store).conn
 
     def commits_after(self, conn, seq: int) -> list:
         return conn.execute("SELECT c.txn_kind, c.actor_id, s.seq IS NOT NULL FROM commit_log c LEFT JOIN commit_seal s "
                             "USING (seq) WHERE c.seq > ? ORDER BY c.seq", (seq,)).fetchall()
 
     def max_seq(self, conn=None) -> int:
-        return (conn or self.store.conn).execute("SELECT max(seq) FROM commit_log").fetchone()[0]
+        return (conn or session(self.store).conn).execute("SELECT max(seq) FROM commit_log").fetchone()[0]
 
     def refused(self, fn, code: str, **detail) -> PrimsError:
-        before = table_counts(self.store.conn)
+        before = table_counts(session(self.store).conn)
         with self.assertRaises(PrimsError) as cm:
             fn()
         self.assertEqual(cm.exception.code, code, cm.exception.as_dict())
         for key, value in detail.items():
             self.assertEqual(cm.exception.detail.get(key), value, cm.exception.as_dict())
-        self.assertEqual(table_counts(self.store.conn), before)
-        self.assertFalse(self.store.conn.in_transaction)
+        self.assertEqual(table_counts(session(self.store).conn), before)
+        self.assertFalse(session(self.store).conn.in_transaction)
         return cm.exception
 
 
@@ -146,7 +146,7 @@ class R0202TransactionOwnership(_Kit):
 
         def nested_after_rollback(conn):
             try:
-                store.conn.rollback()
+                session(store).conn.rollback()
             except Exception:
                 pass
             try:
@@ -157,11 +157,11 @@ class R0202TransactionOwnership(_Kit):
             "comment rollback": ("TRANSACTION_CONTROL", lambda conn: conn.execute("/* note */ ROLLBACK")),
             "line comment commit": ("TRANSACTION_CONTROL", lambda conn: conn.execute("-- done\nCOMMIT")),
             "comment savepoint": ("TRANSACTION_CONTROL", lambda conn: conn.execute("/* s */ SAVEPOINT s")),
-            "store handle commit": ("TRANSACTION_CONTROL", lambda conn: store.conn.commit()),
-            "store handle rollback": ("TRANSACTION_CONTROL", lambda conn: store.conn.rollback()),
-            "store handle executescript": ("TRANSACTION_CONTROL", lambda conn: store.conn.executescript("SELECT 1;")),
+            "store handle commit": ("TRANSACTION_CONTROL", lambda conn: session(store).conn.commit()),
+            "store handle rollback": ("TRANSACTION_CONTROL", lambda conn: session(store).conn.rollback()),
+            "store handle executescript": ("TRANSACTION_CONTROL", lambda conn: session(store).conn.executescript("SELECT 1;")),
             "cursor executescript": ("TRANSACTION_CONTROL",
-                                     lambda conn: store.conn.execute("SELECT 1").executescript("SELECT 1;")),
+                                     lambda conn: session(store).conn.execute("SELECT 1").executescript("SELECT 1;")),
             "rollback then nested kernel entry": ("TRANSACTION_CONTROL", nested_after_rollback),
             "premature seal": ("KERNEL_RESERVED", lambda conn: conn.execute(
                 "INSERT INTO commit_seal VALUES ((SELECT max(seq) FROM commit_log))")),
@@ -185,12 +185,12 @@ class R0202TransactionOwnership(_Kit):
                     else:
                         def body(ctx, attack=attack):
                             attack(ctx.conn)
-                            return _receipt(ctx)
+                            return {}
                         spec = operations.OperationSpec("review_edit", new_id("op")[3:15], self.kit.domain,
                                                         self.owner, {"rp02": name})
                         run = lambda spec=spec, body=body: operations.run_operation(self.store, spec, body)
                     self.refused(run, "STORE_CONSTRAINT", rule=rule)
-                    self.assertFalse(self.store.guard.busy)
+                    self.assertFalse(session(self.store).guard.busy)
         conn = self.reopened()
         self.assertEqual(self.commits_after(conn, start), [])
         self.assertEqual(conn.execute("SELECT count(*) FROM source_capture").fetchone()[0], 0)
@@ -220,7 +220,7 @@ class R0202TransactionOwnership(_Kit):
         states = []
 
         def body(conn, seq, now):
-            states.append((self.store.guard.mode, self.store.guard.busy))
+            states.append((session(self.store).guard.mode, session(self.store).guard.busy))
             sys_txn(self.store, "ingest", self.owner, self.kit.domain)
         self.refused(lambda: sys_txn(self.store, "ingest", self.owner, self.kit.domain, body),
                      "STORE_CONSTRAINT", rule="NESTED_TRANSACTION")
@@ -228,7 +228,7 @@ class R0202TransactionOwnership(_Kit):
         self.assertEqual(self.commits_after(self.reopened(), start), [])
 
     def test_reserved_tables_are_kernel_only_outside_transactions_too(self) -> None:
-        conn = self.store.conn
+        conn = session(self.store).conn
         for sql in ("INSERT INTO commit_seal VALUES (999999)", "DELETE FROM commit_seal",
                     "UPDATE commit_log SET actor_id = actor_id"):
             with self.subTest(sql=sql), self.assertRaisesRegex(sqlite3.DatabaseError, "not authorized"):
@@ -244,7 +244,7 @@ class R0202TransactionOwnership(_Kit):
             raise ValueError("synthetic callback failure")
         with self.assertRaises(ValueError):
             sys_txn(self.store, "ingest", self.owner, self.kit.domain, failing)
-        self.assertFalse(self.store.guard.busy)
+        self.assertFalse(session(self.store).guard.busy)
         seqs = [sys_txn(self.store, k, self.owner, self.kit.domain) for k in ("request", "dispatch", "ingest")]
         cap = self.f.capture_source(self.kit.capture_request("rp02-legal"))
         conn = self.reopened()
@@ -291,12 +291,12 @@ class R0203TruthfulCommitOutcome(_Kit):
     LABEL = "rp02-03"
 
     def with_fault(self, mode, call):
-        real = self.store.conn
-        fault = self.store.conn = _CommitFault(real, mode)
+        real = session(self.store).conn
+        fault = session(self.store).conn = _CommitFault(real, mode)
         try:
             return fault, call()
         finally:
-            self.store.conn = real
+            session(self.store).conn = real
 
     def held_body(self, held_id):
         def body(conn, seq, now):
@@ -340,13 +340,13 @@ class R0203TruthfulCommitOutcome(_Kit):
 
     def test_unreadable_outcome_is_unknown_and_never_retried(self) -> None:
         start = self.max_seq()
-        real = self.store.conn
-        fault = self.store.conn = _CommitFault(real, "dark")
+        real = session(self.store).conn
+        fault = session(self.store).conn = _CommitFault(real, "dark")
         try:
             with self.assertRaises(PrimsError) as cm:
                 sys_txn(self.store, "dispatch", self.owner, self.kit.domain)
         finally:
-            self.store.conn = real
+            session(self.store).conn = real
         self.assertEqual(cm.exception.code, "OP_UNKNOWN_OUTCOME")
         self.assertIs(cm.exception.detail["reconciliation_required"], True)
         self.assertEqual(fault.commits, 1)  # no automatic retry of an ambiguous dispatch
@@ -388,7 +388,7 @@ class R0204IdentifierDeduplication(_Kit):
                 self.assertEqual({(i["match_class"], i["matched_value"]) for i in out["items"]},
                                  {("identifier", "DUP99")})
                 self.assertEqual((out["truncated"], out["coverage"]["complete_within_scope"]), (truncated, True))
-        conn = self.store.conn
+        conn = session(self.store).conn
         trace = []
         conn.set_trace_callback(trace.append)
         self.f.find_candidates(actor=self.owner, domain_id=self.kit.domain, mention="DUP99", limit=2,
@@ -460,20 +460,15 @@ def admission_body(case, spec, mutate=None, **proposal_over):
     fx = load_fixture("ds10/receipt.json")
 
     def body(ctx):
-        before = canonical.digest("prims.admission.operation/1", spec.payload)  # read before any mutation
         if mutate:
             mutate(spec, ctx)
         p = spec.payload
         proposal = dict(fx["proposal"], proposal_id=p["proposal_id"], revision=p["proposal_revision"],
                         group_id=p["group_id"])
         proposal.update(proposal_over)
-        return {"schema": "prims.admission.receipt/1", "receipt_id": ctx.receipt_id, "operation_id": p["operation_id"],
-                "scope": p["scope"], "proposal": proposal,
-                "group_digest": p["group_digest"], "context_digest": fx["context_digest"],
-                "authority_binding_digest": fx["authority_binding_digest"],
-                "digest_profile": canonical.CANONICAL_PROFILE, "records": [], "relations": [], "source_links": [],
-                "unanchored_evidence": [], "commit_seq": ctx.seq, "payload_digest": before,
-                "committed_at": fmt_utc(ctx.now, "milliseconds")}
+        return {"proposal": proposal,
+                "context_digest": fx["context_digest"], "authority_binding_digest": fx["authority_binding_digest"],
+                "records": [], "relations": [], "source_links": [], "unanchored_evidence": []}
     return body
 
 
@@ -700,7 +695,7 @@ class R0208DomainAuthorizedProjection(_Kit):
     LABEL = "rp02-08"
 
     def fts_rows(self, domain):
-        conn = self.store.conn
+        conn = session(self.store).conn
         ordinal = conn.execute("SELECT domain_ordinal FROM domain WHERE domain_id = ?", (domain,)).fetchone()[0]
         return conn.execute(f"SELECT count(*) FROM {schema.fts_table_name(ordinal)}").fetchone()[0]
 
@@ -738,7 +733,7 @@ class R0208DomainAuthorizedProjection(_Kit):
                                         {"simulated": "policy_revision", "offline_rule": offline_rule})
 
         def body(ctx):
-            old = ctx.authority.policy_revision
+            old = ctx.policy_revision
             new = old + 1
             ctx.x("INSERT INTO domain_policy VALUES (?,?,'owner_local',NULL,?,?,NULL,?)", dom, new, offline_rule,
                   ctx.now_s, ctx.seq)
@@ -751,7 +746,7 @@ class R0208DomainAuthorizedProjection(_Kit):
                       grant_id)
                 ctx.x("INSERT INTO grant_ VALUES (?,?,?,?,?,NULL,NULL,'active',?,?,?,?)", new_id("grant"), dom, new,
                       grantee, cap, gvalid, ctx.operation_pk, ctx.seq, ctx.seq)
-            return _receipt(ctx, policy_revision=new)
+            return dict(policy_revision=new)
         operations.run_operation(self.store, spec, body)
         with self.assertRaises(PrimsError) as cm:
             self.f.search_sources(actor=self.owner, domain_id=dom, query="Synthetic")
@@ -772,7 +767,7 @@ class R0208DomainAuthorizedProjection(_Kit):
                     self.hold_policy(dom, offline)
                 self.refresh()
                 self.assertEqual(self.fts_rows(dom), 0)
-                lag = self.store.conn.execute(
+                lag = session(self.store).conn.execute(
                     "SELECT count(*) FROM projection_marker m JOIN projection_state p USING (domain_id) WHERE "
                     "m.domain_id = ? AND m.marker_seq > p.projected_through", (dom,)).fetchone()[0]
                 self.assertEqual(lag, 1)
@@ -838,13 +833,13 @@ class ConsumerProbe(_Kit):
     LABEL = "rp02-consumer"
     CATALOG = True
 
-    def test_wp02_wp03_style_consumer_on_the_kernel(self) -> None:
+    def seed_requests(self):
         store, f, dom, owner = self.store, self.f, self.kit.domain, self.owner
         ident = store.identity
         src = f.capture_source(self.kit.capture_request("probe-src", text="Synthetic probe note"))["receipt"]
-        version, catalog_digest = store.conn.execute("SELECT catalog_version, catalog_digest FROM catalog_version"
+        version, catalog_digest = session(store).conn.execute("SELECT catalog_version, catalog_digest FROM catalog_version"
                                                      ).fetchone()
-        text_sha = store.conn.execute("SELECT text_sha256 FROM source_capture WHERE source_id = ?",
+        text_sha = session(store).conn.execute("SELECT text_sha256 FROM source_capture WHERE source_id = ?",
                                       (src["source_id"],)).fetchone()[0]
         route, req, att = new_id("route"), new_id("req"), new_id("att")
 
@@ -852,7 +847,7 @@ class ConsumerProbe(_Kit):
             ctx.x("INSERT INTO route VALUES (?,1,'dev_fixture',NULL,'synthetic','tmpl/1','[\"source_text\"]',NULL,NULL,"
                   "NULL,?)", route, ctx.seq)
             ctx.x("INSERT INTO route_status VALUES (?,1,'proposed',NULL,?,?)", route, ctx.seq, ctx.seq)
-            return _receipt(ctx, route_id=route)
+            return dict(route_id=route)
         operations.run_operation(store, operations.OperationSpec("route_register", "probe-route", dom, owner,
                                                                  {"route": "synthetic"}), seed_route)
         context = {"request_id": req, "domain_id": dom, "source": {"source_id": src["source_id"], "revision": 1},
@@ -876,6 +871,8 @@ class ConsumerProbe(_Kit):
                                 "state_seq = ? WHERE attempt_id = ?", (auth_digest, seq, att)).rowcount
         matched, unmatched = new_id("held"), new_id("held")
 
+        prop, group = new_id("prop"), new_id("grp")
+
         def ingest(conn, seq, now):
             raw = b'{"synthetic": true}'
             conn.execute("UPDATE request_attempt SET attempt_state = 'response_received', raw_sha256 = ?, raw_bytes = ?, "
@@ -884,6 +881,13 @@ class ConsumerProbe(_Kit):
                 conn.execute("INSERT INTO held_response VALUES (?,?,'REC_OLD_LINEAGE',?,?,?,?,?)",
                              (held_id, claim, requested, ident.store_instance_id, canonical.text_sha256("{}"), b"{}",
                               seq))
+            conn.execute("INSERT INTO proposal VALUES (?,?,?,1,?)", (prop, dom, req, seq))
+            conn.execute("INSERT INTO proposal_revision VALUES (?,1,'{}',?,'model_response',NULL,NULL,NULL,?)",
+                         (prop, canonical.digest("prims.proposal.payload/1", {}), seq))
+            conn.execute("INSERT INTO proposal_group VALUES (?,?,?,?,'g1',?)", (group, dom, prop, req, seq))
+            conn.execute("INSERT INTO group_state VALUES (?,1,?,?,?,'{}','valid','[]',?)",
+                         (group, prop, req, canonical.digest("prims.review.group/1", {"g": group}), seq))
+            conn.execute("INSERT INTO review_generation VALUES (?,1,'initial',NULL,?)", (group, seq))
             return seq
         # 1. Authorized sequential request / dispatch / ingest; 2. a wrong capability is refused.
         stages = [sys_txn(store, "request", owner, dom, request), sys_txn(store, "dispatch", owner, dom, dispatch),
@@ -896,6 +900,21 @@ class ConsumerProbe(_Kit):
         # 3. Kernel-exclusive transaction ownership.
         self.refused(lambda: sys_txn(store, "ingest", owner, dom, lambda conn, seq, now: conn.execute("/**/ COMMIT")),
                      "STORE_CONSTRAINT", rule="TRANSACTION_CONTROL")
+        return matched, unmatched, stages, version, req, att, group, reader
+
+    def test_wp02_wp03_style_consumer_on_the_kernel(self) -> None:
+        store, f, dom, owner = self.store, self.f, self.kit.domain, self.owner
+        ident = store.identity
+        matched, unmatched, stages, version, req, att, group, reader = self.seed_requests()
+
+        def defer(ctx):
+            ctx.x("INSERT INTO group_decision VALUES (?,?,1,'deferred','synthetic',?,?,?)",
+                  new_id("dec"), group, owner, ctx.operation_pk, ctx.seq)
+            return {}
+
+        review = operations.OperationSpec("review_defer", "probe-review", dom, owner, {"group_id": group})
+        decision_ack = operations.run_operation(store, review, defer)
+        self.assertTrue(operations.run_operation(store, review, defer).replayed)
         # 4. Exact candidate snapshot fields.
         rec = f.create_record(self.own("probe-rec", catalog_version=version, type="instrument", label="Probe meter",
                                        attributes={}, aliases=[], identifiers=[{"scheme": "lot", "value": "PRB-1"}]))
@@ -947,6 +966,8 @@ class ConsumerProbe(_Kit):
         self.assertEqual(C.proposal_outcome(None, {"grp_a": ["GROUP_ANCHOR"], "grp_b": []})["groups"],
                          {"grp_a": "blocked", "grp_b": "valid"})
         conn = self.reopened()
+        self.assertEqual(conn.execute("SELECT decision,operation_pk FROM group_decision WHERE group_id=?",
+                                      (group,)).fetchall(), [("deferred", decision_ack.operation_pk)])
         self.assertEqual(conn.execute("SELECT attempt_state FROM request_attempt WHERE attempt_id = ?", (att,)
                                       ).fetchone()[0], "response_received")
         self.assertEqual(conn.execute("PRAGMA foreign_key_check").fetchall(), [])

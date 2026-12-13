@@ -23,6 +23,7 @@ from prims.core.errors import PrimsError
 from prims.service import capture as capture_mod
 from prims.service.facade import PrimsFacade
 from prims.store import connection, integrity, schema
+from tests.support.storekit import session
 from tests.support import load_fixture, new_case_dir, remove_case_dir, owner_of
 from tests.support.rawdb import T0, RawDB
 from tests.support.storekit import synthetic_store
@@ -355,7 +356,7 @@ class ServiceRegressions(unittest.TestCase):
             with self.assertRaises(PrimsError) as cm:
                 kit.facade.refresh_projection(actor=owner_of(kit.facade))
             self.assertEqual(cm.exception.code, "STORE_NOT_WRITABLE")
-            self.assertEqual(kit.facade.store.conn.execute("SELECT projected_through FROM projection_state"
+            self.assertEqual(session(kit.facade.store).conn.execute("SELECT projected_through FROM projection_state"
                                                            ).fetchone()[0], 0)
 
     # AUT-01 ---------------------------------------------------------------------------
@@ -401,7 +402,7 @@ class ServiceRegressions(unittest.TestCase):
             base = {"actor": kit.actor, "domain_id": kit.domain}
             f.revise_policy(dict(base, operation_id="p1", offline_rule="durable_local", valid_to="2027-06-01T00:00:00Z"))
             f.revise_policy(dict(base, operation_id="p2", offline_rule="durable_local"))
-            conn = f.store.conn
+            conn = session(f.store).conn
             self.assertEqual(conn.execute("SELECT valid_to_utc FROM domain_policy WHERE domain_id = ? ORDER BY "
                                           "policy_revision DESC LIMIT 1", (kit.domain,)).fetchone()[0],
                              "2027-06-01T00:00:00Z")
@@ -624,8 +625,8 @@ class ScaleRegressions(unittest.TestCase):
         with synthetic_store("rr-plan", catalog=True) as kit:
             f = kit.facade
             cat = load_fixture("ds10/catalog.json")["version"]
-            proxy = _PlanProxy(f.store.conn)
-            f.store.conn = proxy
+            proxy = _PlanProxy(session(f.store).conn)
+            session(f.store).conn = proxy
             try:
                 sids = [f.capture_source(kit.capture_request(f"rr-plan-c{i}", text=f"synthetic note {i} 退火"))
                         ["receipt"]["source_id"] for i in range(3)]
@@ -649,8 +650,8 @@ class ScaleRegressions(unittest.TestCase):
                     f.search_sources(actor=kit.actor, domain_id=kit.domain, query=query)
                 f.get_operation(actor=kit.actor, domain_id=kit.domain, kind="capture", operation_id="rr-plan-c1")
             finally:
-                f.store.conn = proxy._conn
-            conn = f.store.conn
+                session(f.store).conn = proxy._conn
+            conn = session(f.store).conn
             checked, problems = 0, []
             for sql, params in proxy.statements:
                 if sql.split(None, 1)[0].upper() not in ("SELECT", "WITH", "DELETE", "UPDATE"):
@@ -741,7 +742,7 @@ class ScaleRegressions(unittest.TestCase):
                              "label": "New beta label", "attributes": {"material": "Ga2O3"}})
             while f.refresh_projection(actor=owner_of(f))["indexed"]:
                 pass
-            conn = f.store.conn
+            conn = session(f.store).conn
             ordinal = conn.execute("SELECT domain_ordinal FROM domain WHERE domain_id = ?", (kit.domain,)).fetchone()[0]
             table = schema.fts_table_name(ordinal)
 

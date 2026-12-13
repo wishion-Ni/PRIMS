@@ -114,6 +114,7 @@ def owner_of(facade) -> str:
     """The store's genesis Owner (RP01 F-03), read through the kernel handle for Owner-only test calls."""
     try:
         from prims.store import authority
-        return authority.store_owner(facade.store.conn)
+        from tests.support.storekit import session
+        return authority.store_owner(session(facade.store).conn)
     except Exception:
         return NOBODY

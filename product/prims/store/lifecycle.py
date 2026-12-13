@@ -29,7 +29,7 @@ import json
 import os
 import secrets
 import sqlite3
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
@@ -40,7 +40,7 @@ from prims.core.errors import PrimsError
 from prims.core.ids import is_id, is_operation_id, new_id
 from prims.core.text import require_text
 from prims.store import connection, integrity, schema
-from prims.store.kernel_guard import KernelGuard
+from prims.store.coordinator import _Session, _check_open, _session
 from prims.store.lock import WriterLock
 
 DB_NAME = "prims-store.sqlite3"
@@ -182,7 +182,7 @@ def _check_placement(store_dir: Path, dev: bool, dev_root) -> Path:
 # Store handle
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class StoreIdentity:
     store_id: str
     store_instance_id: str
@@ -190,28 +190,19 @@ class StoreIdentity:
     dev_profile: bool
 
 
-@dataclass
+@dataclass(frozen=True, eq=False, slots=True, weakref_slot=True)
 class Store:
-    """An open store held by this process.
-
-    Owns one SQLite connection (thread-confined) and the writer lock. ``mode``
-    is ``writable``, ``read_only`` (requested, or retired/recovery roles) or
-    ``held`` (integrity findings; writes refused until resolved).
-    """
-
-    path: Path
-    conn: sqlite3.Connection
-    lock: WriterLock
+    """Opaque session handle. Closing is a request to the sole transaction owner."""
     identity: StoreIdentity
     mode: str
-    clock: Clock = system_clock
-    held_reasons: tuple = ()
-    closed: bool = field(default=False)
-    #: Kernel execution state and statement authorizer (RP02 R02-02); installed at open.
-    guard: KernelGuard | None = field(default=None, repr=False)
+    held_reasons: tuple
+
+    @property
+    def closed(self):
+        return _session(self).closed or _session(self).isolated
 
     def now(self) -> datetime:
-        value = self.clock()
+        value = _session(self).clock()
         if value.tzinfo is None:
             raise AssertionError("clock must be timezone-aware")
         return value.astimezone(timezone.utc)
@@ -226,21 +217,6 @@ class Store:
             raise PrimsError("INT_INCIDENT_OPEN", "the store is held by an integrity finding", mode=self.mode)
         if self.mode != "writable":
             raise PrimsError("STORE_NOT_WRITABLE", "the store is not writable in this mode", mode=self.mode)
-
-    def close(self) -> None:
-        if self.closed:
-            return
-        self.closed = True
-        try:
-            self.conn.close()
-        finally:
-            self.lock.release()
-
-    def __enter__(self) -> "Store":
-        return self
-
-    def __exit__(self, *exc) -> None:
-        self.close()
 
 
 # ---------------------------------------------------------------------------
@@ -347,6 +323,7 @@ def create_store(store_dir: str | os.PathLike, *, owner_label: str, domain_label
     for key in ("store_id", "store_instance_id", "lineage_id", "actor_id", "domain_id", "operation_pk"):
         if not is_id(intent.get(key)):
             raise PrimsError("STORE_DESCRIPTOR_MISMATCH", "the setup intent is malformed")
+    _check_open(target)
     lock = WriterLock(target).acquire()
     try:
         _check_single_link(target)
@@ -416,6 +393,7 @@ def open_store(store_dir: str | os.PathLike, *, dev: bool = True, dev_root: str 
         raise PrimsError("STORE_REAL_USE_NOT_AUTHORIZED", "real (non-synthetic) stores are not authorized in R1")
     if not (target / DB_NAME).is_file():                                          # O-03
         raise PrimsError("STORE_NOT_FOUND", "the store database is not available")
+    _check_open(target)
     lock = WriterLock(target).acquire()                                            # O-04 (no read-only fallback)
     try:
         _check_single_link(target)
@@ -482,4 +460,6 @@ def _checked_open(target, conn, lock, descriptor, *, read_only, clock, full_chec
     if integrity.open_incidents(conn):                                                      # O-12
         mode, reasons = "held", reasons + ["open_incident"]
     identity = StoreIdentity(store_id, inst, lin, True)
-    return Store(target, conn, lock, identity, mode, clock, tuple(reasons), guard=KernelGuard(conn))
+    store = Store(identity, mode, tuple(reasons))
+    _Session(store, target, conn, lock, clock)
+    return store

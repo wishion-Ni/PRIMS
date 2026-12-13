@@ -48,6 +48,7 @@ from prims.core.ids import new_id
 from prims.store import authority as auth
 from prims.store import integrity, operations
 from prims.store.lifecycle import OWNER_CAPABILITIES, fmt_utc
+from tests.support.storekit import session
 from tests.support import load_fixture, owner_of
 from tests.support.storekit import SYNTHETIC_TEXT, synthetic_store
 
@@ -105,7 +106,7 @@ class _Base(unittest.TestCase):
 
     @property
     def conn(self):
-        return self.kit.facade.store.conn
+        return session(self.kit.facade.store).conn
 
     @property
     def A(self) -> str:
@@ -191,7 +192,7 @@ class _Base(unittest.TestCase):
                                          "carry": "yes" if carry else "no"})
 
         def body(ctx: operations.TxnContext) -> dict:
-            old = ctx.authority.policy_revision
+            old = ctx.policy_revision
             new = old + 1
             ctx.x("INSERT INTO domain_policy VALUES (?,?,'owner_local',NULL,?,?,NULL,?)", domain, new, offline_rule,
                   ctx.now_s, ctx.seq)
@@ -206,10 +207,7 @@ class _Base(unittest.TestCase):
                           grant_id)
                     ctx.x("INSERT INTO grant_ VALUES (?,?,?,?,?,NULL,NULL,'active',?,?,?,?)", new_id("grant"), domain,
                           new, grantee, cap, gvalid, ctx.operation_pk, ctx.seq, ctx.seq)
-            # A local receipt names its operation, domain and commit (RP02: enforced by the kernel).
-            return {"schema": LOCAL_RECEIPT, "operation": {"kind": "policy_revise", "operation_id": spec.operation_id},
-                    "domain_id": domain, "simulated": "policy_revision", "commit_seq": ctx.seq,
-                    "policy_revision": new}
+            return {"policy_revision": new}
 
         return operations.run_operation(self.f.store, spec, body)
 
@@ -669,7 +667,7 @@ class Idempotency(_Base):
         # Disk-full is simulated with PRAGMA max_page_count on this store connection only.
         conn = self.conn
         default_max = conn.execute("PRAGMA max_page_count").fetchone()[0]
-        self.addCleanup(lambda: self.kit.facade.store.conn.execute(f"PRAGMA max_page_count = {default_max}"))
+        self.addCleanup(lambda: session(self.kit.facade.store).conn.execute(f"PRAGMA max_page_count = {default_max}"))
         big = "氧化镓薄膜" * 3800  # 19,000 scalars, below the capture limit
         cases = [
             ("capture", "full-cap", lambda: self.capture("full-cap", text=big), "CAP_NOT_DURABLE", "failed"),
@@ -1315,7 +1313,7 @@ class SystemTransaction(_Base):
                 rcpt_before = self.conn.execute("SELECT count(*) FROM receipt").fetchone()[0]
 
                 def body(conn, seq, now):
-                    self.assertTrue(conn.in_transaction)
+                    self.assertTrue(self.conn.in_transaction)
                     seen.append((seq, now))
                     return {"body": "done", "seq": seq}
 
@@ -1351,26 +1349,32 @@ class SystemTransaction(_Base):
         self.assertEqual(self.counts(), before)
 
     def test_body_error_rolls_back_everything(self) -> None:
-        ghost = new_id("actor")
+        ghost = new_id("held")
 
         def body(conn, seq, now):
-            conn.execute("INSERT INTO actor VALUES (?, 'person', 'Synthetic Ghost', ?)", (ghost, seq))
+            conn.execute("INSERT INTO held_response VALUES (?,NULL,'REC_OLD_LINEAGE',NULL,?,?,?,?)",
+                         (ghost, self.f.store.identity.store_instance_id, "sha256:" + "ab"*32, b"{}", seq))
             raise RuntimeError("synthetic body failure")
 
         before = self.counts()
         with self.assertRaises(RuntimeError):
-            self.run_sys(body)
+            self.run_sys(body, kind="ingest")
         self.assertFalse(self.conn.in_transaction)
         self.assertEqual(self.counts(), before)
-        self.assertIsNone(self.conn.execute("SELECT 1 FROM actor WHERE actor_id = ?", (ghost,)).fetchone())
-        self.assertFalse(self.capture()["replayed"])  # the store keeps working
+        self.kit.reopen()
+        self.assertIsNone(self.conn.execute("SELECT 1 FROM held_response WHERE held_id = ?", (ghost,)).fetchone())
+        self.assertFalse(self.capture()["replayed"])
 
     def test_body_constraint_violation_is_store_constraint(self) -> None:
         def body(conn, seq, now):
-            conn.execute("INSERT INTO actor VALUES (?, 'person', 'Synthetic Duplicate', ?)", (self.A, seq))
+            for _ in range(2):
+                conn.execute("INSERT INTO held_response VALUES (?,NULL,'REC_OLD_LINEAGE',NULL,?,?,?,?)",
+                             ("held_duplicate", self.f.store.identity.store_instance_id, "sha256:" + "ab"*32, b"{}", seq))
 
-        err = self.assert_writes_nothing(lambda: self.run_sys(body), "STORE_CONSTRAINT", outcome="rejected")
+        err = self.assert_writes_nothing(lambda: self.run_sys(body, kind="ingest"), "STORE_CONSTRAINT", outcome="rejected")
         self.assertNotIn(self.A, repr(err.as_dict()))
+        self.kit.reopen()
+        self.assertIsNone(self.conn.execute("SELECT 1 FROM held_response WHERE held_id='held_duplicate'").fetchone())
 
     def test_rejects_operation_kinds(self) -> None:
         before = self.counts()

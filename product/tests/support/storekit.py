@@ -103,3 +103,9 @@ def synthetic_store(label: str = "store", *, catalog: bool = False, clock: FakeC
         except Exception:
             pass
         remove_case_dir(case)
+
+
+def session(store):
+    """White-box test access for inspection, SQLite fault injection and raw DDL checks only."""
+    from prims.store.coordinator import _session
+    return _session(store)

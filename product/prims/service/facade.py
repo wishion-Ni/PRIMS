@@ -1,4 +1,4 @@
-"""PRIMS WP01 service facade — interface revision ``wp01-i1/4`` (I-1 candidate, not frozen).
+"""PRIMS WP01 service facade — interface revision ``wp01-i1/5`` (I-1 candidate, not frozen).
 
 This is the single entry point other packages (WP02 stream/AI, WP03 review/
 admission, WP04 scientific workflow, WP05 recovery, WP06 desktop) and the
@@ -112,7 +112,12 @@ Revision history
     ``coverage`` object (F-05/F-06). The schema adds structural lifecycle
     guards (F-04) and re-keys five equality indexes (new schema digest).
 
-    ``wp01-i1/4`` (RP02 Owner-authorized repair after review R1-I01-R02):
+    wp01-i1/5 (BD02, unfrozen): store is an opaque handle. Callbacks get expiring,
+    kind-scoped effects and return facts. The kernel builds receipts. Held disposition
+    requires read and propose. All historical comparisons require read. Unknown writes
+    require reconciliation with the original ID and payload.
+
+    Earlier revision ``wp01-i1/4`` (RP02 Owner-authorized repair after review R1-I01-R02):
 
     - ``run_system_transaction`` derives its capability from the
       transaction kind; a different ``capability`` argument is refused
@@ -154,11 +159,12 @@ from prims.service import records as _records
 from prims.store import admin as _admin
 from prims.store import authority as _authority
 from prims.store import integrity as _integrity
+from prims.store.coordinator import _read, _session
 from prims.store import lifecycle as _lifecycle
 from prims.store import operations as _operations
 from prims.store import schema as _schema
 
-INTERFACE_REVISION = "wp01-i1/4"
+INTERFACE_REVISION = "wp01-i1/5"
 
 #: Implemented in WP01 at I-1 (everything else on the facade is a typed stub).
 IMPLEMENTED = (
@@ -238,8 +244,8 @@ INTERFACES = {spec.method: spec for spec in (
        "request_id → held ids; claimed request (None if unattributable), request_matched, requested instance "
        "(None if unknown), receiving actor from commit_log"),
     _i("dispose_held", "DS-09 §7.4/§9; DS-10 §7", C.HeldDecision, C.DispositionAck, _AUTH + ("REQ_", "REC_"),
-       "propose", "run_operation('held_dispose') (kernel: prims.store.held.dispose)", _OP_REPLAY, "WP02",
-       "held_id; operation_id; decision ∈ discard | fresh_capture; never an automatic resend"),
+       "read + propose", "run_operation('held_dispose') (kernel: prims.store.held.dispose)", _OP_REPLAY, "WP02",
+       "current read + propose, unmatched Owner only; held_id; operation_id; decision ∈ discard | fresh_capture; never an automatic resend"),
     _i("open_review", "DS-09 §6.5", dict, C.ReviewBatch, _AUTH + ("GROUP_",), "review", "read transaction",
        "read", "WP03", "request_id → proposal id + current revision; per-group review generation and digest"),
     _i("decide_group", "DS-09 §6.2/§6.4/§6.5; DS-10 §5.2", C.GroupDecision, C.ApprovalAck,
@@ -304,7 +310,7 @@ class PrimsFacade:
                                          full_check=full_check))
 
     def close(self) -> None:
-        self._store.close()
+        _session(self._store).close()
 
     def __enter__(self) -> "PrimsFacade":
         return self
@@ -314,18 +320,13 @@ class PrimsFacade:
 
     @property
     def store(self) -> _lifecycle.Store:
-        """The underlying handle, for WP01 kernel primitives only (same thread, same rules)."""
+        """Opaque identity and mode token for kernel calls. Lifecycle requests go through the facade."""
         return self._store
 
     def _require_owner(self, actor: str) -> None:
         """Owner-only Store-wide diagnostics (DS-09 §7.4; RP01 F-03): denial is uniform."""
-        self._store.require_open()
-        conn = self._store.conn
-        conn.execute("BEGIN")
-        try:
+        with _read(self._store) as conn:
             _authority.authorize_owner(conn, actor)
-        finally:
-            conn.execute("ROLLBACK")
 
     def status(self, *, actor: str) -> dict:
         """Store status for the genesis Owner: identity ids, schema, mode and held reasons; no domain content.
@@ -343,8 +344,9 @@ class PrimsFacade:
 
     def verify(self, *, actor: str) -> dict:
         """Integrity report (counts and check names only) for the genesis Owner; see :meth:`status`."""
-        self._require_owner(actor)
-        return _integrity.verify(self._store.conn)
+        with _read(self._store) as conn:
+            _authority.authorize_owner(conn, actor)
+            return _integrity.verify(conn)
 
     # -- capture -------------------------------------------------------------
     def capture_source(self, request: dict) -> dict:
@@ -396,11 +398,8 @@ class PrimsFacade:
 
     def get_catalog(self, *, actor: str, domain_id: str, catalog_version: str) -> dict:
         from prims.catalog import engine
-        conn = _records._authorized_read(self._store, actor, domain_id)
-        try:
+        with _records._authorized_read(self._store, actor, domain_id) as conn:
             catalog = engine.load(conn, catalog_version)
-        finally:
-            conn.execute("ROLLBACK")
         return {"catalog_version": catalog.version, "catalog_digest": catalog.digest,
                 "catalog": dict(catalog.canonical_value)}
 

@@ -103,13 +103,17 @@ def open_incidents(conn: sqlite3.Connection) -> int:
 def digest_mismatches(conn: sqlite3.Connection) -> dict:
     """Recompute stored digests from stored canonical bytes (full scan; verify only)."""
     bad = {"receipt": 0, "source_text": 0, "catalog": 0, "canonical_form": 0}
-    for kind, text, dig in conn.execute("SELECT receipt_kind, receipt_canonical, receipt_digest FROM receipt"):
+    from prims.store.operations import _stored
+    from prims.core.errors import PrimsError
+    for pk, text in conn.execute("SELECT operation_pk, receipt_canonical FROM receipt"):
         try:
             value = canonical.loads_canonical(text.encode("utf-8"), STORED_LIMITS)
         except Exception:
             bad["canonical_form"] += 1
             continue
-        if canonical.digest(RECEIPT_DOMAINS[kind], value) != dig:
+        try:
+            _stored(conn, pk)
+        except PrimsError:
             bad["receipt"] += 1
     for text, dig in conn.execute("SELECT original_text, text_sha256 FROM source_capture"):
         if canonical.text_sha256(text) != dig:

@@ -7,6 +7,7 @@ not wall time. Synthetic data only.
 import json
 import sys
 
+from tests.support.storekit import session
 from tests.support import load_fixture
 from tests.support.storekit import synthetic_store
 
@@ -51,7 +52,7 @@ def build(label, unrelated, shared, instruments=3):
 
 
 def measure(kit, projected):
-    f, conn = kit.facade, kit.facade.store.conn
+    f, conn = kit.facade, session(kit.facade.store).conn
     if projected:
         while f.refresh_projection(actor=kit.actor)["indexed"]:
             pass

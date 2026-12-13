@@ -35,6 +35,8 @@ from prims.core.ids import is_id, is_operation_id, new_id
 from prims.core.text import require_text
 from prims.core.timeutil import to_utc_micros
 from prims.store import authority as auth
+from contextlib import contextmanager
+from prims.store.coordinator import _read
 from prims.store.lifecycle import Store, fmt_utc
 from prims.store.operations import OperationResult, OperationSpec, TxnContext, run_operation
 
@@ -44,7 +46,6 @@ REVISE_KEYS = ("operation_id", "actor", "domain_id", "record_id", "base_revision
 REVISE_OPTIONAL = ("unknowns", "evidence", "catalog_version")
 MAX_ALIASES = 32
 MAX_IDENTIFIERS = 32
-MANUAL_RECEIPT = "prims.store.manual_receipt/1"
 
 
 def _man(path: str, message: str) -> PrimsError:
@@ -161,10 +162,8 @@ def _write_revision(ctx: TxnContext, request: dict, record_id: str, revision: in
               None if unknown else value["actor_id"], value["reason"] if unknown else None,
               evidence_ids.get(path), ctx.operation_pk, ctx.seq)
     ctx.marker(request["domain_id"], "record", record_id, revision)
-    return {"schema": MANUAL_RECEIPT, "operation": {"kind": ctx.spec.kind, "operation_id": ctx.spec.operation_id},
-            "domain_id": request["domain_id"], "record_id": record_id, "revision": revision,
-            "revision_id": revision_id, "source_id": source_id, "catalog_version": catalog_version,
-            "payload_digest": ctx.spec.payload_digest, "committed_at": fmt_utc(ctx.now, "milliseconds")}
+    return {"record_id": record_id, "revision": revision, "revision_id": revision_id,
+            "source_id": source_id, "catalog_version": catalog_version}
 
 
 def _aliases_and_identifiers(ctx: TxnContext, request: dict, record_id: str) -> None:
@@ -254,16 +253,11 @@ def revise_record(store: Store, request: Any) -> OperationResult:
 # Reads
 
 
+@contextmanager
 def _authorized_read(store: Store, actor: Any, domain_id: Any, capability: str = "read"):
-    store.require_open()
-    conn = store.conn
-    conn.execute("BEGIN")
-    try:
+    with _read(store) as conn:
         auth.authorize(conn, actor, domain_id, capability, now=store.now())
-    except BaseException:
-        conn.execute("ROLLBACK")
-        raise
-    return conn
+        yield conn
 
 
 def record_view(conn, domain_id: str, record_id: str, revision: int | None = None) -> dict | None:
@@ -326,25 +320,19 @@ def get_record(store: Store, *, actor: Any, domain_id: Any, record_id: Any, revi
     if revision is not None and (isinstance(revision, bool) or not isinstance(revision, int)
                                  or not 1 <= revision <= (1 << 63) - 1):
         raise PrimsError("QRY_INVALID", "invalid revision", field="revision")
-    conn = _authorized_read(store, actor, domain_id)
-    try:
+    with _authorized_read(store, actor, domain_id) as conn:
         view = record_view(conn, domain_id, record_id, revision) if is_id(record_id) else None
-    finally:
-        conn.execute("ROLLBACK")
     if view is None:
         raise auth.deny()
     return view
 
 
 def list_revisions(store: Store, *, actor: Any, domain_id: Any, record_id: Any) -> list[dict]:
-    conn = _authorized_read(store, actor, domain_id)
-    try:
+    with _authorized_read(store, actor, domain_id) as conn:
         rows = conn.execute("SELECT v.revision, v.revision_id, v.revision_kind, v.label, v.recorded_utc FROM "
                             "record_revision v JOIN record r ON r.record_id = v.record_id WHERE v.record_id = ? AND "
                             "r.domain_id = ? ORDER BY v.revision", (record_id, domain_id)).fetchall() \
             if is_id(record_id) else []
-    finally:
-        conn.execute("ROLLBACK")
     if not rows:
         raise auth.deny()
     return [{"revision": r, "revision_id": i, "revision_kind": k, "label": l, "recorded_utc": t}

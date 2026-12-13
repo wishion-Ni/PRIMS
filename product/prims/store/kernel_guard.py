@@ -60,8 +60,69 @@ _BODY_RULES = (
     (_codes("SQLITE_DROP_INDEX", "SQLITE_DROP_TABLE", "SQLITE_DROP_TEMP_INDEX", "SQLITE_DROP_TEMP_TABLE",
             "SQLITE_DROP_TEMP_TRIGGER", "SQLITE_DROP_TEMP_VIEW", "SQLITE_DROP_TRIGGER", "SQLITE_DROP_VIEW",
             "SQLITE_DROP_VTABLE", "SQLITE_ALTER_TABLE", "SQLITE_CREATE_TRIGGER", "SQLITE_CREATE_TEMP_TRIGGER",
-            "SQLITE_CREATE_VIEW", "SQLITE_CREATE_TEMP_VIEW"), "SCHEMA_CONTROL"),
+            "SQLITE_CREATE_VIEW", "SQLITE_CREATE_TEMP_VIEW", "SQLITE_CREATE_TABLE",
+            "SQLITE_CREATE_TEMP_TABLE", "SQLITE_CREATE_INDEX", "SQLITE_CREATE_TEMP_INDEX", "SQLITE_CREATE_VTABLE",
+            "SQLITE_ANALYZE", "SQLITE_REINDEX"), "SCHEMA_CONTROL"),
 )
+
+
+# Direct effects only. Existing checked triggers still enforce row/sequence constraints.
+_SOURCE = {"source_capture", "projection_marker"}
+_RECORD = {"record", "record_revision", "field_evidence", "actor_slot", "record_alias", "identifier_claim"}
+_EFFECTS = {
+    "capture": _SOURCE, "capture_correction": _SOURCE,
+    "manual_create": _SOURCE | _RECORD, "manual_revise": _SOURCE | _RECORD,
+    "alias_add": {"record_alias", "projection_marker"},
+    "identifier_claim_add": {"identifier_claim", "projection_marker"},
+    "actor_create": {"actor"}, "domain_create": {"domain", "domain_policy", "grant_", "projection_state"},
+    "grant_issue": {"grant_"}, "grant_revoke": {"grant_"},
+    "policy_revise": {"domain", "domain_policy", "grant_"},
+    "route_register": {"route", "route_status"},
+    "catalog_load": {"type_def", "relation_type_def", "catalog_version", "catalog_object_type",
+                     "catalog_relation_type"},
+    "incident_resolve": {"integrity_incident"},
+    "request": {"proposal_request", "request_context", "request_candidate", "request_attempt"},
+    "dispatch": {"request_attempt"},
+    "ingest": {"request_attempt", "held_response", "proposal", "proposal_revision", "proposal_group",
+               "group_state", "group_pin", "review_generation"},
+    "review_approve": {"approval", "approval_pin", "approval_ack"},
+    "review_edit": {"proposal", "proposal_revision", "proposal_group", "approval", "group_state", "group_pin"},
+    "review_reject": {"group_decision"}, "review_defer": {"group_decision"},
+    "review_reopen": {"review_generation"},
+    "admission": _RECORD | {"relation", "relation_revision", "operation_anchor", "approval", "group_admission",
+                            "projection_marker"},
+}
+
+
+# Parent/child keys are also read by SQLite when enforcing foreign keys. No
+# callback needs the held bytes, historical outcomes, receipts or operation state.
+_KEYS = {
+    "operation": {"operation_pk", "domain_id", "actor_id"},
+    "commit_log": {"seq", "actor_id"},
+    "held_response": set(), "receipt": set(), "operation_outcome": set(), "commit_seal": set(),
+    "source_capture": {"source_id", "revision", "domain_id", "base_revision", "actor_id"},
+    "record_revision": {"record_id", "revision", "domain_id", "type_key", "type_version",
+                        "validated_catalog_version", "actor_id"},
+    "request_attempt": {"attempt_id", "request_id"},
+    "request_context": {"request_id"},
+    "proposal_request": {"request_id", "domain_id", "requested_by", "catalog_version", "source_id",
+                         "source_revision", "route_id", "route_revision"},
+}
+_READ_EXTRA = {
+    "capture": {"source_capture": {"captured_at_us", "clock_status"}},
+    "capture_correction": {"source_capture": {"channel", "submission_mode", "captured_at", "captured_at_us",
+                                               "captured_literal", "clock_status", "event_time_expr", "declared_context"}},
+    "manual_create": {"source_capture": {"captured_at_us", "clock_status"}},
+    "manual_revise": {"source_capture": {"captured_at_us", "clock_status"}},
+    "dispatch": {"request_attempt": {"attempt_state"}, "request_context": {"context_digest", "context_canonical"}},
+    "ingest": {"request_attempt": {"attempt_state", "dispatch_authority_digest"}},
+}
+_UPDATE = {
+    "grant_revoke": {"grant_"}, "policy_revise": {"grant_", "domain"},
+    "dispatch": {"request_attempt"}, "ingest": {"request_attempt"},
+    "incident_resolve": {"integrity_incident"}, "admission": {"approval"},
+    "review_edit": {"approval"},
+}
 
 
 def refusal(rule: str) -> PrimsError:
@@ -71,11 +132,12 @@ def refusal(rule: str) -> PrimsError:
 class KernelGuard:
     """Per-connection kernel execution state plus its SQLite authorizer."""
 
-    __slots__ = ("_conn", "mode", "denied")
+    __slots__ = ("_conn", "mode", "denied", "kind")
 
     def __init__(self, conn: sqlite3.Connection) -> None:
         self._conn = conn
         self.mode = OUTSIDE
+        self.kind = None
         self.denied: str | None = None
         self._install()
 
@@ -95,6 +157,21 @@ class KernelGuard:
             for codes, rule in _BODY_RULES:
                 if action in codes:
                     return self._deny(rule)
+            if action in _WRITES and arg1 not in _EFFECTS.get(self.kind, ()):
+                return self._deny("KERNEL_RESERVED")
+            if not trigger:
+                if action == sqlite3.SQLITE_DELETE:
+                    return self._deny("KERNEL_RESERVED")
+                if action == sqlite3.SQLITE_UPDATE and arg1 not in _UPDATE.get(self.kind, ()):
+                    return self._deny("KERNEL_RESERVED")
+                if action == sqlite3.SQLITE_INSERT and self.kind in ("grant_revoke", "dispatch", "incident_resolve"):
+                    return self._deny("KERNEL_RESERVED")
+                if action == sqlite3.SQLITE_READ:
+                    if arg1.startswith("fts_"):
+                        return self._deny("KERNEL_RESERVED")
+                    if arg1 in _KEYS and arg2 not in _KEYS[arg1]:
+                        if arg2 not in _READ_EXTRA.get(self.kind, {}).get(arg1, ()):
+                            return self._deny("KERNEL_RESERVED")
         return sqlite3.SQLITE_OK
 
     def _deny(self, rule: str) -> int:
@@ -109,6 +186,7 @@ class KernelGuard:
     def require_idle(self) -> None:
         """Refuse a nested kernel entry, whatever ``in_transaction`` says."""
         if self.mode != OUTSIDE:
+            self._deny("NESTED_TRANSACTION")
             raise PrimsError("STORE_CONSTRAINT", "a kernel transaction is already running on this handle",
                              rule="NESTED_TRANSACTION")
 
@@ -124,21 +202,16 @@ class KernelGuard:
             self._install()
 
     @contextmanager
-    def body(self):
+    def body(self, kind):
         """A transaction callback inside :meth:`section`: ``kernel`` → ``body`` → ``kernel``."""
         if self.mode != KERNEL:
             raise refusal("NESTED_TRANSACTION")
+        self.kind = kind
         self.mode = BODY
         self._install()
         try:
             yield self
         finally:
             self.mode = KERNEL
-
-
-def guard_of(store) -> KernelGuard:
-    """The store's guard, installed at open (a store without one is not kernel-managed)."""
-    guard = getattr(store, "guard", None)
-    if not isinstance(guard, KernelGuard):
-        raise PrimsError("STORE_CONSTRAINT", "the store connection is not kernel-managed", rule="KERNEL_GUARD")
-    return guard
+            self.kind = None
+            self._install()

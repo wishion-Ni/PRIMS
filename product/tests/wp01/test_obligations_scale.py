@@ -29,6 +29,7 @@ from prims.core import diagnostics
 from prims.core.errors import PrimsError
 from prims.service.facade import PrimsFacade
 from prims.store import integrity
+from tests.support.storekit import session
 from tests.support import load_fixture, owner_of
 from tests.support.storekit import SYNTHETIC_TEXT, synthetic_store
 
@@ -175,7 +176,7 @@ class Traceability(unittest.TestCase):
 class PointerIntegrity(unittest.TestCase):
     def test_pt_t_after_every_service_transaction(self) -> None:
         with synthetic_store("ob-ptt", catalog=True) as kit:
-            f, conn = kit.facade, kit.facade.store.conn
+            f, conn = kit.facade, session(kit.facade.store).conn
             A, D = kit.actor, kit.domain
 
             def check(step: str) -> None:
@@ -206,7 +207,7 @@ class PointerIntegrity(unittest.TestCase):
             f.refresh_projection(actor=owner_of(f))
             check("projection")
             kit.reopen()
-            self.assertEqual((kit.facade.status(actor=owner_of(kit.facade))["mode"], integrity.pointer_mismatches(kit.facade.store.conn)),
+            self.assertEqual((kit.facade.status(actor=owner_of(kit.facade))["mode"], integrity.pointer_mismatches(session(kit.facade.store).conn)),
                              ("writable", {}))
 
 
@@ -230,7 +231,7 @@ class MalformedArguments(unittest.TestCase):
 
     def test_every_facade_call_types_malformed_arguments(self) -> None:
         with synthetic_store("ob-bad", catalog=True) as kit:
-            f, conn = kit.facade, kit.facade.store.conn
+            f, conn = kit.facade, session(kit.facade.store).conn
             A, D = kit.actor, kit.domain
             sid = f.capture_source(kit.capture_request("ob-bad-src"))["receipt"]["source_id"]
             rec = f.create_record({"operation_id": "ob-bad-rec", "actor": A, "domain_id": D,
@@ -381,13 +382,13 @@ class ScaleBaselines(unittest.TestCase):
                                  "aliases": [f"SYN-{i:06d}"]})
             t_rec = time.perf_counter() - t0
             sizes_rec = _file_sizes(kit.store_dir)
-            page_count_before = f.store.conn.execute("PRAGMA page_count").fetchone()[0]
+            page_count_before = session(f.store).conn.execute("PRAGMA page_count").fetchone()[0]
             t0 = time.perf_counter()
             while f.refresh_projection(actor=owner_of(f))["indexed"]:
                 pass
             t_proj = time.perf_counter() - t0
-            page_size = f.store.conn.execute("PRAGMA page_size").fetchone()[0]
-            fts_pages = f.store.conn.execute("PRAGMA page_count").fetchone()[0] - page_count_before
+            page_size = session(f.store).conn.execute("PRAGMA page_size").fetchone()[0]
+            fts_pages = session(f.store).conn.execute("PRAGMA page_count").fetchone()[0] - page_count_before
             report["seed"] = {
                 "capture_ops_per_s": round(n / t_cap, 1), "record_ops_per_s": round(n / t_rec, 1),
                 "projection_s": round(t_proj, 3)}
