@@ -1,0 +1,120 @@
+{
+  "schema": "prims.proposal/1",
+  "request_id": "req_syn_pin01",
+  "source": {
+    "source_id": "src_syn_pin01",
+    "revision": 1,
+    "text_sha256": "sha256:dc8c4e5e7441539638c06f4979cccc344cc066696fa7a621dd6f8e71b3272c46"
+  },
+  "domain_id": "dom_synthetic_personal",
+  "catalog_version": "prims.catalog/pin01-v1",
+  "groups": [
+    {
+      "group_key": "p1",
+      "summary": "核对同一配置记录的两个历史版本",
+      "operations": [
+        {
+          "op": "create_object",
+          "temp_id": "tmp_verify",
+          "type": "configuration_verification",
+          "label": "synthetic configuration record verification",
+          "attributes": {
+            "occurred": {
+              "unknown": true,
+              "reason": "verification time not stated in source"
+            },
+            "note": "第2版记录狭缝20 µm，第3版更正为50 µm"
+          },
+          "field_evidence": {
+            "attributes.occurred": {
+              "basis": "unknown",
+              "reason": "verification time not stated",
+              "certainty": "unknown",
+              "epistemic_status": "unknown"
+            },
+            "attributes.note": {
+              "basis": "source_anchor",
+              "anchor": {
+                "start": 10,
+                "end": 34,
+                "quote": "第2版记录狭缝20 µm，第3版更正为50 µm"
+              },
+              "certainty": "explicit_statement",
+              "epistemic_status": "reported"
+            }
+          },
+          "anchor": {
+            "start": 0,
+            "end": 9,
+            "quote": "复核泵浦配置700"
+          }
+        },
+        {
+          "op": "add_relation",
+          "rel_type": "verification_reviews_configuration",
+          "subject": {
+            "temp_id": "tmp_verify"
+          },
+          "object": {
+            "existing_id": "cfg_syn_pump_700",
+            "expected_revision": 2
+          },
+          "qualifiers": {
+            "role": "reviewed_record",
+            "evidence_status": "stated"
+          },
+          "field_evidence": {
+            "$assertion": {
+              "basis": "source_anchor",
+              "anchor": {
+                "start": 10,
+                "end": 22,
+                "quote": "第2版记录狭缝20 µm"
+              },
+              "certainty": "explicit_statement",
+              "epistemic_status": "reported"
+            }
+          },
+          "anchor": {
+            "start": 10,
+            "end": 22,
+            "quote": "第2版记录狭缝20 µm"
+          }
+        },
+        {
+          "op": "add_relation",
+          "rel_type": "verification_reviews_configuration",
+          "subject": {
+            "temp_id": "tmp_verify"
+          },
+          "object": {
+            "existing_id": "cfg_syn_pump_700",
+            "expected_revision": 3
+          },
+          "qualifiers": {
+            "role": "reviewed_record",
+            "evidence_status": "stated"
+          },
+          "field_evidence": {
+            "$assertion": {
+              "basis": "source_anchor",
+              "anchor": {
+                "start": 23,
+                "end": 34,
+                "quote": "第3版更正为50 µm"
+              },
+              "certainty": "explicit_statement",
+              "epistemic_status": "reported"
+            }
+          },
+          "anchor": {
+            "start": 23,
+            "end": 34,
+            "quote": "第3版更正为50 µm"
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": []
+}

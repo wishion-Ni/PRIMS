@@ -1,0 +1,560 @@
+{
+  "schema": "wp02.vector_matrix/1",
+  "claim": "R1-I02-A02",
+  "spec": "architecture/DS10_R1_MINIMUM_CONTRACT.md section 10",
+  "classes": {
+    "executed_pure": "The vector's expected result is decided by WP02 pure validation and every such assertion was executed; any listed not_covered item is outside WP02's pure scope.",
+    "partial": "Only part of the vector is decidable in pure validation, or the pure portion relied on a labeled test double standing in for a WP01 shared service; the remainder is listed in not_covered.",
+    "deferred": "Nothing of the vector is a WP02 pure-validation obligation; it needs the shared engine, Store, service or runtime. No test claims it."
+  },
+  "vectors": [
+    {
+      "id": "V1-P01",
+      "vector": "Capture same operation/payload twice",
+      "spec_expected": "same source/revision ack; one source",
+      "class": "deferred",
+      "tests": [],
+      "covered": "",
+      "not_covered": "Capture operation/replay and one-source ack are Store/service behavior (WP01 capture; WP02 consumes the committed source only).",
+      "dependency": "WP01"
+    },
+    {
+      "id": "V1-P02",
+      "vector": "Capture different operation, same text",
+      "spec_expected": "two distinct sources",
+      "class": "deferred",
+      "tests": [],
+      "covered": "",
+      "not_covered": "Distinct capture operations with equal text are Store/service behavior.",
+      "dependency": "WP01"
+    },
+    {
+      "id": "V1-P03",
+      "vector": "Recompute §3.5 fixture",
+      "spec_expected": "all eleven digests match",
+      "class": "partial",
+      "tests": [
+        "test_spec_fixtures.Section35DigestTest.test_catalog_context_authority_and_payload_digests",
+        "test_spec_fixtures.Section35DigestTest.test_group_digests_use_locally_derived_base",
+        "test_spec_fixtures.SourceTextTest.test_section35_source_text_and_anchors",
+        "test_context_builder.ExactAssemblyTest.test_section62_context_is_reproduced_exactly_with_its_accepted_digests",
+        "test_context_builder.ExactAssemblyTest.test_authority_binding_digest_matches_the_accepted_values",
+        "test_spec_fixtures.DoubleSelfCheckTest.test_section34_canonical_vectors"
+      ],
+      "covered": "7 of the 11 section 3.5 values: source literal, catalog, context, authority binding, proposal payload, g1 and g2 group digests; the section 3.4 vectors. Recomputed with the labeled test double and WP02's own context/preimage assembly.",
+      "not_covered": "Capture-request, approval, admission-operation and receipt digests (not WP02 objects); recomputation against the WP01 canonicalization engine.",
+      "dependency": "WP01 / WP03"
+    },
+    {
+      "id": "V1-P04",
+      "vector": "Valid proposal; `g1` valid, `g2` blocked",
+      "spec_expected": "proposal stored; `g1` reviewable, `g2` blocked",
+      "class": "partial",
+      "tests": [
+        "test_envelope.ExactShapeTest.test_section25_envelope_is_reviewable_with_one_valid_and_one_blocked_group",
+        "test_groups.ValidGroupTest.test_g1_valid_with_exact_base_and_pins",
+        "test_groups.ValidGroupTest.test_g2_blocked_for_fabricated_anchor_only_with_no_secondary_defect",
+        "test_groups.SiblingAndAggregateTest.test_defective_group_never_invalidates_an_unrelated_valid_sibling"
+      ],
+      "covered": "Exact section 2.5 proposal classified: g1 valid/reviewable with exact base, g2 blocked with primary GROUP_ANCHOR and no secondary defect; sibling independence in both orders.",
+      "not_covered": "Persisting the proposal and per-group statuses; typed-value validation by the shared engine (test double used).",
+      "dependency": "WP01 / WP02 integration"
+    },
+    {
+      "id": "V1-P05",
+      "vector": "Approve/admit `g1`; replay operation",
+      "spec_expected": "one receipt; no duplicate",
+      "class": "deferred",
+      "tests": [],
+      "covered": "",
+      "not_covered": "Approval, admission and receipt replay (WP03/WP01).",
+      "dependency": "WP03"
+    },
+    {
+      "id": "V1-P06",
+      "vector": "Edit `g2` after `g1` admitted",
+      "spec_expected": "`g1` terminal; `g2` requires fresh review; all unconsumed approvals invalidated",
+      "class": "deferred",
+      "tests": [],
+      "covered": "",
+      "not_covered": "Post-admission edit and approval invalidation (WP03).",
+      "dependency": "WP03"
+    },
+    {
+      "id": "V1-P07",
+      "vector": "Approve `g1`/`g3`, then edit `g2`",
+      "spec_expected": "both unconsumed approvals invalid; no old-approval admission",
+      "class": "deferred",
+      "tests": [],
+      "covered": "",
+      "not_covered": "Approval invalidation on sibling edit (WP03).",
+      "dependency": "WP03"
+    },
+    {
+      "id": "V1-P08",
+      "vector": "Complete C-F01/C-F02 group with ambiguous 11:30 boundary",
+      "spec_expected": "`GROUP_ACTUAL_USE_OVERLAP_UNKNOWN` review candidate; not an automatically admissible disjoint-interval example; both bindings admitted only after explicit review records the uncertainty; typed observation resolved",
+      "class": "partial",
+      "tests": [
+        "test_groups.UnknownSlotTest.test_complete_cf01_group_passes_the_pure_structural_checks",
+        "test_groups.UnknownSlotTest.test_cf01_ambiguous_boundary_is_not_decided_here"
+      ],
+      "covered": "The exact section 2.8 group passes WP02's structural checks (anchors, pins, evidence, unknown slots, trusted context) against a test profile reconstructed from the section 2.7 tables; the pure layer neither admits it as disjoint nor invents a conflict.",
+      "not_covered": "GROUP_ACTUAL_USE_OVERLAP_UNKNOWN classification (needs typed interval semantics and the actual-use engine), review and admission.",
+      "dependency": "WP01 shared engine / WP03"
+    },
+    {
+      "id": "V1-P09",
+      "vector": "Binding with no configuration edge but explicit `unknowns` entry `configuration_ref` with reason",
+      "spec_expected": "admitted with explicit unknown; no latest/template fallback; no duplicate endpoint attribute",
+      "class": "partial",
+      "tests": [
+        "test_groups.UnknownSlotTest.test_p09_binding_with_explicit_configuration_unknown_and_no_edge"
+      ],
+      "covered": "Edge-xor-unknown rule for configuration_ref with explicit reason and field evidence; no fallback pin invented.",
+      "not_covered": "Admission with the explicit unknown; real catalog slot declarations (test-double slot rules used).",
+      "dependency": "WP01 / WP04 / WP03"
+    },
+    {
+      "id": "V1-P10",
+      "vector": "Separate static positive vector: two printed ranges plus an anchor on an explicit shared-transition expression",
+      "spec_expected": "`[start,end)` accepted as non-overlapping with boundary evidence; no seconds/finer precision invented",
+      "class": "deferred",
+      "tests": [],
+      "covered": "",
+      "not_covered": "Needs typed half-open interval semantics and boundary-evidence interpretation in the shared engine.",
+      "dependency": "WP01 shared engine"
+    },
+    {
+      "id": "V1-P11",
+      "vector": "cf01 binding with no calibration edge (`tmp_b1`/`tmp_b2`)",
+      "spec_expected": "admitted; `calibration_refs` optional; absence is not valid calibration, not unnecessary calibration and not proof no calibration was used",
+      "class": "partial",
+      "tests": [
+        "test_groups.UnknownSlotTest.test_p11_absent_optional_calibration_slot_is_valid_and_not_a_negative_fact"
+      ],
+      "covered": "Absent optional calibration slot is structurally valid and creates no calibration pin or negative fact.",
+      "not_covered": "Admission; catalog declaration of the optional slot (test-double slot rules used).",
+      "dependency": "WP01 / WP04 / WP03"
+    },
+    {
+      "id": "V1-P12",
+      "vector": "Binding with explicit `unknowns` entry `calibration_refs` and FieldEvidence, no calibration edge",
+      "spec_expected": "admitted with unresolved calibration; no template/latest/adjacent-run fallback",
+      "class": "partial",
+      "tests": [
+        "test_groups.UnknownSlotTest.test_p12_explicit_calibration_unknown_with_evidence_and_no_edge"
+      ],
+      "covered": "Explicit calibration_refs unknown with reason and field evidence and no edge is structurally valid; no fallback pin.",
+      "not_covered": "Admission; catalog slot declaration.",
+      "dependency": "WP01 / WP04 / WP03"
+    },
+    {
+      "id": "V1-P13",
+      "vector": "§5.6 group pinning `cfg_syn_pump_700` revisions 2 and 3 (proposed DS-12-P02 amendment)",
+      "spec_expected": "valid; `base` = `{\"cfg_syn_pump_700\":[2,3]}`; both exact pairs preserved; group/approval/operation digests as §5.6",
+      "class": "executed_pure",
+      "tests": [
+        "test_revision_set.V1P13ValidationTest.test_group_is_valid_with_exact_pins_and_base",
+        "test_revision_set.V1P13ValidationTest.test_revision_2_is_not_stale_while_revision_3_is_current",
+        "test_revision_set.V1P13ValidationTest.test_undisclosed_revision_1_is_unavailable_and_never_retargeted",
+        "test_spec_fixtures.P13DigestTest.test_p13_digests",
+        "test_spec_fixtures.P13DigestTest.test_p13_group_digest_over_canonical_base",
+        "test_context_builder.ExactAssemblyTest.test_p13_context_is_reproduced_exactly_with_its_accepted_digests",
+        "test_revision_set.DeriveBaseTest.test_singleton_is_an_integer_and_multi_is_a_strictly_ascending_list"
+      ],
+      "covered": "Exact V1-P13 context reproduced byte-for-byte; group valid; both exact pins preserved; base derived locally as {cfg_syn_pump_700:[2,3]}; revision 2 not stale; undisclosed revision 1 unavailable; group/approval/operation/context/authority/payload digests recomputed with the labeled double.",
+      "not_covered": "Digest recomputation against the WP01 engine; approval creation and admission (WP03); persistence of one row per pair.",
+      "dependency": "WP01 / WP03"
+    },
+    {
+      "id": "V1-N01",
+      "vector": "Duplicate `group_key`/`group_id`",
+      "spec_expected": "envelope reject",
+      "class": "executed_pure",
+      "tests": [
+        "test_envelope.ExactShapeTest.test_duplicate_group_key_rejects_the_envelope",
+        "test_envelope.GroupIdentityContinuityTest.test_duplicate_key_or_id_in_a_revision_is_an_envelope_reject"
+      ],
+      "covered": "Duplicate group_key in a response and duplicate group_key/group_id in a revision snapshot are envelope rejections (RESP_SCHEMA).",
+      "not_covered": "Authoritative group_id assignment and store-level uniqueness.",
+      "dependency": "WP01 / WP03"
+    },
+    {
+      "id": "V1-N02",
+      "vector": "Cross-group temp/`depends_on`",
+      "spec_expected": "group blocked / envelope reject",
+      "class": "executed_pure",
+      "tests": [
+        "test_groups.TempIdTest.test_cross_group_temp_reference_blocks_only_that_group",
+        "test_envelope.ExactShapeTest.test_depends_on_anywhere_is_an_envelope_reject"
+      ],
+      "covered": "Cross-group temp reference blocks only its group (GROUP_INDEPENDENCE) with the sibling untouched; depends_on at any level rejects the envelope.",
+      "not_covered": "",
+      "dependency": ""
+    },
+    {
+      "id": "V1-N03a",
+      "vector": "Re-key admitted group inside its proposal",
+      "spec_expected": "`GROUP_IDENTITY_MISMATCH`; no new identity",
+      "class": "partial",
+      "tests": [
+        "test_envelope.GroupIdentityContinuityTest.test_rekey_is_group_identity_mismatch_with_no_new_identity",
+        "test_envelope.GroupIdentityContinuityTest.test_swapping_keys_between_groups_is_a_rekey",
+        "test_envelope.GroupIdentityContinuityTest.test_added_or_removed_group_is_a_mismatch"
+      ],
+      "covered": "Envelope-level GROUP_IDENTITY_MISMATCH for re-key/add/remove against a caller-supplied group_id->group_key mapping; no new identity is produced.",
+      "not_covered": "Authoritative mapping and admitted-group state come from local state; pure layer is given them.",
+      "dependency": "WP01 / WP03"
+    },
+    {
+      "id": "V1-N03b",
+      "vector": "New distinct group/proposal with identical content",
+      "spec_expected": "allowed; duplicate-review candidate only; no content-based rejection",
+      "class": "partial",
+      "tests": [
+        "test_groups.SiblingAndAggregateTest.test_equal_content_groups_are_advisory_only_n03b_n20"
+      ],
+      "covered": "Equal-content groups inside one response are advisory GROUP_DUPLICATE_CANDIDATE only, never blocked or merged.",
+      "not_covered": "Cross-proposal/cross-request duplicate-review candidates (authorized store query).",
+      "dependency": "WP01 / WP03"
+    },
+    {
+      "id": "V1-N04",
+      "vector": "New operation/revision on same admitted group",
+      "spec_expected": "`ADM_GROUP_ALREADY_ADMITTED`",
+      "class": "deferred",
+      "tests": [],
+      "covered": "",
+      "not_covered": "ADM_GROUP_ALREADY_ADMITTED is an admission-transaction result.",
+      "dependency": "WP03"
+    },
+    {
+      "id": "V1-N05",
+      "vector": "Reject group, edit/approve without reopen",
+      "spec_expected": "`GROUP_REJECTED_LOCKED`; historical rejection remains",
+      "class": "deferred",
+      "tests": [],
+      "covered": "",
+      "not_covered": "GROUP_REJECTED_LOCKED is review-lifecycle state.",
+      "dependency": "WP03"
+    },
+    {
+      "id": "V1-N06",
+      "vector": "Wrong request/source/catalog/instance/lineage",
+      "spec_expected": "envelope held/rejected; no proposal",
+      "class": "partial",
+      "tests": [
+        "test_envelope.EchoBindingTest.test_wrong_request_id_is_held_req_binding",
+        "test_envelope.EchoBindingTest.test_wrong_source_id_or_revision_is_held_req_source",
+        "test_envelope.EchoBindingTest.test_source_hash_mismatch_is_rejected_integrity",
+        "test_envelope.EchoBindingTest.test_stale_catalog_is_held",
+        "test_envelope.EchoBindingTest.test_wrong_domain_is_rejected",
+        "test_classification.Section42RowsTest.test_binding_rows"
+      ],
+      "covered": "Echoed request/source/hash/catalog/domain mismatches classified per section 4.2; no proposal.",
+      "not_covered": "Instance/lineage comparison and request suspension are caller-supplied LocalState facts, not computed.",
+      "dependency": "WP01 / WP02 integration"
+    },
+    {
+      "id": "V1-N07",
+      "vector": "Unknown vs hidden vs unauthorized candidate",
+      "spec_expected": "same `GROUP_REF_UNAVAILABLE`; no ID echo; internal distinction only in authorized diagnostics",
+      "class": "partial",
+      "tests": [
+        "test_groups.ReferenceTest.test_nonexistent_and_undisclosed_revision_and_wrong_id_all_the_same_outward_code",
+        "test_classification.NonDisclosureTest.test_hidden_and_nonexistent_candidates_are_indistinguishable_outwardly"
+      ],
+      "covered": "Nonexistent, undisclosed-revision and wrong-id references yield one identical outward GROUP_REF_UNAVAILABLE with no ID echo.",
+      "not_covered": "Distinguishing hidden vs unauthorized needs authoritative lookups; authorized-diagnostics split not implemented.",
+      "dependency": "WP01 / WP02 integration"
+    },
+    {
+      "id": "V1-N08",
+      "vector": "Global unauthorized vs unknown",
+      "spec_expected": "same `AUTH_NOT_FOUND_OR_DENIED`; no write",
+      "class": "partial",
+      "tests": [
+        "test_envelope.LocalGateTest.test_authority_absent_is_denied_with_no_write_and_precedes_content",
+        "test_envelope.LocalGateTest.test_unknown_and_unauthorized_are_indistinguishable_at_this_layer"
+      ],
+      "covered": "Authority absence is classified denied/AUTH_NOT_FOUND_OR_DENIED before content; one outward form.",
+      "not_covered": "The authority decision itself and no-write enforcement.",
+      "dependency": "WP01"
+    },
+    {
+      "id": "V1-N09",
+      "vector": "Mixed/all blocked",
+      "spec_expected": "mixed stored; all blocked held/no proposal",
+      "class": "partial",
+      "tests": [
+        "test_groups.SiblingAndAggregateTest.test_all_groups_blocked_is_held_no_reviewable_group",
+        "test_groups.SiblingAndAggregateTest.test_defective_group_never_invalidates_an_unrelated_valid_sibling",
+        "test_classification.Section42RowsTest.test_mixed_vs_all_blocked"
+      ],
+      "covered": "Mixed: reviewable with per-group status. All blocked: held/NO_REVIEWABLE_GROUP, no proposal.",
+      "not_covered": "Actually storing (or not storing) the proposal and consuming the attempt.",
+      "dependency": "WP01 / WP02 integration"
+    },
+    {
+      "id": "V1-N10",
+      "vector": "Float/duplicate key/lone surrogate/oversize/2^53+1",
+      "spec_expected": "reject; no proposal",
+      "class": "executed_pure",
+      "tests": [
+        "test_response_parse.NegativeVectorN10Test.test_float",
+        "test_response_parse.NegativeVectorN10Test.test_duplicate_key",
+        "test_response_parse.NegativeVectorN10Test.test_lone_surrogate",
+        "test_response_parse.NegativeVectorN10Test.test_oversize",
+        "test_response_parse.NegativeVectorN10Test.test_integer_range",
+        "test_response_parse.OutcomeMappingTest.test_all_structure_faults_are_rejected_resp_structure_with_no_proposal"
+      ],
+      "covered": "Float, duplicate key, lone surrogate, oversize and 2^53+1 each rejected as rejected/RESP_STRUCTURE; no proposal value produced.",
+      "not_covered": "Agreement with the WP01 shared canonicalization engine on the same inputs.",
+      "dependency": "WP01"
+    },
+    {
+      "id": "V1-N11",
+      "vector": "Same operation changed payload",
+      "spec_expected": "`ADM_OPERATION_CONFLICT`",
+      "class": "deferred",
+      "tests": [],
+      "covered": "",
+      "not_covered": "ADM_OPERATION_CONFLICT is an operation-replay result.",
+      "dependency": "WP01 / WP03"
+    },
+    {
+      "id": "V1-N12",
+      "vector": "Late/foreign-lineage response after restore",
+      "spec_expected": "`REC_OLD_LINEAGE`; held before parse; no resend/admission; distinct from pre-dispatch `REQ_BINDING`",
+      "class": "partial",
+      "tests": [
+        "test_envelope.LocalGateTest.test_old_lineage_is_held_before_parse",
+        "test_envelope.LocalGateTest.test_old_lineage_with_matching_content_is_still_held",
+        "test_classification.LateAndForeignResponseTest.test_foreign_lineage_response_is_never_parsed_matched_or_admitted"
+      ],
+      "covered": "Foreign-lineage response classified held/REC_OLD_LINEAGE before any byte is interpreted (parser proven not invoked); only the raw hash survives.",
+      "not_covered": "Durable held row, no-resend and no-admission enforcement, restore handling.",
+      "dependency": "WP01 / WP05"
+    },
+    {
+      "id": "V1-N13",
+      "vector": "Restore without current all-domain authority",
+      "spec_expected": "denied; no protected read",
+      "class": "deferred",
+      "tests": [],
+      "covered": "",
+      "not_covered": "Restore authority (DS-12 recovery).",
+      "dependency": "WP05"
+    },
+    {
+      "id": "V1-N14",
+      "vector": "Proposal committed but review unauthorized",
+      "spec_expected": "`proposal_committed`, `review_available:false`; not denied",
+      "class": "deferred",
+      "tests": [],
+      "covered": "",
+      "not_covered": "proposal_committed with review_available:false is a service result.",
+      "dependency": "WP01 / WP03"
+    },
+    {
+      "id": "V1-N15",
+      "vector": "Diagnostics canary data",
+      "spec_expected": "no sensitive values; not authority",
+      "class": "partial",
+      "tests": [
+        "test_classification.NonDisclosureTest.test_envelope_failures_never_echo_model_or_context_values",
+        "test_classification.NonDisclosureTest.test_group_failure_outward_form_has_no_attribute_names_ids_or_quotes",
+        "test_classification.NonDisclosureTest.test_diagnostic_detail_tokens_are_finite_and_value_free",
+        "test_groups.NonDisclosureTest.test_outward_results_contain_no_payload_values_ids_or_names"
+      ],
+      "covered": "Canary values in model and context fields never appear in findings, outward forms or detail tokens.",
+      "not_covered": "Diagnostic sink, logging and DIAG_ behavior.",
+      "dependency": "WP01"
+    },
+    {
+      "id": "V1-N16",
+      "vector": "Same attempt/instrument/role bindings overlap in known time",
+      "spec_expected": "`GROUP_ACTUAL_USE_CONFLICT`; no partial records",
+      "class": "deferred",
+      "tests": [],
+      "covered": "",
+      "not_covered": "Known-interval overlap conflict needs typed time and active-binding state.",
+      "dependency": "WP01 shared engine / WP03"
+    },
+    {
+      "id": "V1-N17",
+      "vector": "Attempt attribute/relation duplicates a binding",
+      "spec_expected": "`GROUP_DUPLICATE_ACTUAL_USE`; no duplicate fact",
+      "class": "deferred",
+      "tests": [],
+      "covered": "",
+      "not_covered": "Duplicate actual-use representation check needs catalog semantics for actual-use paths.",
+      "dependency": "WP01 shared engine"
+    },
+    {
+      "id": "V1-N18",
+      "vector": "Overlap unknown boundary",
+      "spec_expected": "`GROUP_ACTUAL_USE_OVERLAP_UNKNOWN` review candidate; no invented non-overlap",
+      "class": "deferred",
+      "tests": [],
+      "covered": "",
+      "not_covered": "Overlap-unknown classification needs typed interval semantics.",
+      "dependency": "WP01 shared engine"
+    },
+    {
+      "id": "V1-N19",
+      "vector": "Attempt revision changes, existing active binding remains",
+      "spec_expected": "conflict key persists by stable attempt ID; no reset",
+      "class": "deferred",
+      "tests": [],
+      "covered": "",
+      "not_covered": "Conflict-key persistence across attempt revisions needs stored active bindings.",
+      "dependency": "WP03 / WP01"
+    },
+    {
+      "id": "V1-N20",
+      "vector": "Same source/distinct group equal content; different sources identical text; repeated experiments",
+      "spec_expected": "distinct identities; candidate only; no merge/block",
+      "class": "partial",
+      "tests": [
+        "test_groups.SiblingAndAggregateTest.test_equal_content_groups_are_advisory_only_n03b_n20",
+        "test_groups.SiblingAndAggregateTest.test_repeated_experiment_with_different_counts_is_not_a_duplicate"
+      ],
+      "covered": "Within one response, equal content is advisory only and different counts are not duplicates; identity is never content-derived.",
+      "not_covered": "Same-source/other-source/other-request comparisons need the authorized store.",
+      "dependency": "WP01 / WP03"
+    },
+    {
+      "id": "V1-N21",
+      "vector": "Cross-domain equal-content probe",
+      "spec_expected": "no comparison/count/ID disclosure",
+      "class": "deferred",
+      "tests": [],
+      "covered": "",
+      "not_covered": "The pure layer performs no cross-request or cross-domain comparison at all; the non-disclosure of cross-domain probes is a Store/service property.",
+      "dependency": "WP01"
+    },
+    {
+      "id": "V1-N22",
+      "vector": "`field_evidence` uses `basis:\"trusted_context\"` with an invented/unauthorized `context_ref`",
+      "spec_expected": "`GROUP_TRUSTED_CONTEXT`; no fallback; identifier not echoed",
+      "class": "executed_pure",
+      "tests": [
+        "test_groups.TrustedContextTest.test_n22_invented_context_ref_in_field_evidence",
+        "test_groups.TrustedContextTest.test_reference_time_naming_an_undisclosed_entry",
+        "test_groups.TrustedContextTest.test_context_ref_outside_the_permitted_surface"
+      ],
+      "covered": "Invented/unauthorized context_ref blocks the group with GROUP_TRUSTED_CONTEXT, no fallback, identifier not echoed.",
+      "not_covered": "",
+      "dependency": ""
+    },
+    {
+      "id": "V1-N23",
+      "vector": "`context_ref` resolves but supplied value differs from `context.trusted_context`",
+      "spec_expected": "`GROUP_TRUSTED_CONTEXT`; no coercion",
+      "class": "executed_pure",
+      "tests": [
+        "test_groups.TrustedContextTest.test_n23_resolving_ref_with_different_value",
+        "test_groups.TrustedContextTest.test_value_type_must_match_exactly"
+      ],
+      "covered": "Resolving ref with a different or differently-typed value blocks with GROUP_TRUSTED_CONTEXT; no coercion.",
+      "not_covered": "",
+      "dependency": ""
+    },
+    {
+      "id": "V1-N23b",
+      "vector": "`TimeExpr.reference_time` resolves to a disclosed ref but its value is mismatched",
+      "spec_expected": "`GROUP_TRUSTED_CONTEXT`; relative time unresolved; no processing-time or neighboring-value fallback",
+      "class": "executed_pure",
+      "tests": [
+        "test_groups.TrustedContextTest.test_n23b_reference_time_value_mismatch_leaves_relative_time_unresolved",
+        "test_groups.TrustedContextTest.test_dc01_resolved_relative_time_without_reference_time_is_blocked",
+        "test_groups.TrustedContextTest.test_dc01_untrusted_clock_context_makes_a_relative_reference_unresolvable",
+        "test_groups.TrustedContextTest.test_no_processing_time_fallback_exists"
+      ],
+      "covered": "reference_time mismatch blocks the group; no processing-time or neighboring-value fallback exists; untrusted-clock contexts leave relative time unresolvable (DC-01/CK-2).",
+      "not_covered": "",
+      "dependency": ""
+    },
+    {
+      "id": "V1-N24",
+      "vector": "Attempt has neither `attempt_realizes_plan` edge nor `unknowns` entry for `plan_ref`",
+      "spec_expected": "`GROUP_SEMANTIC`; missing mandatory reference without unknown reason",
+      "class": "partial",
+      "tests": [
+        "test_groups.UnknownSlotTest.test_n24_attempt_without_plan_edge_and_without_unknown",
+        "test_classification.Section42RowsTest.test_missing_mandatory_reference_without_unknown_reason_is_group_semantic"
+      ],
+      "covered": "Edge-xor-unknown rule yields GROUP_SEMANTIC when both plan edge and plan_ref unknown are absent.",
+      "not_covered": "Which slots a type requires comes from the catalog (test-double slot rules used).",
+      "dependency": "WP01 / WP04"
+    },
+    {
+      "id": "V1-N25",
+      "vector": "Binding has neither `binding_uses_configuration` edge nor `unknowns` entry for `configuration_ref`",
+      "spec_expected": "`GROUP_SEMANTIC`; no template/latest fallback",
+      "class": "partial",
+      "tests": [
+        "test_groups.UnknownSlotTest.test_n25_binding_without_configuration_edge_and_without_unknown"
+      ],
+      "covered": "Same rule for configuration_ref; no template/latest fallback.",
+      "not_covered": "Catalog slot declarations (test double).",
+      "dependency": "WP01 / WP04"
+    },
+    {
+      "id": "V1-N26",
+      "vector": "An `unknowns` entry carries an object ID, revision or free-text identity",
+      "spec_expected": "`GROUP_SEMANTIC`; unknown is not an endpoint",
+      "class": "executed_pure",
+      "tests": [
+        "test_groups.UnknownSlotTest.test_n26_unknown_entry_carrying_an_identity_is_not_an_endpoint",
+        "test_groups.UnknownSlotTest.test_unknown_entry_requires_reason_slot_and_evidence"
+      ],
+      "covered": "An unknowns entry carrying any identity-like field is GROUP_SEMANTIC; reason and field evidence are required.",
+      "not_covered": "",
+      "dependency": ""
+    },
+    {
+      "id": "V1-N27",
+      "vector": "Pre-dispatch request/instance/lineage mismatch vs post-restore response from old lineage",
+      "spec_expected": "`REQ_BINDING` vs `REC_OLD_LINEAGE`; different lifecycle points, no shared alias",
+      "class": "partial",
+      "tests": [
+        "test_envelope.LocalGateTest.test_pre_dispatch_binding_failure_is_req_binding_and_distinct_from_old_lineage",
+        "test_envelope.LocalGateTest.test_gate_order_is_lineage_then_authority_then_binding"
+      ],
+      "covered": "REQ_BINDING and REC_OLD_LINEAGE are distinct codes, details and gate positions.",
+      "not_covered": "The two real lifecycle points (pre-dispatch vs post-restore) are not exercised.",
+      "dependency": "WP01 / WP05"
+    },
+    {
+      "id": "V1-N28",
+      "vector": "Calibration edge present but not an exact authorized pinned revision",
+      "spec_expected": "`GROUP_REF_UNAVAILABLE`; no template/latest fallback; no derived validity substitution",
+      "class": "partial",
+      "tests": [
+        "test_groups.ReferenceTest.test_calibration_style_pin_must_be_an_exact_disclosed_pair",
+        "test_groups.ReferenceTest.test_pin_never_retargets_to_latest"
+      ],
+      "covered": "An exact pin not in the disclosed snapshot is GROUP_REF_UNAVAILABLE; never retargeted to latest or a template.",
+      "not_covered": "Authorization of the exact pair and the calibration profile semantics.",
+      "dependency": "WP01 / WP04"
+    },
+    {
+      "id": "V1-N29",
+      "vector": "§5.6 `base` with descending, singleton, empty, duplicate, boolean or zero revision value (proposed DS-12-P02 amendment)",
+      "spec_expected": "`APPR_DIGEST_MISMATCH`; no repair, reduction or reordering",
+      "class": "executed_pure",
+      "tests": [
+        "test_revision_set.V1N29NoncanonicalBaseTest.test_each_vector_listed_in_the_spec_is_refused",
+        "test_revision_set.V1N29NoncanonicalBaseTest.test_precise_reasons_for_each_spec_vector",
+        "test_revision_set.V1N29NoncanonicalBaseTest.test_silent_reduction_to_the_current_revision_is_not_accepted",
+        "test_spec_fixtures.P13DigestTest.test_n29_reference_digests_differ_from_the_derived_binding"
+      ],
+      "covered": "All seven listed non-canonical forms (descending, singleton, empty, duplicate, boolean, [true,3], zero) refused with APPR_DIGEST_MISMATCH and never repaired, reduced or reordered; reference digests differ from the derived binding.",
+      "not_covered": "Refusal at the real approval and admission call sites (WP03); digest equality against the WP01 engine.",
+      "dependency": "WP03 / WP01"
+    }
+  ]
+}
