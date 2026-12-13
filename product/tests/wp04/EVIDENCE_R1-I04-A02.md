@@ -27,7 +27,7 @@ The full R1-I04 context build was checked against 21 checkout fingerprints and
 21 committed source identities. The scoped readiness check returned no
 prerequisite holds. The shared claim and Owner dispatch authorize this draft.
 
-The synthetic example has 52 record revisions, 49 relation assertions, 14
+The synthetic example has 52 record revisions, 49 relation assertions, 15
 shared reference stubs and nine source entries. All file-dependent examples
 use abstract references. The shared stubs describe inputs to this example
 and are excluded from the 29 owned types. A native locator can remain

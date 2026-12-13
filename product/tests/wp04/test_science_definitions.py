@@ -591,8 +591,10 @@ class ScienceDefinitions(unittest.TestCase):
             if prior_state := row["attributes"].get("supersedes"):
                 self.assertNotEqual(prior_state["id"], key)
                 self.assertNotIn("revision_of", row)
-        for key in ("version-1", "version-2"):
-            self.check_ref(self.record(key)["native_version_ref"], "pinned", ["artifact_revision"])
+        for revision in (1, 2):
+            native_version = self.record(f"version-{revision}")["native_version_ref"]
+            self.assertEqual(native_version, ref("native-manuscript", revision))
+            self.check_ref(native_version, "pinned", ["artifact_revision"])
 
 
 if __name__ == "__main__":

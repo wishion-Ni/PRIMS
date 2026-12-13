@@ -116,6 +116,12 @@
       "availability": "external_offline"
     },
     {
+      "id": "syn:native-manuscript",
+      "revision": 2,
+      "type": "artifact_revision",
+      "availability": "external_offline"
+    },
+    {
       "id": "syn:dataset",
       "revision": 1,
       "type": "dataset",
@@ -983,7 +989,7 @@
       "native_version_ref": {
         "mode": "pinned",
         "id": "syn:native-manuscript",
-        "revision": 1
+        "revision": 2
       }
     },
     {
