@@ -38,7 +38,7 @@ from typing import Any
 
 from prims.core import canonical
 from prims.core.errors import PrimsError
-from prims.core.ids import new_id
+from prims.core.ids import is_operation_id, new_id
 from prims.service import capture as capture_service
 from prims.core.diagnostics import DIAG
 from prims.service.facade import INTERFACE_REVISION, PrimsFacade
@@ -232,9 +232,11 @@ def _capture_request(args, op: str, text: str, captured_at: str) -> dict:
             "original": {"encoding": "UTF-8", "language": args.language, "normalization": "none", "text": text}}
 
 
-def _unknown(out, result):
+def _journal_error(out, result):
     out.update(operation_id=result["operation_id"], draft_id=result["draft_id"])
-    raise PrimsError("OP_UNKNOWN_OUTCOME", "the draft requires reconciliation", reconciliation_required=True)
+    error = PrimsError(result["code"], "the draft requires reconciliation", reconciliation_required=True)
+    error.retryable, error.user_action = False, "reconcile"
+    raise error
 
 
 def _run(args, out: dict) -> Any:
@@ -264,13 +266,18 @@ def _run(args, out: dict) -> Any:
                 st = _identity(f)
                 binding = {"store_id": st["store_id"], "store_instance_id": st["store_instance_id"],
                            "lineage_id": st["lineage_id"], "domain_id": args.domain, "actor": args.actor}
+                if is_operation_id(op):
+                    out["operation_id"] = op
                 draft = journal.stage(request, binding)
+                out["draft_id"] = draft
                 res = journal.submit(draft, lambda r: f.capture_source(r)["receipt"], binding)
                 if res["state"] == "reconciliation_required":
-                    _unknown(out, res)
+                    _journal_error(out, res)
                 if res["state"] != "acknowledged":
                     raise PrimsError(res["code"], "the draft is kept in the journal")
-                return dict(out, receipt=res["ack"], draft_id=draft)
+                if res.get("reconciliation_required"):
+                    out.update(journal_persisted=False, reconciliation_required=True, user_action="reconcile")
+                return dict(out, receipt=res["ack"])
             return dict(out, **f.capture_source(request))
         if cmd in ("journal-replay", "journal-reconcile"):
             journal = capture_service.DraftJournal(args.journal)
@@ -280,11 +287,14 @@ def _run(args, out: dict) -> Any:
             if cmd == "journal-reconcile":
                 res = journal.reconcile(args.draft_id, f, binding)
                 if res["state"] == "reconciliation_required":
-                    _unknown(out, res)
+                    _journal_error(out, res)
                 return res
             results = journal.replay(lambda r: f.capture_source(r)["receipt"], binding)
             if results and results[-1]["state"] == "reconciliation_required":
-                _unknown(out, results[-1])
+                _journal_error(out, results[-1])
+            if results and results[-1].get("submitted") is False:
+                out.update(operation_id=results[-1]["operation_id"], draft_id=results[-1]["draft_id"])
+                raise PrimsError("CAP_NOT_DURABLE", "intent failed before submission", durability="pending")
             return {"results": results}
         if cmd == "import":
             op = _op(args, out)
@@ -370,7 +380,7 @@ def main(argv: list[str] | None = None, stdout=None) -> int:
         code, exit_code = "CLI_INTERNAL", 70
     if not doc["ok"] and "generated_operation_id" in out:  # keep the id: the caller may retry with it (INT-03)
         doc["generated_operation_id"] = out["generated_operation_id"]
-    if code == "OP_UNKNOWN_OUTCOME":
+    if code == "OP_UNKNOWN_OUTCOME" or (not doc["ok"] and "operation_id" in out):
         doc["operation_id"] = out.get("operation_id") or out.get("generated_operation_id") or getattr(args, "operation_id", None)
         if "draft_id" in out:
             doc["draft_id"] = out["draft_id"]

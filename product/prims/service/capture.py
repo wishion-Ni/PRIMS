@@ -27,6 +27,8 @@ from __future__ import annotations
 
 import os
 import secrets
+from contextlib import contextmanager, suppress
+from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Mapping
@@ -306,37 +308,52 @@ def trusted_capture_time(source_row: Mapping[str, Any]) -> str | None:
 
 
 class DraftJournal:
-    """Durable, non-authoritative client journal of capture drafts (CO-1).
+    """CO-1: one local append-only journal per client, outside repositories.
 
-    - A draft (with its client-generated ``capture_operation_id``) is
-      appended and fsynced *before* submission; acknowledgement is recorded
-      after. Replay resubmits only unacknowledged drafts with the same
-      operation id, so a lost acknowledgement never duplicates a source.
-    - Identical text under different drafts keeps distinct operation ids and
-      becomes distinct sources.
-    - Each draft is bound to one store/instance/lineage/domain/actor; a
-      binding mismatch is never auto-submitted.
-    - It holds no credentials; it must live outside any source repository.
-    - A torn final line (crash mid-append) is ignored; the next append first
-      terminates it, so a later line is never merged into it. The journal is
-      never authoritative: the store's operation lookup decides.
-    - Replay submits pending drafts in staging order; every line written is
-      first checked to read back within the journal bounds.
+    Only a v2 draft or a reliably recorded retry can enter ordinary replay.
+    A durable intent fences the scoped operation until an outcome is known.
+    Lost terminal records cost an authorized lookup, never a blind resend.
+    All writers must use this protocol on the same file. Do not mix versions,
+    copy/rotate a live journal or submit its drafts through another path.
     """
 
-    FORMAT = "prims.client.draft-journal/1"
-    #: A draft binds exactly these keys; nothing else (in particular no credential) is ever journaled.
+    LEGACY = "prims.client.draft-journal/1"
+    FORMAT = "prims.client.draft-journal/2"
     BINDING_KEYS = ("store_id", "store_instance_id", "lineage_id", "domain_id", "actor")
-    #: A journal line wraps one capture request (+ binding); its bounds follow the capture bounds (CAN-03).
     LIMITS = canonical.Limits(max_bytes=CAPTURE_LIMITS.max_bytes + 4096, max_depth=CAPTURE_LIMITS.max_depth + 2,
                               max_object_keys=CAPTURE_LIMITS.max_object_keys,
                               max_list_items=CAPTURE_LIMITS.max_list_items, max_string=CAPTURE_TEXT_LIMIT)
 
     def __init__(self, path: str | os.PathLike) -> None:
-        self.path = Path(path)
-        probe = self.path.resolve().parent
+        self.path = Path(path).resolve()
+        probe = self.path.parent
         if any((p / ".git").exists() for p in (probe, *probe.parents)):
             raise PrimsError("STORE_INSIDE_REPOSITORY", "the draft journal must not be inside a source repository")
+
+    @contextmanager
+    def _writer(self):
+        """Nonblocking local exclusion from eligibility check through settlement, even across callbacks."""
+        try:
+            fd = os.open(self.path, os.O_RDWR | os.O_CREAT | os.O_APPEND | getattr(os, "O_BINARY", 0), 0o600)
+        except OSError:
+            raise PrimsError("STORE_NOT_WRITABLE", "the draft journal cannot be opened") from None
+        try:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    # Lock beyond the data so a diagnostic reader can still inspect the intent.
+                    os.lseek(fd, 1 << 40, os.SEEK_SET)
+                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                raise PrimsError("STORE_LOCKED", "cannot acquire the draft journal lock") from None
+            yield fd
+        finally:
+            # Closing the descriptor releases the OS lock, including on process exit.
+            with suppress(OSError):
+                os.close(fd)
 
     def _line(self, entry: dict) -> bytes:
         body = canonical.canonical_text(entry)
@@ -347,16 +364,27 @@ class DraftJournal:
             raise PrimsError("CAP_PAYLOAD_TOO_LARGE", "the draft cannot be journaled within the limits") from None
         return line
 
-    def _append(self, entry: dict) -> None:
+    def _append(self, fd: int, entry: dict) -> None:
         line = self._line(entry)
-        fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_BINARY", 0), 0o600)
-        try:
-            if os.fstat(fd).st_size and self._last_byte() != b"\n":
-                line = b"\n" + line  # terminate a torn tail first: it stays a separate, ignored line (CAN-01)
-            os.write(fd, line + b"\n")
-            os.fsync(fd)
-        finally:
-            os.close(fd)
+        start = os.lseek(fd, 0, os.SEEK_END)
+        if start:
+            os.lseek(fd, -1, os.SEEK_END)
+            if os.read(fd, 1) != b"\n":
+                # Never promote even a complete JSON body missing just its final LF.
+                line = b"!\n" + line
+        # A failed fsync can leave every byte visible. Publish eligibility only
+        # after syncing the checksummed body. Loss of the final LF can only
+        # suppress a transition. The next intent flushes that LF too.
+        publish = entry["type"] in ("draft", "retry", "acknowledged")
+        data = line if publish else line + b"\n"
+        if os.write(fd, data) != len(data):
+            raise OSError("incomplete journal write")
+        os.fsync(fd)
+        os.lseek(fd, start, os.SEEK_SET)
+        if os.read(fd, len(data)) != data:
+            raise OSError("journal readback mismatch")
+        if publish and (os.write(fd, b"\n") != 1 or os.fstat(fd).st_size != start + len(data) + 1):
+            raise OSError("incomplete journal delimiter")
 
     def entries(self) -> list[dict]:
         try:
@@ -364,23 +392,18 @@ class DraftJournal:
         except FileNotFoundError:
             return []
         out = []
-        for line in raw.split(b"\n"):
+        for line in raw.split(b"\n")[:-1]:
             if not line:
                 continue
             try:
                 value = canonical.strict_loads(line, self.LIMITS)
                 body = value["body"]
-                if canonical.text_sha256(canonical.canonical_text(body)) != value["check"]:
+                if not isinstance(body, dict) or canonical.text_sha256(canonical.canonical_text(body)) != value["check"]:
                     continue
             except (PrimsError, KeyError, TypeError):
                 continue  # torn or damaged line: ignored, never repaired
             out.append(body)
         return out
-
-    def _last_byte(self) -> bytes:
-        with open(self.path, "rb") as fh:
-            fh.seek(-1, os.SEEK_END)
-            return fh.read(1)
 
     def _check_binding(self, binding: Any) -> dict:
         if not isinstance(binding, dict) or set(binding) != set(self.BINDING_KEYS) or not all(
@@ -391,58 +414,135 @@ class DraftJournal:
     def stage(self, request: dict, binding: dict) -> str:
         parse_capture_request(request)
         binding = self._check_binding(binding)
+        if any(request[k] != binding[k] for k in ("actor", "domain_id")):
+            raise _reject("binding", "the request and binding must agree")
         draft_id = "draft_" + secrets.token_hex(8)
-        self._append({"format": self.FORMAT, "type": "draft", "draft_id": draft_id, "binding": binding,
-                      "request": request})
+        with self._writer() as fd:
+            try:
+                self._append(fd, {"format": self.FORMAT, "type": "draft", "draft_id": draft_id,
+                                  "binding": binding, "request": request})
+            except OSError:
+                raise PrimsError("CAP_NOT_DURABLE", "draft storage failed before submission",
+                                 durability="pending") from None
         return draft_id
 
-    def record(self, draft_id: str, state: str, **fields: Any) -> None:
-        self._append({"format": self.FORMAT, "type": state, "draft_id": draft_id, **fields})
+    def _record(self, fd, draft_id, state, **fields):
+        self._append(fd, {"format": self.FORMAT, "type": state, "draft_id": draft_id, **fields})
 
     def state(self) -> dict[str, dict]:
         drafts: dict[str, dict] = {}
         for e in self.entries():
-            if e.get("type") == "draft":
-                drafts[e["draft_id"]] = {"request": e["request"], "binding": e["binding"], "state": "pending"}
-            elif e.get("draft_id") in drafts:
-                d = drafts[e["draft_id"]]
-                d["state"] = e["type"]
-                if "ack" in e:
-                    d["ack"] = e["ack"]
-                if "code" in e:
-                    d["code"] = e["code"]
+            key, kind = e.get("draft_id"), e.get("type")
+            if not is_id(key):
+                continue
+            if kind == "draft":
+                if key in drafts:
+                    raise _reject("draft_id", "ambiguous draft identity")
+                binding = self._check_binding(e.get("binding"))
+                req = parse_capture_request(e.get("request")).request
+                # v1 did not write intent. Even its last retry may precede a lost unknown.
+                fresh = e.get("format") == self.FORMAT and all(req[k] == binding[k] for k in ("actor", "domain_id"))
+                drafts[key] = {"request": req, "binding": binding,
+                               "state": "pending" if fresh else "reconciliation_required"}
+            elif key in drafts:
+                d = drafts[key]
+                if e.get("format") == self.LEGACY and kind == "acknowledged" and "ack" in e:
+                    d.update(state=kind, ack=e["ack"])
+                elif e.get("format") != self.FORMAT or kind in ("intent", "reconciliation_required"):
+                    d.update(state="reconciliation_required", code="OP_UNKNOWN_OUTCOME")
+                elif kind == "acknowledged" and "ack" in e and d["state"] == "reconciliation_required":
+                    d.update(state=kind, ack=e["ack"])
+                    d.pop("code", None)
+                elif "code" in e and (kind == "attention" or
+                                      (kind == "retry" and d["state"] == "reconciliation_required")):
+                    d.update(state=kind, code=e["code"])
         return drafts
 
+    @classmethod
+    def _scope(cls, draft):
+        return tuple(draft["binding"][k] for k in cls.BINDING_KEYS) + (draft["request"]["capture_operation_id"],)
+
+    @classmethod
+    def _eligible(cls, drafts):
+        blocked = {cls._scope(d) for d in drafts.values() if d["state"] == "reconciliation_required"}
+        # After verified absence, a sibling (possibly staged earlier with a
+        # different payload) must not take the original retry's operation ID.
+        retries = {}
+        for key, d in drafts.items():
+            if d["state"] == "retry":
+                retries.setdefault(cls._scope(d), key)
+        return {k: d for k, d in drafts.items() if d["state"] in ("pending", "retry")
+                and cls._scope(d) not in blocked and retries.get(cls._scope(d), k) == k}
+
     def pending(self) -> dict[str, dict]:
-        return {k: v for k, v in self.state().items() if v["state"] in ("pending", "retry")}
+        return self._eligible(self.state())
 
     def submit(self, draft_id: str, submit: Callable[[dict], dict], binding: dict) -> dict:
-        """Submit one draft through ``submit(request) -> ack``; records the outcome."""
-        drafts = self.state()
-        draft = drafts.get(draft_id) if isinstance(draft_id, str) else None
-        if draft is None:
-            raise _reject("draft_id", "unknown draft")
+        """Submit a staged draft once through a trusted capture callback."""
+        with self._writer() as fd:
+            drafts = self.state()
+            draft = drafts.get(draft_id) if isinstance(draft_id, str) else None
+            if not draft:
+                raise _reject("draft_id", "unknown draft")
+            if draft["binding"] == binding:
+                for key, prior in drafts.items():
+                    if prior["state"] == "reconciliation_required" and self._scope(prior) == self._scope(draft):
+                        return self._unknown(key, prior)
+            if draft_id not in self._eligible(drafts):
+                raise _reject("draft_id", "draft is not eligible for submission")
+            return self._submit(fd, draft_id, draft, submit, binding)
+
+    def _submit(self, fd, draft_id, draft, submit, binding):
         if draft["binding"] != binding:
-            if draft["state"] == "reconciliation_required":
-                return {"draft_id": draft_id, "state": "attention", "code": "BINDING_MISMATCH"}
-            self.record(draft_id, "attention", code="BINDING_MISMATCH")
+            self._record(fd, draft_id, "attention", code="BINDING_MISMATCH")
             return {"draft_id": draft_id, "state": "attention", "code": "BINDING_MISMATCH"}
-        # A second draft carrying the same operation ID must not bypass an unresolved first draft.
-        for prior_id, prior in drafts.items():
-            if (prior["state"] == "reconciliation_required" and prior["binding"] == binding and
-                    prior["request"]["capture_operation_id"] == draft["request"]["capture_operation_id"]):
-                return self._unknown(prior_id, prior)
         try:
-            ack = submit(draft["request"])
+            self._record(fd, draft_id, "intent")
+        except OSError:
+            # Even a failed sync may have left a readable intent. Do not
+            # promise retry until we know which state the next reader sees.
+            result = dict(draft_id=draft_id, operation_id=draft["request"]["capture_operation_id"],
+                          code="CAP_NOT_DURABLE", submitted=False, state="reconciliation_required")
+            with suppress(OSError, PrimsError):
+                if draft_id in self.pending():
+                    result["state"] = "pending"
+            return result
+        try:
+            ack = submit(deepcopy(draft["request"]))
         except PrimsError as exc:
             if exc.outcome == "unknown" or exc.detail.get("reconciliation_required"):
-                self.record(draft_id, "reconciliation_required", code="OP_UNKNOWN_OUTCOME")
+                with suppress(OSError, PrimsError):
+                    self._record(fd, draft_id, "reconciliation_required", code="OP_UNKNOWN_OUTCOME")
                 return self._unknown(draft_id, draft)
-            state = "retry" if exc.retryable or exc.outcome in ("locked", "held") else "attention"
-            self.record(draft_id, state, code=exc.code)
-            return {"draft_id": draft_id, "state": state, "code": exc.code}
-        self.record(draft_id, "acknowledged", ack=ack)
-        return {"draft_id": draft_id, "state": "acknowledged", "ack": ack}
+            state = "retry" if exc.retryable or exc.outcome == "locked" else "attention"
+            return self._finish(fd, draft_id, draft, state, code=exc.code)
+        except Exception:
+            # No typed settlement reached this client. The callback may already have committed.
+            return self._unknown(draft_id, draft)
+        receipt = ack.get("receipt", ack) if isinstance(ack, dict) else None
+        if not self._matches(receipt, draft["request"]):
+            return self._unknown(draft_id, draft)
+        return self._finish(fd, draft_id, draft, "acknowledged", ack=ack)
+
+    @staticmethod
+    def _matches(ack, req):
+        return (isinstance(ack, dict) and ack.get("payload_digest") == canonical.digest(CAPTURE_DOMAIN, req)
+                and ack.get("capture_operation_id") == req["capture_operation_id"]
+                and ack.get("outcome") == ack.get("durability") == "committed"
+                and isinstance(ack.get("committed_at"), str) and is_id(ack.get("source_id"))
+                and type(ack.get("revision")) is int and ack["revision"] == 1)
+
+    def _finish(self, fd, draft_id, draft, state, **fields):
+        result = {"draft_id": draft_id, "state": state, **fields}
+        try:
+            self._record(fd, draft_id, state, **fields)
+        except (OSError, PrimsError):
+            # The intent already excludes replay. Preserve the actual business outcome.
+            result.update(operation_id=draft["request"]["capture_operation_id"], reconciliation_required=True,
+                          journal_persisted=False)
+            if state != "acknowledged":
+                result.update(state="reconciliation_required", retryable=False, user_action="reconcile")
+        return result
 
     @staticmethod
     def _unknown(draft_id, draft):
@@ -451,30 +551,46 @@ class DraftJournal:
                 "retryable": False, "user_action": "reconcile", "detail": {"reconciliation_required": True}}
 
     def reconcile(self, draft_id, facade, binding):
-        """Authorized lookup only. A confirmed miss queues the original draft for explicit replay."""
-        draft = self.state().get(draft_id)
-        if not draft or draft["state"] != "reconciliation_required":
-            raise _reject("draft_id", "no unknown draft")
-        req, ident = draft["request"], facade.store.identity
-        expected = dict(store_id=ident.store_id, store_instance_id=ident.store_instance_id,
-                        lineage_id=ident.lineage_id, actor=req["actor"], domain_id=req["domain_id"])
-        if draft["binding"] != expected or expected != binding:
+        """Authorized lookup only. A confirmed miss allows a separate explicit retry."""
+        with self._writer() as fd:
+            draft = self.state().get(draft_id)
+            if not draft or draft["state"] != "reconciliation_required":
+                raise _reject("draft_id", "no unknown draft")
+            req, ident = draft["request"], facade.store.identity
+            expected = dict(store_id=ident.store_id, store_instance_id=ident.store_instance_id,
+                            lineage_id=ident.lineage_id, actor=req["actor"], domain_id=req["domain_id"])
+            if draft["binding"] != expected or expected != binding:
+                return self._unknown(draft_id, draft)
+            try:
+                view = facade.get_operation(actor=req["actor"], domain_id=req["domain_id"], kind="capture",
+                                            operation_id=req["capture_operation_id"])
+            except PrimsError as exc:
+                if exc.outcome != "unknown":
+                    raise
+                return self._unknown(draft_id, draft)
+            except OSError:
+                return self._unknown(draft_id, draft)
+            if view == {"state": "not_found"}:
+                return self._finish(fd, draft_id, draft, "retry", code="CAP_NOT_DURABLE")
+            if isinstance(view, dict) and view.get("state") == "completed":
+                ack = view.get("receipt")
+                if (not view.get("reconciliation_required") and self._matches(ack, req)
+                        and view.get("payload_digest") == ack["payload_digest"]):
+                    return self._finish(fd, draft_id, draft, "acknowledged", ack=ack)
             return self._unknown(draft_id, draft)
-        view = facade.get_operation(actor=req["actor"], domain_id=req["domain_id"], kind="capture",
-                                    operation_id=req["capture_operation_id"])
-        if view["state"] == "not_found":
-            self.record(draft_id, "retry", code="CAP_NOT_DURABLE")
-            return {"draft_id": draft_id, "state": "retry", "code": "CAP_NOT_DURABLE"}
-        if view["state"] == "completed" and view["payload_digest"] == canonical.digest(CAPTURE_DOMAIN, req):
-            self.record(draft_id, "acknowledged", ack=view["receipt"])
-            return {"draft_id": draft_id, "state": "acknowledged", "ack": view["receipt"]}
-        return self._unknown(draft_id, draft)
 
     def replay(self, submit: Callable[[dict], dict], binding: dict) -> list[dict]:
-        # Staging order: recorded_seq orders the stream, so replay keeps the order the drafts were made in.
         results = []
-        for draft_id in self.pending():
-            results.append(self.submit(draft_id, submit, binding))
-            if results[-1]["state"] == "reconciliation_required":
-                break
+        with self._writer() as fd:
+            deferred = set()
+            for key, draft in self.pending().items():
+                if self._scope(draft) in deferred:
+                    continue
+                result = self._submit(fd, key, draft, submit, binding)
+                results.append(result)
+                if result["state"] == "retry":
+                    deferred.add(self._scope(draft))
+                if (result["state"] == "reconciliation_required" or result.get("reconciliation_required")
+                        or result.get("submitted") is False):
+                    break
         return results

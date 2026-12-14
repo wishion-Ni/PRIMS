@@ -214,7 +214,10 @@ def main():
     journal = cap.DraftJournal(cfg["journal"])
     draft_id = journal.stage(request, binding)
 
-    if mode == "commit_then_die":
+    if mode == "intent_then_die":
+        def submit(req):
+            os._exit(19)  # no Store call yet
+    elif mode == "commit_then_die":
         def submit(req):
             facade.capture_source(req)   # COMMIT has returned
             os._exit(17)                 # crash before the ack is returned, recorded or printed
@@ -496,10 +499,9 @@ class JournalStoreCO1(unittest.TestCase):
                 self.assertEqual(DraftJournal(path).pending()[draft]["request"], req)
                 self.assertEqual(get_op(kit, "co1-stage-01"), {"state": "not_found"})
                 result = journal.submit(draft, submit, binding)
-            self.assertEqual(events[:2], ["fsync", "submit"], "the draft is durable before submission")
-            self.assertEqual(events[2:], ["fsync"], "the acknowledgement is recorded durably after submission")
+            self.assertEqual(events, ["fsync", "fsync", "submit", "fsync"], "draft, intent, submission, ack")
             self.assertIn(draft, seen["fresh"])
-            self.assertEqual(seen["fresh"][draft]["state"], "pending")
+            self.assertEqual(seen["fresh"][draft]["state"], "reconciliation_required")
             self.assertEqual(seen["fresh"][draft]["request"], req)
             self.assertEqual(seen["op_before"], {"state": "not_found"})
             self.assertEqual(result["state"], "acknowledged")
@@ -530,15 +532,22 @@ class JournalStoreCO1(unittest.TestCase):
             binding = binding_for(kit)
             draft = journal.stage(kit.capture_request("co1-lostack-01"), binding)
             # submission succeeds, but the acknowledgement never reaches the journal
-            first = kit.facade.capture_source(journal.state()[draft]["request"])
+            def interrupted(req):
+                nonlocal first
+                first = kit.facade.capture_source(req)
+                raise InterruptedError()
+
+            first = None
+            result = journal.submit(draft, interrupted, binding)
+            self.assertEqual(result["state"], "reconciliation_required")
             self.assertFalse(first["replayed"])
-            self.assertIn(draft, journal.pending())
-            results = journal.replay(lambda r: kit.facade.capture_source(r), binding)
-            self.assertEqual(len(results), 1)
-            self.assertEqual(results[0]["draft_id"], draft)
-            self.assertEqual(results[0]["state"], "acknowledged")
-            self.assertTrue(results[0]["ack"]["replayed"])
-            self.assertEqual(canon(results[0]["ack"]["receipt"]), canon(first["receipt"]))
+            self.assertNotIn(draft, journal.pending())
+            self.assertEqual(journal.replay(self.fail, binding), [])
+            result = journal.reconcile(draft, kit.facade, binding)
+            self.assertEqual(result["draft_id"], draft)
+            self.assertEqual(result["state"], "acknowledged")
+            self.assertEqual(canon(result["ack"]), canon(first["receipt"]))
+            self.assertTrue(kit.facade.capture_source(kit.capture_request("co1-lostack-01"))["replayed"])
             self.assertEqual(source_count(kit), 1)
             self.assertEqual(capture_op_count(kit, "co1-lostack-01"), 1)
             self.assertEqual(journal.pending(), {})
@@ -733,14 +742,14 @@ class JournalStoreCO1(unittest.TestCase):
             first = journal.submit(draft, lambda r: kit.facade.capture_source(r), binding)
             self.assertEqual(first["state"], "acknowledged")
             lines = journal_lines(path)
-            self.assertEqual(len(lines), 2)
-            lines[1] = lines[1].replace(b'"acknowledged"', b'"acknowledgeD"')
+            self.assertEqual(len(lines), 3)
+            lines[-1] = lines[-1].replace(b'"acknowledged"', b'"acknowledgeD"')
             path.write_bytes(b"\n".join(lines) + b"\n")
-            self.assertIn(draft, journal.pending(), "the journal is not authoritative; the store decides")
-            [res] = journal.replay(lambda r: kit.facade.capture_source(r), binding)
+            self.assertNotIn(draft, journal.pending(), "the journal is not authoritative; the store decides")
+            self.assertEqual(journal.replay(self.fail, binding), [])
+            res = journal.reconcile(draft, kit.facade, binding)
             self.assertEqual(res["state"], "acknowledged")
-            self.assertTrue(res["ack"]["replayed"])
-            self.assertEqual(canon(res["ack"]["receipt"]), canon(first["ack"]["receipt"]))
+            self.assertEqual(canon(res["ack"]), canon(first["ack"]["receipt"]))
             self.assertEqual(source_count(kit), 1)
             self.assertEqual(journal.pending(), {})
 
@@ -752,22 +761,20 @@ class JournalStoreCO1(unittest.TestCase):
             journal = DraftJournal(path)
             binding = binding_for(kit)
             draft = journal.stage(kit.capture_request("co1-tornack-01"), binding)
-            ack = kit.facade.capture_source(journal.state()[draft]["request"])
-            scratch = kit.case / "ack-line.jsonl"
-            DraftJournal(scratch).record(draft, "acknowledged", ack=ack)
-            ack_line = scratch.read_bytes()
-            with open(path, "ab") as fh:
-                fh.write(ack_line[: len(ack_line) // 2])
-            self.assertIn(draft, DraftJournal(path).pending())
             calls: list = []
 
             def submit(r):
                 calls.append(r)
                 return kit.facade.capture_source(r)
 
-            [res] = DraftJournal(path).replay(submit, binding)
+            ack = journal.submit(draft, submit, binding)["ack"]
+            lines = path.read_bytes().splitlines(keepends=True)
+            path.write_bytes(b"".join(lines[:-1]) + lines[-1][:len(lines[-1]) // 2])
+            self.assertNotIn(draft, DraftJournal(path).pending())
+            self.assertEqual(DraftJournal(path).replay(submit, binding), [])
+            res = DraftJournal(path).reconcile(draft, kit.facade, binding)
             self.assertEqual(res["state"], "acknowledged")
-            self.assertTrue(res["ack"]["replayed"])
+            self.assertEqual(res["ack"], ack["receipt"])
             self.assertEqual(source_count(kit), 1)
             self.assertEqual(DraftJournal(path).pending(), {}, "the recorded ack must be readable after a torn tail")
             self.assertEqual(DraftJournal(path).replay(submit, binding), [])
@@ -810,8 +817,9 @@ class JournalStoreCO1(unittest.TestCase):
                 outer = canonical.strict_loads(line, capture_mod.CAPTURE_LIMITS)
                 self.assertEqual(set(outer), {"body", "check"})
                 bodies.append(outer["body"])
-            self.assertEqual(len(bodies), 2)
-            staged, acked = bodies
+            self.assertEqual(len(bodies), 3)
+            staged, intent, acked = bodies
+            self.assertEqual(intent, {"format": journal.FORMAT, "type": "intent", "draft_id": draft})
             self.assertEqual(set(staged), {"format", "type", "draft_id", "binding", "request"})
             self.assertEqual(staged["type"], "draft")
             self.assertEqual(staged["request"], req)
@@ -859,10 +867,9 @@ class ProcessFaultsCO1(unittest.TestCase):
             self.assertEqual(proc.returncode, 17, scrub(proc.stderr, kit.case))
             self.assertEqual(proc.stdout, b"", "the child died before printing any acknowledgement")
             journal = DraftJournal(jpath)
-            pending = journal.pending()
-            self.assertEqual(len(pending), 1, "the draft was journaled before submission")
-            [(draft, entry)] = pending.items()
-            self.assertEqual(entry["state"], "pending")
+            self.assertEqual(journal.pending(), {})
+            [(draft, entry)] = journal.state().items()
+            self.assertEqual(entry["state"], "reconciliation_required")
             self.assertEqual(entry["request"], req)
             self.assertNotIn("ack", entry)
             reopen_after_child(kit)
@@ -872,12 +879,14 @@ class ProcessFaultsCO1(unittest.TestCase):
             self.assertEqual(looked_up["receipt"]["capture_operation_id"], op)
             self.assertEqual(looked_up["receipt"]["durability"], "committed")
             self.assertEqual(looked_up["receipt"]["revision"], 1)
-            results = journal.replay(lambda r: kit.facade.capture_source(r), binding_for(kit))
-            self.assertEqual(len(results), 1)
-            self.assertEqual(results[0]["draft_id"], draft)
-            self.assertEqual(results[0]["state"], "acknowledged")
-            self.assertTrue(results[0]["ack"]["replayed"])
-            self.assertEqual(canon(results[0]["ack"]["receipt"]), canon(looked_up["receipt"]))
+            self.assertEqual(journal.replay(self.fail, binding_for(kit)), [])
+            result = journal.reconcile(draft, kit.facade, binding_for(kit))
+            self.assertEqual(result["draft_id"], draft)
+            self.assertEqual(result["state"], "acknowledged")
+            self.assertEqual(canon(result["ack"]), canon(looked_up["receipt"]))
+            replay = kit.facade.capture_source(req)
+            self.assertTrue(replay["replayed"])
+            self.assertEqual(replay["receipt"], result["ack"])
             self.assertEqual(source_count(kit), 1)
             self.assertEqual(capture_op_count(kit, op), 1)
             self.assertEqual(journal.pending(), {})
@@ -904,7 +913,11 @@ class ProcessFaultsCO1(unittest.TestCase):
             self.assertEqual(cli.returncode, 0, scrub(cli.stdout + cli.stderr, kit.case))
             doc = json.loads(cli.stdout.decode("utf-8"))
             self.assertTrue(doc["ok"])
-            [res] = doc["result"]["results"]
+            self.assertEqual(doc["result"]["results"], [])
+            [draft] = DraftJournal(jpath).state()
+            checked = kit.run_cli("journal-reconcile", *args[1:], "--draft-id", draft)
+            self.assertEqual(checked.returncode, 0, scrub(checked.stdout + checked.stderr, kit.case))
+            res = json.loads(checked.stdout)["result"]
             self.assertEqual(res["state"], "acknowledged")
             again = kit.run_cli(*args)
             self.assertEqual(again.returncode, 0, scrub(again.stdout + again.stderr, kit.case))
@@ -931,7 +944,8 @@ class ProcessFaultsCO1(unittest.TestCase):
             self.assertEqual(proc.returncode, 23, scrub(proc.stderr, kit.case))
             self.assertEqual(proc.stdout, b"")
             journal = DraftJournal(jpath)
-            [(draft, entry)] = journal.pending().items()
+            [(draft, entry)] = journal.state().items()
+            self.assertEqual(entry["state"], "reconciliation_required")
             self.assertEqual(entry["request"], req)
             reopen_after_child(kit)   # the lock was released by the dead child
             self._assert_clean_open(kit)
@@ -942,6 +956,9 @@ class ProcessFaultsCO1(unittest.TestCase):
             report = kit.facade.verify(actor=owner_of(kit.facade))
             self.assertTrue(report["ok"], report)
             self.assertEqual(report["unfinished_operations"], 0)
+            self.assertEqual(journal.replay(self.fail, binding_for(kit)), [])
+            self.assertEqual(journal.reconcile(draft, kit.facade, binding_for(kit))["state"], "retry")
+            self.assertEqual(source_count(kit), 0)
             [res] = journal.replay(lambda r: kit.facade.capture_source(r), binding_for(kit))
             self.assertEqual(res["draft_id"], draft)
             self.assertEqual(res["state"], "acknowledged")
