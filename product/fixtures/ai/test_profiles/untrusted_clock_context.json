@@ -1,0 +1,322 @@
+{
+  "label": "TEST PROFILE - I-09 untrusted-clock context variant (R1-I02-A02-RP01). Derived from the verbatim DS-10 section 6.2 context by omitting source.captured_at and its trusted_context entry. Digest values were computed with the labeled test double of the DS-10 canonical profile; they are NOT accepted specification values and are not WP01 engine output.",
+  "derived_from": "ds10/s62_context",
+  "variants": {
+    "suspect_clock": {
+      "local_clock_evidence": {
+        "trust": "suspect",
+        "value": "2026-12-11T09:30:00+09:00",
+        "decision": "suspect_clock",
+        "disclosed": false
+      },
+      "context": {
+        "request_id": "req_syn_001",
+        "domain_id": "dom_synthetic_personal",
+        "catalog_version": "prims.catalog/1",
+        "catalog_digest": "sha256:6d520851a93fad8389fe1b895752e51ff6d7d264cc89938383db14b6ba146983",
+        "catalog": {
+          "version": "prims.catalog/1",
+          "object_types": {
+            "specimen": {
+              "kind": "specimen",
+              "type_version": 1,
+              "attributes": {
+                "material": "text",
+                "note": "text"
+              }
+            },
+            "instrument": {
+              "kind": "instrument",
+              "type_version": 1,
+              "attributes": {
+                "model": "text",
+                "note": "text"
+              }
+            },
+            "measurement_event": {
+              "kind": "measurement_event",
+              "type_version": 1,
+              "attributes": {
+                "occurred": "time",
+                "attempt_count": "integer",
+                "observation": "text"
+              }
+            },
+            "configuration_change": {
+              "kind": "configuration_change",
+              "type_version": 1,
+              "attributes": {
+                "occurred": "time",
+                "component": "text",
+                "note": "text"
+              }
+            }
+          },
+          "relation_types": {
+            "measured_specimen": {
+              "subject": [
+                "measurement_event"
+              ],
+              "object": [
+                "specimen"
+              ],
+              "qualifiers": {
+                "role": [
+                  "specimen"
+                ],
+                "evidence_status": [
+                  "stated",
+                  "inferred",
+                  "pending"
+                ]
+              }
+            },
+            "used_instrument": {
+              "subject": [
+                "measurement_event",
+                "configuration_change"
+              ],
+              "object": [
+                "instrument"
+              ],
+              "qualifiers": {
+                "role": [
+                  "instrument"
+                ],
+                "evidence_status": [
+                  "stated",
+                  "inferred",
+                  "pending"
+                ]
+              }
+            }
+          }
+        },
+        "source": {
+          "source_id": "src_syn_001",
+          "revision": 1,
+          "text": "昨天用光谱仪A测量了氧化镓薄膜3次，第二次信号异常，可能是表面污染。",
+          "text_sha256": "sha256:7c9ec2d066014cffcc1b41dc927af8426f3cb49beacd959d786ce063c05712c0"
+        },
+        "candidates": [
+          {
+            "object_id": "ins_syn_spectrometer_a",
+            "revision": 7,
+            "type": "instrument",
+            "label": "光谱仪A",
+            "aliases": [
+              "spectrometer A"
+            ]
+          },
+          {
+            "object_id": "sm_syn_ga2o3_film",
+            "revision": 4,
+            "type": "specimen",
+            "label": "氧化镓薄膜",
+            "aliases": [
+              "Ga2O3 film"
+            ]
+          }
+        ],
+        "trusted_context": {}
+      },
+      "disclosure_scope": [
+        "request_id",
+        "domain_id",
+        "catalog_version",
+        "catalog_digest",
+        "catalog",
+        "source.source_id",
+        "source.revision",
+        "source.text",
+        "source.text_sha256",
+        "candidates",
+        "trusted_context"
+      ],
+      "catalog_digest": "sha256:6d520851a93fad8389fe1b895752e51ff6d7d264cc89938383db14b6ba146983",
+      "context_digest": "sha256:688ee21758a190ce470d0167cc5898a766051ab23b3635c13c6d2df15cd899de",
+      "authority_preimage": {
+        "request_id": "req_syn_001",
+        "store_instance_id": "inst_syn_001",
+        "lineage_id": "lin_syn_001",
+        "domain_id": "dom_synthetic_personal",
+        "route_id": "route_synthetic_manual_transport",
+        "recipient": null,
+        "policy_revision": "pol_synthetic_3",
+        "prompt_template_version": "pt_syn_2",
+        "disclosure_scope": [
+          "request_id",
+          "domain_id",
+          "catalog_version",
+          "catalog_digest",
+          "catalog",
+          "source.source_id",
+          "source.revision",
+          "source.text",
+          "source.text_sha256",
+          "candidates",
+          "trusted_context"
+        ]
+      },
+      "authority_binding_digest": "sha256:c8f2ca4119fd7b15b7be0e37bdb75ffb376031be0ead09821e9a2c4270a6716d"
+    },
+    "unusable_offset_clock": {
+      "local_clock_evidence": {
+        "trust": "trusted_device",
+        "value": "2026-12-11T09:30:00-00:00",
+        "decision": "unknown_local_offset",
+        "disclosed": false
+      },
+      "context": {
+        "request_id": "req_syn_001",
+        "domain_id": "dom_synthetic_personal",
+        "catalog_version": "prims.catalog/1",
+        "catalog_digest": "sha256:6d520851a93fad8389fe1b895752e51ff6d7d264cc89938383db14b6ba146983",
+        "catalog": {
+          "version": "prims.catalog/1",
+          "object_types": {
+            "specimen": {
+              "kind": "specimen",
+              "type_version": 1,
+              "attributes": {
+                "material": "text",
+                "note": "text"
+              }
+            },
+            "instrument": {
+              "kind": "instrument",
+              "type_version": 1,
+              "attributes": {
+                "model": "text",
+                "note": "text"
+              }
+            },
+            "measurement_event": {
+              "kind": "measurement_event",
+              "type_version": 1,
+              "attributes": {
+                "occurred": "time",
+                "attempt_count": "integer",
+                "observation": "text"
+              }
+            },
+            "configuration_change": {
+              "kind": "configuration_change",
+              "type_version": 1,
+              "attributes": {
+                "occurred": "time",
+                "component": "text",
+                "note": "text"
+              }
+            }
+          },
+          "relation_types": {
+            "measured_specimen": {
+              "subject": [
+                "measurement_event"
+              ],
+              "object": [
+                "specimen"
+              ],
+              "qualifiers": {
+                "role": [
+                  "specimen"
+                ],
+                "evidence_status": [
+                  "stated",
+                  "inferred",
+                  "pending"
+                ]
+              }
+            },
+            "used_instrument": {
+              "subject": [
+                "measurement_event",
+                "configuration_change"
+              ],
+              "object": [
+                "instrument"
+              ],
+              "qualifiers": {
+                "role": [
+                  "instrument"
+                ],
+                "evidence_status": [
+                  "stated",
+                  "inferred",
+                  "pending"
+                ]
+              }
+            }
+          }
+        },
+        "source": {
+          "source_id": "src_syn_001",
+          "revision": 1,
+          "text": "昨天用光谱仪A测量了氧化镓薄膜3次，第二次信号异常，可能是表面污染。",
+          "text_sha256": "sha256:7c9ec2d066014cffcc1b41dc927af8426f3cb49beacd959d786ce063c05712c0"
+        },
+        "candidates": [
+          {
+            "object_id": "ins_syn_spectrometer_a",
+            "revision": 7,
+            "type": "instrument",
+            "label": "光谱仪A",
+            "aliases": [
+              "spectrometer A"
+            ]
+          },
+          {
+            "object_id": "sm_syn_ga2o3_film",
+            "revision": 4,
+            "type": "specimen",
+            "label": "氧化镓薄膜",
+            "aliases": [
+              "Ga2O3 film"
+            ]
+          }
+        ],
+        "trusted_context": {}
+      },
+      "disclosure_scope": [
+        "request_id",
+        "domain_id",
+        "catalog_version",
+        "catalog_digest",
+        "catalog",
+        "source.source_id",
+        "source.revision",
+        "source.text",
+        "source.text_sha256",
+        "candidates",
+        "trusted_context"
+      ],
+      "catalog_digest": "sha256:6d520851a93fad8389fe1b895752e51ff6d7d264cc89938383db14b6ba146983",
+      "context_digest": "sha256:688ee21758a190ce470d0167cc5898a766051ab23b3635c13c6d2df15cd899de",
+      "authority_preimage": {
+        "request_id": "req_syn_001",
+        "store_instance_id": "inst_syn_001",
+        "lineage_id": "lin_syn_001",
+        "domain_id": "dom_synthetic_personal",
+        "route_id": "route_synthetic_manual_transport",
+        "recipient": null,
+        "policy_revision": "pol_synthetic_3",
+        "prompt_template_version": "pt_syn_2",
+        "disclosure_scope": [
+          "request_id",
+          "domain_id",
+          "catalog_version",
+          "catalog_digest",
+          "catalog",
+          "source.source_id",
+          "source.revision",
+          "source.text",
+          "source.text_sha256",
+          "candidates",
+          "trusted_context"
+        ]
+      },
+      "authority_binding_digest": "sha256:c8f2ca4119fd7b15b7be0e37bdb75ffb376031be0ead09821e9a2c4270a6716d"
+    }
+  }
+}

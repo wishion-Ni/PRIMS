@@ -2,6 +2,8 @@
 
 Stages (and their distinct types):
 
+0. (boundary) a malformed or inconsistent *trusted* context yields ``kind == "context_invalid"`` with
+   finite tokens, never an exception; it is a local integration fault, not a model fault;
 1. local pre-parse gate (``envelope.gate_before_parse``) - old lineage / authority / binding facts
    supplied by the caller; held or denied *before* any byte is interpreted;
 2. ``wire.parse_response``   RawResponse -> ParsedResponse   (``rejected/RESP_STRUCTURE``)
@@ -23,11 +25,11 @@ from dataclasses import dataclass
 from typing import Any, Mapping
 
 from . import codes
-from .context import ContextShapeError, check_context_shape
+from .context import check_context_binding, check_context_shape
 from .envelope import LocalState, check_envelope, gate_before_parse
 from .groups import GroupResult, intra_response_duplicate_warnings, validate_group
 from .limits import V1_LIMITS, Limits
-from .ports import MissingSharedPort, SharedCatalogValidator
+from .ports import DigestPort, MissingSharedPort, SharedCatalogValidator
 from .wire import ParseFailure, ParsedResponse, RawResponse, parse_response
 
 
@@ -45,11 +47,16 @@ class ValidatedProposal:
 
 @dataclass(frozen=True)
 class ValidationOutcome:
-    kind: str  # "reviewable" | "rejected" | "held" | "denied"
+    kind: str  # "reviewable" | "rejected" | "held" | "denied" | "context_invalid"
     envelope_finding: codes.Finding | None
     groups: tuple[GroupResult, ...] = ()
     validated: ValidatedProposal | None = None
     raw_sha256: str | None = None
+    # ``context_invalid``: the *trusted* disclosed context handed to the validator is malformed or
+    # internally inconsistent. This is a local integration fault, not a model fault: it has no
+    # DS-10 response code, nothing is attributed to the response and no attempt consequence is
+    # implied (open decision RD-05). Finite tokens only.
+    context_problems: tuple[str, ...] = ()
 
     @property
     def proposal_may_be_stored(self) -> bool:
@@ -61,6 +68,7 @@ class ValidationOutcome:
         return {
             "kind": self.kind,
             "envelope": self.envelope_finding.outward() if self.envelope_finding else None,
+            "context_problems": list(self.context_problems),
             "groups": [
                 {
                     "index": g.index,
@@ -84,23 +92,31 @@ def validate_parsed(
     shared: SharedCatalogValidator,
     limits: Limits = V1_LIMITS,
     raw_sha256: str | None = None,
+    digest: DigestPort | None = None,
+    expected_context_digest: str | None = None,
 ) -> ValidationOutcome:
-    """Validate already-parsed JSON against the trusted disclosed ``context``."""
+    """Validate already-parsed JSON against the trusted disclosed ``context``.
+
+    Never raises for a malformed ``context``: it returns ``kind == "context_invalid"`` with finite
+    tokens. Passing the shared ``digest`` port (and optionally the locally stored
+    ``expected_context_digest``) also re-verifies the context's digest bindings.
+    """
     if shared is None:
         raise MissingSharedPort("SharedCatalogValidator is required for group validation")
     gate = gate_before_parse(local)
     if gate is not None:  # held/denied before any content-dependent step, incl. the context
         return _from_envelope_finding(gate, raw_sha256)
-    problems = check_context_shape(context)
+    problems = check_context_shape(context) or check_context_binding(context, digest, expected_context_digest)
     if problems:
-        raise ContextShapeError(",".join(problems))
+        return ValidationOutcome("context_invalid", None, (), None, raw_sha256, tuple(problems))
     bad = check_envelope(parsed, context, local, limits)
     if bad is not None:
         return _from_envelope_finding(bad, raw_sha256)
 
     group_list = parsed["groups"]
     temp_by_group = [
-        {op["temp_id"] for op in g["operations"] if op["op"] == "create_object"} for g in group_list
+        {op["temp_id"] for op in g["operations"] if op["op"] == "create_object" and isinstance(op["temp_id"], str)}
+        for g in group_list
     ]
     results: list[GroupResult] = []
     for i, g in enumerate(group_list):
@@ -122,6 +138,8 @@ def validate_response(
     local: LocalState,
     shared: SharedCatalogValidator,
     limits: Limits = V1_LIMITS,
+    digest: DigestPort | None = None,
+    expected_context_digest: str | None = None,
 ) -> ValidationOutcome:
     """Full pure path from raw bytes. The pre-parse gate runs before any byte is read."""
     gate = gate_before_parse(local)
@@ -131,4 +149,4 @@ def validate_response(
     if isinstance(parsed, ParseFailure):
         return _from_envelope_finding(parsed.finding, raw.raw_sha256)
     assert isinstance(parsed, ParsedResponse)
-    return validate_parsed(parsed.value, context, local, shared, limits, raw.raw_sha256)
+    return validate_parsed(parsed.value, context, local, shared, limits, raw.raw_sha256, digest, expected_context_digest)

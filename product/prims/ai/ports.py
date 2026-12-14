@@ -32,12 +32,29 @@ class DigestPort(Protocol):
     def digest(self, domain: str, value: Any) -> str: ...
 
 
+# Structural locations and reason tokens a shared-validator problem may be *reported* under.
+# WP02 never forwards an arbitrary path or free text from a shared port to an outward
+# diagnostic: a problem is mapped onto these finite sets or onto the generic fallback.
+SAFE_LOCATIONS = frozenset({
+    "type", "attributes", "qualifiers", "rel_type", "label", "subject", "object", "unknowns",
+    "field_evidence", "anchor",
+})
+SAFE_REASONS = frozenset({
+    "unknown_type", "unknown_attribute", "attribute_kind", "unknown_relation",
+    "endpoint_type_not_allowed", "qualifier_missing", "qualifier_value", "qualifier_not_declared",
+    "value_invalid", "unit_invalid", "enum_value", "scientific_qualifier_invalid",
+})
+FALLBACK_LOCATION = "operation"
+FALLBACK_REASON = "shared_validator_problem"
+
+
 @dataclass(frozen=True)
 class Problem:
     """A shared-validator finding mapped onto an existing DS-10 group code.
 
-    ``path`` uses schema field names only (no attribute values or IDs); ``reason`` is a
-    short token from a finite set for authorized diagnostics.
+    ``path`` is a top-level operation field name (one of ``SAFE_LOCATIONS``) and ``reason`` a
+    token from ``SAFE_REASONS``; anything else is reported under ``FALLBACK_LOCATION`` /
+    ``FALLBACK_REASON`` by WP02 so no model-derived path or port text reaches a diagnostic.
     """
 
     code: str          # an existing GROUP_* code, normally GROUP_SEMANTIC
@@ -45,22 +62,37 @@ class Problem:
     reason: str
 
 
+EDGE_ONLY = "edge_only"                # mandatory edge; an unknowns entry can never replace it
+EDGE_OR_UNKNOWN = "edge_or_unknown"    # exactly one of: the edge, or an explicit unknowns entry
+OPTIONAL = "optional"                  # edge, or explicit unknown, or neither; never both
+SLOT_KINDS = frozenset({EDGE_ONLY, EDGE_OR_UNKNOWN, OPTIONAL})
+
+
 @dataclass(frozen=True)
 class SlotRule:
-    """A reference slot of a catalog type that must be an edge or an explicit unknown.
+    """A reference slot of a catalog type (DS-10 section 2.3.1).
 
-    ``slot``      name used in ``unknowns[].slot`` and ``field_evidence['unknowns.<slot>']``
+    ``slot``      name used in ``unknowns[].slot`` and ``field_evidence['unknowns.<slot>']``; for an
+                  ``edge_only`` slot it is only a label (an unknowns entry for it is refused)
     ``relation``  catalog relation key that realizes the slot as an edge
     ``endpoint``  which endpoint of that relation the created object occupies
-    ``required``  True: exactly one of edge / unknowns entry (DS-10 §2.3.1)
-                  False: optional slot (e.g. ``calibration_refs``); an unknowns entry is
-                  permitted but not required
+    ``kind``      ``edge_only`` (mandatory actual-use edge), ``edge_or_unknown`` (required slot:
+                  exactly one of edge / unknowns entry) or ``optional`` (edge, explicit unknown or
+                  neither; both is contradictory)
     """
 
     slot: str
     relation: str
     endpoint: str  # "subject" | "object"
-    required: bool = True
+    kind: str = EDGE_OR_UNKNOWN
+
+    def __post_init__(self) -> None:
+        if self.kind not in SLOT_KINDS:
+            raise ValueError("slot kind must be one of " + ",".join(sorted(SLOT_KINDS)))
+
+    @property
+    def required(self) -> bool:
+        return self.kind != OPTIONAL
 
 
 @runtime_checkable
@@ -94,4 +126,16 @@ class SharedCatalogValidator(Protocol):
 
     def reference_slots(self, catalog: Mapping[str, Any], type_key: str) -> Sequence[SlotRule]:
         """Reference slots of ``type_key`` (empty for types without edge-or-unknown slots)."""
+        ...
+
+    def qualifier_evidence_required(self, catalog: Mapping[str, Any], rel_type: str) -> Sequence[str]:
+        """Names of catalog-declared *scientific* qualifiers of ``rel_type`` that need their own
+        ``field_evidence`` entry at ``qualifiers.<name>`` (DS-10 section 2.3: required for every
+        model-supplied scientific qualifier). ``role`` and ``evidence_status`` are grounded by the
+        ``$assertion`` entry and are not listed. WP02 owns no scientific catalog knowledge."""
+        ...
+
+    def allows_pending_participant(self, catalog: Mapping[str, Any], rel_type: str, endpoint: str) -> bool:
+        """True only where the catalog declares that ``endpoint`` of ``rel_type`` may be an
+        unresolved/pending participant (DS-10 section 2.3.1 ``pending``)."""
         ...

@@ -25,9 +25,12 @@ TOP_KEYS = frozenset(
 )
 SOURCE_KEYS = frozenset({"source_id", "revision", "text_sha256"})
 GROUP_KEYS = frozenset({"group_key", "summary", "operations"})
-CREATE_REQUIRED = frozenset({"op", "temp_id", "type", "label", "attributes", "field_evidence", "anchor"})
-CREATE_OPTIONAL = frozenset({"unknowns"})
-RELATION_REQUIRED = frozenset({"op", "rel_type", "subject", "object", "qualifiers", "field_evidence", "anchor"})
+# ``anchor`` is deliberately not a *required wire key*: DS-10 section 2.4 says a missing anchor blocks
+# the owning group (GROUP_ANCHOR), it does not reject the envelope (interpretation I-05).
+CREATE_REQUIRED = frozenset({"op", "temp_id", "type", "label", "attributes", "field_evidence"})
+CREATE_OPTIONAL = frozenset({"unknowns", "anchor"})
+RELATION_REQUIRED = frozenset({"op", "rel_type", "subject", "object", "qualifiers", "field_evidence"})
+RELATION_OPTIONAL = frozenset({"anchor"})
 UNRESOLVED_KEYS = frozenset({"mention", "anchor", "reason", "candidate_ids"})
 OPERATIONS = ("create_object", "add_relation")
 FORBIDDEN_KEYS = frozenset({"depends_on"})
@@ -169,19 +172,12 @@ def check_groups_shape(parsed: Mapping[str, Any]) -> codes.Finding | None:
             keys = set(op)
             if op["op"] == "create_object":
                 ok = CREATE_REQUIRED <= keys <= CREATE_REQUIRED | CREATE_OPTIONAL
-                types_ok = (isinstance(op.get("temp_id"), str) and isinstance(op.get("type"), str)
-                            and isinstance(op.get("label"), str) and isinstance(op.get("attributes"), dict)
-                            and isinstance(op.get("field_evidence"), dict)
-                            and ("unknowns" not in op or isinstance(op["unknowns"], list)))
             else:
-                ok = keys == RELATION_REQUIRED
-                types_ok = (isinstance(op.get("rel_type"), str) and isinstance(op.get("subject"), dict)
-                            and isinstance(op.get("object"), dict) and isinstance(op.get("qualifiers"), dict)
-                            and isinstance(op.get("field_evidence"), dict))
+                ok = RELATION_REQUIRED <= keys <= RELATION_REQUIRED | RELATION_OPTIONAL
             if not ok:
                 return _f(codes.RESP_SCHEMA, po, "operation_keys")
-            if not types_ok:
-                return _f(codes.RESP_SCHEMA, po, "field_type")
+            # Value types of operation containers (attributes, qualifiers, references, evidence,
+            # anchor, label, ...) are *content* of the owning group: blocked in ``groups``.
     return None
 
 

@@ -4,6 +4,8 @@
 
 Source of expected results: `architecture/DS10_R1_MINIMUM_CONTRACT.md` section 10. Test names are `module.Class.method` under `product/tests/wp02/`.
 
+Tests that use the labeled test double of the shared digest/catalog services show WP02's orchestration agrees with the double and the DS-10 vectors; they are not production catalog-engine acceptance.
+
 This matrix is an implementer claim. It says which part of each vector WP02's pure logic executes; it does not say a vector is accepted, and no entry claims full WP02 acceptance.
 
 ## Classes
@@ -20,16 +22,16 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 |---|---|---|---|
 | V1-P01 | deferred | 0 | WP01 |
 | V1-P02 | deferred | 0 | WP01 |
-| V1-P03 | partial | 6 | WP01 / WP03 |
-| V1-P04 | partial | 4 | WP01 / WP02 integration |
+| V1-P03 | partial | 8 | WP01 / WP03 |
+| V1-P04 | partial | 7 | WP01 / WP02 integration |
 | V1-P05 | deferred | 0 | WP03 |
 | V1-P06 | deferred | 0 | WP03 |
 | V1-P07 | deferred | 0 | WP03 |
 | V1-P08 | partial | 2 | WP01 shared engine / WP03 |
 | V1-P09 | partial | 1 | WP01 / WP04 / WP03 |
 | V1-P10 | deferred | 0 | WP01 shared engine |
-| V1-P11 | partial | 1 | WP01 / WP04 / WP03 |
-| V1-P12 | partial | 1 | WP01 / WP04 / WP03 |
+| V1-P11 | partial | 2 | WP01 / WP04 / WP03 |
+| V1-P12 | partial | 2 | WP01 / WP04 / WP03 |
 | V1-P13 | executed_pure | 7 | WP01 / WP03 |
 | V1-N01 | executed_pure | 2 | WP01 / WP03 |
 | V1-N02 | executed_pure | 2 | - |
@@ -37,30 +39,30 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 | V1-N03b | partial | 1 | WP01 / WP03 |
 | V1-N04 | deferred | 0 | WP03 |
 | V1-N05 | deferred | 0 | WP03 |
-| V1-N06 | partial | 6 | WP01 / WP02 integration |
+| V1-N06 | partial | 8 | WP01 / WP02 integration |
 | V1-N07 | partial | 2 | WP01 / WP02 integration |
 | V1-N08 | partial | 2 | WP01 |
-| V1-N09 | partial | 3 | WP01 / WP02 integration |
+| V1-N09 | partial | 5 | WP01 / WP02 integration |
 | V1-N10 | executed_pure | 6 | WP01 |
 | V1-N11 | deferred | 0 | WP01 / WP03 |
-| V1-N12 | partial | 3 | WP01 / WP05 |
+| V1-N12 | partial | 4 | WP01 / WP05 |
 | V1-N13 | deferred | 0 | WP05 |
 | V1-N14 | deferred | 0 | WP01 / WP03 |
-| V1-N15 | partial | 4 | WP01 |
+| V1-N15 | partial | 7 | WP01 |
 | V1-N16 | deferred | 0 | WP01 shared engine / WP03 |
 | V1-N17 | deferred | 0 | WP01 shared engine |
 | V1-N18 | deferred | 0 | WP01 shared engine |
 | V1-N19 | deferred | 0 | WP03 / WP01 |
 | V1-N20 | partial | 2 | WP01 / WP03 |
 | V1-N21 | deferred | 0 | WP01 |
-| V1-N22 | executed_pure | 3 | - |
+| V1-N22 | executed_pure | 6 | - |
 | V1-N23 | executed_pure | 2 | - |
-| V1-N23b | executed_pure | 4 | - |
-| V1-N24 | partial | 2 | WP01 / WP04 |
-| V1-N25 | partial | 1 | WP01 / WP04 |
+| V1-N23b | executed_pure | 7 | - |
+| V1-N24 | partial | 3 | WP01 / WP04 |
+| V1-N25 | partial | 3 | WP01 / WP04 |
 | V1-N26 | executed_pure | 2 | - |
-| V1-N27 | partial | 2 | WP01 / WP05 |
-| V1-N28 | partial | 2 | WP01 / WP04 |
+| V1-N27 | partial | 4 | WP01 / WP05 |
+| V1-N28 | partial | 3 | WP01 / WP04 |
 | V1-N29 | executed_pure | 4 | WP03 / WP01 |
 
 ## Detail
@@ -83,7 +85,7 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 
 - Vector: Recompute §3.5 fixture
 - Spec expected: all eleven digests match
-- Covered by WP02 pure logic: 7 of the 11 section 3.5 values: source literal, catalog, context, authority binding, proposal payload, g1 and g2 group digests; the section 3.4 vectors. Recomputed with the labeled test double and WP02's own context/preimage assembly.
+- Covered by WP02 pure logic: 7 of the 11 section 3.5 values: source literal, catalog, context, authority binding, proposal payload, g1 and g2 group digests; the section 3.4 vectors. Recomputed with the labeled test double and WP02's own context/preimage assembly. RP01: historical trusted context/digests unchanged; labeled untrusted-clock variant (test-double digests, not accepted values).
 - Not covered here: Capture-request, approval, admission-operation and receipt digests (not WP02 objects); recomputation against the WP01 canonicalization engine.
 - Depends on: WP01 / WP03
 - Tests:
@@ -93,12 +95,14 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
   - `test_context_builder.ExactAssemblyTest.test_section62_context_is_reproduced_exactly_with_its_accepted_digests`
   - `test_context_builder.ExactAssemblyTest.test_authority_binding_digest_matches_the_accepted_values`
   - `test_spec_fixtures.DoubleSelfCheckTest.test_section34_canonical_vectors`
+  - `test_rp01_repairs.P104AndI09ContextVariants.test_historical_trusted_variant_is_unchanged`
+  - `test_rp01_repairs.P104AndI09ContextVariants.test_labeled_untrusted_fixture_matches_construction_and_digest_rules`
 
 ### V1-P04 - partial
 
 - Vector: Valid proposal; `g1` valid, `g2` blocked
 - Spec expected: proposal stored; `g1` reviewable, `g2` blocked
-- Covered by WP02 pure logic: Exact section 2.5 proposal classified: g1 valid/reviewable with exact base, g2 blocked with primary GROUP_ANCHOR and no secondary defect; sibling independence in both orders.
+- Covered by WP02 pure logic: Exact section 2.5 proposal classified: g1 valid/reviewable with exact base, g2 blocked with primary GROUP_ANCHOR and no secondary defect; sibling independence in both orders. RP01: absent/invalid anchors and wrongly typed operation containers block only the owning group; genuine envelope key faults still reject.
 - Not covered here: Persisting the proposal and per-group statuses; typed-value validation by the shared engine (test double used).
 - Depends on: WP01 / WP02 integration
 - Tests:
@@ -106,6 +110,9 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
   - `test_groups.ValidGroupTest.test_g1_valid_with_exact_base_and_pins`
   - `test_groups.ValidGroupTest.test_g2_blocked_for_fabricated_anchor_only_with_no_secondary_defect`
   - `test_groups.SiblingAndAggregateTest.test_defective_group_never_invalidates_an_unrelated_valid_sibling`
+  - `test_rp01_p1_reproduction.P101GroupLocalAnchorAndContainers.test_absent_create_object_anchor_blocks_only_its_group`
+  - `test_rp01_p1_reproduction.P101GroupLocalAnchorAndContainers.test_invalid_containers_are_group_local_semantic_faults`
+  - `test_rp01_p1_reproduction.P101GroupLocalAnchorAndContainers.test_unknown_operation_key_still_rejects_the_envelope`
 
 ### V1-P05 - deferred
 
@@ -165,16 +172,18 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 - Depends on: WP01 / WP04 / WP03
 - Tests:
   - `test_groups.UnknownSlotTest.test_p11_absent_optional_calibration_slot_is_valid_and_not_a_negative_fact`
+  - `test_rp01_p1_reproduction.P103PendingAndSlots.test_positive_controls_optional_calibration_absent_or_explicitly_unresolved`
 
 ### V1-P12 - partial
 
 - Vector: Binding with explicit `unknowns` entry `calibration_refs` and FieldEvidence, no calibration edge
 - Spec expected: admitted with unresolved calibration; no template/latest/adjacent-run fallback
-- Covered by WP02 pure logic: Explicit calibration_refs unknown with reason and field evidence and no edge is structurally valid; no fallback pin.
+- Covered by WP02 pure logic: Explicit calibration_refs unknown with reason and field evidence and no edge is structurally valid; no fallback pin. RP01: contradictory known and unknown calibration assertions are refused.
 - Not covered here: Admission; catalog slot declaration.
 - Depends on: WP01 / WP04 / WP03
 - Tests:
   - `test_groups.UnknownSlotTest.test_p12_explicit_calibration_unknown_with_evidence_and_no_edge`
+  - `test_rp01_p1_reproduction.P103PendingAndSlots.test_known_and_unknown_assertions_for_one_optional_slot_are_contradictory`
 
 ### V1-P13 - executed_pure
 
@@ -252,7 +261,7 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 
 - Vector: Wrong request/source/catalog/instance/lineage
 - Spec expected: envelope held/rejected; no proposal
-- Covered by WP02 pure logic: Echoed request/source/hash/catalog/domain mismatches classified per section 4.2; no proposal.
+- Covered by WP02 pure logic: Echoed request/source/hash/catalog/domain mismatches classified per section 4.2; no proposal. RP01: an echo mismatch is reported as parsed (never as never-parsed); documented echo ordering is tested.
 - Not covered here: Instance/lineage comparison and request suspension are caller-supplied LocalState facts, not computed.
 - Depends on: WP01 / WP02 integration
 - Tests:
@@ -262,6 +271,8 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
   - `test_envelope.EchoBindingTest.test_stale_catalog_is_held`
   - `test_envelope.EchoBindingTest.test_wrong_domain_is_rejected`
   - `test_classification.Section42RowsTest.test_binding_rows`
+  - `test_rp01_repairs.P2ReceivedRequestLifecycle.test_echo_mismatch_of_an_already_parsed_response_is_not_labeled_never_parsed`
+  - `test_rp01_repairs.I04GateOrderAgreesWithTheDocumentedRanking.test_post_parse_echo_order`
 
 ### V1-N07 - partial
 
@@ -296,6 +307,8 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
   - `test_groups.SiblingAndAggregateTest.test_all_groups_blocked_is_held_no_reviewable_group`
   - `test_groups.SiblingAndAggregateTest.test_defective_group_never_invalidates_an_unrelated_valid_sibling`
   - `test_classification.Section42RowsTest.test_mixed_vs_all_blocked`
+  - `test_rp01_p1_reproduction.P101GroupLocalAnchorAndContainers.test_every_group_missing_an_anchor_is_held_not_rejected`
+  - `test_rp01_p1_reproduction.P101GroupLocalAnchorAndContainers.test_positive_control_two_valid_groups`
 
 ### V1-N10 - executed_pure
 
@@ -330,6 +343,7 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
   - `test_envelope.LocalGateTest.test_old_lineage_is_held_before_parse`
   - `test_envelope.LocalGateTest.test_old_lineage_with_matching_content_is_still_held`
   - `test_classification.LateAndForeignResponseTest.test_foreign_lineage_response_is_never_parsed_matched_or_admitted`
+  - `test_rp01_repairs.P2ReceivedRequestLifecycle.test_old_lineage_hold_is_held_before_parse_and_distinct_from_binding`
 
 ### V1-N13 - deferred
 
@@ -349,7 +363,7 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 
 - Vector: Diagnostics canary data
 - Spec expected: no sensitive values; not authority
-- Covered by WP02 pure logic: Canary values in model and context fields never appear in findings, outward forms or detail tokens.
+- Covered by WP02 pure logic: Canary values in model and context fields never appear in findings, outward forms or detail tokens. RP01: shared-validator problems map to permitted locations and finite reason tokens only.
 - Not covered here: Diagnostic sink, logging and DIAG_ behavior.
 - Depends on: WP01
 - Tests:
@@ -357,6 +371,9 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
   - `test_classification.NonDisclosureTest.test_group_failure_outward_form_has_no_attribute_names_ids_or_quotes`
   - `test_classification.NonDisclosureTest.test_diagnostic_detail_tokens_are_finite_and_value_free`
   - `test_groups.NonDisclosureTest.test_outward_results_contain_no_payload_values_ids_or_names`
+  - `test_rp01_repairs.P2DiagnosticSafety.test_arbitrary_paths_and_reasons_from_a_shared_port_are_never_forwarded`
+  - `test_rp01_repairs.P2DiagnosticSafety.test_no_finding_path_or_detail_echoes_model_names_across_a_defect_sweep`
+  - `test_rp01_repairs.P2DiagnosticSafety.test_malformed_port_return_values_are_contained`
 
 ### V1-N16 - deferred
 
@@ -408,11 +425,14 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 
 - Vector: `field_evidence` uses `basis:"trusted_context"` with an invented/unauthorized `context_ref`
 - Spec expected: `GROUP_TRUSTED_CONTEXT`; no fallback; identifier not echoed
-- Covered by WP02 pure logic: Invented/unauthorized context_ref blocks the group with GROUP_TRUSTED_CONTEXT, no fallback, identifier not echoed.
+- Covered by WP02 pure logic: Invented/unauthorized context_ref blocks the group with GROUP_TRUSTED_CONTEXT, no fallback, identifier not echoed. RP01: a present trusted reference is validated for every evidence basis; V1 reference surface is capture metadata only.
 - Tests:
   - `test_groups.TrustedContextTest.test_n22_invented_context_ref_in_field_evidence`
   - `test_groups.TrustedContextTest.test_reference_time_naming_an_undisclosed_entry`
   - `test_groups.TrustedContextTest.test_context_ref_outside_the_permitted_surface`
+  - `test_rp01_p1_reproduction.P102ExactProvenance.test_derived_basis_still_validates_a_present_trusted_context_reference`
+  - `test_rp01_repairs.P102ProvenanceControls.test_trusted_reference_in_evidence_is_checked_for_every_basis`
+  - `test_rp01_repairs.P2ContextShapeAndBinding.test_trusted_reference_surface_is_capture_metadata_only`
 
 ### V1-N23 - executed_pure
 
@@ -427,12 +447,15 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 
 - Vector: `TimeExpr.reference_time` resolves to a disclosed ref but its value is mismatched
 - Spec expected: `GROUP_TRUSTED_CONTEXT`; relative time unresolved; no processing-time or neighboring-value fallback
-- Covered by WP02 pure logic: reference_time mismatch blocks the group; no processing-time or neighboring-value fallback exists; untrusted-clock contexts leave relative time unresolvable (DC-01/CK-2).
+- Covered by WP02 pure logic: reference_time mismatch blocks the group; no processing-time or neighboring-value fallback exists; untrusted-clock contexts leave relative time unresolvable (DC-01/CK-2). RP01: unusable offsets (-00:00, out-of-range) cannot establish a trusted reference; I-09 omission variant.
 - Tests:
   - `test_groups.TrustedContextTest.test_n23b_reference_time_value_mismatch_leaves_relative_time_unresolved`
   - `test_groups.TrustedContextTest.test_dc01_resolved_relative_time_without_reference_time_is_blocked`
   - `test_groups.TrustedContextTest.test_dc01_untrusted_clock_context_makes_a_relative_reference_unresolvable`
   - `test_groups.TrustedContextTest.test_no_processing_time_fallback_exists`
+  - `test_rp01_repairs.P104AndI09ContextVariants.test_relative_time_stays_unresolved_when_no_reference_was_disclosed`
+  - `test_rp01_p1_reproduction.P104TrustedClockValidity.test_unusable_or_unknown_offsets_cannot_establish_a_trusted_reference`
+  - `test_rp01_repairs.P104AndI09ContextVariants.test_untrusted_variant_omits_both_fields_but_keeps_the_trusted_context_object`
 
 ### V1-N24 - partial
 
@@ -444,16 +467,19 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 - Tests:
   - `test_groups.UnknownSlotTest.test_n24_attempt_without_plan_edge_and_without_unknown`
   - `test_classification.Section42RowsTest.test_missing_mandatory_reference_without_unknown_reason_is_group_semantic`
+  - `test_rp01_repairs.P103PendingAndMandatoryEdges.test_edge_or_unknown_slot_is_exactly_one`
 
 ### V1-N25 - partial
 
 - Vector: Binding has neither `binding_uses_configuration` edge nor `unknowns` entry for `configuration_ref`
 - Spec expected: `GROUP_SEMANTIC`; no template/latest fallback
-- Covered by WP02 pure logic: Same rule for configuration_ref; no template/latest fallback.
+- Covered by WP02 pure logic: Same rule for configuration_ref; no template/latest fallback. RP01: mandatory binding_of_attempt / binding_uses_instrument edges cannot be replaced by an unknown.
 - Not covered here: Catalog slot declarations (test double).
 - Depends on: WP01 / WP04
 - Tests:
   - `test_groups.UnknownSlotTest.test_n25_binding_without_configuration_edge_and_without_unknown`
+  - `test_rp01_repairs.P103PendingAndMandatoryEdges.test_edge_only_slots_are_mandatory_in_the_cf01_group`
+  - `test_rp01_repairs.P103PendingAndMandatoryEdges.test_edge_only_slot_cannot_be_replaced_by_an_unknown`
 
 ### V1-N26 - executed_pure
 
@@ -468,12 +494,14 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 
 - Vector: Pre-dispatch request/instance/lineage mismatch vs post-restore response from old lineage
 - Spec expected: `REQ_BINDING` vs `REC_OLD_LINEAGE`; different lifecycle points, no shared alias
-- Covered by WP02 pure logic: REQ_BINDING and REC_OLD_LINEAGE are distinct codes, details and gate positions.
+- Covered by WP02 pure logic: REQ_BINDING and REC_OLD_LINEAGE are distinct codes, details and gate positions. RP01: three lifecycle points (pre-dispatch binding, parsed echo mismatch, old-lineage recovery) are distinct.
 - Not covered here: The two real lifecycle points (pre-dispatch vs post-restore) are not exercised.
 - Depends on: WP01 / WP05
 - Tests:
   - `test_envelope.LocalGateTest.test_pre_dispatch_binding_failure_is_req_binding_and_distinct_from_old_lineage`
   - `test_envelope.LocalGateTest.test_gate_order_is_lineage_then_authority_then_binding`
+  - `test_rp01_repairs.P2ReceivedRequestLifecycle.test_pre_dispatch_binding_failure_was_never_parsed`
+  - `test_rp01_repairs.I04GateOrderAgreesWithTheDocumentedRanking.test_pre_parse_gate_order`
 
 ### V1-N28 - partial
 
@@ -485,6 +513,7 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 - Tests:
   - `test_groups.ReferenceTest.test_calibration_style_pin_must_be_an_exact_disclosed_pair`
   - `test_groups.ReferenceTest.test_pin_never_retargets_to_latest`
+  - `test_rp01_repairs.P2ContextShapeAndBinding.test_source_text_digest_and_catalog_version_are_reverified`
 
 ### V1-N29 - executed_pure
 

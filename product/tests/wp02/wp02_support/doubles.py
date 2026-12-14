@@ -15,7 +15,7 @@ import json
 from typing import Any, Mapping
 
 from prims.ai.codes import GROUP_SEMANTIC
-from prims.ai.ports import Problem, SlotRule
+from prims.ai.ports import EDGE_ONLY, EDGE_OR_UNKNOWN, OPTIONAL, Problem, SlotRule
 
 DOUBLE_LABEL = "TEST DOUBLE - NOT THE WP01 ENGINE"
 
@@ -89,9 +89,11 @@ class DoubleCatalogValidator:
 
     label = DOUBLE_LABEL
 
-    def __init__(self, slot_rules: Mapping[str, list[SlotRule]] | None = None, navigation: set[str] | None = None):
+    def __init__(self, slot_rules: Mapping[str, list[SlotRule]] | None = None, navigation: set[str] | None = None,
+                 pending: set[str] | None = None):
         self._slots = dict(slot_rules or {})
         self._navigation = set(navigation or ())
+        self._pending = set(pending or ())  # "<rel_type>.<endpoint>" positions declared pending-capable
 
     def check_object(self, catalog, type_key, attributes):
         t = catalog["object_types"].get(type_key)
@@ -128,11 +130,24 @@ class DoubleCatalogValidator:
     def reference_slots(self, catalog, type_key):
         return list(self._slots.get(type_key, ()))
 
+    def qualifier_evidence_required(self, catalog, rel_type):
+        """Test-profile rule: every declared qualifier except role/evidence_status is scientific."""
+        r = catalog["relation_types"].get(rel_type)
+        if r is None:
+            return []
+        return sorted(q for q in r["qualifiers"] if q not in ("role", "evidence_status"))
+
+    def allows_pending_participant(self, catalog, rel_type, endpoint):
+        return f"{rel_type}.{endpoint}" in self._pending
+
 
 CF02_SLOT_RULES = {
-    "experiment_attempt": [SlotRule("plan_ref", "attempt_realizes_plan", "subject", True)],
+    "experiment_attempt": [SlotRule("plan_ref", "attempt_realizes_plan", "subject", EDGE_OR_UNKNOWN)],
     "configuration_use_binding": [
-        SlotRule("configuration_ref", "binding_uses_configuration", "subject", True),
-        SlotRule("calibration_refs", "binding_uses_calibration", "subject", False),
+        # mandatory actual-use endpoints: edges only, never replaceable by an unknown (DS-10 2.3.1)
+        SlotRule("binding_of_attempt", "binding_of_attempt", "subject", EDGE_ONLY),
+        SlotRule("binding_uses_instrument", "binding_uses_instrument", "subject", EDGE_ONLY),
+        SlotRule("configuration_ref", "binding_uses_configuration", "subject", EDGE_OR_UNKNOWN),
+        SlotRule("calibration_refs", "binding_uses_calibration", "subject", OPTIONAL),
     ],
 }

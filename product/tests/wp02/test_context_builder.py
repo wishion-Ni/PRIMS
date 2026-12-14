@@ -222,7 +222,7 @@ class CaptureClockTrustTest(unittest.TestCase):
     def test_trusted_label_without_a_usable_instant_is_not_trusted(self):
         cases = ((None, "missing_value"), ("", "missing_value"), ("2026-12-11T09:30:00", "no_explicit_offset"),
                  ("2026-12-11", "unparseable"), ("2026-12-11 09:30:00+09:00", "unparseable"),
-                 ("yesterday", "unparseable"), ("2026-13-45T09:30:00+09:00", "unparseable"),
+                 ("yesterday", "unparseable"), ("2026-13-45T09:30:00+09:00", "calendar_invalid"),
                  ("20261211T093000+0900", "unparseable"), (1733877000, "missing_value"))
         for value, reason in cases:
             with self.subTest(value=value):
@@ -232,7 +232,7 @@ class CaptureClockTrustTest(unittest.TestCase):
                 self.assertEqual(s.context["trusted_context"], {})
 
     def test_no_offset_is_invented_and_the_value_is_not_rewritten(self):
-        for value in ("2026-12-11T00:30:00Z", "2026-12-11T09:30:00.123456+09:00", "2026-12-11T09:30:00-00:00"):
+        for value in ("2026-12-11T00:30:00Z", "2026-12-11T09:30:00.123456+09:00", "2026-12-11T09:30:00-05:00"):
             s = self._snap(value, cm.CLOCK_TRUSTED)
             self.assertEqual(s.context["source"]["captured_at"], value)   # verbatim, no normalization to UTC
 
@@ -268,8 +268,9 @@ class CaptureClockTrustTest(unittest.TestCase):
         self.assertIn("trusted_captured_at_without_source_field", cm.check_context_shape(ctx))
         from prims.ai import pipeline
         from prims.ai.envelope import LocalState
-        with self.assertRaises(cm.ContextShapeError):
-            pipeline.validate_parsed(builders.s25_proposal(), ctx, LocalState(), builders.shared())
+        out = pipeline.validate_parsed(builders.s25_proposal(), ctx, LocalState(), builders.shared())
+        self.assertEqual(out.kind, "context_invalid")  # a finite diagnostic, never an uncaught exception
+        self.assertIn("trusted_captured_at_without_source_field", out.context_problems)
 
 
 if __name__ == "__main__":

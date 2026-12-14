@@ -31,6 +31,9 @@ def render(m):
       "product/tests/wp02/wp02_support/matrix_doc.py; do not edit by hand. -->\n")
     w("Source of expected results: `architecture/DS10_R1_MINIMUM_CONTRACT.md` section 10. "
       "Test names are `module.Class.method` under `product/tests/wp02/`.\n")
+    w("Tests that use the labeled test double of the shared digest/catalog services show WP02's "
+      "orchestration agrees with the double and the DS-10 vectors; they are not production catalog-engine "
+      "acceptance.\n")
     w("This matrix is an implementer claim. It says which part of each vector WP02's pure "
       "logic executes; it does not say a vector is accepted, and no entry claims full WP02 acceptance.\n")
     w("## Classes\n")

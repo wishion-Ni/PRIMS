@@ -204,7 +204,7 @@ class OutcomeHonestyTest(unittest.TestCase):
         fields = {f.name for f in dataclasses.fields(B.pipeline.ValidationOutcome)}
         for forbidden in ("committed", "admitted", "authorized", "approved", "receipt", "stored", "persisted"):
             self.assertFalse([f for f in fields if forbidden in f], forbidden)
-        self.assertEqual(fields, {"kind", "envelope_finding", "groups", "validated", "raw_sha256"})
+        self.assertEqual(fields, {"kind", "envelope_finding", "groups", "validated", "raw_sha256", "context_problems"})
 
     def test_only_reviewable_outcomes_carry_validated_content(self):
         samples = [B.run(B.s25_proposal()), B.run(B.s25_proposal(), local=LocalState(lineage="other")),

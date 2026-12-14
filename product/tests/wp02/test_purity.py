@@ -14,7 +14,7 @@ from pathlib import Path
 
 AI = Path(__file__).resolve().parents[2] / "prims" / "ai"
 
-ALLOWED_IMPORTS = {"__future__", "copy", "dataclasses", "datetime", "hashlib", "json", "re", "typing"}
+ALLOWED_IMPORTS = {"__future__", "calendar", "copy", "dataclasses", "hashlib", "json", "re", "typing"}
 FORBIDDEN_CALLS = {"open", "exec", "eval", "compile", "__import__", "input", "print"}
 FORBIDDEN_ATTRS = {"now", "utcnow", "today", "time", "monotonic", "perf_counter", "environ", "getenv",
                    "urlopen", "connect", "system", "popen", "random", "uuid4", "sleep",
@@ -56,12 +56,14 @@ class PurityTest(unittest.TestCase):
                 if isinstance(node, ast.Attribute):
                     self.assertNotIn(node.attr, FORBIDDEN_ATTRS, f"{path.name}: .{node.attr}")
 
-    def test_datetime_is_used_only_to_validate_a_supplied_instant(self):
+    def test_calendar_arithmetic_is_used_only_to_validate_a_supplied_instant_and_no_clock_is_read(self):
         src = (AI / "context.py").read_text(encoding="utf-8")
-        self.assertIn("datetime.fromisoformat", src)
-        for other in modules():
-            if other.name != "context.py":
-                self.assertNotIn("datetime", other.read_text(encoding="utf-8"), other.name)
+        self.assertIn("calendar.monthrange", src)
+        for path in modules():
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("datetime", text, path.name)
+            if path.name != "context.py":
+                self.assertNotIn("calendar", text, path.name)
 
     def test_no_second_canonical_serializer_or_digest_profile(self):
         for path in modules():

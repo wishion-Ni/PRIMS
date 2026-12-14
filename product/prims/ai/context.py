@@ -8,22 +8,28 @@ integration dependencies. It only builds the exact allowed model-facing shape,
 derives the audited ``disclosure_scope`` from the fields actually present, and keeps
 every local-only authority value out of the model-facing object.
 
-DC-01 / CK-2 clock rule (R1_ENGINEERING_ACCEPTANCE §4): only a locally established
-*trusted capture-time profile* may populate ``ctx:source.captured_at``. A suspect,
-unknown or merely user-stated time is never promoted; no offset is invented; no new
-wire time kind is created. When the profile is not trusted the field and the
-``trusted_context`` entry are *omitted* (not nulled), the derived ``disclosure_scope``
-shrinks accordingly (visible in the authority digest), and relative times that need a
-reference stay unresolved at validation (``pipeline``/``groups``).
+DC-01 / CK-2 clock rule (R1_ENGINEERING_ACCEPTANCE section 4) and the Owner-approved I-09 variants:
+
+* trusted, *valid* device clock - ``source.captured_at`` carries the exact accepted timestamp literal
+  and ``trusted_context`` carries the matching ``ctx:source.captured_at`` entry;
+* untrusted, unknown, user-stated or unusable clock - ``source.captured_at`` and its
+  ``trusted_context`` entry are *omitted* (never nulled, no other timestamp or TimeExpr kind is
+  invented), the ``trusted_context`` object itself is retained (empty), the disclosure scope
+  inventories the fields actually disclosed, and the original clock facts stay local in
+  ``ContextSnapshot.clock_decision`` (never disclosed, never digested).
+
+Relative scientific time that needs a reference stays unresolved at validation when no eligible
+reference was disclosed. Validating the *supplied* clock facts here is not the Store's
+clock-profile verification (compat request CR-06).
 """
 
 from __future__ import annotations
 
+import calendar
 import copy
 import hashlib
 import re
 from dataclasses import dataclass, field
-from datetime import datetime
 from typing import Any, Mapping, Sequence
 
 from .limits import V1_LIMITS, Limits
@@ -41,10 +47,47 @@ CLOCK_TRUST_CLASSES = frozenset({CLOCK_TRUSTED, CLOCK_SUSPECT, CLOCK_UNKNOWN, CL
 
 CAPTURED_AT_REF = "ctx:source.captured_at"
 
-# RFC 3339 instant with an *explicit* offset; the offset is never inferred or defaulted.
-_INSTANT_WITH_OFFSET = re.compile(
-    r"\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})\Z"
+# RFC 3339 instant with an *explicit* offset; the offset is never inferred or defaulted. ASCII only.
+_INSTANT = re.compile(
+    r"\A([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.[0-9]{1,9})?"
+    r"(?:Z|([+-])([0-9]{2}):([0-9]{2}))\Z"
 )
+_NAIVE_INSTANT = re.compile(r"\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?\Z")
+# Real civil offsets run from UTC-12:00 to UTC+14:00 (WP02 interpretation I-09a).
+_MAX_EAST_MINUTES = 14 * 60
+_MAX_WEST_MINUTES = 12 * 60
+
+
+def instant_problem(value: Any) -> str | None:
+    """Return a finite token if ``value`` is not a usable RFC 3339 instant with an explicit,
+    usable offset; ``None`` if it is. Pure string validation; no clock is read.
+
+    Refused: wrong shape or no offset, impossible calendar date, impossible time-of-day
+    (leap second ``:60`` included), minutes of offset >= 60, offsets outside UTC-12:00..UTC+14:00
+    and the RFC 3339 section 4.3 unknown-local-offset convention ``-00:00``.
+    """
+    if not isinstance(value, str) or not value:
+        return "missing_value"
+    m = _INSTANT.match(value)
+    if not m:
+        return "no_explicit_offset" if _NAIVE_INSTANT.match(value) else "unparseable"
+    year, month, day, hour, minute, second = (int(m.group(i)) for i in range(1, 7))
+    if not (1 <= year <= 9999 and 1 <= month <= 12 and 1 <= day <= calendar.monthrange(year, month)[1]):
+        return "calendar_invalid"
+    if hour > 23 or minute > 59 or second > 59:
+        return "time_invalid"
+    sign = m.group(7)
+    if sign is not None:
+        oh, om = int(m.group(8)), int(m.group(9))
+        if om > 59:
+            return "offset_invalid"
+        if sign == "-" and oh == 0 and om == 0:
+            return "unknown_local_offset"
+        minutes = oh * 60 + om
+        if minutes > (_MAX_EAST_MINUTES if sign == "+" else _MAX_WEST_MINUTES):
+            return "offset_out_of_range"
+    return None
+
 
 # Exact disclosed context fields in DS-10 §6.2 order. ``source`` is expanded to its
 # sub-fields in the audited scope list.
@@ -83,8 +126,12 @@ class CaptureClockProfile:
 
 @dataclass(frozen=True)
 class ClockDecision:
+    """Outcome of validating the *supplied* capture-clock facts (local only, never disclosed)."""
+
     trusted: bool
     reason: str  # finite local-diagnostic token; never disclosed to the model
+    original_trust: str = ""         # the supplied trust class, retained as local clock evidence
+    original_value: str | None = None  # the supplied literal, retained locally even when unusable
 
 
 @dataclass(frozen=True)
@@ -122,23 +169,17 @@ def _is_int(v: Any) -> bool:
 def decide_clock(profile: CaptureClockProfile) -> ClockDecision:
     if profile.trust not in CLOCK_TRUST_CLASSES:
         raise ContextBuildError("clock_trust_class_invalid")
+    keep = {"original_trust": profile.trust, "original_value": profile.value if isinstance(profile.value, str) else None}
     if profile.trust == CLOCK_SUSPECT:
-        return ClockDecision(False, "suspect_clock")
+        return ClockDecision(False, "suspect_clock", **keep)
     if profile.trust == CLOCK_UNKNOWN:
-        return ClockDecision(False, "unknown_clock")
+        return ClockDecision(False, "unknown_clock", **keep)
     if profile.trust == CLOCK_USER_STATED:
-        return ClockDecision(False, "user_stated_time")
-    if not isinstance(profile.value, str) or not profile.value:
-        return ClockDecision(False, "missing_value")
-    if not _INSTANT_WITH_OFFSET.match(profile.value):
-        # includes naive local times and date-only values: an offset is never invented
-        return ClockDecision(False, "no_explicit_offset" if re.match(
-            r"\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?\Z", profile.value) else "unparseable")
-    try:
-        datetime.fromisoformat(profile.value)
-    except ValueError:
-        return ClockDecision(False, "unparseable")
-    return ClockDecision(True, "trusted_device_profile")
+        return ClockDecision(False, "user_stated_time", **keep)
+    problem = instant_problem(profile.value)
+    if problem is not None:
+        return ClockDecision(False, problem, **keep)
+    return ClockDecision(True, "trusted_device_profile", **keep)
 
 
 def derive_disclosure_scope(context: Mapping[str, Any]) -> tuple[str, ...]:
@@ -154,53 +195,127 @@ def derive_disclosure_scope(context: Mapping[str, Any]) -> tuple[str, ...]:
     return tuple(scope)
 
 
+def _text(v: Any) -> bool:
+    return isinstance(v, str) and bool(v)
+
+
 def check_context_shape(context: Any) -> list[str]:
-    """Return shape problems (finite tokens) of a disclosed context; empty means exact."""
+    """Return shape and binding problems (finite tokens) of a disclosed context; empty means exact.
+
+    Total over arbitrary input: never raises. Beyond the exact field set it re-verifies, at the
+    pure boundary, the relationships the validator relies on: the source text against its digest,
+    the catalog version against the catalog, the V1 trusted-reference surface (only
+    ``ctx:source.captured_at``) and the ``captured_at`` / trusted-context pairing and validity.
+    This does not replace the dispatch-time authority recomputation (DS-10 section 6.2).
+    """
     problems: list[str] = []
     if not isinstance(context, dict):
         return ["context_not_object"]
-    extra = set(context) - set(CONTEXT_FIELDS)
-    if extra:
+    if set(context) - set(CONTEXT_FIELDS):
         problems.append("context_unknown_field")
     for name in CONTEXT_FIELDS:
         if name not in context:
             problems.append(f"context_missing_{name}")
+    for name in ("request_id", "domain_id", "catalog_version", "catalog_digest"):
+        if name in context and not _text(context[name]):
+            problems.append(f"context_field_type_{name}")
+    catalog = context.get("catalog")
+    if "catalog" in context:
+        if not (isinstance(catalog, dict) and isinstance(catalog.get("object_types"), dict)
+                and isinstance(catalog.get("relation_types"), dict)):
+            problems.append("catalog_shape")
+        elif catalog.get("version") != context.get("catalog_version"):
+            problems.append("catalog_version_mismatch")
     src = context.get("source")
+    captured = None
     if isinstance(src, dict):
         if set(src) - set(SOURCE_FIELDS):
             problems.append("source_unknown_field")
         if REQUIRED_SOURCE_FIELDS - set(src):
             problems.append("source_missing_field")
+        else:
+            if not (_text(src["source_id"]) and _is_int(src["revision"]) and src["revision"] >= 1
+                    and isinstance(src["text"], str) and _text(src["text_sha256"])):
+                problems.append("source_field_type")
+            elif text_sha256_or_none(src["text"]) != src["text_sha256"]:
+                problems.append("source_text_digest_mismatch")
+        captured = src.get("captured_at")
     else:
         problems.append("source_not_object")
     cands = context.get("candidates")
     if isinstance(cands, list):
+        seen: set[tuple[str, int]] = set()
         for c in cands:
             if not isinstance(c, dict) or set(c) != CANDIDATE_FIELDS:
                 problems.append("candidate_shape")
                 break
-            if not (isinstance(c["object_id"], str) and c["object_id"] and _is_int(c["revision"])
-                    and c["revision"] >= 1):
+            if not (_text(c["object_id"]) and _is_int(c["revision"]) and c["revision"] >= 1
+                    and _text(c["type"])):
                 problems.append("candidate_identity")
                 break
-    else:
+            if (c["object_id"], c["revision"]) in seen:
+                problems.append("candidate_pair_duplicate")
+                break
+            seen.add((c["object_id"], c["revision"]))
+    elif "candidates" in context:
         problems.append("candidates_not_list")
     tc = context.get("trusted_context")
+    tc_value = None
+    tc_present = False
     if isinstance(tc, dict):
         for ref, entry in tc.items():
-            if not isinstance(entry, dict) or set(entry) != {"type", "value"}:
+            if ref != CAPTURED_AT_REF:
+                problems.append("trusted_context_ref_not_permitted")  # V1 surface: capture metadata only
+                break
+            if not (isinstance(entry, dict) and set(entry) == {"type", "value"}
+                    and entry["type"] == "instant" and isinstance(entry["value"], str)):
                 problems.append("trusted_context_entry_shape")
                 break
-    else:
+        entry = tc.get(CAPTURED_AT_REF)
+        if isinstance(entry, dict):
+            tc_present, tc_value = True, entry.get("value")
+    elif "trusted_context" in context:
         problems.append("trusted_context_not_object")
-    if isinstance(src, dict) and "captured_at" in src:
-        if not (isinstance(tc, dict) and CAPTURED_AT_REF in tc
-                and tc[CAPTURED_AT_REF].get("value") == src["captured_at"]):
-            problems.append("captured_at_without_matching_trusted_context")
-    if isinstance(tc, dict) and CAPTURED_AT_REF in tc:
-        if not (isinstance(src, dict) and src.get("captured_at") == tc[CAPTURED_AT_REF].get("value")):
+    if isinstance(src, dict):
+        if "captured_at" in src:
+            if not tc_present or tc_value != captured:
+                problems.append("captured_at_without_matching_trusted_context")
+            if instant_problem(captured) is not None:
+                problems.append("captured_at_not_a_usable_instant")
+        elif tc_present:
             problems.append("trusted_captured_at_without_source_field")
     return problems
+
+
+def check_context_binding(
+    context: Mapping[str, Any], digest: DigestPort | None, expected_context_digest: str | None = None
+) -> list[str]:
+    """Optionally re-verify the context's digest bindings with the shared digest port.
+
+    ``catalog_digest`` is recomputed from the disclosed catalog; when the caller supplies the
+    locally stored ``expected_context_digest`` the whole context is recomputed against it. Both are
+    integrity checks of the *trusted* context at this boundary; they do not replace the dispatch
+    authority recomputation, and without a ``digest`` port nothing is checked here. Expects a
+    context that passed ``check_context_shape``.
+    """
+    problems: list[str] = []
+    if digest is None:
+        return problems
+    try:
+        if digest.digest(CATALOG_DOMAIN, context["catalog"]) != context["catalog_digest"]:
+            problems.append("catalog_digest_mismatch")
+        if expected_context_digest is not None and digest.digest(CONTEXT_DOMAIN, context) != expected_context_digest:
+            problems.append("context_digest_mismatch")
+    except (ValueError, TypeError):
+        problems.append("context_not_canonicalizable")
+    return problems
+
+
+def text_sha256_or_none(text: Any) -> str | None:
+    try:
+        return text_sha256(text)
+    except (AttributeError, UnicodeEncodeError):
+        return None
 
 
 def _build_candidates(inputs: ContextInputs, limits: Limits) -> list[dict]:

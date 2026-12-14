@@ -11,9 +11,16 @@ here is WP02-owned structural orchestration and AI-specific rules:
   ``GROUP_INDEPENDENCE``);
 * exact historical pins ``{existing_id, expected_revision}`` against the disclosed
   ``(object_id, revision)`` pairs (``GROUP_REF_UNAVAILABLE``; never retargeted);
-* ``field_evidence`` structure, coverage and evidence-status consistency;
+* ``field_evidence`` structure, exact asserted paths, coverage and evidence-status consistency;
+  every present anchor / trusted-context reference is validated whatever the evidence basis;
 * trusted-context exact match (``GROUP_TRUSTED_CONTEXT``), incl. DC-01 relative time;
-* ``unknowns`` slots: edge-xor-unknown for required reference slots.
+* ``unknowns`` slots: mandatory edge-only, edge-or-explicit-unknown and optional slots;
+* ``pending`` only for a catalog-declared unresolved participant (DS-10 section 2.3.1).
+
+Group-local vs envelope-wide (interpretation I-05): wire *keys* (unknown or missing operation
+keys other than ``anchor``, operation names, ``depends_on``) are envelope contract faults checked in
+``envelope``; everything about an operation's *content* - absent/invalid anchor, wrongly typed
+containers, references, evidence - blocks only the owning group here.
 
 Findings carry no values. Paths name schema fields and list indexes only.
 """
@@ -25,7 +32,10 @@ from typing import Any, Mapping, Sequence
 
 from . import codes
 from .envelope import anchor_valid
-from .ports import MissingSharedPort, SharedCatalogValidator
+from .ports import (
+    EDGE_ONLY, EDGE_OR_UNKNOWN, FALLBACK_LOCATION, FALLBACK_REASON, OPTIONAL, SAFE_LOCATIONS,
+    SAFE_REASONS, MissingSharedPort, Problem, SharedCatalogValidator,
+)
 from .revision_set import Pair, derive_base, pins_of_group
 
 BASES = ("source_anchor", "trusted_context", "derived", "unknown")
@@ -76,6 +86,33 @@ def _is_int(v: Any) -> bool:
     return isinstance(v, int) and not isinstance(v, bool)
 
 
+def _is_str(v: Any) -> bool:
+    return isinstance(v, str)
+
+
+def _nonblank(v: Any) -> bool:
+    return isinstance(v, str) and bool(v.strip())
+
+
+def asserted_value_paths(prefix: str, name: str, value: Any) -> set[str]:
+    """Evidence paths legitimately attached to one asserted value.
+
+    The exact path ``<prefix>.<name>`` is always the value itself. A descendant path is permitted
+    only for a ``time`` interval (DS-10 section 2.3.1, interval boundaries): ``.start`` / ``.end``
+    when that endpoint is actually present in the value, and ``.boundary`` (the anchor of the
+    stated common transition). No other descendant is evidence for any value; in particular a
+    scalar has no descendants.
+    """
+    base = f"{prefix}.{name}"
+    paths = {base}
+    if isinstance(value, dict) and value.get("kind") == "interval":
+        for end in ("start", "end"):
+            if end in value:
+                paths.add(f"{base}.{end}")
+        paths.add(f"{base}.boundary")
+    return paths
+
+
 class _GroupValidator:
     def __init__(
         self, index: int, group: Mapping[str, Any], context: Mapping[str, Any],
@@ -91,8 +128,8 @@ class _GroupValidator:
         self.other_temp_ids = other_temp_ids
         self.candidates: dict[Pair, str] = {(c["object_id"], c["revision"]): c["type"] for c in context["candidates"]}
         self.findings: list[codes.Finding] = []
-        self.temp_types: dict[str, str] = {}
-        self._unknown_slots_pending: list = []
+        self.temp_types: dict[str, str | None] = {}
+        self._slot_checks: list = []
         self._relation_edges: list = []
 
     # -- helpers ---------------------------------------------------------------------
@@ -102,6 +139,13 @@ class _GroupValidator:
     def _anchor(self, anchor: Any, path: str, detail: str = "bad_anchor") -> None:
         if not anchor_valid(anchor, self.text):
             self.add(codes.GROUP_ANCHOR, path, detail)
+
+    def _operation_anchor(self, op: Mapping[str, Any], p: str) -> None:
+        """DS-10 section 2.4: a missing anchor blocks the group; so does an invalid one."""
+        if "anchor" not in op:
+            self.add(codes.GROUP_ANCHOR, p + ".anchor", "missing_anchor")
+        else:
+            self._anchor(op["anchor"], p + ".anchor")
 
     def _trusted_ref(self, ref: Any, path: str) -> None:
         """Exact-match of a ``TrustedContextRef`` against the disclosed ``trusted_context``."""
@@ -115,6 +159,22 @@ class _GroupValidator:
         if not ok:
             # generic: never echoes the reference, never reveals whether it exists
             self.add(codes.GROUP_TRUSTED_CONTEXT, path, "unresolved_trusted_context")
+
+    def _shared_problems(self, problems: Any, prefix: str) -> None:
+        """Map shared-validator problems onto existing group codes, permitted structural
+        locations and finite reason tokens. Nothing a port returns is forwarded verbatim."""
+        try:
+            items = list(problems)
+        except TypeError:
+            items = [None]
+        for prob in items:
+            if isinstance(prob, Problem):
+                code = prob.code if isinstance(prob.code, str) and prob.code in _GROUP_CODES else codes.GROUP_SEMANTIC
+                loc = prob.path if isinstance(prob.path, str) and prob.path in SAFE_LOCATIONS else FALLBACK_LOCATION
+                reason = prob.reason if isinstance(prob.reason, str) and prob.reason in SAFE_REASONS else FALLBACK_REASON
+            else:
+                code, loc, reason = codes.GROUP_SEMANTIC, FALLBACK_LOCATION, FALLBACK_REASON
+            self.add(code, f"{prefix}.{loc}", reason)
 
     # -- attribute value walk (anchors, trusted-context surface, DC-01) -----------------
     def _walk_value(self, node: Any, path: str, parent_key: str | None) -> None:
@@ -144,7 +204,8 @@ class _GroupValidator:
         ):
             self.add(codes.GROUP_SEMANTIC, path, "evidence_shape")
             return None
-        if entry["basis"] not in BASES or entry["certainty"] not in CERTAINTIES or entry["epistemic_status"] not in EPISTEMIC:
+        if (entry["basis"] not in BASES or entry["certainty"] not in CERTAINTIES
+                or entry["epistemic_status"] not in EPISTEMIC):
             self.add(codes.GROUP_SEMANTIC, path, "evidence_enum")
             return None
         basis = entry["basis"]
@@ -157,79 +218,102 @@ class _GroupValidator:
                 self.add(codes.GROUP_SEMANTIC, path, "evidence_basis_mismatch")
             if "anchor" not in entry:
                 self.add(codes.GROUP_ANCHOR, path, "missing_anchor")
-            else:
-                self._anchor(entry["anchor"], path)
         elif basis == "trusted_context":
             if "context_ref" not in entry:
                 self.add(codes.GROUP_TRUSTED_CONTEXT, path, "missing_context_ref")
-            else:
-                self._trusted_ref(entry["context_ref"], path)
-            if "anchor" in entry:
-                self._anchor(entry["anchor"], path)
         elif basis == "derived":
             if "derivation" not in entry:
                 self.add(codes.GROUP_SEMANTIC, path, "derivation_required")
         else:  # unknown
             if "reason" not in entry or entry["certainty"] != "unknown":
                 self.add(codes.GROUP_SEMANTIC, path, "unknown_basis_requires_reason_and_unknown_certainty")
+        # Whatever the basis, a *present* anchor and a *present* trusted-context reference are
+        # asserted content and must verify exactly (DS-10 sections 2.3.1, 2.4).
+        if "anchor" in entry:
+            self._anchor(entry["anchor"], path)
+        if "context_ref" in entry:
+            self._trusted_ref(entry["context_ref"], path)
         if entry["certainty"] == "inferred_interpretation" and "derivation" not in entry:
             self.add(codes.GROUP_SEMANTIC, path, "inferred_requires_derivation")
         return entry
 
-    def _evidence_map(self, op: Mapping[str, Any], opath: str, required: set[str], allowed_prefixes: set[str],
-                      allow_exact: set[str]) -> dict[str, dict]:
+    def _evidence_map(self, op: Mapping[str, Any], opath: str, permitted: set[str],
+                      required: set[str]) -> dict[str, dict]:
+        """Validate ``field_evidence`` against the *exact* set of asserted paths."""
         ev = op["field_evidence"]
         out: dict[str, dict] = {}
+        if not isinstance(ev, dict):
+            self.add(codes.GROUP_SEMANTIC, f"{opath}.field_evidence", "evidence_shape")
+            return out
         for key in ev:
-            if key not in allow_exact and not any(key == p or key.startswith(p + ".") for p in allowed_prefixes):
+            if key not in permitted:
                 self.add(codes.GROUP_SEMANTIC, f"{opath}.field_evidence", "evidence_for_unasserted_field")
                 continue
             e = self._evidence_entry(ev[key], f"{opath}.field_evidence")
             if e is not None:
                 out[key] = e
         for r in sorted(required):
-            if not any(k == r or k.startswith(r + ".") for k in ev):
+            if r not in ev:
                 self.add(codes.GROUP_SEMANTIC, f"{opath}.field_evidence", "evidence_missing")
         return out
 
     # -- operations ----------------------------------------------------------------------
     def _create(self, i: int, op: Mapping[str, Any]) -> None:
         p = f"operations[{i}]"
-        if not op["temp_id"].strip():
+        if not _is_str(op["temp_id"]) or not op["temp_id"].strip():
             self.add(codes.GROUP_SEMANTIC, p + ".temp_id", "empty_temp_id")
-        if not op["label"].strip():
+        if not _is_str(op["label"]) or not op["label"].strip():
             self.add(codes.GROUP_SEMANTIC, p + ".label", "empty_label")
-        self._anchor(op["anchor"], p + ".anchor")
-        for prob in self.shared.check_object(self.catalog, op["type"], op["attributes"]):
-            self.add(prob.code if prob.code in _GROUP_CODES else codes.GROUP_SEMANTIC, f"{p}.{prob.path}", prob.reason)
-        for attr_value in op["attributes"].values():
+        self._operation_anchor(op, p)
+        typed = _is_str(op["type"])
+        attrs = op["attributes"] if isinstance(op["attributes"], dict) else None
+        if not typed:
+            self.add(codes.GROUP_SEMANTIC, p + ".type", "operation_container_type")
+        if attrs is None:
+            self.add(codes.GROUP_SEMANTIC, p + ".attributes", "operation_container_type")
+        if typed and attrs is not None:
+            self._shared_problems(self.shared.check_object(self.catalog, op["type"], attrs), p)
+        for attr_value in (attrs or {}).values():
             self._walk_value(attr_value, p + ".attributes", None)
-        unknowns = op.get("unknowns", [])
+        raw_unknowns = op.get("unknowns", [])
+        if not isinstance(raw_unknowns, list):
+            self.add(codes.GROUP_SEMANTIC, p + ".unknowns", "operation_container_type")
+            raw_unknowns = []
         slots: dict[str, int] = {}
-        for ui, u in enumerate(unknowns):
+        for ui, u in enumerate(raw_unknowns):
             up = f"{p}.unknowns[{ui}]"
             if not isinstance(u, dict) or set(u) != {"slot", "reason"}:
                 # includes entries carrying an ID, revision or other identity: unknown is not an endpoint
                 self.add(codes.GROUP_SEMANTIC, up, "unknown_entry_shape")
                 continue
-            if not isinstance(u["slot"], str) or not u["slot"].strip() or not isinstance(u["reason"], str) or not u["reason"].strip():
+            if not _nonblank(u["slot"]) or not _nonblank(u["reason"]):
                 self.add(codes.GROUP_SEMANTIC, up, "unknown_entry_reason_required")
                 continue
             if u["slot"] in slots:
                 self.add(codes.GROUP_SEMANTIC, up, "unknown_slot_duplicate")
             slots[u["slot"]] = ui
-        rules = {r.slot: r for r in self.shared.reference_slots(self.catalog, op["type"])}
+        rules = {r.slot: r for r in self.shared.reference_slots(self.catalog, op["type"])} if typed else {}
         for slot in slots:
             if slot not in rules:
                 self.add(codes.GROUP_SEMANTIC, f"{p}.unknowns", "unknown_slot_not_declared")
-        # evidence coverage: every model-supplied attribute and every unknowns entry
-        required = {f"attributes.{a}" for a in op["attributes"]} | {f"unknowns.{s}" for s in slots}
-        prefixes = {f"attributes.{a}" for a in op["attributes"]} | {f"unknowns.{s}" for s in slots}
-        self._evidence_map(op, p, required, prefixes, set())
-        self._unknown_slots_pending.append((i, op, set(slots), rules))
+        # evidence: every model-supplied attribute value and every unknowns entry, at exact paths
+        permitted: set[str] = set()
+        required: set[str] = set()
+        for name, value in (attrs or {}).items():
+            permitted |= asserted_value_paths("attributes", name, value)
+            required.add(f"attributes.{name}")
+        for s in slots:
+            permitted.add(f"unknowns.{s}")
+            required.add(f"unknowns.{s}")
+        self._evidence_map(op, p, permitted, required)
+        if typed:
+            self._slot_checks.append((i, op, set(slots), rules))
 
-    def _resolve_ref(self, ref: Mapping[str, Any], path: str, rel_type: str, endpoint: str) -> str | None:
+    def _resolve_ref(self, ref: Any, path: str, rel_type: Any, endpoint: str) -> str | None:
         """Return the endpoint's catalog type key, or None (finding already recorded)."""
+        if not isinstance(ref, dict):
+            self.add(codes.GROUP_SEMANTIC, path, "ref_malformed")
+            return None
         keys = set(ref)
         if keys == {"temp_id"}:
             tid = ref["temp_id"]
@@ -257,7 +341,7 @@ class _GroupValidator:
             if not isinstance(oid, str) or not oid:
                 self.add(codes.GROUP_SEMANTIC, path, "ref_malformed")
                 return None
-            if not self.shared.allows_logical_reference(self.catalog, rel_type, endpoint):
+            if not isinstance(rel_type, str) or not self.shared.allows_logical_reference(self.catalog, rel_type, endpoint):
                 self.add(codes.GROUP_SEMANTIC, path, "logical_reference_not_declared")
                 return None
             revs = [r for (o, r) in self.candidates if o == oid]
@@ -268,23 +352,51 @@ class _GroupValidator:
         self.add(codes.GROUP_SEMANTIC, path, "ref_malformed")
         return None
 
+    def _pending_declared(self, op: Mapping[str, Any], assertion: Mapping[str, Any] | None) -> bool:
+        """``pending`` is valid only for a *declared unresolved participant* (DS-10 2.3.1).
+
+        Declared means all of: the assertion carries explicit ``unknown`` provenance with a reason
+        (the unresolved state is stated, not silently substituted for a stated/inferred
+        association); one endpoint is a group-local placeholder object (``temp_id``) and not an exact
+        existing pin; and the shared catalog allows that endpoint of that relation to be pending.
+        """
+        if assertion is None or assertion["basis"] != "unknown" or assertion["certainty"] != "unknown":
+            return False
+        for end in ("subject", "object"):
+            ref = op[end]
+            if (isinstance(ref, dict) and set(ref) == {"temp_id"} and _is_str(ref["temp_id"])
+                    and ref["temp_id"] in self.temp_types
+                    and self.shared.allows_pending_participant(self.catalog, op["rel_type"], end)):
+                return True
+        return False
+
     def _relation(self, i: int, op: Mapping[str, Any]) -> None:
         p = f"operations[{i}]"
-        self._anchor(op["anchor"], p + ".anchor")
-        types = {}
-        for end in ("subject", "object"):
-            types[end] = self._resolve_ref(op[end], f"{p}.{end}", op["rel_type"], end)
-        if types["subject"] is not None and types["object"] is not None:
-            for prob in self.shared.check_relation(
-                self.catalog, op["rel_type"], types["subject"], types["object"], op["qualifiers"]
-            ):
-                self.add(prob.code if prob.code in _GROUP_CODES else codes.GROUP_SEMANTIC, f"{p}.{prob.path}", prob.reason)
-        for q in op["qualifiers"].values():
+        self._operation_anchor(op, p)
+        rel_type = op["rel_type"]
+        qualifiers = op["qualifiers"] if isinstance(op["qualifiers"], dict) else None
+        if not _is_str(rel_type):
+            self.add(codes.GROUP_SEMANTIC, p + ".rel_type", "operation_container_type")
+        if qualifiers is None:
+            self.add(codes.GROUP_SEMANTIC, p + ".qualifiers", "operation_container_type")
+        types = {end: self._resolve_ref(op[end], f"{p}.{end}", rel_type, end) for end in ("subject", "object")}
+        if (_is_str(rel_type) and qualifiers is not None
+                and types["subject"] is not None and types["object"] is not None):
+            self._shared_problems(
+                self.shared.check_relation(self.catalog, rel_type, types["subject"], types["object"], qualifiers), p)
+        for q in (qualifiers or {}).values():
             self._walk_value(q, p + ".qualifiers", None)
-        status = op["qualifiers"].get("evidence_status")
-        required = {"$assertion"} if status in ("stated", "inferred") else set()
-        prefixes = {f"qualifiers.{q}" for q in op["qualifiers"]}
-        ev = self._evidence_map(op, p, required, prefixes, {"$assertion"})
+        status = (qualifiers or {}).get("evidence_status")
+        permitted: set[str] = {"$assertion"}
+        required: set[str] = {"$assertion"} if status in ("stated", "inferred", "pending") else set()
+        for name, value in (qualifiers or {}).items():
+            permitted |= asserted_value_paths("qualifiers", name, value)
+        if _is_str(rel_type) and qualifiers is not None:
+            scientific = self.shared.qualifier_evidence_required(self.catalog, rel_type)
+            for name in scientific:
+                if _is_str(name) and name in qualifiers:
+                    required.add(f"qualifiers.{name}")
+        ev = self._evidence_map(op, p, permitted, required)
         a = ev.get("$assertion")
         if a is not None:
             if status == "stated" and not (
@@ -294,19 +406,37 @@ class _GroupValidator:
                 self.add(codes.GROUP_SEMANTIC, p + ".field_evidence", "stated_without_explicit_support")
             if status == "inferred" and not (a["basis"] == "derived" and a["certainty"] == "inferred_interpretation"):
                 self.add(codes.GROUP_SEMANTIC, p + ".field_evidence", "inferred_without_derivation")
+        if status == "pending" and _is_str(rel_type) and not self._pending_declared(op, a):
+            self.add(codes.GROUP_SEMANTIC, p + ".qualifiers", "pending_without_declared_unresolved_participant")
         self._relation_edges.append(op)
 
-    def _finish_unknown_slots(self) -> None:
-        for i, op, slots, rules in self._unknown_slots_pending:
+    def _finish_slots(self) -> None:
+        """Mandatory edge-only, edge-or-unknown and optional slots (DS-10 section 2.3.1).
+
+        A *pending* edge is a declared unresolved participant, not an established reference, so it
+        does not satisfy a slot and is not contradicted by an unknown for the same slot.
+        """
+        for i, op, slots, rules in self._slot_checks:
+            tid = op["temp_id"]
             for slot, rule in rules.items():
                 has_edge = any(
-                    r["rel_type"] == rule.relation and r[rule.endpoint].get("temp_id") == op["temp_id"]
+                    isinstance(r["rel_type"], str) and r["rel_type"] == rule.relation
+                    and isinstance(r[rule.endpoint], dict) and r[rule.endpoint].get("temp_id") == tid
+                    and isinstance(r["qualifiers"], dict) and r["qualifiers"].get("evidence_status") != "pending"
                     for r in self._relation_edges
-                    if isinstance(r[rule.endpoint], dict)
                 )
                 has_unknown = slot in slots
-                if rule.required and has_edge == has_unknown:  # neither, or both: GROUP_SEMANTIC
-                    self.add(codes.GROUP_SEMANTIC, f"operations[{i}]", "required_slot_edge_xor_unknown")
+                where = f"operations[{i}]"
+                if rule.kind == EDGE_ONLY:
+                    if not has_edge:
+                        self.add(codes.GROUP_SEMANTIC, where, "mandatory_edge_missing")
+                    if has_unknown:
+                        self.add(codes.GROUP_SEMANTIC, where, "mandatory_edge_cannot_be_unknown")
+                elif rule.kind == EDGE_OR_UNKNOWN:
+                    if has_edge == has_unknown:  # neither, or both
+                        self.add(codes.GROUP_SEMANTIC, where, "required_slot_edge_xor_unknown")
+                elif rule.kind == OPTIONAL and has_edge and has_unknown:
+                    self.add(codes.GROUP_SEMANTIC, where, "slot_known_and_unknown")
 
     def run(self) -> list[codes.Finding]:
         ops = self.group["operations"]
@@ -315,16 +445,16 @@ class _GroupValidator:
             return self.findings
         # pass 1: temp IDs of this group
         for i, op in enumerate(ops):
-            if op["op"] == "create_object":
+            if op["op"] == "create_object" and _is_str(op["temp_id"]):
                 tid = op["temp_id"]
                 if tid in self.temp_types:
                     self.add(codes.GROUP_TEMP_DUPLICATE, f"operations[{i}].temp_id", "duplicate_temp_id")
                 else:
-                    self.temp_types[tid] = op["type"]
+                    self.temp_types[tid] = op["type"] if _is_str(op["type"]) else None
         # pass 2: operations in order
         for i, op in enumerate(ops):
             (self._create if op["op"] == "create_object" else self._relation)(i, op)
-        self._finish_unknown_slots()
+        self._finish_slots()
         return self.findings
 
 

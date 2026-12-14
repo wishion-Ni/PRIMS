@@ -368,11 +368,12 @@ class EvidenceTest(unittest.TestCase):
         del B.g1_op(p, 1)["field_evidence"]["$assertion"]
         blocked_with(self, B.run(p), codes.GROUP_SEMANTIC, "evidence_missing")
 
-    def test_pending_relation_does_not_require_assertion_evidence(self):
+    def test_pending_relation_is_not_a_silent_substitute_for_a_resolved_one(self):
         p = B.g1_only()
         B.g1_op(p, 1)["qualifiers"]["evidence_status"] = "pending"
         del B.g1_op(p, 1)["field_evidence"]["$assertion"]
-        self.assertEqual(only(B.run(p)).status, "valid")
+        g = blocked_with(self, B.run(p), codes.GROUP_SEMANTIC)
+        self.assertIn("evidence_missing", [f.detail for f in g.findings])
 
     def test_undeclared_evidence_status_value_is_a_shared_validator_finding(self):
         p = B.g1_only()
@@ -385,6 +386,11 @@ class TrustedContextTest(unittest.TestCase):
 
     def _occ(self, p):
         return B.g1_op(p, 0)["attributes"]["occurred"]
+
+    def _group_only(self, p, ctx):
+        """Group validator on a context the pipeline would refuse (V1 surface is capture metadata
+        only): isolates the strict value-type comparison of ``TrustedContextRef``."""
+        return groups.validate_group(0, p["groups"][0], ctx, B.shared(), set())
 
     def _flag_context(self):
         ctx = B.s25_context()
@@ -453,9 +459,9 @@ class TrustedContextTest(unittest.TestCase):
             e.update(basis="trusted_context", certainty="deterministic_normalization", epistemic_status="reported",
                      context_ref={"context_ref": "ctx:flag", "value": v})
             with self.subTest(value=v):
-                self.assertEqual(only(B.run(p, self._flag_context())).primary.code, codes.GROUP_TRUSTED_CONTEXT)
+                self.assertEqual(self._group_only(p, self._flag_context()).primary.code, codes.GROUP_TRUSTED_CONTEXT)
         e.update(context_ref={"context_ref": "ctx:flag", "value": True})
-        self.assertEqual(only(B.run(p, self._flag_context())).status, "valid")
+        self.assertEqual(self._group_only(p, self._flag_context()).status, "valid")
 
     def test_context_ref_outside_the_permitted_surface(self):
         p = B.g1_only()
@@ -625,7 +631,8 @@ class SharedPortTest(unittest.TestCase):
         p["groups"][1]["operations"][0]["anchor"] = {"start": 0, "end": 2, "quote": "昨天"}  # repair g2's anchor
         out = B.run(p, sh=Rejecting())
         self.assertEqual(out.groups[0].status, "valid")
-        self.assertEqual([f.detail for f in out.groups[1].findings], ["from_shared_engine"])
+        # the port's own text is never forwarded: it is mapped onto the finite fallback token
+        self.assertEqual([f.detail for f in out.groups[1].findings], ["shared_validator_problem"])
 
     def test_unexpected_codes_from_the_shared_port_are_not_registered(self):
         class Odd(DoubleCatalogValidator):
@@ -653,6 +660,12 @@ class _AlwaysAccept:
 
     def reference_slots(self, *a, **k):
         return []
+
+    def qualifier_evidence_required(self, *a, **k):
+        return []
+
+    def allows_pending_participant(self, *a, **k):
+        return False
 
 
 class SharedProblemMappingTest(unittest.TestCase):
@@ -772,7 +785,7 @@ class NonDisclosureTest(unittest.TestCase):
         for g in out.groups:
             for f in g.findings:
                 o = f.outward()
-                self.assertEqual(set(o), {"code", "outcome", "scope", "path", "retryable", "user_action"})
+                self.assertEqual(set(o), {"code", "outcome", "scope", "path", "retryable", "user_action", "parse_state"})
                 self.assertIn(o["user_action"], codes.USER_ACTIONS)
                 self.assertIsInstance(o["retryable"], bool)
                 self.assertTrue(o["scope"].startswith("group:"))

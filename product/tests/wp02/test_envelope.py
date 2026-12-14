@@ -85,7 +85,7 @@ class ExactShapeTest(unittest.TestCase):
 
     def test_operation_key_sets_are_exact(self):
         mutations = [
-            (0, lambda o: o.pop("temp_id")), (0, lambda o: o.pop("anchor")), (0, lambda o: o.pop("field_evidence")),
+            (0, lambda o: o.pop("temp_id")), (0, lambda o: o.pop("field_evidence")),
             (0, lambda o: o.pop("attributes")), (0, lambda o: o.update(id="x")), (0, lambda o: o.update(depends_on=[])),
             (1, lambda o: o.pop("subject")), (1, lambda o: o.pop("qualifiers")), (1, lambda o: o.update(unknowns=[])),
             (1, lambda o: o.update(temp_id="t")), (1, lambda o: o.pop("rel_type")),
@@ -95,7 +95,17 @@ class ExactShapeTest(unittest.TestCase):
             fn(builders.g1_op(p, i))
             self.assertEqual(env_code(builders.run(p))[:2], ("rejected", codes.RESP_SCHEMA))
 
-    def test_operation_field_types(self):
+    def test_absent_anchor_is_not_an_envelope_key_fault(self):
+        """DS-10 2.4: a missing anchor blocks the owning group (GROUP_ANCHOR); it never rejects the envelope."""
+        for i in (0, 1):
+            p = builders.g1_only()
+            del builders.g1_op(p, i)["anchor"]
+            out = builders.run(p)
+            self.assertEqual(env_code(out)[:2], ("held", codes.NO_REVIEWABLE_GROUP))
+            self.assertEqual(out.groups[0].primary.code, codes.GROUP_ANCHOR)
+
+    def test_operation_field_types_are_group_local_content_faults(self):
+        """Value types of operation containers block the owning group (I-05), not the envelope."""
         mutations = [(0, "temp_id", 1), (0, "type", None), (0, "label", 5), (0, "attributes", []),
                      (0, "field_evidence", []), (0, "unknowns", {}), (1, "rel_type", 1), (1, "subject", "tmp"),
                      (1, "object", []), (1, "qualifiers", []), (1, "field_evidence", None)]
@@ -103,7 +113,9 @@ class ExactShapeTest(unittest.TestCase):
             with self.subTest(op=i, field=k):
                 p = builders.g1_only()
                 builders.g1_op(p, i)[k] = v
-                self.assertEqual(env_code(builders.run(p))[:2], ("rejected", codes.RESP_SCHEMA))
+                out = builders.run(p)
+                self.assertEqual(env_code(out)[:2], ("held", codes.NO_REVIEWABLE_GROUP))
+                self.assertEqual(out.groups[0].primary.code, codes.GROUP_SEMANTIC)
 
     def test_depends_on_anywhere_is_an_envelope_reject(self):
         """V1-N02 (dependency half): no ``depends_on`` at any level."""

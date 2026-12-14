@@ -1,5 +1,7 @@
 # Evidence - R1-I02-A02 early AI proposal parsing and validation
 
+> **Superseded in part by RP01.** This file records the reviewed candidate `a9693b6` (240 tests). The bounded repair R1-I02-A02-RP01 changed behavior and counts; see `EVIDENCE_R1-I02-A02-RP01.md`. Statements below about group/envelope classification, evidence coverage, `pending`, clock trust and context shape describe the reviewed candidate, not the repaired code.
+
 Implementer claims and implementer-run checks only. Nothing here is independent verification, acceptance,
 a frozen-interface claim, or full WP02 acceptance. Review verdict: **not yet reviewed**.
 

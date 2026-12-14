@@ -121,6 +121,10 @@ assert all(any(code.startswith(ns) for ns in NAMESPACES) or code == NO_REVIEWABL
            for code in ALL_CODES)
 
 
+# Details of findings made by the local pre-parse gate (``envelope.gate_before_parse``).
+GATE_DETAILS: Final = frozenset({"held_before_parse", "no_write", "pre_dispatch_binding"})
+
+
 @dataclass(frozen=True)
 class Finding:
     """One classified fault or advisory. Carries no payload value, ID or hidden detail.
@@ -147,6 +151,31 @@ class Finding:
         return self.actionability.outcome
 
     @property
+    def parse_state(self) -> str:
+        """Where the response was when this finding was made (received-request lifecycle).
+
+        ``never_parsed``  a local gate fired before any response byte was interpreted
+                          (old lineage hold, authority/scope denial, pre-dispatch binding);
+        ``parse_failed``  the bytes could not be parsed (``RESP_STRUCTURE``);
+        ``parsed``        the response was parsed and the fault was found in its content or in an
+                          echo comparison; it must never be described as "not parsed".
+        """
+        if self.detail in GATE_DETAILS:
+            return "never_parsed"
+        if self.code == RESP_STRUCTURE:
+            return "parse_failed"
+        return "parsed"
+
+    @property
+    def attempt(self) -> str:
+        """Attempt consequence (informational). ``REQ_BINDING`` has two lifecycle points: the
+        pre-dispatch binding failure (response never parsed) and an echo mismatch found in an
+        already parsed response; the table's ``not_parsed`` applies only to the former."""
+        if self.code == REQ_BINDING and self.parse_state == "parsed":
+            return "consumed"
+        return self.actionability.attempt
+
+    @property
     def severity(self) -> str:
         return "warning" if self.outcome == "warning" else "error"
 
@@ -160,4 +189,5 @@ class Finding:
             "path": self.path,
             "retryable": a.retryable,
             "user_action": a.user_action,
+            "parse_state": self.parse_state,
         }
