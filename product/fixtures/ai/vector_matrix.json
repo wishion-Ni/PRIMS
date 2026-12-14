@@ -41,9 +41,13 @@
         "test_context_builder.ExactAssemblyTest.test_authority_binding_digest_matches_the_accepted_values",
         "test_spec_fixtures.DoubleSelfCheckTest.test_section34_canonical_vectors",
         "test_rp01_repairs.P104AndI09ContextVariants.test_historical_trusted_variant_is_unchanged",
-        "test_rp01_repairs.P104AndI09ContextVariants.test_labeled_untrusted_fixture_matches_construction_and_digest_rules"
+        "test_rp01_repairs.P104AndI09ContextVariants.test_labeled_untrusted_fixture_matches_construction_and_digest_rules",
+        "test_rp02_boundaries.PreservedContextEvidence.test_historical_trusted_context_passes_the_shape_and_digest_checks",
+        "test_rp02_boundaries.PreservedContextEvidence.test_the_labeled_untrusted_variant_is_still_accepted",
+        "test_rp02_boundaries.CandidateShape.test_a_matching_digest_does_not_repair_a_malformed_context",
+        "test_rp02_boundaries.DigestDependency.test_pipeline_reports_the_dependency_as_context_invalid_and_never_reviewable"
       ],
-      "covered": "7 of the 11 section 3.5 values: source literal, catalog, context, authority binding, proposal payload, g1 and g2 group digests; the section 3.4 vectors. Recomputed with the labeled test double and WP02's own context/preimage assembly. RP01: historical trusted context/digests unchanged; labeled untrusted-clock variant (test-double digests, not accepted values).",
+      "covered": "7 of the 11 section 3.5 values: source literal, catalog, context, authority binding, proposal payload, g1 and g2 group digests; the section 3.4 vectors. Recomputed with the labeled test double and WP02's own context/preimage assembly. RP01: historical trusted context/digests unchanged; labeled untrusted-clock variant (test-double digests, not accepted values). RP02: candidate label/aliases types are validated even when a digest matches; a requested digest verification cannot pass without its digest port.",
       "not_covered": "Capture-request, approval, admission-operation and receipt digests (not WP02 objects); recomputation against the WP01 canonicalization engine.",
       "dependency": "WP01 / WP03"
     },
@@ -137,7 +141,8 @@
       "class": "partial",
       "tests": [
         "test_groups.UnknownSlotTest.test_p11_absent_optional_calibration_slot_is_valid_and_not_a_negative_fact",
-        "test_rp01_p1_reproduction.P103PendingAndSlots.test_positive_controls_optional_calibration_absent_or_explicitly_unresolved"
+        "test_rp01_p1_reproduction.P103PendingAndSlots.test_positive_controls_optional_calibration_absent_or_explicitly_unresolved",
+        "test_rp02_pending_matrix.PendingParticipantMatrix.test_optional_calibration_omission_and_explicit_unknown_remain_valid"
       ],
       "covered": "Absent optional calibration slot is structurally valid and creates no calibration pin or negative fact.",
       "not_covered": "Admission; catalog declaration of the optional slot (test-double slot rules used).",
@@ -318,9 +323,12 @@
         "test_response_parse.NegativeVectorN10Test.test_lone_surrogate",
         "test_response_parse.NegativeVectorN10Test.test_oversize",
         "test_response_parse.NegativeVectorN10Test.test_integer_range",
-        "test_response_parse.OutcomeMappingTest.test_all_structure_faults_are_rejected_resp_structure_with_no_proposal"
+        "test_response_parse.OutcomeMappingTest.test_all_structure_faults_are_rejected_resp_structure_with_no_proposal",
+        "test_rp02_reproduction.ResidualC_ParseLifecycle.test_a_decoded_response_rejected_by_the_group_count_limit_is_not_a_parse_failure",
+        "test_rp02_reproduction.ResidualC_ParseLifecycle.test_controls_malformed_json_and_byte_limits_are_parse_failures",
+        "test_rp02_boundaries.DecodedStageBoundary.test_exactly_the_post_decode_count_limits_are_parsed"
       ],
-      "covered": "Float, duplicate key, lone surrogate, oversize and 2^53+1 each rejected as rejected/RESP_STRUCTURE; no proposal value produced.",
+      "covered": "Float, duplicate key, lone surrogate, oversize and 2^53+1 each rejected as rejected/RESP_STRUCTURE; no proposal value produced. RP02: byte-level failures stay parse_failed; a decoded response rejected by a count limit keeps RESP_STRUCTURE and reports the parsed stage.",
       "not_covered": "Agreement with the WP01 shared canonicalization engine on the same inputs.",
       "dependency": "WP01"
     },
@@ -506,9 +514,12 @@
       "tests": [
         "test_groups.UnknownSlotTest.test_n24_attempt_without_plan_edge_and_without_unknown",
         "test_classification.Section42RowsTest.test_missing_mandatory_reference_without_unknown_reason_is_group_semantic",
-        "test_rp01_repairs.P103PendingAndMandatoryEdges.test_edge_or_unknown_slot_is_exactly_one"
+        "test_rp01_repairs.P103PendingAndMandatoryEdges.test_edge_or_unknown_slot_is_exactly_one",
+        "test_rp02_pending_matrix.PendingParticipantMatrix.test_pending_cells",
+        "test_rp02_pending_matrix.PendingParticipantMatrix.test_established_association_cells",
+        "test_rp02_pending_matrix.PendingParticipantMatrix.test_paired_identified_versus_unresolved_participant"
       ],
-      "covered": "Edge-xor-unknown rule yields GROUP_SEMANTIC when both plan edge and plan_ref unknown are absent.",
+      "covered": "Edge-xor-unknown rule yields GROUP_SEMANTIC when both plan edge and plan_ref unknown are absent. RP02: pending needs a participant-own unresolved declaration, endpoint permission, a valid group-local reference and unknown-basis evidence (300-cell matrix, independent oracle).",
       "not_covered": "Which slots a type requires comes from the catalog (test-double slot rules used).",
       "dependency": "WP01 / WP04"
     },
@@ -520,7 +531,8 @@
       "tests": [
         "test_groups.UnknownSlotTest.test_n25_binding_without_configuration_edge_and_without_unknown",
         "test_rp01_repairs.P103PendingAndMandatoryEdges.test_edge_only_slots_are_mandatory_in_the_cf01_group",
-        "test_rp01_repairs.P103PendingAndMandatoryEdges.test_edge_only_slot_cannot_be_replaced_by_an_unknown"
+        "test_rp01_repairs.P103PendingAndMandatoryEdges.test_edge_only_slot_cannot_be_replaced_by_an_unknown",
+        "test_rp02_pending_matrix.PendingParticipantMatrix.test_pending_edge_does_not_resolve_a_mandatory_edge_even_with_a_declared_participant"
       ],
       "covered": "Same rule for configuration_ref; no template/latest fallback. RP01: mandatory binding_of_attempt / binding_uses_instrument edges cannot be replaced by an unknown.",
       "not_covered": "Catalog slot declarations (test double).",

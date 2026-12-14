@@ -22,7 +22,7 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 |---|---|---|---|
 | V1-P01 | deferred | 0 | WP01 |
 | V1-P02 | deferred | 0 | WP01 |
-| V1-P03 | partial | 8 | WP01 / WP03 |
+| V1-P03 | partial | 12 | WP01 / WP03 |
 | V1-P04 | partial | 7 | WP01 / WP02 integration |
 | V1-P05 | deferred | 0 | WP03 |
 | V1-P06 | deferred | 0 | WP03 |
@@ -30,7 +30,7 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 | V1-P08 | partial | 2 | WP01 shared engine / WP03 |
 | V1-P09 | partial | 1 | WP01 / WP04 / WP03 |
 | V1-P10 | deferred | 0 | WP01 shared engine |
-| V1-P11 | partial | 2 | WP01 / WP04 / WP03 |
+| V1-P11 | partial | 3 | WP01 / WP04 / WP03 |
 | V1-P12 | partial | 2 | WP01 / WP04 / WP03 |
 | V1-P13 | executed_pure | 7 | WP01 / WP03 |
 | V1-N01 | executed_pure | 2 | WP01 / WP03 |
@@ -43,7 +43,7 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 | V1-N07 | partial | 2 | WP01 / WP02 integration |
 | V1-N08 | partial | 2 | WP01 |
 | V1-N09 | partial | 5 | WP01 / WP02 integration |
-| V1-N10 | executed_pure | 6 | WP01 |
+| V1-N10 | executed_pure | 9 | WP01 |
 | V1-N11 | deferred | 0 | WP01 / WP03 |
 | V1-N12 | partial | 4 | WP01 / WP05 |
 | V1-N13 | deferred | 0 | WP05 |
@@ -58,8 +58,8 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 | V1-N22 | executed_pure | 6 | - |
 | V1-N23 | executed_pure | 2 | - |
 | V1-N23b | executed_pure | 7 | - |
-| V1-N24 | partial | 3 | WP01 / WP04 |
-| V1-N25 | partial | 3 | WP01 / WP04 |
+| V1-N24 | partial | 6 | WP01 / WP04 |
+| V1-N25 | partial | 4 | WP01 / WP04 |
 | V1-N26 | executed_pure | 2 | - |
 | V1-N27 | partial | 4 | WP01 / WP05 |
 | V1-N28 | partial | 3 | WP01 / WP04 |
@@ -85,7 +85,7 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 
 - Vector: Recompute §3.5 fixture
 - Spec expected: all eleven digests match
-- Covered by WP02 pure logic: 7 of the 11 section 3.5 values: source literal, catalog, context, authority binding, proposal payload, g1 and g2 group digests; the section 3.4 vectors. Recomputed with the labeled test double and WP02's own context/preimage assembly. RP01: historical trusted context/digests unchanged; labeled untrusted-clock variant (test-double digests, not accepted values).
+- Covered by WP02 pure logic: 7 of the 11 section 3.5 values: source literal, catalog, context, authority binding, proposal payload, g1 and g2 group digests; the section 3.4 vectors. Recomputed with the labeled test double and WP02's own context/preimage assembly. RP01: historical trusted context/digests unchanged; labeled untrusted-clock variant (test-double digests, not accepted values). RP02: candidate label/aliases types are validated even when a digest matches; a requested digest verification cannot pass without its digest port.
 - Not covered here: Capture-request, approval, admission-operation and receipt digests (not WP02 objects); recomputation against the WP01 canonicalization engine.
 - Depends on: WP01 / WP03
 - Tests:
@@ -97,6 +97,10 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
   - `test_spec_fixtures.DoubleSelfCheckTest.test_section34_canonical_vectors`
   - `test_rp01_repairs.P104AndI09ContextVariants.test_historical_trusted_variant_is_unchanged`
   - `test_rp01_repairs.P104AndI09ContextVariants.test_labeled_untrusted_fixture_matches_construction_and_digest_rules`
+  - `test_rp02_boundaries.PreservedContextEvidence.test_historical_trusted_context_passes_the_shape_and_digest_checks`
+  - `test_rp02_boundaries.PreservedContextEvidence.test_the_labeled_untrusted_variant_is_still_accepted`
+  - `test_rp02_boundaries.CandidateShape.test_a_matching_digest_does_not_repair_a_malformed_context`
+  - `test_rp02_boundaries.DigestDependency.test_pipeline_reports_the_dependency_as_context_invalid_and_never_reviewable`
 
 ### V1-P04 - partial
 
@@ -173,6 +177,7 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 - Tests:
   - `test_groups.UnknownSlotTest.test_p11_absent_optional_calibration_slot_is_valid_and_not_a_negative_fact`
   - `test_rp01_p1_reproduction.P103PendingAndSlots.test_positive_controls_optional_calibration_absent_or_explicitly_unresolved`
+  - `test_rp02_pending_matrix.PendingParticipantMatrix.test_optional_calibration_omission_and_explicit_unknown_remain_valid`
 
 ### V1-P12 - partial
 
@@ -314,7 +319,7 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 
 - Vector: Float/duplicate key/lone surrogate/oversize/2^53+1
 - Spec expected: reject; no proposal
-- Covered by WP02 pure logic: Float, duplicate key, lone surrogate, oversize and 2^53+1 each rejected as rejected/RESP_STRUCTURE; no proposal value produced.
+- Covered by WP02 pure logic: Float, duplicate key, lone surrogate, oversize and 2^53+1 each rejected as rejected/RESP_STRUCTURE; no proposal value produced. RP02: byte-level failures stay parse_failed; a decoded response rejected by a count limit keeps RESP_STRUCTURE and reports the parsed stage.
 - Not covered here: Agreement with the WP01 shared canonicalization engine on the same inputs.
 - Depends on: WP01
 - Tests:
@@ -324,6 +329,9 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
   - `test_response_parse.NegativeVectorN10Test.test_oversize`
   - `test_response_parse.NegativeVectorN10Test.test_integer_range`
   - `test_response_parse.OutcomeMappingTest.test_all_structure_faults_are_rejected_resp_structure_with_no_proposal`
+  - `test_rp02_reproduction.ResidualC_ParseLifecycle.test_a_decoded_response_rejected_by_the_group_count_limit_is_not_a_parse_failure`
+  - `test_rp02_reproduction.ResidualC_ParseLifecycle.test_controls_malformed_json_and_byte_limits_are_parse_failures`
+  - `test_rp02_boundaries.DecodedStageBoundary.test_exactly_the_post_decode_count_limits_are_parsed`
 
 ### V1-N11 - deferred
 
@@ -461,13 +469,16 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 
 - Vector: Attempt has neither `attempt_realizes_plan` edge nor `unknowns` entry for `plan_ref`
 - Spec expected: `GROUP_SEMANTIC`; missing mandatory reference without unknown reason
-- Covered by WP02 pure logic: Edge-xor-unknown rule yields GROUP_SEMANTIC when both plan edge and plan_ref unknown are absent.
+- Covered by WP02 pure logic: Edge-xor-unknown rule yields GROUP_SEMANTIC when both plan edge and plan_ref unknown are absent. RP02: pending needs a participant-own unresolved declaration, endpoint permission, a valid group-local reference and unknown-basis evidence (300-cell matrix, independent oracle).
 - Not covered here: Which slots a type requires comes from the catalog (test-double slot rules used).
 - Depends on: WP01 / WP04
 - Tests:
   - `test_groups.UnknownSlotTest.test_n24_attempt_without_plan_edge_and_without_unknown`
   - `test_classification.Section42RowsTest.test_missing_mandatory_reference_without_unknown_reason_is_group_semantic`
   - `test_rp01_repairs.P103PendingAndMandatoryEdges.test_edge_or_unknown_slot_is_exactly_one`
+  - `test_rp02_pending_matrix.PendingParticipantMatrix.test_pending_cells`
+  - `test_rp02_pending_matrix.PendingParticipantMatrix.test_established_association_cells`
+  - `test_rp02_pending_matrix.PendingParticipantMatrix.test_paired_identified_versus_unresolved_participant`
 
 ### V1-N25 - partial
 
@@ -480,6 +491,7 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
   - `test_groups.UnknownSlotTest.test_n25_binding_without_configuration_edge_and_without_unknown`
   - `test_rp01_repairs.P103PendingAndMandatoryEdges.test_edge_only_slots_are_mandatory_in_the_cf01_group`
   - `test_rp01_repairs.P103PendingAndMandatoryEdges.test_edge_only_slot_cannot_be_replaced_by_an_unknown`
+  - `test_rp02_pending_matrix.PendingParticipantMatrix.test_pending_edge_does_not_resolve_a_mandatory_edge_even_with_a_declared_participant`
 
 ### V1-N26 - executed_pure
 

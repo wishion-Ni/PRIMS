@@ -115,11 +115,19 @@ def check_shape(parsed: Mapping[str, Any], limits: Limits = V1_LIMITS) -> codes.
     return None
 
 
+def _decoded_limit() -> codes.Finding:
+    return codes.Finding(codes.RESP_STRUCTURE, "envelope", "groups", codes.CANON_SIZE, codes.STAGE_DECODED)
+
+
 def check_limits(parsed: Mapping[str, Any], limits: Limits = V1_LIMITS) -> codes.Finding | None:
-    """Counts from DS-10 §3.3 beyond payload size/depth. Classified as RESP_STRUCTURE (I-02)."""
+    """Counts from DS-10 §3.3 beyond payload size/depth. Classified as RESP_STRUCTURE (I-02).
+
+    These run on a response that was already decoded successfully, so the finding keeps the
+    ``decoded`` lifecycle stage (``parse_state == "parsed"``) and the existing response code.
+    """
     groups = parsed["groups"]
     if len(groups) > limits.groups_per_proposal or len(parsed["unresolved"]) > limits.unresolved_mentions:
-        return _f(codes.RESP_STRUCTURE, "groups", codes.CANON_SIZE)
+        return _decoded_limit()
     total_ops = 0
     temp_ids = 0
     for g in groups:
@@ -127,11 +135,11 @@ def check_limits(parsed: Mapping[str, Any], limits: Limits = V1_LIMITS) -> codes
         if not isinstance(ops, list):
             continue  # shape check reports this
         if len(ops) > limits.operations_per_group:
-            return _f(codes.RESP_STRUCTURE, "groups", codes.CANON_SIZE)
+            return _decoded_limit()
         total_ops += len(ops)
         temp_ids += sum(1 for o in ops if isinstance(o, dict) and o.get("op") == "create_object")
     if total_ops > limits.operations_per_proposal or temp_ids > limits.temp_ids:
-        return _f(codes.RESP_STRUCTURE, "groups", codes.CANON_SIZE)
+        return _decoded_limit()
     return None
 
 

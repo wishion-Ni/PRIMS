@@ -667,6 +667,9 @@ class _AlwaysAccept:
     def allows_pending_participant(self, *a, **k):
         return False
 
+    def participant_identity_attributes(self, *a, **k):
+        return []
+
 
 class SharedProblemMappingTest(unittest.TestCase):
     """Pass-through: unknown type/attribute/kind, bad qualifiers (shared-engine scope)."""

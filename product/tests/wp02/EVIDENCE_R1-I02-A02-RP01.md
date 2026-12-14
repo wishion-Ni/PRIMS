@@ -1,5 +1,7 @@
 # Evidence - R1-I02-A02-RP01 bounded early intelligence logic repair
 
+> **Superseded in part by RP02.** This file records candidate `80d9889` (315 tests). R1-I02-A02-RP02 changed the pending-participant rule, candidate shape and digest verification, and the parse stage of decoded count-limit rejections; see `EVIDENCE_R1-I02-A02-RP02.md`. Statements below about `pending`, `check_context_shape`/`check_context_binding` and `parse_state` describe the reviewed candidate.
+
 Implementer claims and implementer-run checks only. Nothing here is independent verification, acceptance, a frozen
 interface, full WP02 acceptance, or production catalog-engine acceptance. Review verdict: **not yet reviewed** (next: R1-I02-R02,
 limited to the repaired pure-logic findings and their interactions).

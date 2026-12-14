@@ -1,4 +1,4 @@
-# WP02 early pure logic - integration contract (R1-I02-A02, revised by R1-I02-A02-RP01)
+# WP02 early pure logic - integration contract (R1-I02-A02, revised by R1-I02-A02-RP01 and R1-I02-A02-RP02)
 
 Status: early checkpoint, **not frozen**, not accepted. It records what `product/prims/ai/` provides, what it
 expects from other work packages, and what it deliberately does not do. Authoritative behavior remains
@@ -12,7 +12,7 @@ architecture documents.
 | Module | Entry points | Notes |
 |---|---|---|
 | `wire` | `RawResponse.of(bytes)`, `parse_response(raw, limits)` | Three distinct stages: raw bytes (`raw_sha256` only), `ParsedResponse` (JSON value), validated content (`ValidatedProposal`). Failure -> `ParseFailure` = `rejected/RESP_STRUCTURE` with a finite CANON_* detail token. |
-| `context` | `build_context(ContextInputs, DigestPort)`, `check_context_shape`, `check_context_binding`, `decide_clock`, `instant_problem`, `text_sha256`, `authority_preimage`, `authority_binding_digest` | Builds the exact DS-10 section 6.2 disclosed object (two variants, section 4). `check_context_shape` is total (never raises). Local authority metadata is never disclosed. |
+| `context` | `build_context(ContextInputs, DigestPort)`, `check_context_shape`, `check_context_binding`, `decide_clock`, `instant_problem`, `text_sha256`, `authority_preimage`, `authority_binding_digest` | Builds the exact DS-10 section 6.2 disclosed object (two variants, section 4). `check_context_shape` is total (never raises) and validates every candidate field exactly, including `label` (text) and `aliases` (list of text), independent of any digest. Local authority metadata is never disclosed. |
 | `envelope` | `LocalState`, `gate_before_parse`, `check_envelope`, `check_group_identity` | Wire-key contract faults only (section 3, I-05). Authority/lineage/binding gates run before any response byte is read. |
 | `groups` | `validate_group`, `intra_response_duplicate_warnings` | Group independence: a defective group never invalidates a valid sibling. Exact provenance paths, slot kinds, pending rule. |
 | `revision_set` | `pins_of_group`, `derive_base`, `verify_base`, `group_binding_preimage` | PIN-01 (V1-P13, V1-N29). `base` is always derived locally; a supplied value is only compared. Unchanged by RP01. |
@@ -31,14 +31,22 @@ digest and strict-parser expectations below.
 
 - `DigestPort.digest(domain, value) -> "sha256:..."`: the only canonical digest source. WP02 has no second
   serializer. Missing port -> `MissingSharedPort` (fail closed). Optional use at the validation boundary: the context's
-  `catalog_digest` and a caller-supplied expected context digest are re-verified when a port is passed.
+  `catalog_digest` and a caller-supplied expected context digest are re-verified when a port is passed. Supplying an
+  expected digest *requests* verification: without a usable port the result is `context_invalid` /
+  `digest_port_unavailable`, never a silent pass (RP02). With neither argument nothing is requested and nothing is checked.
 - `SharedCatalogValidator`: `check_object`, `check_relation`, `allows_logical_reference`, `reference_slots`,
-  **`qualifier_evidence_required`** and **`allows_pending_participant`** (added by RP01).
+  **`qualifier_evidence_required`** and **`allows_pending_participant`** (added by RP01) and
+  **`participant_identity_attributes`** (added by RP02).
   - `SlotRule.kind`: `edge_only` (mandatory actual-use edge; an `unknowns` entry may never replace it), `edge_or_unknown`
     (exactly one of edge / unknown), `optional` (edge, explicit unknown or neither; both is contradictory).
   - `qualifier_evidence_required(catalog, rel_type)`: names of catalog-declared *scientific* qualifiers that need their own
     `qualifiers.<name>` evidence (`role` and `evidence_status` are grounded by `$assertion`). WP02 holds no catalog knowledge.
-  - `allows_pending_participant(catalog, rel_type, endpoint)`: catalog-declared pending-capable positions.
+  - `allows_pending_participant(catalog, rel_type, endpoint)`: catalog-declared pending-capable positions. Necessary, never
+    sufficient (section 6).
+  - `participant_identity_attributes(catalog, type_key)`: the catalog-declared *identity* attributes of a type. A participant
+    declares itself unresolved by supplying one of them with the accepted typed Unknown value and its own evidence entry
+    (reuses accepted representations; not a reference-slot `unknowns` entry, not a new wire field). The labeled test double
+    declares `specimen.material` for this purpose; this is a provisional test profile, not accepted catalog content.
   - `Problem(code, path, reason)`: WP02 reports only locations in `SAFE_LOCATIONS` and reasons in `SAFE_REASONS`; anything
     else becomes `operation` / `shared_validator_problem`. No port text or path is forwarded.
 - `LocalState`: authority, lineage, request binding, context currency and scope consistency are *facts supplied by the
@@ -53,7 +61,7 @@ production catalog engine.
 | Fault | Scope | Result |
 |---|---|---|
 | Malformed/size/depth/duplicate key/non-finite/BOM/non-UTF-8 | envelope | `rejected/RESP_STRUCTURE` |
-| Count limits (groups, operations, temp IDs, unresolved) | envelope | `rejected/RESP_STRUCTURE` (I-02) |
+| Count limits (groups, operations, temp IDs, unresolved) | envelope | `rejected/RESP_STRUCTURE` (I-02); found on an already decoded response, so `parse_state` is `parsed` (RP02) |
 | Unknown or missing key at top level, `source`, group (incl. `group_key`, `summary`, `operations`), or operation (any key except `anchor`); unknown operation name; any `depends_on`; duplicate `group_key`; defective `unresolved` item | envelope | `rejected/RESP_SCHEMA` |
 | Absent or invalid operation `anchor`, invalid nested/evidence anchor | owning group | `blocked/GROUP_ANCHOR` |
 | Wrongly typed operation containers or scalars (`attributes`, `qualifiers`, `field_evidence`, `subject`, `object`, `label`, `temp_id`, `type`, `rel_type`, `unknowns`) | owning group | `blocked/GROUP_SEMANTIC` |
@@ -104,7 +112,7 @@ tokens>)`. This does not replace the dispatch-time authority recomputation.
 | I-08 | A relative TimeExpr with a resolved `value` but no `reference_time` is `GROUP_TRUSTED_CONTEXT` (DC-01). | Unchanged. |
 | I-09 | Untrusted clock omits `captured_at`. | **Owner-approved variants (section 4).** Clock validity tightened (P1-04). Replaces the former open question (CR-07 closed). |
 | I-10 | `retryable`/`user_action` values are WP02 interpretations. | **Owner-approved: existing namespaces only.** Shared mapping aligns at integration (CR-03). Pure validation faults are never reported as unknown durable outcomes; `context_invalid` has no response code and no attempt consequence (RD-05). |
-| I-11 | `pending` has no extra check; optional slots unconstrained. | **Superseded.** Pending requires a catalog-declared unresolved participant with explicit unknown provenance; slots are edge-only / edge-or-unknown / optional (section 6). |
+| I-11 | `pending` has no extra check; optional slots unconstrained. | **Superseded (RP01), completed by RP02.** Pending requires all four of: valid group-local participant reference, endpoint-specific catalog permission, the participant's own explicit unresolved declaration, and required evidence. A temp ID, an unrelated unknown attribute or relation-level unknown evidence alone is insufficient. Slots are edge-only / edge-or-unknown / optional (section 6). |
 | I-12 | Outward scope is the group index. | **Owner-approved:** a pure, pre-persistence locator, not a durable group ID; the authorized service maps it to `group_id` (CR-09). |
 
 ## 6. Provenance, pending and slots (P1-02, P1-03)
@@ -114,9 +122,23 @@ tokens>)`. This does not replace the dispatch-time authority recomputation.
   (DS-10 2.3.1). A scalar has no descendants; an invented path is refused (`evidence_for_unasserted_field`).
 - Every present `anchor` and every present `context_ref` is verified exactly, whatever the evidence `basis`.
 - A catalog-declared scientific qualifier present on a relation needs `qualifiers.<name>` evidence (via the port).
-- `pending` is valid only when (a) `$assertion` has `basis: unknown`, `certainty: unknown` and a reason; (b) one endpoint
-  is a group-local `temp_id` participant; and (c) the catalog allows that endpoint of that relation to be pending. A pending
-  edge does not satisfy any slot. A resolved relation relabeled pending is refused.
+- `pending` (I-11, RP02) is valid only when, for one and the same endpoint of the relation, **all** of these hold:
+  1. *valid participant reference*: the endpoint is a `temp_id` naming an object created in the same group. An exact pin,
+     a logical reference, a dangling or cross-group `temp_id` or a malformed reference names an identified/unavailable
+     record and can never be a pending participant;
+  2. *participant's own declaration*: that created object supplies a catalog-declared identity attribute
+     (`participant_identity_attributes`) whose value is exactly the typed Unknown value `{"unknown": true, "reason": <text>}`.
+     This is a declaration about the participant itself. A temp ID alone, an unknown value of a non-identity attribute, an
+     `unknowns` reference-slot entry, or an unknown `$assertion` alone is **not** a declaration;
+  3. *endpoint-specific catalog permission*: `allows_pending_participant(rel_type, <that endpoint>)`; permission for the other
+     endpoint does not carry over;
+  4. *evidence*: the declaration has its own `attributes.<identity>` evidence entry and the relation's `$assertion` is
+     `basis: unknown`, `certainty: unknown` with a reason.
+
+  Contradictions are refused: a participant with both an Unknown and a known identity attribute
+  (`participant_known_and_unknown`); and a stated/inferred relation to a participant that declares itself unresolved
+  (`unresolved_participant_requires_pending`). A pending edge never satisfies a slot. Failures block only the owning group.
+  The finite combination matrix (5 dimensions, 300 cells, independent oracle) is `tests/wp02/test_rp02_pending_matrix.py`.
 - Slots: `edge_only` (`binding_of_attempt`, `binding_uses_instrument` in the CF02 test profile) - edge required, unknown
   refused; `edge_or_unknown` (`plan_ref`, `configuration_ref`) - exactly one; `optional` (`calibration_refs`) - edge, explicit
   unknown or neither, never both.
@@ -127,6 +149,7 @@ tokens>)`. This does not replace the dispatch-time authority recomputation.
 |---|---|---|---|
 | Local pre-dispatch binding failure | `REQ_BINDING` (`pre_dispatch_binding`) | `never_parsed` | attempt `not_parsed` |
 | Mismatch found in an already parsed response (request/source/catalog/domain echo) | `REQ_BINDING` / `REQ_SOURCE` / `RESP_SOURCE_INTEGRITY` / `REQ_CONTEXT_STALE` / `RESP_DOMAIN` | `parsed` | never labeled "not parsed" |
+| Decoded response rejected by a count limit (e.g. more than 16 groups) | `RESP_STRUCTURE` (`CANON_SIZE`, stage `decoded`) | `parsed` | existing code kept; distinct from malformed JSON / byte limits (`parse_failed`) |
 | Old-lineage response/hold row after restore | `REC_OLD_LINEAGE` (`held_before_parse`) | `never_parsed` | held before parse |
 | Authority/scope failure | `AUTH_NOT_FOUND_OR_DENIED` | `never_parsed` | no write |
 
@@ -135,7 +158,7 @@ tokens>)`. This does not replace the dispatch-time authority recomputation.
 | ID | Request (state after RP01) |
 |---|---|
 | CR-01 | Shared `DigestPort` (domain-separated canonical digest), verified against DS-10 3.4/3.5/P13 vectors. Minimum adaptation: a thin adapter over the WP01 canonical API; WP02 keeps no serializer. |
-| CR-02 | Shared catalog declarations: reference slots with kind (edge-only / edge-or-unknown / optional), logical-navigation positions, **pending-capable participant positions**, **scientific qualifiers needing evidence**. Exposed as `reference_slots`, `allows_logical_reference`, `allows_pending_participant`, `qualifier_evidence_required`. |
+| CR-02 | Shared catalog declarations: reference slots with kind (edge-only / edge-or-unknown / optional), logical-navigation positions, **pending-capable participant positions**, **scientific qualifiers needing evidence**, **participant identity attributes** (RP02). Exposed as `reference_slots`, `allows_logical_reference`, `allows_pending_participant`, `qualifier_evidence_required`. |
 | CR-03 | Alias `codes.py` constants and `Finding` to the shared error namespace; align the `context_invalid`, parsed-echo-mismatch and `parse_state` mapping without a competing registry (I-10). |
 | CR-04 | If WP01 provides a strict JSON parser (duplicate keys, floats, 2^53, surrogates, depth, BOM), `wire.py` delegates; agreement tests on the V1-N10 vectors are required either way. |
 | CR-05 | Define the shared `Problem`: finite locations and reason tokens (WP02's `SAFE_LOCATIONS` / `SAFE_REASONS` are the proposed starting set). |
@@ -149,7 +172,7 @@ tokens>)`. This does not replace the dispatch-time authority recomputation.
 
 | ID | Decision needed |
 |---|---|
-| RD-01 | Confirm the `pending` rule (explicit unknown provenance + group-local placeholder + catalog permission) with the DS-10 owner; the catalog form of "declared unresolved participant" is not yet defined. |
+| RD-01 | Confirm with the DS-10 owner that the participant's own declaration is the typed Unknown value of a catalog-declared identity attribute with its own evidence (the representation used by RP02), and settle how the shared catalog declares identity attributes (WP01/WP04). If the owner prefers another representation, the single port method `participant_identity_attributes` is the only code affected. |
 | RD-02 | Broader catalog multiplicity: e.g. whether more than one `binding_uses_instrument` edge, or several `attempt_realizes_plan` edges, are legal. WP02 enforces presence/absence only. |
 | RD-03 | Whether evidence descendant paths beyond interval `.start/.end/.boundary` (e.g. quantity unit, uncertainty) are permitted, and who declares them. |
 | RD-04 | Which relation qualifiers are "scientific" is catalog-declared; the declaration form is a WP01/WP04 decision. |

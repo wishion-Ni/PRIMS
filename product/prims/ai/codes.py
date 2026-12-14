@@ -121,6 +121,9 @@ assert all(any(code.startswith(ns) for ns in NAMESPACES) or code == NO_REVIEWABL
            for code in ALL_CODES)
 
 
+# Lifecycle stage marker for envelope findings made on an already *decoded* response (count limits).
+STAGE_DECODED: Final = "decoded"
+
 # Details of findings made by the local pre-parse gate (``envelope.gate_before_parse``).
 GATE_DETAILS: Final = frozenset({"held_before_parse", "no_write", "pre_dispatch_binding"})
 
@@ -141,6 +144,7 @@ class Finding:
     scope: str
     path: str = ""
     detail: str = ""
+    stage: str = ""  # "" or STAGE_DECODED: the response bytes had already been decoded when this was found
 
     @property
     def actionability(self) -> Actionability:
@@ -156,12 +160,15 @@ class Finding:
 
         ``never_parsed``  a local gate fired before any response byte was interpreted
                           (old lineage hold, authority/scope denial, pre-dispatch binding);
-        ``parse_failed``  the bytes could not be parsed (``RESP_STRUCTURE``);
-        ``parsed``        the response was parsed and the fault was found in its content or in an
-                          echo comparison; it must never be described as "not parsed".
+        ``parse_failed``  the bytes could not be parsed (``RESP_STRUCTURE`` from the decoder);
+        ``parsed``        the response was decoded and the fault was found in its content, in an
+                          echo comparison or in a post-decode count limit (``RESP_STRUCTURE`` with
+                          ``stage == "decoded"``); it must never be described as "not parsed".
         """
         if self.detail in GATE_DETAILS:
             return "never_parsed"
+        if self.stage == STAGE_DECODED:
+            return "parsed"
         if self.code == RESP_STRUCTURE:
             return "parse_failed"
         return "parsed"

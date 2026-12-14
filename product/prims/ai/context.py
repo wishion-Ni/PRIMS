@@ -253,6 +253,12 @@ def check_context_shape(context: Any) -> list[str]:
                     and _text(c["type"])):
                 problems.append("candidate_identity")
                 break
+            if not isinstance(c["label"], str):
+                problems.append("candidate_label_type")
+                break
+            if not isinstance(c["aliases"], list) or not all(isinstance(a, str) for a in c["aliases"]):
+                problems.append("candidate_aliases_type")
+                break
             if (c["object_id"], c["revision"]) in seen:
                 problems.append("candidate_pair_duplicate")
                 break
@@ -290,23 +296,33 @@ def check_context_shape(context: Any) -> list[str]:
 def check_context_binding(
     context: Mapping[str, Any], digest: DigestPort | None, expected_context_digest: str | None = None
 ) -> list[str]:
-    """Optionally re-verify the context's digest bindings with the shared digest port.
+    """Re-verify the context's digest bindings with the shared digest port.
 
-    ``catalog_digest`` is recomputed from the disclosed catalog; when the caller supplies the
-    locally stored ``expected_context_digest`` the whole context is recomputed against it. Both are
-    integrity checks of the *trusted* context at this boundary; they do not replace the dispatch
-    authority recomputation, and without a ``digest`` port nothing is checked here. Expects a
-    context that passed ``check_context_shape``.
+    ``catalog_digest`` is recomputed from the disclosed catalog whenever a ``digest`` port is
+    supplied; when the caller supplies the locally stored ``expected_context_digest`` the whole
+    context is recomputed against it. Supplying ``expected_context_digest`` *requests* digest
+    verification, so it cannot succeed without the port: a missing or unusable port is reported as
+    ``digest_port_unavailable`` rather than being treated as a pass. With neither argument nothing
+    is requested and nothing is checked. These are integrity checks of the *trusted* context at this
+    boundary; they do not replace the dispatch authority recomputation. Total: never raises.
+    Expects a context that passed ``check_context_shape``.
     """
     problems: list[str] = []
-    if digest is None:
+    if expected_context_digest is not None and not _text(expected_context_digest):
+        problems.append("expected_context_digest_malformed")
+    requested = digest is not None or expected_context_digest is not None
+    if not requested:
+        return problems
+    compute = getattr(digest, "digest", None)
+    if not callable(compute):
+        problems.append("digest_port_unavailable")
         return problems
     try:
-        if digest.digest(CATALOG_DOMAIN, context["catalog"]) != context["catalog_digest"]:
+        if compute(CATALOG_DOMAIN, context["catalog"]) != context["catalog_digest"]:
             problems.append("catalog_digest_mismatch")
-        if expected_context_digest is not None and digest.digest(CONTEXT_DOMAIN, context) != expected_context_digest:
+        if _text(expected_context_digest) and compute(CONTEXT_DOMAIN, context) != expected_context_digest:
             problems.append("context_digest_mismatch")
-    except (ValueError, TypeError):
+    except Exception:  # noqa: BLE001 - a port fault is a finite diagnostic, never an escaping exception
         problems.append("context_not_canonicalizable")
     return problems
 
