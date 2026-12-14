@@ -84,22 +84,51 @@
         "limits": "Original allowed paths only; no real data, provider calls, extra spending, I-2, new dependencies, host permission changes, automatic freeze, product integration or release. Original independent evidence preserved; reviewer not a product writer."
       },
       "repair_authorization": {
-        "attempt": "R1-I01-A02-BD02-RP01",
+        "attempt": "R1-I01-A02-BD02-RP02",
         "owner_approval_date_jst": "2026-12-14",
-        "review": "R1-I01-BD02-R01 — HOLD; BD02-R01-01 P1 only; no P0; BD-T11 failed, other 16 criteria passed subject to documented hard-link environment limitation.",
-        "reviewed_head": "a0ef01e9dbbdc86da3c42a0f8dc999b48eecdc55",
-        "reviewed_tree": "c215a901d2ad455d95ed0fe654c6210f80d81ea1",
-        "scope": "Explicit coordinator reassessment and Owner-authorized bounded resumption. Preserve independently verified Coordinator, Authority Policy, Authorizer, trusted identity, receipt assembly, physical schema and historical digests. Repair only DraftJournal/CLI submission and reconciliation durability and necessary WP01 regressions; no further kernel redesign.",
-        "repair_rules": [
-          "Persist submission intent before any business submission; failed or incomplete write or fsync must prevent submission. Unresolved durable intent is not ordinary replay eligibility.",
-          "Preserve original operation ID, payload and binding. Unknown and incomplete terminal journal records require conservative reconciliation across restart; journal failure must not overwrite known persistence truth or lose reconciliation identity.",
-          "No ordinary replay or replacement ID when outcome is uncertain; require authorized reconciliation before a retry. Retain capture-only first submission, current read rules, idempotency and legal verified-no-effect retries.",
-          "Address concurrent submissions within supported journal usage and legacy pending states whose submission history is indeterminate; fail closed where evidence is insufficient."
+        "review": "R1-I01-BD02-R02 — HOLD; BD02-R01-01 closed, BD02-R02-01 P1 and BD02-R02-02 P2 only; no P0; preserve other 16 BD-T criteria subject to existing environment limit.",
+        "reviewed_head": "b9e588a6a01e844359b3cab5bc00be0fffe193bb",
+        "reviewed_tree": "bc4a17e5175a6f514e68414178e51f3dcfd25fb0",
+        "scope": "Explicit coordinator reassessment and Owner-authorized bounded resumption. Only persistent operation identity/payload binding and consistent recovery guidance at the Journal/CLI boundary. Preserve Foundation kernel, Journal v2 durable intent, checked publication, recovery and local mutual exclusion. No schema or historical digest change.",
+        "invariants": [
+          "J-I01: Established durable intent binds scoped operation identity to exact original payload digest and original draft, independently of temporary draft state.",
+          "J-I02: Revocation, binding mismatch and attention do not release the binding.",
+          "J-I03: Authorized absence permits the original payload to retry, not a replacement payload.",
+          "J-I04: Different-payload siblings cannot acquire the established operation identity through ordinary submission or replay.",
+          "J-I05: Restored legitimate authority and binding provide an explicit lawful recovery path for the original request.",
+          "J-I06: Preserve committed exact replay and conflict semantics.",
+          "J-I07: Distinct operation IDs and legitimate first captures remain usable.",
+          "J-I08: Restart and supported journal faults preserve the binding; ambiguous legacy history requires conservative reconciliation rather than arbitrary selection."
         ],
-        "acceptance": "Target BD-T11/CO-1 including independent original journal failure cases, short writes, fsync failures, interruption/restart, known commit with acknowledgment persistence failure, legitimate new submission and authorized reconciliation. Preserve all other BD-T01–T17 and 51 historical RP02 regressions, unchanged schema and receipt digests; record actual hard-link environment result.",
-        "publication": "Existing task/R1-I01-A02-kernel-boundary only, non-force; descendant of reviewed head; targeted independent BD02-R02 before any separate freeze decision.",
-        "limits": "No I-2, real data, provider calls, new expenditure, dependencies, permission changes, automatic freeze, main product integration or release. Further material failure stops for coordinator reassessment."
-      }
+        "repair_rules": [
+          "Establish finite state/transition and interaction matrix before implementation; verify invariants across combinations, not merely original examples. Prefer reconstructing binding from existing checked durable journal history. No new database table, automatic release, reassignment or replacement ID.",
+          "BD02-R02-02: Preserve database persistence truth; make recovery guidance consistent with verified journal state, including terminal publication with failed final checks. Readability alone is not evidence of durability.",
+          "Retain prior RP01 invariants, current authorization, single-local-journal cooperating writer model, exact payload and scope, no automatic resend of unknown results."
+        ],
+        "acceptance": "Target BD-T11/CO-1, original R02 P1/P2 and finite state matrix, verified original-payload recovery, legal independent capture, restart and durable evidence. Preserve previous BD-T01–T17 evidence and full WP01/governance regressions, 51 historical RP02 probes, original 15 transaction cases and unchanged physical schema and historical receipt digests. Independent BD02-R03 before separate freeze decision.",
+        "publication": "Existing task/R1-I01-A02-kernel-boundary only, non-force, descendant of reviewed HEAD; preserve all prior candidates and evidence.",
+        "limits": "No I-2, real data, provider calls, new spend, dependencies, permission changes, automatic freeze, main product integration or release. Further material failure stops for coordinator reassessment."
+      },
+      "repair_history": [
+        {
+          "attempt": "R1-I01-A02-BD02-RP01",
+          "owner_approval_date_jst": "2026-12-14",
+          "review": "R1-I01-BD02-R01 — HOLD; BD02-R01-01 P1 only; no P0; BD-T11 failed, other 16 criteria passed subject to documented hard-link environment limitation.",
+          "reviewed_head": "a0ef01e9dbbdc86da3c42a0f8dc999b48eecdc55",
+          "reviewed_tree": "c215a901d2ad455d95ed0fe654c6210f80d81ea1",
+          "scope": "Explicit coordinator reassessment and Owner-authorized bounded resumption. Preserve independently verified Coordinator, Authority Policy, Authorizer, trusted identity, receipt assembly, physical schema and historical digests. Repair only DraftJournal/CLI submission and reconciliation durability and necessary WP01 regressions; no further kernel redesign.",
+          "repair_rules": [
+            "Persist submission intent before any business submission; failed or incomplete write or fsync must prevent submission. Unresolved durable intent is not ordinary replay eligibility.",
+            "Preserve original operation ID, payload and binding. Unknown and incomplete terminal journal records require conservative reconciliation across restart; journal failure must not overwrite known persistence truth or lose reconciliation identity.",
+            "No ordinary replay or replacement ID when outcome is uncertain; require authorized reconciliation before a retry. Retain capture-only first submission, current read rules, idempotency and legal verified-no-effect retries.",
+            "Address concurrent submissions within supported journal usage and legacy pending states whose submission history is indeterminate; fail closed where evidence is insufficient."
+          ],
+          "acceptance": "Target BD-T11/CO-1 including independent original journal failure cases, short writes, fsync failures, interruption/restart, known commit with acknowledgment persistence failure, legitimate new submission and authorized reconciliation. Preserve all other BD-T01–T17 and 51 historical RP02 regressions, unchanged schema and receipt digests; record actual hard-link environment result.",
+          "publication": "Existing task/R1-I01-A02-kernel-boundary only, non-force; descendant of reviewed head; targeted independent BD02-R02 before any separate freeze decision.",
+          "limits": "No I-2, real data, provider calls, new expenditure, dependencies, permission changes, automatic freeze, main product integration or release. Further material failure stops for coordinator reassessment.",
+          "disposition": "BD02-R02: original BD02-R01-01 CLOSED; nine original scenarios and 17 additional fault combinations pass; BD-T11/CO-1 HOLD on adjacent persistent operation binding defect BD02-R02-01 P1; BD02-R02-02 P2. 490 WP01 passed, one hard-link environment skip; 55 governance passed. Owner accepted this disposition."
+        }
+      ]
     },
     {
       "claim_id": "R1-I02-A02",
@@ -133,24 +162,60 @@
       ],
       "replaces": "R1-I02-A01",
       "repair_authorization": {
-        "attempt": "R1-I02-A02-RP01",
+        "attempt": "R1-I02-A02-RP02",
         "owner_approval_date_jst": "2026-12-14",
-        "review": "R1-I02-R01 — HOLD; four P1 and three related P2; no P0.",
-        "reviewed_head": "a9693b620443c4ecfe05d4d252fb4cd37a666aaa",
-        "reviewed_tree": "a4c637cddd01db2cd0294815615a8810e8d87073",
-        "scope": "Bounded repair within original early pure-logic paths only: group-local anchor/content validation, exact provenance, pending and mandatory-edge semantics, clock trust; associated context binding and shape handling, safe diagnostics and received-request lifecycle classification.",
+        "review": "R1-I02-R02 — HOLD; only P1-03 pending participant remains open, two related P2 residuals; no P0. Preserve other P1 closures and independently verified I-09.",
+        "reviewed_head": "80d98892a14842feae0d54b7f12b29fcc87625c0",
+        "reviewed_tree": "88549c5c82c4337038b1a3de96d995108fdf700f",
+        "scope": "Remaining pending participant semantics, candidate shape/digest verification and truthful parse-stage reporting only, within original WP02 early pure paths. No production catalog engine or new public wire field.",
         "approved_interpretations": {
           "I-04": "Preserve pre-parse local authority/lineage gates; distinguish received echo mismatch from never-parsed lifecycle; precise shared service outcome mapping remains an integration decision.",
           "I-05": "Envelope contract failures reject envelope; local anchor and semantic failures block owning group without suppressing valid siblings.",
           "I-09": "Trusted valid device instant preserves exact literal in source.captured_at and matching trusted_context entry. Untrusted or unusable clock omits both, retains trusted_context object and local original clock evidence. Disclosure scope inventories actual fields; existing context and authority digest rules apply. Preserve historical trusted fixtures; add untrusted variant evidence before context freeze.",
           "I-10": "Use existing error namespaces and align shared mapping later; distinguish pure validation from unknown durable outcomes; no new competing error registry.",
-          "I-11": "Pending requires an allowed declared unresolved participant. Mandatory edge-only, edge-or-unknown and optional slots distinguished; optional calibration may be absent or explicitly unresolved, not contradictory known and unknown assertions for the same slot.",
+          "I-11": "Pending requires all of catalog permission for the specific endpoint, valid participant reference, explicit unresolved declaration about that participant itself, and contract-conforming evidence. A temp ID, unrelated unknown attribute, or relation-level unknown evidence alone is insufficient. Preserve mandatory edge-only, edge-or-unknown, optional slot and optional calibration behavior.",
           "I-12": "Group index is a pure pre-persistence locator, not a durable group ID; authorized service maps to group_id later."
         },
-        "acceptance": "Four P1 and three related P2 repaired within pure scope, deterministic legal controls and negative regressions, full WP02/governance checks, updated vector traceability and I/CR dispositions. No production catalog integration; retain labeled test doubles and all deferred obligations.",
-        "publication": "Existing task/R1-I02-A02-early-intelligence only, non-force; descendant of reviewed head; independent R1-I02-R02.",
-        "limits": "Original claim restrictions remain. No shared DDL, service signatures, provider or persistence, real data, extra spend, automatic freeze, product integration or release."
-      }
+        "repair_rules": [
+          "Before implementation define finite semantic combination matrix for participant declaration, reference mode, endpoint-specific catalog permission, evidence and contradictions. Preserve paired legitimate resolved/unresolved cases and valid sibling groups.",
+          "Reuse accepted shared semantics without conflating Unknown value, Unknowns reference slots and participant identity. A labeled test profile and narrow shared port may express a contract-conforming provisional declaration. If no accepted representation suffices, stop and request a minimal contract decision; no unilateral wire extension.",
+          "P2 context: validate candidate label and aliases types and other exact candidate shape requirements; a requested digest verification cannot silently succeed without its required digest dependency. Preserve finite diagnostics.",
+          "P2 parse lifecycle: a successfully decoded response rejected for group-count limit must retain actual decoded/parsed stage and existing response code."
+        ],
+        "deferred_decisions": {
+          "RD-02": "Shared catalog multiplicity later.",
+          "RD-03": "Retain provisional evidence descendant restriction for accepted cases; shared typed selector contract later.",
+          "RD-04": "Scientific qualifier declaration at WP01/WP04 lowering.",
+          "RD-05": "Authoritative persistence mapping at service integration.",
+          "RD-06": "Keep clearly labeled conservative trusted-clock policy; settle before context freeze.",
+          "RD-07": "Retain compatible early summary/count interpretation; truthful parse stage now."
+        },
+        "acceptance": "Original R02 remaining P1 and P2 residuals plus finite semantic matrix, independent expected outcomes, full WP02/governance regressions and preserved historical/I-09/PIN-01 evidence. Review actual R02 report and retain labeled test doubles. Independent R1-I02-R03 only within repaired early scope.",
+        "publication": "Existing task/R1-I02-A02-early-intelligence only, non-force, descendant of reviewed HEAD; retain prior candidates/evidence.",
+        "limits": "Original claim restrictions remain. No shared DDL, service signatures, new public wire fields, provider or persistence, real data, extra spend, permission changes, automatic freeze, integration or release. Third critical candidate failure requires reassessment under existing governance."
+      },
+      "repair_history": [
+        {
+          "attempt": "R1-I02-A02-RP01",
+          "owner_approval_date_jst": "2026-12-14",
+          "review": "R1-I02-R01 — HOLD; four P1 and three related P2; no P0.",
+          "reviewed_head": "a9693b620443c4ecfe05d4d252fb4cd37a666aaa",
+          "reviewed_tree": "a4c637cddd01db2cd0294815615a8810e8d87073",
+          "scope": "Bounded repair within original early pure-logic paths only: group-local anchor/content validation, exact provenance, pending and mandatory-edge semantics, clock trust; associated context binding and shape handling, safe diagnostics and received-request lifecycle classification.",
+          "approved_interpretations": {
+            "I-04": "Preserve pre-parse local authority/lineage gates; distinguish received echo mismatch from never-parsed lifecycle; precise shared service outcome mapping remains an integration decision.",
+            "I-05": "Envelope contract failures reject envelope; local anchor and semantic failures block owning group without suppressing valid siblings.",
+            "I-09": "Trusted valid device instant preserves exact literal in source.captured_at and matching trusted_context entry. Untrusted or unusable clock omits both, retains trusted_context object and local original clock evidence. Disclosure scope inventories actual fields; existing context and authority digest rules apply. Preserve historical trusted fixtures; add untrusted variant evidence before context freeze.",
+            "I-10": "Use existing error namespaces and align shared mapping later; distinguish pure validation from unknown durable outcomes; no new competing error registry.",
+            "I-11": "Pending requires an allowed declared unresolved participant. Mandatory edge-only, edge-or-unknown and optional slots distinguished; optional calibration may be absent or explicitly unresolved, not contradictory known and unknown assertions for the same slot.",
+            "I-12": "Group index is a pure pre-persistence locator, not a durable group ID; authorized service maps to group_id later."
+          },
+          "acceptance": "Four P1 and three related P2 repaired within pure scope, deterministic legal controls and negative regressions, full WP02/governance checks, updated vector traceability and I/CR dispositions. No production catalog integration; retain labeled test doubles and all deferred obligations.",
+          "publication": "Existing task/R1-I02-A02-early-intelligence only, non-force; descendant of reviewed head; independent R1-I02-R02.",
+          "limits": "Original claim restrictions remain. No shared DDL, service signatures, provider or persistence, real data, extra spend, automatic freeze, product integration or release.",
+          "disposition": "R1-I02-R02: P1-01, P1-02, P1-04 closed, mandatory edge portion of P1-03 passed, pending participant portion remains P1; two related P2 residuals. I-09 independently verified, including actual Foundation canonical API agreement. 315 WP02 and 55 governance passed. Owner accepted HOLD."
+        }
+      ]
     },
     {
       "claim_id": "R1-I04-A02",
@@ -212,6 +277,7 @@
     "No claim is an interface freeze, integration, activation, installed verification or release acceptance.",
     "2026-12-13 JST Owner authorization: R1-I04-A01 (DSH Domain) withdrawn before dispatch, per owner report; prior record retained at b4ff07def14577a426c123b2265589b915720947. R1-I04-A02 is the sole replacement claim, same registration baseline, paths, checkpoint, dependencies and restrictions. Old attempt may not write or integrate. Owner must manually dispatch the replacement.",
     "2026-12-13 JST: Owner accepted R1-I04-R02 early checkpoint only. No product merge, no full WP04 acceptance. Owner approved BD01 after R03 HOLD and replaced R1-I01-A01 (Claude Core), preserving its branch and evidence, with R1-I01-A02 (Codex Foundation). Previous RP02 authority remains historical at 4e6a4998f2d7078cb64075bab1a1d54526c6f046 and no longer permits writes. R1-I02-A01 (DSH Intelligence) withdrawn before dispatch per owner report; R1-I02-A02 (Claude Intelligence) retains original baseline and early pure scope. Only replacement attempts may write, after manual Owner dispatch.",
-    "2026-12-14 JST: Owner accepted both independent HOLD decisions and explicitly approved bounded resumption of BD02-RP01 and WP02-RP01 under unchanged sole writers and original branches. BD02 remains unfrozen; WP02 remains early pure scope. I-09 and associated bounded interpretation decisions are recorded in WP02 repair authorization; formal contract/interface freeze remains separate. WP04 checkpoint unchanged. No product integration or expanded external authority."
+    "2026-12-14 JST: Owner accepted both independent HOLD decisions and explicitly approved bounded resumption of BD02-RP01 and WP02-RP01 under unchanged sole writers and original branches. BD02 remains unfrozen; WP02 remains early pure scope. I-09 and associated bounded interpretation decisions are recorded in WP02 repair authorization; formal contract/interface freeze remains separate. WP04 checkpoint unchanged. No product integration or expanded external authority.",
+    "2026-12-14 JST: Owner accepted BD02-R02 and R1-I02-R02 HOLD, closed original BD02-R01-01, preserved verified kernel and Journal v2, approved bounded BD02-RP02 and WP02-RP02 under existing writers and branches. RP01 authorizations are historical, not continuing write scope. Both repairs require invariant/finite combination matrices before implementation. Pending participant interpretation clarified, RD-02–07 deferred as recorded, verified I-09 retained. No new public wire field or product integration/freeze/activation authority."
   ]
 }
