@@ -82,6 +82,23 @@
           "BD-T15–T17: actual synthetic consumer path, 51 historical RP02 probes, canonical/PIN-01/DC-02/DC-04/CO-1 and all prior regression obligations."
         ],
         "limits": "Original allowed paths only; no real data, provider calls, extra spending, I-2, new dependencies, host permission changes, automatic freeze, product integration or release. Original independent evidence preserved; reviewer not a product writer."
+      },
+      "repair_authorization": {
+        "attempt": "R1-I01-A02-BD02-RP01",
+        "owner_approval_date_jst": "2026-12-14",
+        "review": "R1-I01-BD02-R01 — HOLD; BD02-R01-01 P1 only; no P0; BD-T11 failed, other 16 criteria passed subject to documented hard-link environment limitation.",
+        "reviewed_head": "a0ef01e9dbbdc86da3c42a0f8dc999b48eecdc55",
+        "reviewed_tree": "c215a901d2ad455d95ed0fe654c6210f80d81ea1",
+        "scope": "Explicit coordinator reassessment and Owner-authorized bounded resumption. Preserve independently verified Coordinator, Authority Policy, Authorizer, trusted identity, receipt assembly, physical schema and historical digests. Repair only DraftJournal/CLI submission and reconciliation durability and necessary WP01 regressions; no further kernel redesign.",
+        "repair_rules": [
+          "Persist submission intent before any business submission; failed or incomplete write or fsync must prevent submission. Unresolved durable intent is not ordinary replay eligibility.",
+          "Preserve original operation ID, payload and binding. Unknown and incomplete terminal journal records require conservative reconciliation across restart; journal failure must not overwrite known persistence truth or lose reconciliation identity.",
+          "No ordinary replay or replacement ID when outcome is uncertain; require authorized reconciliation before a retry. Retain capture-only first submission, current read rules, idempotency and legal verified-no-effect retries.",
+          "Address concurrent submissions within supported journal usage and legacy pending states whose submission history is indeterminate; fail closed where evidence is insufficient."
+        ],
+        "acceptance": "Target BD-T11/CO-1 including independent original journal failure cases, short writes, fsync failures, interruption/restart, known commit with acknowledgment persistence failure, legitimate new submission and authorized reconciliation. Preserve all other BD-T01–T17 and 51 historical RP02 regressions, unchanged schema and receipt digests; record actual hard-link environment result.",
+        "publication": "Existing task/R1-I01-A02-kernel-boundary only, non-force; descendant of reviewed head; targeted independent BD02-R02 before any separate freeze decision.",
+        "limits": "No I-2, real data, provider calls, new expenditure, dependencies, permission changes, automatic freeze, main product integration or release. Further material failure stops for coordinator reassessment."
       }
     },
     {
@@ -114,7 +131,26 @@
         "Integration against unfrozen service signatures.",
         "RV-04 evidence or real data."
       ],
-      "replaces": "R1-I02-A01"
+      "replaces": "R1-I02-A01",
+      "repair_authorization": {
+        "attempt": "R1-I02-A02-RP01",
+        "owner_approval_date_jst": "2026-12-14",
+        "review": "R1-I02-R01 — HOLD; four P1 and three related P2; no P0.",
+        "reviewed_head": "a9693b620443c4ecfe05d4d252fb4cd37a666aaa",
+        "reviewed_tree": "a4c637cddd01db2cd0294815615a8810e8d87073",
+        "scope": "Bounded repair within original early pure-logic paths only: group-local anchor/content validation, exact provenance, pending and mandatory-edge semantics, clock trust; associated context binding and shape handling, safe diagnostics and received-request lifecycle classification.",
+        "approved_interpretations": {
+          "I-04": "Preserve pre-parse local authority/lineage gates; distinguish received echo mismatch from never-parsed lifecycle; precise shared service outcome mapping remains an integration decision.",
+          "I-05": "Envelope contract failures reject envelope; local anchor and semantic failures block owning group without suppressing valid siblings.",
+          "I-09": "Trusted valid device instant preserves exact literal in source.captured_at and matching trusted_context entry. Untrusted or unusable clock omits both, retains trusted_context object and local original clock evidence. Disclosure scope inventories actual fields; existing context and authority digest rules apply. Preserve historical trusted fixtures; add untrusted variant evidence before context freeze.",
+          "I-10": "Use existing error namespaces and align shared mapping later; distinguish pure validation from unknown durable outcomes; no new competing error registry.",
+          "I-11": "Pending requires an allowed declared unresolved participant. Mandatory edge-only, edge-or-unknown and optional slots distinguished; optional calibration may be absent or explicitly unresolved, not contradictory known and unknown assertions for the same slot.",
+          "I-12": "Group index is a pure pre-persistence locator, not a durable group ID; authorized service maps to group_id later."
+        },
+        "acceptance": "Four P1 and three related P2 repaired within pure scope, deterministic legal controls and negative regressions, full WP02/governance checks, updated vector traceability and I/CR dispositions. No production catalog integration; retain labeled test doubles and all deferred obligations.",
+        "publication": "Existing task/R1-I02-A02-early-intelligence only, non-force; descendant of reviewed head; independent R1-I02-R02.",
+        "limits": "Original claim restrictions remain. No shared DDL, service signatures, provider or persistence, real data, extra spend, automatic freeze, product integration or release."
+      }
     },
     {
       "claim_id": "R1-I04-A02",
@@ -175,6 +211,7 @@
     "The owner submits execution prompts; this file is reservation evidence, not dispatch.",
     "No claim is an interface freeze, integration, activation, installed verification or release acceptance.",
     "2026-12-13 JST Owner authorization: R1-I04-A01 (DSH Domain) withdrawn before dispatch, per owner report; prior record retained at b4ff07def14577a426c123b2265589b915720947. R1-I04-A02 is the sole replacement claim, same registration baseline, paths, checkpoint, dependencies and restrictions. Old attempt may not write or integrate. Owner must manually dispatch the replacement.",
-    "2026-12-13 JST: Owner accepted R1-I04-R02 early checkpoint only. No product merge, no full WP04 acceptance. Owner approved BD01 after R03 HOLD and replaced R1-I01-A01 (Claude Core), preserving its branch and evidence, with R1-I01-A02 (Codex Foundation). Previous RP02 authority remains historical at 4e6a4998f2d7078cb64075bab1a1d54526c6f046 and no longer permits writes. R1-I02-A01 (DSH Intelligence) withdrawn before dispatch per owner report; R1-I02-A02 (Claude Intelligence) retains original baseline and early pure scope. Only replacement attempts may write, after manual Owner dispatch."
+    "2026-12-13 JST: Owner accepted R1-I04-R02 early checkpoint only. No product merge, no full WP04 acceptance. Owner approved BD01 after R03 HOLD and replaced R1-I01-A01 (Claude Core), preserving its branch and evidence, with R1-I01-A02 (Codex Foundation). Previous RP02 authority remains historical at 4e6a4998f2d7078cb64075bab1a1d54526c6f046 and no longer permits writes. R1-I02-A01 (DSH Intelligence) withdrawn before dispatch per owner report; R1-I02-A02 (Claude Intelligence) retains original baseline and early pure scope. Only replacement attempts may write, after manual Owner dispatch.",
+    "2026-12-14 JST: Owner accepted both independent HOLD decisions and explicitly approved bounded resumption of BD02-RP01 and WP02-RP01 under unchanged sole writers and original branches. BD02 remains unfrozen; WP02 remains early pure scope. I-09 and associated bounded interpretation decisions are recorded in WP02 repair authorization; formal contract/interface freeze remains separate. WP04 checkpoint unchanged. No product integration or expanded external authority."
   ]
 }
