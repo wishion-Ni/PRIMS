@@ -307,11 +307,18 @@ def trusted_capture_time(source_row: Mapping[str, Any]) -> str | None:
 # CO-1 client draft / operation-id journal
 
 
+@dataclass(frozen=True)
+class _DraftIdentity:
+    draft_id: str
+    payload_digest: str
+
+
 class DraftJournal:
     """CO-1: one local append-only journal per client, outside repositories.
 
     Only a v2 draft or a reliably recorded retry can enter ordinary replay.
-    A durable intent fences the scoped operation until an outcome is known.
+    The first intent permanently binds the scope to one draft and payload.
+    Once the Store has established occupancy, it decides replay or conflict.
     Lost terminal records cost an authorized lookup, never a blind resend.
     All writers must use this protocol on the same file. Do not mix versions,
     copy/rotate a live journal or submit its drafts through another path.
@@ -429,8 +436,16 @@ class DraftJournal:
     def _record(self, fd, draft_id, state, **fields):
         self._append(fd, {"format": self.FORMAT, "type": state, "draft_id": draft_id, **fields})
 
-    def state(self) -> dict[str, dict]:
+    def _history(self):
+        """Fold checked lines in append order, independently of staging order.
+
+        An absent key is unbound. None means several legacy drafts could be
+        the original. Neither temporary denial nor a later intent elects a
+        replacement. Occupancy permits Store checks, never cached disclosure.
+        """
         drafts: dict[str, dict] = {}
+        owners: dict[tuple, _DraftIdentity | None] = {}
+        occupied = set()
         for e in self.entries():
             key, kind = e.get("draft_id"), e.get("type")
             if not is_id(key):
@@ -444,43 +459,67 @@ class DraftJournal:
                 fresh = e.get("format") == self.FORMAT and all(req[k] == binding[k] for k in ("actor", "domain_id"))
                 drafts[key] = {"request": req, "binding": binding,
                                "state": "pending" if fresh else "reconciliation_required"}
+                if not fresh:
+                    scope = self._scope(drafts[key])
+                    owners[scope] = None if scope in owners else self._identity(key, drafts[key])
             elif key in drafts:
                 d = drafts[key]
-                if e.get("format") == self.LEGACY and kind == "acknowledged" and "ack" in e:
-                    d.update(state=kind, ack=e["ack"])
+                scope = self._scope(d)
+                if kind in ("intent", "reconciliation_required", "retry") and scope not in owners:
+                    owners[scope] = self._identity(key, d)
+                if kind == "acknowledged" and e.get("format") in (self.FORMAT, self.LEGACY):
+                    ack = e.get("ack")
+                    receipt = ack.get("receipt", ack) if isinstance(ack, dict) else None
+                    if not self._matches(receipt, d["request"]):
+                        d.update(state="reconciliation_required", code="OP_UNKNOWN_OUTCOME")
+                        continue
+                    occupied.add(scope)
+                    d.update(state=kind, ack=ack)
+                    d.pop("code", None)
                 elif e.get("format") != self.FORMAT or kind in ("intent", "reconciliation_required"):
                     d.update(state="reconciliation_required", code="OP_UNKNOWN_OUTCOME")
-                elif kind == "acknowledged" and "ack" in e and d["state"] == "reconciliation_required":
-                    d.update(state=kind, ack=e["ack"])
-                    d.pop("code", None)
-                elif "code" in e and (kind == "attention" or
-                                      (kind == "retry" and d["state"] == "reconciliation_required")):
+                elif kind == "attention" and "code" in e:
+                    # A conflict from the authorized Store also proves that
+                    # this ID already exists, even if first used outside this file.
+                    if e["code"] == "CAP_OPERATION_CONFLICT":
+                        occupied.add(scope)
                     d.update(state=kind, code=e["code"])
-        return drafts
+                elif (kind == "retry" and "code" in e
+                      and d["state"] in ("reconciliation_required", "attention", "retry")):
+                    d.update(state=kind, code=e["code"])
+        return drafts, owners, occupied
+
+    def state(self) -> dict[str, dict]:
+        return self._history()[0]
+
+    @staticmethod
+    def _identity(key, draft):
+        return _DraftIdentity(key, canonical.digest(CAPTURE_DOMAIN, draft["request"]))
 
     @classmethod
     def _scope(cls, draft):
         return tuple(draft["binding"][k] for k in cls.BINDING_KEYS) + (draft["request"]["capture_operation_id"],)
 
     @classmethod
-    def _eligible(cls, drafts):
+    def _eligible(cls, drafts, owners, occupied):
         blocked = {cls._scope(d) for d in drafts.values() if d["state"] == "reconciliation_required"}
-        # After verified absence, a sibling (possibly staged earlier with a
-        # different payload) must not take the original retry's operation ID.
-        retries = {}
+        eligible = {}
         for key, d in drafts.items():
-            if d["state"] == "retry":
-                retries.setdefault(cls._scope(d), key)
-        return {k: d for k, d in drafts.items() if d["state"] in ("pending", "retry")
-                and cls._scope(d) not in blocked and retries.get(cls._scope(d), k) == k}
+            scope = cls._scope(d)
+            if d["state"] not in ("pending", "retry") or scope in blocked:
+                continue
+            if scope in owners and scope not in occupied and owners[scope] != cls._identity(key, d):
+                continue
+            eligible[key] = d
+        return eligible
 
     def pending(self) -> dict[str, dict]:
-        return self._eligible(self.state())
+        return self._eligible(*self._history())
 
     def submit(self, draft_id: str, submit: Callable[[dict], dict], binding: dict) -> dict:
         """Submit a staged draft once through a trusted capture callback."""
         with self._writer() as fd:
-            drafts = self.state()
+            drafts, owners, occupied = self._history()
             draft = drafts.get(draft_id) if isinstance(draft_id, str) else None
             if not draft:
                 raise _reject("draft_id", "unknown draft")
@@ -488,14 +527,20 @@ class DraftJournal:
                 for key, prior in drafts.items():
                     if prior["state"] == "reconciliation_required" and self._scope(prior) == self._scope(draft):
                         return self._unknown(key, prior)
-            if draft_id not in self._eligible(drafts):
+            if draft_id not in self._eligible(drafts, owners, occupied):
                 raise _reject("draft_id", "draft is not eligible for submission")
             return self._submit(fd, draft_id, draft, submit, binding)
 
     def _submit(self, fd, draft_id, draft, submit, binding):
         if draft["binding"] != binding:
-            self._record(fd, draft_id, "attention", code="BINDING_MISMATCH")
-            return {"draft_id": draft_id, "state": "attention", "code": "BINDING_MISMATCH"}
+            result = {"draft_id": draft_id, "state": "attention", "code": "BINDING_MISMATCH"}
+            try:
+                self._record(fd, draft_id, "attention", code="BINDING_MISMATCH")
+            except (OSError, PrimsError):
+                # No Store call. Do not expose the other binding or suggest
+                # lookup by this caller. The previous intent remains in force.
+                result["journal_persisted"] = False
+            return result
         try:
             self._record(fd, draft_id, "intent")
         except OSError:
@@ -537,7 +582,8 @@ class DraftJournal:
         try:
             self._record(fd, draft_id, state, **fields)
         except (OSError, PrimsError):
-            # The intent already excludes replay. Preserve the actual business outcome.
+            # A failed final check can leave a visible terminal line. Keep
+            # the business result and allow authorized re-publication.
             result.update(operation_id=draft["request"]["capture_operation_id"], reconciliation_required=True,
                           journal_persisted=False)
             if state != "acknowledged":
@@ -551,11 +597,12 @@ class DraftJournal:
                 "retryable": False, "user_action": "reconcile", "detail": {"reconciliation_required": True}}
 
     def reconcile(self, draft_id, facade, binding):
-        """Authorized lookup only. A confirmed miss allows a separate explicit retry."""
+        """Repeatable authorized lookup, including after a failed final publication check."""
         with self._writer() as fd:
-            draft = self.state().get(draft_id)
-            if not draft or draft["state"] != "reconciliation_required":
-                raise _reject("draft_id", "no unknown draft")
+            drafts, owners, occupied = self._history()
+            draft = drafts.get(draft_id)
+            if not draft or draft["state"] == "pending":
+                raise _reject("draft_id", "no attempted draft")
             req, ident = draft["request"], facade.store.identity
             expected = dict(store_id=ident.store_id, store_instance_id=ident.store_instance_id,
                             lineage_id=ident.lineage_id, actor=req["actor"], domain_id=req["domain_id"])
@@ -571,25 +618,41 @@ class DraftJournal:
             except OSError:
                 return self._unknown(draft_id, draft)
             if view == {"state": "not_found"}:
+                scope = self._scope(draft)
+                if scope in occupied or (scope in owners and owners[scope] != self._identity(draft_id, draft)):
+                    return self._unknown(draft_id, draft)
                 return self._finish(fd, draft_id, draft, "retry", code="CAP_NOT_DURABLE")
             if isinstance(view, dict) and view.get("state") == "completed":
                 ack = view.get("receipt")
-                if (not view.get("reconciliation_required") and self._matches(ack, req)
-                        and view.get("payload_digest") == ack["payload_digest"]):
-                    return self._finish(fd, draft_id, draft, "acknowledged", ack=ack)
+                if (not view.get("reconciliation_required") and isinstance(ack, dict)
+                        and view.get("payload_digest") == ack.get("payload_digest")):
+                    if self._matches(ack, req):
+                        return self._finish(fd, draft_id, draft, "acknowledged", ack=ack)
+                    # A lost conflict marker on a sibling must not strand
+                    # the whole scope. Require a verified match to a known
+                    # request before settling the other draft as a conflict.
+                    if any(self._scope(other) == self._scope(draft) and self._matches(ack, other["request"])
+                           for other in drafts.values()):
+                        return self._finish(fd, draft_id, draft, "attention", code="CAP_OPERATION_CONFLICT")
             return self._unknown(draft_id, draft)
 
     def replay(self, submit: Callable[[dict], dict], binding: dict) -> list[dict]:
         results = []
         with self._writer() as fd:
+            drafts, owners, occupied = self._history()
             deferred = set()
-            for key, draft in self.pending().items():
-                if self._scope(draft) in deferred:
+            for key, draft in self._eligible(drafts, owners, occupied).items():
+                scope = self._scope(draft)
+                if scope in deferred:
                     continue
                 result = self._submit(fd, key, draft, submit, binding)
                 results.append(result)
-                if result["state"] == "retry":
-                    deferred.add(self._scope(draft))
+                # The batch snapshot predates the intent just written. A
+                # refusal must not let another candidate run in this batch.
+                if result["state"] == "acknowledged" or result.get("code") == "CAP_OPERATION_CONFLICT":
+                    occupied.add(scope)
+                elif scope not in occupied or result["state"] == "retry":
+                    deferred.add(scope)
                 if (result["state"] == "reconciliation_required" or result.get("reconciliation_required")
                         or result.get("submitted") is False):
                     break

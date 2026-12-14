@@ -288,6 +288,8 @@ def _run(args, out: dict) -> Any:
                 res = journal.reconcile(args.draft_id, f, binding)
                 if res["state"] == "reconciliation_required":
                     _journal_error(out, res)
+                if res["state"] == "attention":
+                    raise PrimsError(res["code"], "the operation committed with a different payload")
                 return res
             results = journal.replay(lambda r: f.capture_source(r)["receipt"], binding)
             if results and results[-1]["state"] == "reconciliation_required":

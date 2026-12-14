@@ -174,7 +174,7 @@ class JournalDurability(rp._Kit):
 
     def test_known_commit_survives_lost_ack(self):
         self.f.close()
-        for fault in ("failure", "short", "last", "fsync", "delimiter"):
+        for fault in ("failure", "short", "last", "false-count", "fsync", "delimiter"):
             with self.subTest(fault=fault):
                 self.path = self.kit.case / fault
                 before = durable(self.kit)
@@ -201,7 +201,7 @@ class JournalDurability(rp._Kit):
 
     def test_no_effect_requires_complete_retry_transition(self):
         self.f.close()
-        for fault in ("failure", "short", "last", "fsync", "delimiter"):
+        for fault in ("failure", "short", "last", "false-count", "fsync", "delimiter"):
             with self.subTest(fault=fault):
                 self.path = self.kit.case / fault
                 before = durable(self.kit)
