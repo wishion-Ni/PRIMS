@@ -469,6 +469,120 @@
         ],
         "write_status": "Early definition work stopped. Further WP04 writes need a new explicit claim update. Preserve reviewed candidate for planned integration after WP03."
       }
+    },
+    {
+      "baseline": "411df4644cb0552a21c8fbfcb8aeeda90783abec",
+      "baseline_tree": "b4250fba70130bc987fc2950d791a9e87e40347f",
+      "pinned_interface": {
+        "revision": "wp01-i1/6",
+        "commit": "411df4644cb0552a21c8fbfcb8aeeda90783abec",
+        "tree": "b4250fba70130bc987fc2950d791a9e87e40347f",
+        "schema_digest": "sha256:e6a9181c23eaa9b5dbc423f4bcc7006aeb768ed34c6d9a31db2d2343cbce5591"
+      },
+      "status": "reserved_authorized",
+      "owner_approval_date_jst": "2026-12-15",
+      "authorization_parent_main": "da37a6c79e72b3e3f9385cf8d559d462d4c70828",
+      "baseline_branch": "integration/r1-l1",
+      "shared_limits": [
+        "Synthetic L1 only; accepted OD-1–05 and RD-05 are authoritative; CR-L1-06/D-03/IV-T and RD-01C positive pending deferred, not satisfied.",
+        "No shared DDL, schema migration, facade/contract/signature or shared test support edits; no WP04 merge, production catalog lowering, I-2, L2/RV-04, provider/network operation, real data, new spend or dependencies, host/ACL/global Git changes or release.",
+        "Use installable DS-10 synthetic catalog and existing shared catalog/pin/canonical/authority/kernel APIs. Missing required slot rules or semantic checks fail closed; no fabricated facts or silent validation bypass.",
+        "Reuse existing role Project/workspace, clean native Git and exact refs; no new registered worktree or automatic expert dispatch. Owner manually dispatches; no assumed quota.",
+        "No main/integration/accepted source branch writes. Create only designated task branch from exact common baseline, normal governance-only merge of latest authoritative claim, preserve product bytes before implementation; non-force publication. No independent acceptance or integration claimed by implementer."
+      ],
+      "stop_criteria": [
+        "Unexpected ref, dirty/unverified workspace, merge conflict, scope overlap, need for shared interface/schema/authority changes, material contract contradiction or P0/P1, inability to prove required transaction/authorization behavior or failed required regressions.",
+        "Any real network/provider/secret access, real data, unauthorized costs/dependencies or scope expansion; stop and report, no automatic additional repair."
+      ],
+      "claim_id": "R1-L1-02-A01",
+      "task_id": "R1-L1-02",
+      "attempt": "R1-L1-02-A01",
+      "owner": "Claude Intelligence",
+      "publication_branch": "task/R1-L1-02-A01-persistence",
+      "workspace": "Reuse existing PRIMS Claude Intelligence implementation workspace (not the independent review snapshot); verify actual local root and cleanliness. No new registered worktree.",
+      "scope": "Bounded synthetic L1 WP02: implement ten existing facade delegate targets in owning request service using accepted early pure WP02 logic; durable T-REQ, T-DISPATCH, raw receipt, decode/validate/final settlement, scoped candidates, held read/dispose and attempt/cancel behavior. In-process dev_fixture only, no external adapters/secret paths or actual transport.",
+      "allowed_paths": [
+        "product/prims/ai/",
+        "product/prims/service/request.py",
+        "product/tests/wp02/",
+        "product/fixtures/ai/"
+      ],
+      "dependencies": [
+        "Verified integration/r1-l1 exact common baseline and frozen I-1 /6",
+        "Accepted R1-I02-A02 early pure logic (RD-01C explicitly deferred)",
+        "R1-L1-01 contract decisions; DS-09 §§3–4, DS-10 §§1–4, 6, 9–10; DC-01/CK-2 and PIN-01 synthetic"
+      ],
+      "implementation_requirements": [
+        "Use exact frozen facade delegate signatures: request_enrichment, build_context, request_proposal, cancel_enrichment, get_attempt, store_raw_response, decode_response, validate_proposal, get_held, dispose_held. Reuse kernel held lookup/disposition and current authorization. No fake success or competing implementations.",
+        "T-REQ persists exact authorized request/context/candidates/attempt and canonical digests atomically; build context from existing exact source/candidate revision pins; actual disclosure fields and trusted clock policy OD-4; no request rows on context_invalid.",
+        "T-DISPATCH revalidate current authority/context/source and exact disclosure before effect, commit prepared->dispatched before in-process synthetic delivery; predispatch mismatch atomically not_sent + exact outcome per RD-05. Timeout/unknown no automatic resend, duplicate/late inert, no external send. Respect single attempt per request.",
+        "Persist matched raw bytes/digest once in authorized separate reception stage, preserve actual parse status; foreign/unmatched/old lineage held before parse without fabricated binding. Use accepted validator and frozen outcome matrix. Final settlement atomically persists corresponding rejected/held/committed result and facts, exact held association, proposal revision/groups/pins/generation, valid siblings retained, all-blocked held; never admit records. No duplicate or late effects.",
+        "Keep unresolved mentions in exact canonical revision payload; no pending identity fabrication or auto-select. Fail closed on interval/actual-use requirement and missing catalog rule per OD-2, preserve exact source anchors, finite diagnostics and existing namespaces."
+      ],
+      "checkpoint": "Synthetic L1 request-to-durable-proposal lifecycle via public facade on actual DEV store, not full WP02/context freeze/provider readiness. Tests demonstrate exact authorized context/pins/digests and CK-2, dispatch/revocation/stale/source/timeout/unknown/duplicate/late/no-resend, raw and parse stages, RD-05 all legal outcomes, old-lineage/unmatched holds, valid siblings and all-blocked, rollback/replay, no effects on domain/authority violations, no pending/interval bypass. Account for existing 392 WP02 and 550 WP01, 55 governance and context/readiness; focused tests plus one complete applicable regression set. Report exact limitations and evidence; independent targeted reviewer later, separate from implementer.",
+      "evidence_path": "product/tests/wp02/EVIDENCE_R1-L1-02-A01.md",
+      "not_authorized": [
+        "WP03 review/admission implementation or shared product changes",
+        "External HTTPS/manual bridge production route activation, DPAPI/secret access, network or provider calls, RV-04, full WP02 or context freeze"
+      ]
+    },
+    {
+      "baseline": "411df4644cb0552a21c8fbfcb8aeeda90783abec",
+      "baseline_tree": "b4250fba70130bc987fc2950d791a9e87e40347f",
+      "pinned_interface": {
+        "revision": "wp01-i1/6",
+        "commit": "411df4644cb0552a21c8fbfcb8aeeda90783abec",
+        "tree": "b4250fba70130bc987fc2950d791a9e87e40347f",
+        "schema_digest": "sha256:e6a9181c23eaa9b5dbc423f4bcc7006aeb768ed34c6d9a31db2d2343cbce5591"
+      },
+      "status": "reserved_authorized",
+      "owner_approval_date_jst": "2026-12-15",
+      "authorization_parent_main": "da37a6c79e72b3e3f9385cf8d559d462d4c70828",
+      "baseline_branch": "integration/r1-l1",
+      "shared_limits": [
+        "Synthetic L1 only; accepted OD-1–05 and RD-05 are authoritative; CR-L1-06/D-03/IV-T and RD-01C positive pending deferred, not satisfied.",
+        "No shared DDL, schema migration, facade/contract/signature or shared test support edits; no WP04 merge, production catalog lowering, I-2, L2/RV-04, provider/network operation, real data, new spend or dependencies, host/ACL/global Git changes or release.",
+        "Use installable DS-10 synthetic catalog and existing shared catalog/pin/canonical/authority/kernel APIs. Missing required slot rules or semantic checks fail closed; no fabricated facts or silent validation bypass.",
+        "Reuse existing role Project/workspace, clean native Git and exact refs; no new registered worktree or automatic expert dispatch. Owner manually dispatches; no assumed quota.",
+        "No main/integration/accepted source branch writes. Create only designated task branch from exact common baseline, normal governance-only merge of latest authoritative claim, preserve product bytes before implementation; non-force publication. No independent acceptance or integration claimed by implementer."
+      ],
+      "stop_criteria": [
+        "Unexpected ref, dirty/unverified workspace, merge conflict, scope overlap, need for shared interface/schema/authority changes, material contract contradiction or P0/P1, inability to prove required transaction/authorization behavior or failed required regressions.",
+        "Any real network/provider/secret access, real data, unauthorized costs/dependencies or scope expansion; stop and report, no automatic additional repair."
+      ],
+      "claim_id": "R1-L1-03-A01",
+      "task_id": "R1-L1-03",
+      "attempt": "R1-L1-03-A01",
+      "owner": "DSH Engineering",
+      "publication_branch": "task/R1-L1-03-A01-review-admission",
+      "workspace": "Reuse E:\\Development\\PRIMS-WT\\03-engineering and existing PRIMS-Engineering Project; clean switch from completed CR branch to new designated branch only.",
+      "scope": "Bounded synthetic L1 WP03: implement six existing facade delegate targets for review/edit/decide/reject/reopen/admit against legal synthetic persisted proposal fixtures, exact authorization, one-group transaction and source-linked receipt. Parallel with WP02; real combined proposal tests deferred to L1 integration after WP02 checkpoint.",
+      "allowed_paths": [
+        "product/prims/service/review.py",
+        "product/prims/service/admission.py",
+        "product/prims/service/receipts.py",
+        "product/prims/service/intervals.py",
+        "product/tests/wp03/",
+        "product/fixtures/review/"
+      ],
+      "dependencies": [
+        "Verified integration/r1-l1 exact common baseline and frozen I-1 /6",
+        "R1-L1-01 contract decisions; DS-09 §§6–7, DS-10 §5, SC §§7, 9, 11; PIN-01/DC-02/DC-04",
+        "WP02 actual proposals required only for subsequent L1 integration; use lawful synthetic persisted proposals now"
+      ],
+      "implementation_requirements": [
+        "Implement exact frozen facade targets open_review, decide_group, edit_group, reject_group, reopen_group, admit_group. Current domain/read/propose/approve/admit authority per frozen contracts, exact target and scope; no broad kernel access or shared API changes.",
+        "Render persisted canonical proposal revision, exact group/pin/generation/base/ack data and source-grounded unresolved mentions; no fabricated identity. Human edit may confirm an exact authorized candidate in new revision only, invalidating all active unconsumed proposal approvals. No separate resolved lifecycle.",
+        "Review approve/defer/reject/reopen through existing operation transaction contracts with exact revision/generation/digest and pins/ack set; reject only target group and invalidate active approvals atomically, defer no invalidation, reopen fresh generation, no admitted group mutation. Recompute current authority/base at approval and admission; do not rely on UI state.",
+        "Admit one dependency-closed group atomically; exact temp-ID resolution and record/relation/evidence row bindings via shared catalog/pin APIs; kernel-validated receipt from actual rows, exact field evidence/link equality, no fabricated effect. Replay original result only after current authority recheck; conflict, stale, revoked, double-admit and rollback controls. Preserve historical receipt digest and profiles.",
+        "Fail closed for interval/actual-use checks not available, with GROUP_SEMANTIC / interval_checks_unavailable per OD-2; intervals.py only necessary fail-closed boundary, no full interval tables/classifier or D-03/IV-T work. No positive pending edge or unsupported catalog rules."
+      ],
+      "checkpoint": "Synthetic L1 review-to-admission via actual DEV store public facade and lawful persisted proposal fixtures that satisfy /6 outcome/seal invariants, not complete WP03/I-2. Test open review and exact source evidence, unresolved edit path, edit/reject/defer/reopen and approval invalidation/scope, exact pin/ack/generation, authorization revocation, dependency closure, atomic admission, receipt/link equality, replay/stale/conflict/rollback, no double effect and fail-closed intervals/pending. Account for existing 550 WP01, 392 WP02, 55 governance; run focused WP03 and one applicable complete regression set plus context/readiness. Independent targeted review later. Combined actual WP02-proposal acceptance only during subsequent authorized integration.",
+      "evidence_path": "product/tests/wp03/EVIDENCE_R1-L1-03-A01.md",
+      "not_authorized": [
+        "WP02 request service or provider work",
+        "Full intervals/calibration/actual-use checks, I-2, file/restore, production catalog, full WP03 acceptance"
+      ]
     }
   ],
   "ui01_continuation": {
@@ -494,7 +608,8 @@
     "2026-12-15 JST: Owner accepted R1-I01-L1-CR-R01 HOLD on ce6f3b68469d012046cfdade5bc0fc43f4cdab9b; CR-L1-01/03/04/05 independent PASS retained, F-01 P1 only. Authorize DSH Engineering as sole writer for R1-I01-L1-CR-A01-RP01, RO-I01–06 and fixed terminal matrix, necessary schema and verified held association/limited authority interactions only. Two P3 items deferred. Prior /5 freeze, accepted branches, L1 baseline, OD/RD-05 and later obligations unchanged. No new implementation claims, integration, I-2 or re-pin authorized.",
     "2026-12-15 JST: Owner accepted CR-R02 HOLD on f9bee484fcea4cc9531906d91d998604035fd111; closed F-01 original reproductions, retained RO-I01–03/05–06, Held and CR-L1-01/03/04/05 passes. F-02 P1 only, RO-I04 reverse atomicity open. DSH sole writer for RP02 existing Commit Seal checks and necessary test/fixture/schema digest adjustments only; RP01 historical. All P3/P4 deferred; /5 frozen, /6 unfrozen. No integration, new WP implementation, I-2 or re-pin authorized.",
     "2026-12-15 JST: Owner accepted CR-R03 on 3014cef1ab9d047fb85090722d63b02752397813, formally closed F-02, retained prior independent passes; F-03 P2 only. RP02 write authority ended. DSH sole writer for RP03 micro-patch removing only not_sent Commit Seal transaction-kind precondition; necessary tests/schema digest only. DSH complete regression, Claude CR-R04 incremental independent acceptance; no redundant full independent suite run if exact delta and complete regression verified. P3/P4 deferred; /5 frozen, /6 unfrozen; no integration, new WP claim or re-pin.",
-    "2026-12-15 JST: Owner accepted CR-R04 incremental PASS, closed F-01–03/RO-I01–06/CR-L1-01–05, ended RP03 write authority; froze I-1 wp01-i1/6 at 411df4644cb0552a21c8fbfcb8aeeda90783abec with exact digest and preserved /5 history. Authorized controlled fast-forward integration and bounded L1 WP02/WP03 claims conditional on verified integration. All deferred obligations remain; no I-2, real provider/data or release."
+    "2026-12-15 JST: Owner accepted CR-R04 incremental PASS, closed F-01–03/RO-I01–06/CR-L1-01–05, ended RP03 write authority; froze I-1 wp01-i1/6 at 411df4644cb0552a21c8fbfcb8aeeda90783abec with exact digest and preserved /5 history. Authorized controlled fast-forward integration and bounded L1 WP02/WP03 claims conditional on verified integration. All deferred obligations remain; no I-2, real provider/data or release.",
+    "2026-12-15 JST: controlled integration/r1-l1 fast-forward verified at exact frozen /6 commit 411df4644cb0552a21c8fbfcb8aeeda90783abec, identical tree; accepted source branches unchanged. Owner-approved R1-L1-02-A01 (Claude Intelligence) and R1-L1-03-A01 (DSH Engineering) registered on this common baseline, disjoint paths and synthetic-only scope. No main product merge, I-2, provider activation, real data, full package acceptance or release."
   ],
   "l1_preparation": {
     "owner_approval_date_jst": "2026-12-15",
@@ -962,7 +1077,7 @@
     }
   },
   "l1_integration": {
-    "status": "reserved_authorized",
+    "status": "checkpoint_review_passed",
     "owner": "Project Control",
     "owner_approval_date_jst": "2026-12-15",
     "branch": "integration/r1-l1",
@@ -979,16 +1094,21 @@
     "stop_criteria": [
       "Ref mismatch, non-fast-forward, unexpected product changes or unavailable safe ref update; stop for Project Control."
     ],
-    "pending_claims": [
-      {
-        "attempt": "R1-L1-02-A01",
-        "owner": "Claude Intelligence"
-      },
-      {
-        "attempt": "R1-L1-03-A01",
-        "owner": "DSH Engineering"
-      }
-    ],
-    "limits": "No task execution before verified integration and explicit claim registration; no I-2, real provider/data, spend or release."
+    "limits": "No task execution before verified integration and explicit claim registration; no I-2, real provider/data, spend or release.",
+    "checkpoint_result": {
+      "owner_approval_date_jst": "2026-12-15",
+      "result": "PASS — controlled exact fast-forward verified, not end-to-end L1 product acceptance.",
+      "head": "411df4644cb0552a21c8fbfcb8aeeda90783abec",
+      "tree": "b4250fba70130bc987fc2950d791a9e87e40347f",
+      "previous_head": "e06873f1738158e3f06c6416a7e2a4ed19414d6c",
+      "method": "GitHub update_ref force=false expected_sha=previous head, success and separate readback. Identical candidate HEAD/Tree imply all product bytes identical; main product unchanged. Three accepted source branches and CR branch verified unchanged.",
+      "evidence": "RP03 implementation regression and CR-R04 incremental independent acceptance carried from exact candidate, no coordinator local rerun; no new merge commit or code changes.",
+      "governance_note": "Integration intentionally remains at exact reviewed product candidate (historical embedded Claim). Current main is authoritative; each implementation task must incorporate latest main Claim by governance-only merge before edits.",
+      "write_status": "Controlled advancement finished; no further integration writes authorized by this step."
+    },
+    "issued_claims": [
+      "R1-L1-02-A01",
+      "R1-L1-03-A01"
+    ]
   }
 }
