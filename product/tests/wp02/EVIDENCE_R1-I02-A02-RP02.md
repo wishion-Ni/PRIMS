@@ -1,5 +1,7 @@
 # Evidence - R1-I02-A02-RP02 bounded pending participant and pure boundary repair
 
+> **Superseded in part by RP03.** The attribute-derived participant declaration (`participant_identity_attributes`) and the 300-cell matrix described below were rejected by R1-I02-R03 and removed by R1-I02-A02-RP03; the DigestPort checks were hardened. See `EVIDENCE_R1-I02-A02-RP03.md`. Sections 2 (residuals B and C) remain accurate for parse lifecycle and candidate shape.
+
 Implementer claims and implementer-run checks only. Nothing here is independent verification,
 acceptance, a frozen-interface claim or full WP02 acceptance. Review verdict: **not yet reviewed**
 (next review: R1-I02-R03, within the repaired early scope).

@@ -136,20 +136,8 @@ class SharedCatalogValidator(Protocol):
         ...
 
     def allows_pending_participant(self, catalog: Mapping[str, Any], rel_type: str, endpoint: str) -> bool:
-        """True only where the catalog declares that ``endpoint`` of ``rel_type`` may be an
-        unresolved/pending participant (DS-10 section 2.3.1 ``pending``). Permission is
-        endpoint-specific and is necessary but never sufficient: the participant itself must also
-        declare that it is unresolved (see ``participant_identity_attributes``)."""
-        ...
-
-    def participant_identity_attributes(self, catalog: Mapping[str, Any], type_key: str) -> Sequence[str]:
-        """Names of the catalog-declared *identity* attributes of ``type_key`` (empty when the type
-        has none, so an object of that type cannot be a declared unresolved participant).
-
-        A participant declares that it is unresolved by supplying one of these attributes with the
-        accepted typed Unknown value ``{"unknown": true, "reason": <text>}`` and its own
-        ``field_evidence`` entry at ``attributes.<name>``; a known value of such an attribute says
-        the participant is identified. This reuses the accepted Unknown value and field-evidence
-        representations: it is neither a reference-slot ``unknowns`` entry nor a new wire field.
-        WP02 owns no catalog knowledge of which attributes identify a participant."""
+        """True only where the catalog declares that ``endpoint`` of ``rel_type`` may carry an
+        unresolved-participant declaration (the catalog-declared relation qualifier
+        ``unresolved_participant``, RD-01 / RD01-I03). Permission is endpoint-specific and is necessary
+        but never sufficient; see ``groups`` for the other conditions."""
         ...

@@ -15,8 +15,9 @@ here is WP02-owned structural orchestration and AI-specific rules:
   every present anchor / trusted-context reference is validated whatever the evidence basis;
 * trusted-context exact match (``GROUP_TRUSTED_CONTEXT``), incl. DC-01 relative time;
 * ``unknowns`` slots: mandatory edge-only, edge-or-explicit-unknown and optional slots;
-* ``pending`` only for a participant that itself declares it is unresolved, at an endpoint the catalog
-  permits, with the required evidence (DS-10 section 2.3.1, interpretation I-11).
+* ``pending`` only with the catalog-declared ``unresolved_participant`` endpoint declaration, its own
+  evidence and endpoint permission (DS-10 section 2.3.1, RD-01); see ``_finish_pending`` for why no
+  pending edge is currently representable.
 
 Group-local vs envelope-wide (interpretation I-05): wire *keys* (unknown or missing operation
 keys other than ``anchor``, operation names, ``depends_on``) are envelope contract faults checked in
@@ -49,6 +50,9 @@ EVIDENCE_KEYS = frozenset(
     {"basis", "anchor", "context_ref", "derivation", "reason", "certainty", "epistemic_status"}
 )
 EVIDENCE_STATUSES = ("stated", "inferred", "pending")
+# RD-01 (Owner-approved): the catalog-declared relation qualifier that declares the participant at one
+# endpoint unresolved. It lives in the existing qualifiers container; it is not a new wire field.
+UNRESOLVED_PARTICIPANT = "unresolved_participant"
 STATED_CERTAINTY = ("explicit_statement", "deterministic_normalization")
 _GROUP_CODES = frozenset({
     codes.GROUP_SEMANTIC, codes.GROUP_ANCHOR, codes.GROUP_REF_UNAVAILABLE, codes.GROUP_TRUSTED_CONTEXT,
@@ -89,12 +93,6 @@ def _is_int(v: Any) -> bool:
 
 def _is_str(v: Any) -> bool:
     return isinstance(v, str)
-
-
-def _is_unknown_value(v: Any) -> bool:
-    """The accepted typed Unknown value: exactly ``{"unknown": true, "reason": <non-blank text>}``."""
-    return (isinstance(v, dict) and set(v) == {"unknown", "reason"} and v["unknown"] is True
-            and _nonblank(v["reason"]))
 
 
 def _nonblank(v: Any) -> bool:
@@ -138,10 +136,6 @@ class _GroupValidator:
         self.temp_types: dict[str, str | None] = {}
         self._slot_checks: list = []
         self._relation_edges: list = []
-        # pending participants (I-11): per group-local temp_id, the participant's own declaration
-        self.participant_state: dict[str, str] = {}          # "identified" | "unresolved" | "contradictory"
-        self.declaration_paths: dict[str, list[str]] = {}    # evidence paths of the unresolved declaration
-        self.create_evidence: dict[str, dict[str, dict]] = {}
         self._relation_checks: list = []
 
     # -- helpers ---------------------------------------------------------------------
@@ -317,11 +311,7 @@ class _GroupValidator:
         for s in slots:
             permitted.add(f"unknowns.{s}")
             required.add(f"unknowns.{s}")
-        ev_out = self._evidence_map(op, p, permitted, required)
-        if _is_str(op["temp_id"]) and op["temp_id"] not in self.create_evidence:
-            self.create_evidence[op["temp_id"]] = ev_out
-        if _is_str(op["temp_id"]) and self.participant_state.get(op["temp_id"]) == "contradictory":
-            self.add(codes.GROUP_SEMANTIC, p + ".attributes", "participant_known_and_unknown")
+        self._evidence_map(op, p, permitted, required)
         if typed:
             self._slot_checks.append((i, op, set(slots), rules))
 
@@ -368,77 +358,68 @@ class _GroupValidator:
         self.add(codes.GROUP_SEMANTIC, path, "ref_malformed")
         return None
 
-    def _classify_participants(self, ops: Sequence[Mapping[str, Any]]) -> None:
-        """Participant declaration of every group-local created object (DS-10 2.3.1, I-11).
-
-        An object *declares itself unresolved* when it supplies a catalog-declared identity attribute
-        (``participant_identity_attributes``) with the accepted typed Unknown value. It is
-        *identified* when it supplies no such Unknown identity value, and *contradictory* when it
-        supplies both an Unknown and a non-Unknown value of identity attributes (a participant cannot
-        be both known and unknown). Nothing else declares a participant unresolved: not a temp ID,
-        not an unrelated unknown attribute, not relation-level unknown evidence.
-        """
-        seen: set[str] = set()
-        for op in ops:
-            if op["op"] != "create_object" or not _is_str(op["temp_id"]) or op["temp_id"] in seen:
-                continue
-            seen.add(op["temp_id"])
-            if not (_is_str(op["type"]) and isinstance(op["attributes"], dict)):
-                continue
-            try:
-                names = [n for n in self.shared.participant_identity_attributes(self.catalog, op["type"])
-                         if isinstance(n, str)]
-            except TypeError:
-                names = []
-            present = [n for n in names if n in op["attributes"]]
-            unknown = [n for n in present if _is_unknown_value(op["attributes"][n])]
-            known = [n for n in present if n not in unknown]
-            if unknown and known:
-                state = "contradictory"
-            elif unknown:
-                state = "unresolved"
-            else:
-                state = "identified"
-            self.participant_state[op["temp_id"]] = state
-            self.declaration_paths[op["temp_id"]] = [f"attributes.{n}" for n in unknown]
-
-    def _local_participant(self, ref: Any) -> str | None:
-        """The temp_id when ``ref`` is a valid reference to a group-local created object, else None.
-        Exact pins and logical references name an existing, identified record, never a pending one."""
-        if isinstance(ref, dict) and set(ref) == {"temp_id"} and _is_str(ref["temp_id"]) and ref["temp_id"] in self.temp_types:
-            return ref["temp_id"]
-        return None
-
     def _finish_pending(self) -> None:
-        """``pending`` is valid only for a declared unresolved participant (DS-10 2.3.1, I-11).
+        """Unresolved-participant declaration and ``pending`` (DS-10 2.3.1; RD-01, RD01-I01..I08).
 
-        Pending needs, for one and the same endpoint: a valid group-local participant reference,
-        the participant's own unresolved declaration, endpoint-specific catalog permission and the
-        required evidence (the declaration's own evidence entry and unknown-basis assertion evidence).
-        Conversely a relation that names a declared-unresolved participant cannot be an established
-        (stated/inferred) association: that would assert it known and unknown at once.
+        Object identity, attribute completeness and relation evidence status are independent: an
+        identified participant with unknown attributes may have a stated or inferred association
+        (nothing here looks at attributes). The only way to say that a participant at a relation
+        endpoint is unresolved is the catalog-declared relation qualifier ``unresolved_participant``
+        (value ``subject`` or ``object``) with its own ``field_evidence`` entry. ``pending`` and the
+        declaration require each other, and for the one declared endpoint all of these must hold:
+        a valid reference, endpoint-specific catalog permission, the declaration's own evidence and
+        unknown-basis assertion evidence. A temp ID, an ordinary Unknown value, an ``unknowns`` slot
+        or relation-level unknown evidence alone is never a declaration.
+
+        Representability (RD01-I07/I08): every legal endpoint form names a concrete record - an
+        exact pin or logical reference names an established identity (a declaration contradicts it);
+        a group-local ``temp_id`` names a *new* record, and the pure logic cannot tell a
+        source-grounded record from a placeholder created only to give the edge an endpoint. So no
+        pending edge is accepted: the unresolved participant is preserved in the response's
+        ``unresolved`` mention list instead and the contract gap is reported (see
+        INTEGRATION_CONTRACT.md section 6 and RD-01). This is the single point to revisit once the
+        Owner decides how a genuine unresolved participant is represented.
         """
         for i, op, status, ev in self._relation_checks:
             p = f"operations[{i}]"
-            declared = [(end, tid) for end in ("subject", "object")
-                        for tid in [self._local_participant(op[end])]
-                        if tid is not None and self.participant_state.get(tid) == "unresolved"]
-            if status != "pending":
-                for end, _tid in declared:
-                    self.add(codes.GROUP_SEMANTIC, f"{p}.{end}", "unresolved_participant_requires_pending")
-                continue
-            if not declared:
+            q = op["qualifiers"] if isinstance(op["qualifiers"], dict) else {}
+            declared = UNRESOLVED_PARTICIPANT in q
+            if status == "pending" and not declared:
                 self.add(codes.GROUP_SEMANTIC, p + ".qualifiers", "pending_without_declared_unresolved_participant")
+            if not declared:
                 continue
-            for end, tid in declared:
-                if not self.shared.allows_pending_participant(self.catalog, op["rel_type"], end):
-                    self.add(codes.GROUP_SEMANTIC, f"{p}.{end}", "pending_endpoint_not_permitted")
-                have = self.create_evidence.get(tid, {})
-                if any(path not in have for path in self.declaration_paths.get(tid, [])):
-                    self.add(codes.GROUP_SEMANTIC, f"{p}.{end}", "pending_declaration_evidence_missing")
+            end = q[UNRESOLVED_PARTICIPANT]
+            if end not in ("subject", "object"):
+                self.add(codes.GROUP_SEMANTIC, p + ".qualifiers", "unresolved_participant_value")
+                continue
+            if status != "pending":
+                # an established (stated/inferred) association cannot also declare its participant unresolved
+                self.add(codes.GROUP_SEMANTIC, p + ".qualifiers", "declaration_requires_pending")
+                continue
+            if not self.shared.allows_pending_participant(self.catalog, op["rel_type"], end):
+                self.add(codes.GROUP_SEMANTIC, f"{p}.{end}", "pending_endpoint_not_permitted")
+            if f"qualifiers.{UNRESOLVED_PARTICIPANT}" not in ev:
+                self.add(codes.GROUP_SEMANTIC, p + ".field_evidence", "pending_declaration_evidence_missing")
             a = ev.get("$assertion")
             if a is None or a["basis"] != "unknown" or a["certainty"] != "unknown":
                 self.add(codes.GROUP_SEMANTIC, p + ".field_evidence", "pending_requires_unknown_assertion_evidence")
+            ref = op[end]
+            if isinstance(ref, dict) and set(ref) == {"temp_id"} and _is_str(ref["temp_id"]) and ref["temp_id"] in self.temp_types:
+                self.add(codes.GROUP_SEMANTIC, f"{p}.{end}", "pending_participant_not_representable")
+            elif isinstance(ref, dict) and "existing_id" in ref and set(ref) <= {"existing_id", "expected_revision"} \
+                    and self._resolves(ref, op["rel_type"], end):
+                self.add(codes.GROUP_SEMANTIC, f"{p}.{end}", "declaration_contradicts_established_identity")
+
+    def _resolves(self, ref: Mapping[str, Any], rel_type: Any, endpoint: str) -> bool:
+        """Whether an existing-record reference is itself valid (so its identity is established)."""
+        oid = ref["existing_id"]
+        if not _is_str(oid) or not oid:
+            return False
+        if "expected_revision" in ref:
+            rev = ref["expected_revision"]
+            return _is_int(rev) and rev >= 1 and (oid, rev) in self.candidates
+        return (_is_str(rel_type) and self.shared.allows_logical_reference(self.catalog, rel_type, endpoint)
+                and any(o == oid for (o, _r) in self.candidates))
 
     def _relation(self, i: int, op: Mapping[str, Any]) -> None:
         p = f"operations[{i}]"
@@ -459,6 +440,8 @@ class _GroupValidator:
         status = (qualifiers or {}).get("evidence_status")
         permitted: set[str] = {"$assertion"}
         required: set[str] = {"$assertion"} if status in ("stated", "inferred", "pending") else set()
+        if qualifiers is not None and UNRESOLVED_PARTICIPANT in qualifiers:
+            required.add(f"qualifiers.{UNRESOLVED_PARTICIPANT}")   # the declaration has its own evidence
         for name, value in (qualifiers or {}).items():
             permitted |= asserted_value_paths("qualifiers", name, value)
         if _is_str(rel_type) and qualifiers is not None:
@@ -521,7 +504,6 @@ class _GroupValidator:
                     self.add(codes.GROUP_TEMP_DUPLICATE, f"operations[{i}].temp_id", "duplicate_temp_id")
                 else:
                     self.temp_types[tid] = op["type"] if _is_str(op["type"]) else None
-        self._classify_participants(ops)
         # pass 2: operations in order
         for i, op in enumerate(ops):
             (self._create if op["op"] == "create_object" else self._relation)(i, op)

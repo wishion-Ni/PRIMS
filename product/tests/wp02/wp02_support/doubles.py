@@ -58,6 +58,7 @@ class DoubleDigest:
         raise ValueError("CANON_UNSUPPORTED_TYPE")
 
 
+OPTIONAL_QUALIFIERS = frozenset({"unresolved_participant"})
 _TIME_KINDS = {"instant", "interval", "relative", "unknown"}
 
 
@@ -90,10 +91,8 @@ class DoubleCatalogValidator:
     label = DOUBLE_LABEL
 
     def __init__(self, slot_rules: Mapping[str, list[SlotRule]] | None = None, navigation: set[str] | None = None,
-                 pending: set[str] | None = None, identity_attributes: Mapping[str, list[str]] | None = None):
+                 pending: set[str] | None = None):
         self._slots = dict(slot_rules or {})
-        # TEST PROFILE: which attributes of a type identify a participant (provisional, labeled).
-        self._identity = {k: list(v) for k, v in (identity_attributes or {}).items()}
         self._navigation = set(navigation or ())
         self._pending = set(pending or ())  # "<rel_type>.<endpoint>" positions declared pending-capable
 
@@ -118,7 +117,8 @@ class DoubleCatalogValidator:
             out.append(Problem(GROUP_SEMANTIC, "rel_type", "endpoint_type_not_allowed"))
         for q, allowed in r["qualifiers"].items():
             if q not in qualifiers:
-                out.append(Problem(GROUP_SEMANTIC, "qualifiers", "qualifier_missing"))
+                if q not in OPTIONAL_QUALIFIERS:   # TEST PROFILE: the RD-01 declaration qualifier is optional
+                    out.append(Problem(GROUP_SEMANTIC, "qualifiers", "qualifier_missing"))
             elif qualifiers[q] not in allowed:
                 out.append(Problem(GROUP_SEMANTIC, "qualifiers", "qualifier_value"))
         for q in qualifiers:
@@ -141,10 +141,6 @@ class DoubleCatalogValidator:
 
     def allows_pending_participant(self, catalog, rel_type, endpoint):
         return f"{rel_type}.{endpoint}" in self._pending
-
-    def participant_identity_attributes(self, catalog, type_key):
-        """Test-profile declaration (labeled, provisional): identity attributes per catalog type."""
-        return list(self._identity.get(type_key, ()))
 
 
 CF02_SLOT_RULES = {

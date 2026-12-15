@@ -22,7 +22,7 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 |---|---|---|---|
 | V1-P01 | deferred | 0 | WP01 |
 | V1-P02 | deferred | 0 | WP01 |
-| V1-P03 | partial | 12 | WP01 / WP03 |
+| V1-P03 | partial | 14 | WP01 / WP03 |
 | V1-P04 | partial | 7 | WP01 / WP02 integration |
 | V1-P05 | deferred | 0 | WP03 |
 | V1-P06 | deferred | 0 | WP03 |
@@ -58,7 +58,7 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 | V1-N22 | executed_pure | 6 | - |
 | V1-N23 | executed_pure | 2 | - |
 | V1-N23b | executed_pure | 7 | - |
-| V1-N24 | partial | 6 | WP01 / WP04 |
+| V1-N24 | partial | 7 | WP01 / WP04 |
 | V1-N25 | partial | 4 | WP01 / WP04 |
 | V1-N26 | executed_pure | 2 | - |
 | V1-N27 | partial | 4 | WP01 / WP05 |
@@ -85,7 +85,7 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 
 - Vector: Recompute §3.5 fixture
 - Spec expected: all eleven digests match
-- Covered by WP02 pure logic: 7 of the 11 section 3.5 values: source literal, catalog, context, authority binding, proposal payload, g1 and g2 group digests; the section 3.4 vectors. Recomputed with the labeled test double and WP02's own context/preimage assembly. RP01: historical trusted context/digests unchanged; labeled untrusted-clock variant (test-double digests, not accepted values). RP02: candidate label/aliases types are validated even when a digest matches; a requested digest verification cannot pass without its digest port.
+- Covered by WP02 pure logic: 7 of the 11 section 3.5 values: source literal, catalog, context, authority binding, proposal payload, g1 and g2 group digests; the section 3.4 vectors. Recomputed with the labeled test double and WP02's own context/preimage assembly. RP01: historical trusted context/digests unchanged; labeled untrusted-clock variant (test-double digests, not accepted values). RP02/RP03: candidate label/aliases validated even when a digest matches; a requested digest verification cannot pass without a usable port, and malformed digest values never verify even when equal.
 - Not covered here: Capture-request, approval, admission-operation and receipt digests (not WP02 objects); recomputation against the WP01 canonicalization engine.
 - Depends on: WP01 / WP03
 - Tests:
@@ -100,7 +100,9 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
   - `test_rp02_boundaries.PreservedContextEvidence.test_historical_trusted_context_passes_the_shape_and_digest_checks`
   - `test_rp02_boundaries.PreservedContextEvidence.test_the_labeled_untrusted_variant_is_still_accepted`
   - `test_rp02_boundaries.CandidateShape.test_a_matching_digest_does_not_repair_a_malformed_context`
-  - `test_rp02_boundaries.DigestDependency.test_pipeline_reports_the_dependency_as_context_invalid_and_never_reviewable`
+  - `test_rp03_digest.PortFaults.test_raising_accessor_is_contained`
+  - `test_rp03_digest.MalformedValues.test_malformed_recomputed_digest_is_never_verified_even_when_equal`
+  - `test_rp03_digest.ValidAndMismatching.test_valid_matching`
 
 ### V1-P04 - partial
 
@@ -177,7 +179,7 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 - Tests:
   - `test_groups.UnknownSlotTest.test_p11_absent_optional_calibration_slot_is_valid_and_not_a_negative_fact`
   - `test_rp01_p1_reproduction.P103PendingAndSlots.test_positive_controls_optional_calibration_absent_or_explicitly_unresolved`
-  - `test_rp02_pending_matrix.PendingParticipantMatrix.test_optional_calibration_omission_and_explicit_unknown_remain_valid`
+  - `test_rp01_repairs.P103PendingAndMandatoryEdges.test_edge_or_unknown_slot_is_exactly_one`
 
 ### V1-P12 - partial
 
@@ -469,16 +471,17 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
 
 - Vector: Attempt has neither `attempt_realizes_plan` edge nor `unknowns` entry for `plan_ref`
 - Spec expected: `GROUP_SEMANTIC`; missing mandatory reference without unknown reason
-- Covered by WP02 pure logic: Edge-xor-unknown rule yields GROUP_SEMANTIC when both plan edge and plan_ref unknown are absent. RP02: pending needs a participant-own unresolved declaration, endpoint permission, a valid group-local reference and unknown-basis evidence (300-cell matrix, independent oracle).
+- Covered by WP02 pure logic: Edge-xor-unknown rule yields GROUP_SEMANTIC when both plan edge and plan_ref unknown are absent. RP03: identity, attribute completeness and relation status are independent; pending needs the catalog-declared endpoint declaration (RD-01).
 - Not covered here: Which slots a type requires comes from the catalog (test-double slot rules used).
 - Depends on: WP01 / WP04
 - Tests:
   - `test_groups.UnknownSlotTest.test_n24_attempt_without_plan_edge_and_without_unknown`
   - `test_classification.Section42RowsTest.test_missing_mandatory_reference_without_unknown_reason_is_group_semantic`
   - `test_rp01_repairs.P103PendingAndMandatoryEdges.test_edge_or_unknown_slot_is_exactly_one`
-  - `test_rp02_pending_matrix.PendingParticipantMatrix.test_pending_cells`
-  - `test_rp02_pending_matrix.PendingParticipantMatrix.test_established_association_cells`
-  - `test_rp02_pending_matrix.PendingParticipantMatrix.test_paired_identified_versus_unresolved_participant`
+  - `test_rp03_identity.IdentifiedParticipant.test_r2_the_exact_r03_source_unknown_material_stated`
+  - `test_rp03_identity.IdentifiedParticipant.test_r3_unknown_attributes_inferred`
+  - `test_rp03_identity.IdentifiedParticipant.test_r4_unknown_attributes_do_not_make_pending_legal`
+  - `test_rp03_identity.DeclarationConditions.test_r6a_missing_declaration`
 
 ### V1-N25 - partial
 
@@ -491,7 +494,7 @@ Totals: 44 vectors - executed_pure 9, partial 19, deferred 16.
   - `test_groups.UnknownSlotTest.test_n25_binding_without_configuration_edge_and_without_unknown`
   - `test_rp01_repairs.P103PendingAndMandatoryEdges.test_edge_only_slots_are_mandatory_in_the_cf01_group`
   - `test_rp01_repairs.P103PendingAndMandatoryEdges.test_edge_only_slot_cannot_be_replaced_by_an_unknown`
-  - `test_rp02_pending_matrix.PendingParticipantMatrix.test_pending_edge_does_not_resolve_a_mandatory_edge_even_with_a_declared_participant`
+  - `test_rp03_identity.DeclarationConditions.test_pending_cannot_satisfy_a_mandatory_actual_use_slot`
 
 ### V1-N26 - executed_pure
 

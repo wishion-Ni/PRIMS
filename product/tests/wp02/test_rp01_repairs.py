@@ -146,47 +146,52 @@ class P102ProvenanceControls(unittest.TestCase):
 # =============================================================================================
 class P103PendingAndMandatoryEdges(unittest.TestCase):
     PENDING = {"measured_specimen.object"}
-    IDENTITY = {"specimen": ["material"]}   # labeled test profile: the identity attribute of a specimen
+    DECL = {"basis": "source_anchor", "certainty": "explicit_statement", "epistemic_status": "reported"}
 
-    def _placeholder_group(self, shared_pending=True):
-        """measurement_event -(pending)-> a group-local specimen that declares itself unresolved.
+    def _declared_pending_group(self, shared_pending=True):
+        """measurement_event -(pending, declares its object unresolved)-> a group-local specimen.
 
-        The participant's own declaration is the accepted typed Unknown value of its catalog-declared
-        identity attribute, with its own evidence (R1-I02-A02-RP02 / I-11); the relation carries
-        unknown-basis assertion evidence.
+        RD-01 representation: the catalog-declared qualifier ``unresolved_participant`` names the
+        endpoint, with its own evidence entry, separate from the relation-wide ``$assertion``. The
+        temp-ID endpoint form is the only one that can carry it, and it is *not* accepted (see
+        ``test_rp03_identity``); this helper builds every other condition correctly.
         """
         p = B.g1_only()
         ops = p["groups"][0]["operations"]
         ops.insert(1, {
-            "op": "create_object", "temp_id": "tmp_specimen", "type": "specimen", "label": "unidentified specimen",
-            "attributes": {"material": {"unknown": True, "reason": "sample not identified in source"}},
-            "field_evidence": {"attributes.material": copy.deepcopy(UNKNOWN_EV)},
+            "op": "create_object", "temp_id": "tmp_specimen", "type": "specimen", "label": "specimen",
+            "attributes": {"note": "recorded in source"},
+            "field_evidence": {"attributes.note": copy.deepcopy(ops[0]["field_evidence"]["attributes.observation"])},
             "anchor": copy.deepcopy(ops[0]["anchor"]),
         })
-        rel = ops[2]  # measured_specimen to the pinned specimen
+        rel = ops[2]
         rel["object"] = {"temp_id": "tmp_specimen"}
-        rel["qualifiers"]["evidence_status"] = "pending"
-        rel["field_evidence"]["$assertion"] = {"basis": "unknown", "reason": "specimen not identifiable", "certainty": "unknown",
+        rel["qualifiers"].update(evidence_status="pending", unresolved_participant="object")
+        rel["field_evidence"]["$assertion"] = {"basis": "unknown", "reason": "association not established", "certainty": "unknown",
                                                "epistemic_status": "unknown"}
-        return p, DoubleCatalogValidator(pending=self.PENDING if shared_pending else set(),
-                                         identity_attributes=self.IDENTITY)
+        rel["field_evidence"]["qualifiers.unresolved_participant"] = dict(self.DECL, anchor=copy.deepcopy(rel["anchor"]))
+        ctx = B.s25_context()
+        ctx["catalog"]["relation_types"]["measured_specimen"]["qualifiers"]["unresolved_participant"] = ["subject", "object"]
+        return p, ctx, DoubleCatalogValidator(pending=self.PENDING if shared_pending else set())
 
-    def test_declared_unresolved_participant_may_be_pending(self):
-        p, sh = self._placeholder_group()
-        out = B.run(p, sh=sh)
-        self.assertEqual((out.groups[0].status, details(out)), ("valid", []))
+    def test_pending_without_the_endpoint_declaration_is_blocked(self):
+        p, ctx, sh = self._declared_pending_group()
+        rel = p["groups"][0]["operations"][2]
+        rel["qualifiers"].pop("unresolved_participant")
+        rel["field_evidence"].pop("qualifiers.unresolved_participant")
+        self.assertIn("pending_without_declared_unresolved_participant", details(B.run(p, ctx, sh=sh)))
 
     def test_pending_needs_the_catalog_to_allow_that_endpoint(self):
-        p, sh = self._placeholder_group(shared_pending=False)
-        self.assertIn("pending_endpoint_not_permitted", details(B.run(p, sh=sh)))
+        p, ctx, sh = self._declared_pending_group(shared_pending=False)
+        self.assertIn("pending_endpoint_not_permitted", details(B.run(p, ctx, sh=sh)))
 
     def test_pending_needs_explicit_unknown_provenance(self):
-        p, sh = self._placeholder_group()
+        p, ctx, sh = self._declared_pending_group()
         a = p["groups"][0]["operations"][2]["field_evidence"]["$assertion"]
         a.update(basis="source_anchor", certainty="explicit_statement",
                  anchor=copy.deepcopy(p["groups"][0]["operations"][2]["anchor"]))
         a.pop("reason")
-        self.assertIn("pending_requires_unknown_assertion_evidence", details(B.run(p, sh=sh)))
+        self.assertIn("pending_requires_unknown_assertion_evidence", details(B.run(p, ctx, sh=sh)))
 
     def test_pending_between_two_resolved_endpoints_is_never_valid(self):
         p = B.g1_only()

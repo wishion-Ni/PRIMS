@@ -293,37 +293,67 @@ def check_context_shape(context: Any) -> list[str]:
     return problems
 
 
+_HEX = frozenset("0123456789abcdef")
+
+
+def digest_representation_ok(value: Any) -> bool:
+    """The DS-10 digest representation: ``sha256:`` followed by exactly 64 lowercase hex characters."""
+    return (isinstance(value, str) and len(value) == 71 and value.startswith("sha256:")
+            and all(c in _HEX for c in value[7:]))
+
+
 def check_context_binding(
     context: Mapping[str, Any], digest: DigestPort | None, expected_context_digest: str | None = None
 ) -> list[str]:
-    """Re-verify the context's digest bindings with the shared digest port.
+    """Re-verify the context's digest bindings with the shared digest port (DG-I01..DG-I03).
 
-    ``catalog_digest`` is recomputed from the disclosed catalog whenever a ``digest`` port is
-    supplied; when the caller supplies the locally stored ``expected_context_digest`` the whole
-    context is recomputed against it. Supplying ``expected_context_digest`` *requests* digest
-    verification, so it cannot succeed without the port: a missing or unusable port is reported as
-    ``digest_port_unavailable`` rather than being treated as a pass. With neither argument nothing
-    is requested and nothing is checked. These are integrity checks of the *trusted* context at this
-    boundary; they do not replace the dispatch authority recomputation. Total: never raises.
-    Expects a context that passed ``check_context_shape``.
+    Verification is *requested* by passing a ``digest`` port or an ``expected_context_digest``; with
+    neither, nothing is requested and nothing is checked (historical behavior). Once requested it can
+    only succeed, never be silently skipped: a missing, unusable, raising or malformed-result port,
+    or a malformed supplied/expected/recomputed digest, is a finite problem token. The recomputed
+    ``catalog_digest`` is compared with the disclosed one; when ``expected_context_digest`` is given
+    the whole context is recomputed against it. Digest values must have the DS-10 representation
+    *before* they are compared, so equal malformed strings never verify. No second canonicalization
+    is implemented here and nothing a port raises or returns is forwarded. Total: never raises.
+    These checks do not replace the dispatch authority recomputation.
     """
     problems: list[str] = []
-    if expected_context_digest is not None and not _text(expected_context_digest):
-        problems.append("expected_context_digest_malformed")
-    requested = digest is not None or expected_context_digest is not None
-    if not requested:
-        return problems
-    compute = getattr(digest, "digest", None)
-    if not callable(compute):
-        problems.append("digest_port_unavailable")
+    if digest is None and expected_context_digest is None:
         return problems
     try:
-        if compute(CATALOG_DOMAIN, context["catalog"]) != context["catalog_digest"]:
-            problems.append("catalog_digest_mismatch")
-        if _text(expected_context_digest) and compute(CONTEXT_DOMAIN, context) != expected_context_digest:
-            problems.append("context_digest_mismatch")
-    except Exception:  # noqa: BLE001 - a port fault is a finite diagnostic, never an escaping exception
-        problems.append("context_not_canonicalizable")
+        supplied_catalog = context["catalog_digest"]
+        catalog = context["catalog"]
+    except Exception:  # noqa: BLE001 - shape is the caller's duty; stay total
+        return ["context_not_canonicalizable"]
+    if expected_context_digest is not None and not digest_representation_ok(expected_context_digest):
+        problems.append("expected_context_digest_malformed")
+    if not digest_representation_ok(supplied_catalog):
+        problems.append("catalog_digest_malformed")
+    try:
+        compute = getattr(digest, "digest", None)
+    except Exception:  # noqa: BLE001 - a raising accessor is an unusable port
+        compute = None
+    if digest is None or not callable(compute):
+        problems.append("digest_port_unavailable")
+        return problems
+
+    def recompute(domain: str, value: Any, supplied: Any, mismatch: str) -> None:
+        token = None
+        try:
+            got = compute(domain, value)
+        except Exception:  # noqa: BLE001 - a port fault is a finite diagnostic
+            token = "context_not_canonicalizable"
+        else:
+            if not digest_representation_ok(got):
+                token = "recomputed_digest_malformed"
+            elif digest_representation_ok(supplied) and got != supplied:
+                token = mismatch
+        if token is not None and token not in problems:
+            problems.append(token)
+
+    recompute(CATALOG_DOMAIN, catalog, supplied_catalog, "catalog_digest_mismatch")
+    if expected_context_digest is not None:
+        recompute(CONTEXT_DOMAIN, context, expected_context_digest, "context_digest_mismatch")
     return problems
 
 
