@@ -121,11 +121,13 @@ class DC02PinNegatives(DC02Base):
 
     def test_proposal_for_request_in_other_domain(self) -> None:
         db = self.db
+        source = db.capture(self.d2, text="Synthetic cross-domain proposal source")
+        request_id = db.request(self.d2, source, [])
 
         def write():
             with db.txn("ingest") as t:
                 prop = db.nid("prop")
-                db.x("INSERT INTO proposal VALUES (?,?,?,1,?)", prop, db.d1, self.r3, t.seq)
+                db.x("INSERT INTO proposal VALUES (?,?,?,1,?)", prop, db.d1, request_id, t.seq)
                 db.x("INSERT INTO proposal_revision VALUES (?,1,'{}',?, 'model_response',NULL,NULL,NULL,?)", prop,
                      "sha256:" + "0" * 64, t.seq)
         self.refused("constraint failed", write)

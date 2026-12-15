@@ -64,7 +64,7 @@ class _StoreCase(unittest.TestCase):
 class _ServiceSeed(_StoreCase):
     """A matched request/attempt, proposal/group and one request-keyed held response."""
 
-    def seed_request_group(self):
+    def seed_request_group(self, *, settle: bool = True):
         store, f, dom, owner = self.store, self.f, self.domain, self.owner
         ident = store.identity
         src = f.capture_source(self.kit.capture_request("l1-src", text="Synthetic L1 request source"))["receipt"]
@@ -106,13 +106,16 @@ class _ServiceSeed(_StoreCase):
 
         prop, group, matched = new_id("prop"), new_id("grp"), new_id("held")
 
-        def ingest(conn, seq, now):
+        def raw_ingest(conn, seq, now):
             raw = b'{"synthetic": true}'
             conn.execute("UPDATE request_attempt SET attempt_state = 'response_received', raw_sha256 = ?, "
                          "raw_bytes = ?, state_seq = ? WHERE attempt_id = ?",
                          (canonical.text_sha256(raw.decode()), raw, seq, att))
             conn.execute("INSERT INTO held_response VALUES (?,?,'REC_OLD_LINEAGE',NULL,?,?,?,?)",
                          (matched, req, ident.store_instance_id, canonical.text_sha256("{}"), b"{}", seq))
+            return seq
+
+        def settle_ingest(conn, seq, now):
             conn.execute("INSERT INTO proposal VALUES (?,?,?,1,?)", (prop, dom, req, seq))
             conn.execute("INSERT INTO proposal_revision VALUES (?,1,'{}',?,'model_response',NULL,NULL,NULL,?)",
                          (prop, canonical.digest("prims.proposal.payload/1", {}), seq))
@@ -120,12 +123,19 @@ class _ServiceSeed(_StoreCase):
             conn.execute("INSERT INTO group_state VALUES (?,1,?,?,?,'{}','valid','[]',?)",
                          (group, prop, req, canonical.digest("prims.review.group/1", {"g": group}), seq))
             conn.execute("INSERT INTO review_generation VALUES (?,1,'initial',NULL,?)", (group, seq))
+            conn.execute("INSERT INTO request_outcome (request_id, attempt_id, domain_id, store_instance_id, "
+                         "lineage_id, outcome, error_code, held_id, created_seq) "
+                         "VALUES (?,?,?,?,?,'committed',NULL,NULL,?)",
+                         (req, att, dom, ident.store_instance_id, ident.lineage_id, seq))
             return seq
 
         self.sys_txn(store, "request", owner, dom, seed_request)
         self.sys_txn(store, "dispatch", owner, dom, dispatch)
-        self.sys_txn(store, "ingest", owner, dom, ingest)
-        return {"req": req, "att": att, "group": group, "matched": matched, "version": version}
+        self.sys_txn(store, "ingest", owner, dom, raw_ingest)
+        if settle:
+            self.sys_txn(store, "ingest", owner, dom, settle_ingest)
+        return {"req": req, "att": att, "group": group if settle else None, "matched": matched,
+                "version": version}
 
 
 class FacadeDelegationTests(_StoreCase):
@@ -243,7 +253,7 @@ class HeldRequestMappingTests(_ServiceSeed):
     LABEL = "l1-held"
 
     def test_request_key_resolves_only_through_an_explicit_unique_lookup(self) -> None:
-        seeded = self.seed_request_group()
+        seeded = self.seed_request_group(settle=False)
         view = held_mod.view_for_request(self.store, actor=self.owner, domain_id=self.domain,
                                          request_id=seeded["req"])
         self.assertEqual(view["held_id"], seeded["matched"])
@@ -649,7 +659,8 @@ class SchemaIdentityTests(_StoreCase):
         self.f.close()
         db = self.kit.store_dir / DB_NAME
         for old in ("sha256:9dc4a0228c5055eca7b53059e3f2df6e0a17acbfd9341d07430eacf8b3262210",
-                    "sha256:5d6b1e0f0e9d474731d85dea5ad4a0858ecd6cddb1940acd35f7a95c8fb2279c"):
+                    "sha256:5d6b1e0f0e9d474731d85dea5ad4a0858ecd6cddb1940acd35f7a95c8fb2279c",
+                    "sha256:d6a2bfd072d7fae6c58501c8ed6673eabf0fa70fe17757df3da58e9c63985596"):
             with self.subTest(old=old), sqlite3.connect(str(db)) as conn:
                 trigger = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'trigger' "
                                        "AND name = 'schema_migration_immutable'").fetchone()[0]

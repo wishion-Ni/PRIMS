@@ -873,7 +873,7 @@ class ConsumerProbe(_Kit):
 
         prop, group = new_id("prop"), new_id("grp")
 
-        def ingest(conn, seq, now):
+        def raw_ingest(conn, seq, now):
             raw = b'{"synthetic": true}'
             conn.execute("UPDATE request_attempt SET attempt_state = 'response_received', raw_sha256 = ?, raw_bytes = ?, "
                          "state_seq = ? WHERE attempt_id = ?", (canonical.text_sha256(raw.decode()), raw, seq, att))
@@ -881,6 +881,9 @@ class ConsumerProbe(_Kit):
                 conn.execute("INSERT INTO held_response VALUES (?,?,'REC_OLD_LINEAGE',?,?,?,?,?)",
                              (held_id, claim, requested, ident.store_instance_id, canonical.text_sha256("{}"), b"{}",
                               seq))
+            return seq
+
+        def settle_ingest(conn, seq, now):
             conn.execute("INSERT INTO proposal VALUES (?,?,?,1,?)", (prop, dom, req, seq))
             conn.execute("INSERT INTO proposal_revision VALUES (?,1,'{}',?,'model_response',NULL,NULL,NULL,?)",
                          (prop, canonical.digest("prims.proposal.payload/1", {}), seq))
@@ -888,15 +891,20 @@ class ConsumerProbe(_Kit):
             conn.execute("INSERT INTO group_state VALUES (?,1,?,?,?,'{}','valid','[]',?)",
                          (group, prop, req, canonical.digest("prims.review.group/1", {"g": group}), seq))
             conn.execute("INSERT INTO review_generation VALUES (?,1,'initial',NULL,?)", (group, seq))
+            conn.execute("INSERT INTO request_outcome (request_id, attempt_id, domain_id, store_instance_id, "
+                         "lineage_id, outcome, error_code, held_id, created_seq) "
+                         "VALUES (?,?,?,?,?,'committed',NULL,NULL,?)",
+                         (req, att, dom, ident.store_instance_id, ident.lineage_id, seq))
             return seq
         # 1. Authorized sequential request / dispatch / ingest; 2. a wrong capability is refused.
         stages = [sys_txn(store, "request", owner, dom, request), sys_txn(store, "dispatch", owner, dom, dispatch),
-                  sys_txn(store, "ingest", owner, dom, ingest)]
+                  sys_txn(store, "ingest", owner, dom, raw_ingest),
+                  sys_txn(store, "ingest", owner, dom, settle_ingest)]
         self.assertEqual(stages[1], 1)
-        self.refused(lambda: sys_txn(store, "ingest", owner, dom, ingest, capability="read"),
+        self.refused(lambda: sys_txn(store, "ingest", owner, dom, settle_ingest, capability="read"),
                      "STORE_CONSTRAINT", rule="SYSTEM_TXN_CAPABILITY")
         reader = self.actor_with("read", label="Synthetic Reader")
-        self.refused(lambda: sys_txn(store, "ingest", reader, dom, ingest), "AUTH_NOT_FOUND_OR_DENIED")
+        self.refused(lambda: sys_txn(store, "ingest", reader, dom, settle_ingest), "AUTH_NOT_FOUND_OR_DENIED")
         # 3. Kernel-exclusive transaction ownership.
         self.refused(lambda: sys_txn(store, "ingest", owner, dom, lambda conn, seq, now: conn.execute("/**/ COMMIT")),
                      "STORE_CONSTRAINT", rule="TRANSACTION_CONTROL")

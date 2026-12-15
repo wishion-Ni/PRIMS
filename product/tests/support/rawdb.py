@@ -259,12 +259,29 @@ class RawDB:
 
     def proposal(self, req: str) -> str:
         prop = self.nid("prop")
-        dom = self.one("SELECT domain_id FROM proposal_request WHERE request_id = ?", req)
+        dom, inst, lin, authority_digest = self.conn.execute(
+            "SELECT domain_id, store_instance_id, lineage_id, authority_binding_digest "
+            "FROM proposal_request WHERE request_id = ?", (req,)).fetchone()
         payload = {"request_id": req, "groups": []}
+        att = self.nid("att")
+        with self.txn("request") as t:
+            self.x("INSERT INTO request_attempt VALUES (?,?,'prepared',NULL,NULL,NULL,NULL,?,?,?,?)",
+                   att, req, inst, lin, t.seq, t.seq)
+        with self.txn("dispatch") as t:
+            self.x("UPDATE request_attempt SET attempt_state = 'dispatched', dispatch_authority_digest = ?, "
+                   "state_seq = ? WHERE attempt_id = ?", authority_digest, t.seq, att)
+        raw = b"{}"
+        with self.txn("ingest") as t:
+            self.x("UPDATE request_attempt SET attempt_state = 'response_received', raw_sha256 = ?, "
+                   "raw_bytes = ?, state_seq = ? WHERE attempt_id = ?",
+                   canonical.text_sha256(raw.decode()), raw, t.seq, att)
         with self.txn("ingest") as t:
             self.x("INSERT INTO proposal VALUES (?,?,?,1,?)", prop, dom, req, t.seq)
             self.x("INSERT INTO proposal_revision VALUES (?,1,?,?,'model_response',NULL,NULL,NULL,?)", prop,
                    canonical.canonical_text(payload), canonical.digest("prims.proposal.payload/1", payload), t.seq)
+            self.x("INSERT INTO request_outcome (request_id, attempt_id, domain_id, store_instance_id, lineage_id, "
+                   "outcome, error_code, held_id, created_seq) VALUES (?,?,?,?,?,'committed',NULL,NULL,?)",
+                   req, att, dom, inst, lin, t.seq)
         return prop
 
     def group(self, prop: str, group_key: str, pin_list: Iterable[tuple[str, int]], *, codes: list | None = None,

@@ -163,11 +163,12 @@ class OutcomeMatrixTests(unittest.TestCase):
     def test_missing_or_inconsistent_required_evidence_is_refused(self) -> None:
         # Detached not_sent: the transition and terminal row are in different dispatch commits.
         req, att = self.new_attempt()
-        self.dispatch(req, att, "not_sent")
         with self.assertRaises(sqlite3.IntegrityError) as cm:
-            with self.db.txn("dispatch") as t:
-                self.insert_outcome(t, req, att, "not_sent", "REQ_BINDING")
-        self.assertIn("OUTCOME_TRANSITION", str(cm.exception))
+            self.dispatch(req, att, "not_sent")
+        self.assertIn("COMMIT_NOT_SENT_OUTCOME_MISSING", str(cm.exception))
+        self.assertEqual(self.db.one("SELECT attempt_state FROM request_attempt WHERE attempt_id = ?", att),
+                         "prepared")
+        self.assertEqual(self.db.one("SELECT count(*) FROM request_outcome WHERE attempt_id = ?", att), 0)
 
         # Raw reception and terminal verdict must be separate commits.
         req, att = self.new_attempt()
@@ -181,10 +182,13 @@ class OutcomeMatrixTests(unittest.TestCase):
         self.assertIn("OUTCOME_TRANSITION", str(cm.exception))
 
         # A rejected/held outcome cannot coexist with a proposal.
+        # The proposal is seeded through a non-ingest synthetic commit so the
+        # RP01 forward proposal/outcome checks remain independently exercised;
+        # F-02 separately refuses a proposal-only ingest settlement.
         for outcome, code in (("rejected", "RESP_STRUCTURE"), ("held", "NO_REVIEWABLE_GROUP")):
             with self.subTest(outcome=outcome, proposal=True):
                 req, att = self.response_ready()
-                with self.db.txn("ingest") as t:
+                with self.db.txn("review_edit", "review_edit") as t:
                     self.insert_initial_proposal(t, req)
                 with self.assertRaises(sqlite3.IntegrityError):
                     with self.db.txn("ingest") as t:
@@ -238,8 +242,11 @@ class OutcomeMatrixTests(unittest.TestCase):
                 self.insert_outcome(t, req, att, "committed", None)
         self.assertIn("OUTCOME_COMMITTED_PROPOSAL", str(cm.exception))
         req, att = self.response_ready()
-        with self.db.txn("ingest") as t:
-            self.insert_initial_proposal(t, req)
+        with self.assertRaises(sqlite3.IntegrityError) as cm:
+            with self.db.txn("ingest") as t:
+                self.insert_initial_proposal(t, req)
+        self.assertIn("COMMIT_COMMITTED_OUTCOME_MISSING", str(cm.exception))
+        self.assertEqual(self.db.one("SELECT count(*) FROM proposal WHERE request_id = ?", req), 0)
         with self.assertRaises(sqlite3.IntegrityError) as cm:
             with self.db.txn("ingest") as t:
                 self.insert_outcome(t, req, att, "committed", None)
@@ -257,15 +264,15 @@ class OutcomeMatrixTests(unittest.TestCase):
 
     def test_state_provenance_cannot_be_relabelled_to_fake_atomicity(self) -> None:
         req, att = self.new_attempt()
-        self.dispatch(req, att, "not_sent")
+        with self.db.txn("dispatch") as t:
+            self.db.x("UPDATE request_attempt SET attempt_state = 'not_sent', state_seq = ? "
+                      "WHERE attempt_id = ?", t.seq, att)
+            self.insert_outcome(t, req, att, "not_sent", "REQ_BINDING")
         with self.assertRaises(sqlite3.IntegrityError) as cm:
             with self.db.txn("dispatch") as t:
                 self.db.x("UPDATE request_attempt SET state_seq = ? WHERE attempt_id = ?", t.seq, att)
         self.assertIn("ATTEMPT_STATE_SEQ", str(cm.exception))
-        with self.assertRaises(sqlite3.IntegrityError) as cm:
-            with self.db.txn("dispatch") as t:
-                self.insert_outcome(t, req, att, "not_sent", "REQ_BINDING")
-        self.assertIn("OUTCOME_TRANSITION", str(cm.exception))
+        self.assertEqual(self.db.one("SELECT count(*) FROM request_outcome WHERE attempt_id = ?", att), 1)
 
     def test_terminal_results_are_immutable_and_reject_later_proposals(self) -> None:
         paths = {
