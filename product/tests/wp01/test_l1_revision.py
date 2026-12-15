@@ -660,7 +660,8 @@ class SchemaIdentityTests(_StoreCase):
         db = self.kit.store_dir / DB_NAME
         for old in ("sha256:9dc4a0228c5055eca7b53059e3f2df6e0a17acbfd9341d07430eacf8b3262210",
                     "sha256:5d6b1e0f0e9d474731d85dea5ad4a0858ecd6cddb1940acd35f7a95c8fb2279c",
-                    "sha256:d6a2bfd072d7fae6c58501c8ed6673eabf0fa70fe17757df3da58e9c63985596"):
+                    "sha256:d6a2bfd072d7fae6c58501c8ed6673eabf0fa70fe17757df3da58e9c63985596",
+                    "sha256:9cc557646ca0d310ab80ea9d51f831f911df537a0b50c66a801d1fcf21781d3b"):
             with self.subTest(old=old), sqlite3.connect(str(db)) as conn:
                 trigger = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'trigger' "
                                        "AND name = 'schema_migration_immutable'").fetchone()[0]

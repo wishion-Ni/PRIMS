@@ -409,11 +409,11 @@ class Boundary(rp._Kit):
     def test_t14(self):
         fixtures = load_fixture("ds10/receipt.json")
         self.assertEqual(op.receipt_digest("admission", fixtures), rp.ADM_DIGEST)
-        # wp01-i1/6 (RP02 F-02): the historical /5 digest sha256:9dc4a022..., the
-        # earlier /6 R01 digest sha256:5d6b1e0f... and the /6 RP01 digest
-        # sha256:d6a2bfd0... remain historical; the Commit Seal repair changes
-        # the candidate identity again.
-        self.assertEqual(schema.schema_digest(), "sha256:9cc557646ca0d310ab80ea9d51f831f911df537a0b50c66a801d1fcf21781d3b")
+        # wp01-i1/6 (RP03 F-03): the historical /5 digest sha256:9dc4a022..., the
+        # /6 R01 digest sha256:5d6b1e0f..., the RP01 digest sha256:d6a2bfd0...
+        # and the RP02 digest sha256:9cc55764... remain historical; the
+        # transaction-kind precondition removal changes the candidate identity.
+        self.assertEqual(schema.schema_digest(), "sha256:e6a9181c23eaa9b5dbc423f4bcc7006aeb768ed34c6d9a31db2d2343cbce5591")
         for ro in (False, True, False):
             c = session(self.kit.reopen(read_only=ro, full_check=True).store).conn
             self.assertTrue(integrity.schema_matches(c))

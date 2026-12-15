@@ -1888,9 +1888,8 @@ def _generated_triggers(conn: sqlite3.Connection) -> list[str]:
                "WHERE seq = NEW.seq) = 'ingest' AND EXISTS (SELECT 1 FROM proposal p WHERE p.created_seq = NEW.seq "
                "AND NOT EXISTS (SELECT 1 FROM request_outcome o WHERE o.request_id = p.request_id "
                "AND o.outcome = 'committed' AND o.created_seq = NEW.seq));\n"
-               f"  {_abort('COMMIT_NOT_SENT_OUTCOME_MISSING')} WHERE (SELECT txn_kind FROM commit_log "
-               "WHERE seq = NEW.seq) = 'dispatch' AND EXISTS (SELECT 1 FROM request_attempt a WHERE "
-               "a.attempt_state = 'not_sent' AND a.state_seq = NEW.seq AND NOT EXISTS "
+               f"  {_abort('COMMIT_NOT_SENT_OUTCOME_MISSING')} WHERE EXISTS (SELECT 1 FROM request_attempt a "
+               "WHERE a.attempt_state = 'not_sent' AND a.state_seq = NEW.seq AND NOT EXISTS "
                "(SELECT 1 FROM request_outcome o WHERE o.attempt_id = a.attempt_id "
                "AND o.request_id = a.request_id AND o.outcome = 'not_sent' AND o.created_seq = NEW.seq));\nEND")
     return out
