@@ -1,0 +1,9 @@
+{
+  "outcome": "committed",
+  "capture_operation_id": "capop_syn_001",
+  "source_id": "src_syn_001",
+  "revision": 1,
+  "durability": "committed",
+  "payload_digest": "sha256:8d72976cd2fbd4caac1c14f5307f201721b53e50063b6748eec7d2a2be674357",
+  "committed_at": "2026-12-11T09:30:00.120+09:00"
+}

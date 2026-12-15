@@ -1,0 +1,15 @@
+{
+  "operation_id": "adm_syn_001",
+  "scope": {
+    "issuer": "cli",
+    "actor": "actor_owner_synthetic",
+    "domain_id": "dom_synthetic_personal",
+    "store_instance_id": "inst_syn_001",
+    "lineage_id": "lin_syn_001",
+    "operation_kind": "admission"
+  },
+  "proposal_id": "prop_syn_001",
+  "proposal_revision": 1,
+  "group_id": "grp_syn_measure",
+  "group_digest": "sha256:5504dac190510b60153b1d678b693c02c00a26d307f9ea99403b5e4afbd1bec3"
+}

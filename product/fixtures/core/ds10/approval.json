@@ -1,0 +1,27 @@
+{
+  "approval_id": "appr_syn_001",
+  "proposal_id": "prop_syn_001",
+  "proposal_revision": 1,
+  "review_generation": 1,
+  "group_id": "grp_syn_measure",
+  "group_key": "g1",
+  "group_digest": "sha256:5504dac190510b60153b1d678b693c02c00a26d307f9ea99403b5e4afbd1bec3",
+  "context_digest": "sha256:c73cb74a320a23bf0eb64f24e0ef0b063013224393a7d78929db9c745c4afcd8",
+  "authority_binding_digest": "sha256:3f1c82933b5360a0f99506f03bae60a03a145a85e0cbd746c8c43fa6656dfbbd",
+  "source_id": "src_syn_001",
+  "source_revision": 1,
+  "text_sha256": "sha256:7c9ec2d066014cffcc1b41dc927af8426f3cb49beacd959d786ce063c05712c0",
+  "catalog_version": "prims.catalog/1",
+  "catalog_digest": "sha256:6d520851a93fad8389fe1b895752e51ff6d7d264cc89938383db14b6ba146983",
+  "base": {
+    "ins_syn_spectrometer_a": 7,
+    "sm_syn_ga2o3_film": 4
+  },
+  "approved_by": "actor_owner_synthetic",
+  "approved_at": "2026-12-11T03:17:00+09:00",
+  "domain_id": "dom_synthetic_personal",
+  "store_instance_id": "inst_syn_001",
+  "lineage_id": "lin_syn_001",
+  "digest_profile": "prims.canonical/python-sorted-json/1",
+  "status": "active"
+}

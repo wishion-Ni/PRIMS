@@ -1,0 +1,86 @@
+{
+  "schema": "prims.admission.receipt/1",
+  "receipt_id": "rcpt_syn_001",
+  "operation_id": "adm_syn_001",
+  "scope": {
+    "issuer": "cli",
+    "actor": "actor_owner_synthetic",
+    "domain_id": "dom_synthetic_personal",
+    "store_instance_id": "inst_syn_001",
+    "lineage_id": "lin_syn_001",
+    "operation_kind": "admission"
+  },
+  "proposal": {
+    "proposal_id": "prop_syn_001",
+    "revision": 1,
+    "review_generation": 1,
+    "group_id": "grp_syn_measure",
+    "group_key": "g1",
+    "approval_id": "appr_syn_001"
+  },
+  "group_digest": "sha256:5504dac190510b60153b1d678b693c02c00a26d307f9ea99403b5e4afbd1bec3",
+  "context_digest": "sha256:c73cb74a320a23bf0eb64f24e0ef0b063013224393a7d78929db9c745c4afcd8",
+  "authority_binding_digest": "sha256:3f1c82933b5360a0f99506f03bae60a03a145a85e0cbd746c8c43fa6656dfbbd",
+  "digest_profile": "prims.canonical/python-sorted-json/1",
+  "records": [
+    {
+      "temp_id": "tmp_measure",
+      "record_id": "obj_syn_001",
+      "revision": 1
+    }
+  ],
+  "relations": [
+    {
+      "relation_id": "rel_syn_001",
+      "rel_type": "measured_specimen"
+    },
+    {
+      "relation_id": "rel_syn_002",
+      "rel_type": "used_instrument"
+    }
+  ],
+  "source_links": [
+    {
+      "target_kind": "record",
+      "target_id": "obj_syn_001",
+      "path": "$operation",
+      "anchor_digest": "sha256:fcf9724dbea72983b4fd6d7bb409b9374a515da5625f60fa18f2176a823c7cd4"
+    },
+    {
+      "target_kind": "record",
+      "target_id": "obj_syn_001",
+      "path": "attributes.occurred",
+      "anchor_digest": "sha256:4ae5e2d7ac954187ca81985226ab24d30364b66f62858f65534b016928b63bc5"
+    },
+    {
+      "target_kind": "record",
+      "target_id": "obj_syn_001",
+      "path": "attributes.attempt_count",
+      "anchor_digest": "sha256:cb6d12fa57275c2d2c4736149e04068652372489ea9298899dc7570af39a05a5"
+    },
+    {
+      "target_kind": "relation",
+      "target_id": "rel_syn_001",
+      "path": "$assertion",
+      "anchor_digest": "sha256:fcf9724dbea72983b4fd6d7bb409b9374a515da5625f60fa18f2176a823c7cd4"
+    },
+    {
+      "target_kind": "relation",
+      "target_id": "rel_syn_002",
+      "path": "$assertion",
+      "anchor_digest": "sha256:109042dd6cde1145b4852fcbb107bc5ba11d1847e7e1d18108fadb945fa15c8a"
+    }
+  ],
+  "unanchored_evidence": [
+    {
+      "target_kind": "record",
+      "target_id": "obj_syn_001",
+      "path": "attributes.observation",
+      "basis": "unknown",
+      "reason": "no observation value stated"
+    }
+  ],
+  "commit_seq": 42,
+  "payload_digest": "sha256:bc9e45f5557cbb0797d21ab4fe8077bd86aec0f41682e01797e5e79f45b79f70",
+  "committed_at": "2026-12-11T03:18:22.004+09:00"
+}

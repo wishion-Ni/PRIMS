@@ -1,0 +1,205 @@
+{
+  "schema": "prims.proposal/1",
+  "request_id": "req_syn_001",
+  "source": {
+    "source_id": "src_syn_001",
+    "revision": 1,
+    "text_sha256": "sha256:7c9ec2d066014cffcc1b41dc927af8426f3cb49beacd959d786ce063c05712c0"
+  },
+  "domain_id": "dom_synthetic_personal",
+  "catalog_version": "prims.catalog/1",
+  "groups": [
+    {
+      "group_key": "g1",
+      "summary": "记录测量事件与样品、仪器关系",
+      "operations": [
+        {
+          "op": "create_object",
+          "temp_id": "tmp_measure",
+          "type": "measurement_event",
+          "label": "synthetic measurement event",
+          "attributes": {
+            "occurred": {
+              "kind": "relative",
+              "literal": "昨天",
+              "value": "2026-12-10",
+              "timezone": "+09:00",
+              "precision": "day",
+              "reference_time": {
+                "context_ref": "ctx:source.captured_at",
+                "value": "2026-12-11T09:30:00+09:00"
+              },
+              "status": "reported"
+            },
+            "attempt_count": 3,
+            "observation": {
+              "unknown": true,
+              "reason": "not stated in source"
+            }
+          },
+          "field_evidence": {
+            "attributes.occurred": {
+              "basis": "source_anchor",
+              "anchor": {
+                "start": 0,
+                "end": 2,
+                "quote": "昨天"
+              },
+              "derivation": "relative day resolved deterministically against the disclosed capture reference time ctx:source.captured_at; date precision retained; no time invented",
+              "certainty": "deterministic_normalization",
+              "epistemic_status": "reported"
+            },
+            "attributes.attempt_count": {
+              "basis": "source_anchor",
+              "anchor": {
+                "start": 15,
+                "end": 17,
+                "quote": "3次"
+              },
+              "certainty": "explicit_statement",
+              "epistemic_status": "reported"
+            },
+            "attributes.observation": {
+              "basis": "unknown",
+              "reason": "no observation value stated",
+              "certainty": "unknown",
+              "epistemic_status": "unknown"
+            }
+          },
+          "anchor": {
+            "start": 7,
+            "end": 15,
+            "quote": "测量了氧化镓薄膜"
+          }
+        },
+        {
+          "op": "add_relation",
+          "rel_type": "measured_specimen",
+          "subject": {
+            "temp_id": "tmp_measure"
+          },
+          "object": {
+            "existing_id": "sm_syn_ga2o3_film",
+            "expected_revision": 4
+          },
+          "qualifiers": {
+            "role": "specimen",
+            "evidence_status": "stated"
+          },
+          "field_evidence": {
+            "$assertion": {
+              "basis": "source_anchor",
+              "anchor": {
+                "start": 7,
+                "end": 15,
+                "quote": "测量了氧化镓薄膜"
+              },
+              "certainty": "explicit_statement",
+              "epistemic_status": "reported"
+            }
+          },
+          "anchor": {
+            "start": 7,
+            "end": 15,
+            "quote": "测量了氧化镓薄膜"
+          }
+        },
+        {
+          "op": "add_relation",
+          "rel_type": "used_instrument",
+          "subject": {
+            "temp_id": "tmp_measure"
+          },
+          "object": {
+            "existing_id": "ins_syn_spectrometer_a",
+            "expected_revision": 7
+          },
+          "qualifiers": {
+            "role": "instrument",
+            "evidence_status": "stated"
+          },
+          "field_evidence": {
+            "$assertion": {
+              "basis": "source_anchor",
+              "anchor": {
+                "start": 3,
+                "end": 7,
+                "quote": "光谱仪A"
+              },
+              "certainty": "explicit_statement",
+              "epistemic_status": "reported"
+            }
+          },
+          "anchor": {
+            "start": 3,
+            "end": 7,
+            "quote": "光谱仪A"
+          }
+        }
+      ]
+    },
+    {
+      "group_key": "g2",
+      "summary": "blocked fixture: fabricated operation anchor; all attributes explicit unknown",
+      "operations": [
+        {
+          "op": "create_object",
+          "temp_id": "tmp_bad",
+          "type": "configuration_change",
+          "label": "synthetic blocked change",
+          "attributes": {
+            "occurred": {
+              "unknown": true,
+              "reason": "not stated in source"
+            },
+            "component": {
+              "unknown": true,
+              "reason": "not stated in source"
+            },
+            "note": {
+              "unknown": true,
+              "reason": "not stated in source"
+            }
+          },
+          "field_evidence": {
+            "attributes.occurred": {
+              "basis": "unknown",
+              "reason": "not stated in source",
+              "certainty": "unknown",
+              "epistemic_status": "unknown"
+            },
+            "attributes.component": {
+              "basis": "unknown",
+              "reason": "not stated in source",
+              "certainty": "unknown",
+              "epistemic_status": "unknown"
+            },
+            "attributes.note": {
+              "basis": "unknown",
+              "reason": "not stated in source",
+              "certainty": "unknown",
+              "epistemic_status": "unknown"
+            }
+          },
+          "anchor": {
+            "start": 0,
+            "end": 11,
+            "quote": "换了 20 µm 狭缝"
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "mention": "表面污染",
+      "anchor": {
+        "start": 29,
+        "end": 33,
+        "quote": "表面污染"
+      },
+      "reason": "source states a possibility, not a measured cause",
+      "candidate_ids": []
+    }
+  ]
+}
