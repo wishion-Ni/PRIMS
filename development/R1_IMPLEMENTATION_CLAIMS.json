@@ -459,7 +459,8 @@
     "2026-12-15 JST: Owner explicitly accepted R1-I01-BD02-R04 independent PASS, closed Foundation early checkpoint R1-I01-A02 as checkpoint_review_passed and ended BD02/RP03 implementation authority, then separately approved minimal I-1 freeze wp01-i1/5 at 30ad8bf8c51c5489b3ee9e9f4679201eb6ff8170, tree c00a1d85240def85fd2f90718a513a5591092b07. Hard-link NOT_RUN and all later obligations retained; no product merge/integration, new claim, I-2 or external activation authorized. WP02 and WP04 accepted early checkpoints unchanged. Prepare bounded L1 integration proposal separately.",
     "2026-12-15 JST: Owner approved DSH/Claude-first bounded L1-00/A01 and L1-01/A01 preparation using existing projects; Codex reserved. Authorize isolated integration/r1-l1 preparation of exact accepted WP01 and early WP02 only, contingent on safe native Git and no conflicts/changes to reviewed bytes, and read-only contract decision packet. No WP04 merge, new product implementation claim, I-2, provider activation or release. All accepted claims unchanged.",
     "2026-12-15 JST: Owner explicitly accepted and closed R1-L1-00-A01 and R1-L1-01-A01; accepted exact isolated L1 preparation candidate e06873f1738158e3f06c6416a7e2a4ed19414d6c and approved OD-1–05, RD-05 mapping and supplemental constraints. DSH Engineering sole temporary WP01 writer for R1-I01-L1-CR-A01, CR-L1-01–05 only, unfrozen wp01-i1/6 candidate; existing frozen /5 and historical checkpoints unchanged. WP04 excluded, all deferred obligations retained. No next-stage WP02/WP03 claim, I-2, re-pin or product merge authorized.",
-    "2026-12-15 JST: Owner accepted R1-I01-L1-CR-R01 HOLD on ce6f3b68469d012046cfdade5bc0fc43f4cdab9b; CR-L1-01/03/04/05 independent PASS retained, F-01 P1 only. Authorize DSH Engineering as sole writer for R1-I01-L1-CR-A01-RP01, RO-I01–06 and fixed terminal matrix, necessary schema and verified held association/limited authority interactions only. Two P3 items deferred. Prior /5 freeze, accepted branches, L1 baseline, OD/RD-05 and later obligations unchanged. No new implementation claims, integration, I-2 or re-pin authorized."
+    "2026-12-15 JST: Owner accepted R1-I01-L1-CR-R01 HOLD on ce6f3b68469d012046cfdade5bc0fc43f4cdab9b; CR-L1-01/03/04/05 independent PASS retained, F-01 P1 only. Authorize DSH Engineering as sole writer for R1-I01-L1-CR-A01-RP01, RO-I01–06 and fixed terminal matrix, necessary schema and verified held association/limited authority interactions only. Two P3 items deferred. Prior /5 freeze, accepted branches, L1 baseline, OD/RD-05 and later obligations unchanged. No new implementation claims, integration, I-2 or re-pin authorized.",
+    "2026-12-15 JST: Owner accepted CR-R02 HOLD on f9bee484fcea4cc9531906d91d998604035fd111; closed F-01 original reproductions, retained RO-I01–03/05–06, Held and CR-L1-01/03/04/05 passes. F-02 P1 only, RO-I04 reverse atomicity open. DSH sole writer for RP02 existing Commit Seal checks and necessary test/fixture/schema digest adjustments only; RP01 historical. All P3/P4 deferred; /5 frozen, /6 unfrozen. No integration, new WP implementation, I-2 or re-pin authorized."
   ],
   "l1_preparation": {
     "owner_approval_date_jst": "2026-12-15",
@@ -624,7 +625,7 @@
       "WP04 accepted definition branch remains unmerged; use installable DS-10 synthetic catalog only, fail closed on absent slot rules; no production catalog lowering.",
       "DC-03 recovery, I-2 files/backup/migration, O-1/V-07 provider activation, L2/RV-04, real data, installation and full release gates."
     ],
-    "checkpoint": "CR-R01 HOLD accepted; four independent CR passes retained. Only active RP01 may modify F-01 scope. Unfrozen /6 candidate requires targeted independent CR-R02 and separate Owner re-pin decision.",
+    "checkpoint": "CR-R02 HOLD accepted; original F-01 reproductions closed, five RO invariants and Held interactions pass; RO-I04 direction A pass, direction B F-02 open. Only RP02 Commit Seal repair authorized; independent CR-R03 then separate Owner re-pin.",
     "stop_criteria": [
       "Unexpected refs/dirty state, merge conflict or inability to use safe native Git.",
       "Any change outside allowed paths or beyond five CRs; new authority model, broad guard relaxation, unapproved public contract, data migration or I-2.",
@@ -649,27 +650,41 @@
           "P3 review_defer redundant approval effect declaration; no demonstrated new direct write capability; revisit later least-privilege maintenance."
         ],
         "limits": "Source-linked relation read is by ID; historical ambiguous/unmatched holds remain conservative. All original L1 exclusions and deferred obligations retained."
+      },
+      {
+        "review": "R1-I01-L1-CR-R02",
+        "reviewed_head": "f9bee484fcea4cc9531906d91d998604035fd111",
+        "reviewed_tree": "610dd51860663becf3b060c0446a2420856586f8",
+        "implementation": "30b70661cb059bf6e5ab8757d999df21ee1ceb0e",
+        "implementation_tree": "8eaa5d35f07df05019201695000dccae2d40da23",
+        "owner_accepted_date_jst": "2026-12-15",
+        "disposition": "HOLD — F-02 P1 only. F-01 original reproductions CLOSED; RO-I01–03 and RO-I05–06 PASS, held attribution/view/disposition PASS; RO-I04 direction A PASS and direction B HOLD. CR-L1-01/03/04/05 independent passes retained. No confirmed P0. /6 unfrozen, /5 frozen.",
+        "finding": "F-02: through supported run_system_transaction and synthetic DDL controls, an initial proposal/revision ingest commit without outcome, or prepared-to-not_sent dispatch commit without outcome, can seal. Existing same-commit checks prevent later legal settlement; stranded final effects. Reciprocal consistency required by RO-I04 remains open. Existing commit_seal_insert is the bounded correction point.",
+        "independent_evidence": "538 WP01 PASS with zero skips, 392 WP02 PASS, 55 governance PASS, context 30 requirements/12 decisions/19 tasks, readiness no holds; each suite once on prepared environment/exact snapshot. 523 baseline test IDs preserved, 15 added, no unrelated assertion dropped. Hard-link alias refusal executed PASS. Independent DDL digests match /5, /6 R01 and RP01; both genuine older synthetic stores refused read-write and read-only, all four files unchanged. Historical receipt digest unchanged. Held request_matched retains claimed-request-in-domain meaning; verified attribution, current read/propose, foreign/Owner negative controls pass. No product edits/commits/pushes by reviewer.",
+        "candidate_schema_digest": "sha256:d6a2bfd072d7fae6c58501c8ed6673eabf0fa70fe17757df3da58e9c63985596",
+        "nonblocking_deferred": [
+          "P3 registry implemented flag describes facade delegation while targets absent; revisit at actual service wiring.",
+          "P3 review_defer redundant approval effect declaration; no demonstrated new direct write capability; revisit later least-privilege maintenance.",
+          "P4 HeldView lacks explicit verified-association flag; existing request_matched semantics accepted, no added field authorized."
+        ],
+        "limits": "Existing system transaction domain-scope limitations and held association representation unchanged; retain all earlier deferred obligations."
       }
     ],
     "repair_authorization": {
-      "attempt": "R1-I01-L1-CR-A01-RP01",
+      "attempt": "R1-I01-L1-CR-A01-RP02",
       "owner_approval_date_jst": "2026-12-15",
-      "review": "R1-I01-L1-CR-R01 — HOLD accepted; one bounded F-01 repair and RO-I01–RO-I06 explicitly approved. Original A01 implementation authorization superseded for further writes by this narrower repair scope.",
+      "review": "R1-I01-L1-CR-R02 — HOLD accepted; Owner authorizes one minimal Commit Seal repair of F-02 / RO-I04 only.",
       "owner": "DSH Engineering",
-      "reviewed_head": "ce6f3b68469d012046cfdade5bc0fc43f4cdab9b",
-      "reviewed_tree": "3fda854ed0f3c1dc71a0e5b65cc755373a5d89ba",
-      "baseline_schema_digest": "sha256:5d6b1e0f0e9d474731d85dea5ad4a0858ecd6cddb1940acd35f7a95c8fb2279c",
-      "scope": "Only F-01 durable matched-request terminal consistency and its necessary held association, lookup and current-authority/disposition interactions. Preserve CR-L1-01/03/04/05 independent passes; no P3 cleanup, no redesign, no WP02/WP03 service implementation.",
+      "reviewed_head": "f9bee484fcea4cc9531906d91d998604035fd111",
+      "reviewed_tree": "610dd51860663becf3b060c0446a2420856586f8",
+      "baseline_schema_digest": "sha256:d6a2bfd072d7fae6c58501c8ed6673eabf0fa70fe17757df3da58e9c63985596",
+      "scope": "Only reciprocal terminal atomicity at existing commit_seal_insert boundary. Preserve RP01 terminal table, outcome-to-effects checks, held attribution/authority, transaction coordinator and all other independent passes. Two P3 and one P4 deferred.",
       "allowed_paths": [
         "product/prims/store/schema.py",
-        "product/prims/store/held.py",
-        "product/prims/store/authority.py",
-        "product/prims/store/kernel_guard.py",
-        "product/prims/core/contracts.py",
         "product/tests/wp01/",
         "product/tests/support/"
       ],
-      "path_limit": "Only changes necessary for F-01 within these paths. Authority changes limited to verified held association attribution and necessary existing current authority checks. No broader authority model, operation identity, receipt, transaction coordinator, facade signature or unrelated shared contract changes; if required outside these paths, stop for a decision.",
+      "path_limit": "Production modification limited to adding necessary reciprocal checks to existing commit_seal_insert in schema.py. Test/fixture adjustments only to create lawful complete settlements and update new schema digest oracle. No other production changes, broad trigger rewrite, new table, permission change, coordinator or public API change. If impossible within scope, stop.",
       "invariants": [
         "RO-I01: Outcome and error code must match the approved finite RD-05 combinations.",
         "RO-I02: Terminal facts must agree with the bound attempt, proposal and held evidence; no fabricated association or contradictory terminal records.",
@@ -713,15 +728,89 @@
         "unmatched_or_foreign": "REC_OLD_LINEAGE and REC_ATTEMPT_NOT_FOUND remain existing unbound held reasons only, not matched request_outcome terminal codes. No invented linkage or change to historical conservative authority."
       },
       "repair_rules": [
-        "Define compact finite settlement/transition matrix before implementation; reproduce R01 findings on exact starting candidate and close all of them, including later contradictory effects, not just one insertion order.",
-        "Enforce outcome-code pairing and linked evidence/provenance and reciprocal consistency. Prevent detached or incomplete terminal effects at the supported transaction boundary; do not falsely equate raw response receipt with terminal ingest validation. Do not use a later unrelated commit or re-labeling of state provenance as proof of an atomic effect.",
-        "For a verified matched held terminal outcome, use explicit unique held_id binding and matching reason/raw evidence/current instance/lineage/commit. Do not alter the response's original claimed ID. Resolve get_held and held disposition through verified association when present; retain existing conservative unbound/historical behavior, no new disclosure or wrong-domain attribution. Any genuinely ambiguous or unauthorized result remains denied. Do not create a terminal row for an unmatched response.",
-        "Preserve narrow guard scopes, immutability, commit provenance, authorization and no-resend behavior. Use existing error namespace; no additional unrelated DDL or broad guard expansion. If the existing kernel boundary cannot support complete atomicity within this authority, report HOLD rather than expanding the transaction architecture.",
-        "Preserve previously accepted CR-L1-01/03/04/05, original OD/RD-05 and all later obligations. Both P3 findings explicitly deferred. Fresh synthetic stores only; preserve historical /5 schema identity and /6 R01 digest as historical, record new candidate digest; old incompatible stores refused without mutation. No migration."
+        "At current Commit Seal, every initial proposal created by an ingest commit requires the matching committed terminal outcome in the same commit; preserve existing forward checks for proposal/revision and exact binding. Every attempt transitioning to not_sent in a dispatch commit requires matching not_sent outcome in the same commit. Check each affected row, not merely existence of any outcome in the transaction.",
+        "Verify both original F-02 failures on exact reviewed baseline and refusal at supported kernel transaction boundary and synthetic DDL seal controls after repair. Verify entire effect and commit-log/seal rollback, and lawful retry after rollback. Preserve forward checks, no late attachment of detached outcome or provenance relabel.",
+        "Exempt lawful intermediate dispatched/raw-only response_received/timeout/unknown/cancelled and unbound historical held evidence, and later review revisions; do not demand terminal outcomes for those. Preserve all four lawful terminal classes and existing lifecycle/operation/retirement/migration seal checks.",
+        "Adjust necessary _ServiceSeed and other test-only seed paths to produce complete legitimate same-commit effects/outcome; no weakening production enforcement or deleting unrelated coverage. Retain historical test/evidence identities; document new schema digest and actual DDL delta. Fresh synthetic stores only; historical incompatible schemas remain refused without mutation."
       ],
-      "acceptance": "Independent Claude R1-I01-L1-CR-R02 targeted F-01 and RO-I01–06 plus necessary held authority/disposition interactions. Reproduce and close R01 contradictory pairings, missing/wrong held linkage, contradictory proposals including later effects, unmatched codes, detached commits, and echo-mismatch attribution. Positive controls for every legal terminal class, phased raw reception, legitimate review revisions, historical unbound holds, current authority, rollback, replay and duplicate/late/no-resend. Preserve all 523 WP01 baseline test entries (account for any authorized expectation changes), 392 WP02 and 55 governance, context/readiness, canonical/PIN-01/DC-02/DC-04, historical admission receipt sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9 and actual hard-link result. Focused tests then one complete run per suite; record actual limitations. No new broad audit.",
-      "publication": "Reuse E:\\Development\\PRIMS-WT\\03-engineering and existing task/R1-I01-L1-CR01-05. Start at exact R01 candidate; incorporate new authoritative main authorization through normal governance-only merge if needed, preserve reviewed product bytes before repair. Non-force descendant publication only; no main/integration/accepted branch writes. Evidence product/tests/wp01/EVIDENCE_R1-I01-L1-CR-A01-RP01.md. Report exact identities and new schema digest.",
-      "limits": "One bounded repair only. Existing wp01-i1/5 remains frozen. No re-pin, integration merge, WP02/WP03 claims or services, WP04 merge, I-2, real data, provider calls, dependencies, extra spending, permission/global Git changes, new registered worktree, automatic expert dispatch or release. Stop for material contradiction or failed acceptance; no automatic additional repair."
-    }
+      "acceptance": "Independent Claude R1-I01-L1-CR-R03 targeted F-02 and RO-I04 only. Both reciprocal directions pass, two original missing-outcome cases cannot seal or persist, independent DB state and rollback/retry verified; exact bound per-effect consistency and legal intermediate/terminal/review controls. Preserve RO-I01–03/05–06, held and CR-L1-01/03/04/05 passes; no broad re-audit. Account for all 538 WP01 baseline entries, 392 WP02, 55 governance, context/readiness and actual hard-link result. Recompute new schema digest; preserve historical /5, /6 R01 and RP01 identities and unchanged admission receipt sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9; verify incompatible-store refusal. One full run per suite after focused tests.",
+      "publication": "Reuse E:\\Development\\PRIMS-WT\\03-engineering and task/R1-I01-L1-CR01-05; exact R02 candidate start; normal governance-only merge of new main authorization, then bounded repair, evidence product/tests/wp01/EVIDENCE_R1-I01-L1-CR-A01-RP02.md. Non-force descendant publication only, report exact merge/implementation/final commit/tree and digest. No main/integration/accepted branch writes.",
+      "limits": "One bounded repair, no automatic further cycle. No P3/P4 cleanup, held/authority/guard/coordinator or public contract change, WP02/WP03 implementation, WP04 merge, I-2, real data, provider calls, dependencies, new spending, host/ACL/global Git changes, new registered worktree, automatic expert dispatch, re-pin, integration acceptance or release. /5 remains frozen; /6 unfrozen. Stop for material blocker."
+    },
+    "repair_history": [
+      {
+        "attempt": "R1-I01-L1-CR-A01-RP01",
+        "owner_approval_date_jst": "2026-12-15",
+        "review": "R1-I01-L1-CR-R01 — HOLD accepted; one bounded F-01 repair and RO-I01–RO-I06 explicitly approved. Original A01 implementation authorization superseded for further writes by this narrower repair scope.",
+        "owner": "DSH Engineering",
+        "reviewed_head": "ce6f3b68469d012046cfdade5bc0fc43f4cdab9b",
+        "reviewed_tree": "3fda854ed0f3c1dc71a0e5b65cc755373a5d89ba",
+        "baseline_schema_digest": "sha256:5d6b1e0f0e9d474731d85dea5ad4a0858ecd6cddb1940acd35f7a95c8fb2279c",
+        "scope": "Only F-01 durable matched-request terminal consistency and its necessary held association, lookup and current-authority/disposition interactions. Preserve CR-L1-01/03/04/05 independent passes; no P3 cleanup, no redesign, no WP02/WP03 service implementation.",
+        "allowed_paths": [
+          "product/prims/store/schema.py",
+          "product/prims/store/held.py",
+          "product/prims/store/authority.py",
+          "product/prims/store/kernel_guard.py",
+          "product/prims/core/contracts.py",
+          "product/tests/wp01/",
+          "product/tests/support/"
+        ],
+        "path_limit": "Only changes necessary for F-01 within these paths. Authority changes limited to verified held association attribution and necessary existing current authority checks. No broader authority model, operation identity, receipt, transaction coordinator, facade signature or unrelated shared contract changes; if required outside these paths, stop for a decision.",
+        "invariants": [
+          "RO-I01: Outcome and error code must match the approved finite RD-05 combinations.",
+          "RO-I02: Terminal facts must agree with the bound attempt, proposal and held evidence; no fabricated association or contradictory terminal records.",
+          "RO-I03: Held association uses verified matched request/attempt identity, not a response's claimed ID; preserve claimed evidence and existing current authorization, no privilege expansion or automatic association of unmatched history.",
+          "RO-I04: Final terminal result and corresponding effects commit atomically with correct provenance; failure rolls back complete effect. Preserve lawful separately committed raw-receipt stage.",
+          "RO-I05: Once established, terminal results are immutable and later effects cannot contradict them; enforce both directions of the consistency boundary.",
+          "RO-I06: Legal phased raw reception/final validation, retry/replay semantics, late/duplicate inertness, and unknown/no-resend isolation remain implementable."
+        ],
+        "terminal_matrix": {
+          "not_sent": {
+            "codes": [
+              "REQ_CONTEXT_STALE",
+              "REQ_BINDING",
+              "REQ_SOURCE"
+            ],
+            "requirements": "Exact bound attempt transitions prepared to not_sent and terminal result in same dispatch commit; no raw/held/proposal effects."
+          },
+          "rejected": {
+            "codes": [
+              "RESP_STRUCTURE",
+              "RESP_SCHEMA",
+              "RESP_SOURCE_INTEGRITY",
+              "RESP_DOMAIN"
+            ],
+            "requirements": "Authorized matched response_received with retained raw evidence; final ingest verdict, no proposal or matched terminal held association."
+          },
+          "held": {
+            "codes": [
+              "REQ_BINDING",
+              "REQ_SOURCE",
+              "NO_REVIEWABLE_GROUP"
+            ],
+            "requirements": "Authorized matched response_received with retained raw evidence; exact unique held_id association to same-commit held evidence, reason/raw identity and provenance consistent; no proposal. Claimed request ID remains original evidence, may differ."
+          },
+          "committed": {
+            "codes": [
+              null
+            ],
+            "requirements": "Authorized matched response_received with retained raw evidence; initial proposal and revision and corresponding final outcome created atomically in final ingest commit; no matched terminal held association."
+          },
+          "unmatched_or_foreign": "REC_OLD_LINEAGE and REC_ATTEMPT_NOT_FOUND remain existing unbound held reasons only, not matched request_outcome terminal codes. No invented linkage or change to historical conservative authority."
+        },
+        "repair_rules": [
+          "Define compact finite settlement/transition matrix before implementation; reproduce R01 findings on exact starting candidate and close all of them, including later contradictory effects, not just one insertion order.",
+          "Enforce outcome-code pairing and linked evidence/provenance and reciprocal consistency. Prevent detached or incomplete terminal effects at the supported transaction boundary; do not falsely equate raw response receipt with terminal ingest validation. Do not use a later unrelated commit or re-labeling of state provenance as proof of an atomic effect.",
+          "For a verified matched held terminal outcome, use explicit unique held_id binding and matching reason/raw evidence/current instance/lineage/commit. Do not alter the response's original claimed ID. Resolve get_held and held disposition through verified association when present; retain existing conservative unbound/historical behavior, no new disclosure or wrong-domain attribution. Any genuinely ambiguous or unauthorized result remains denied. Do not create a terminal row for an unmatched response.",
+          "Preserve narrow guard scopes, immutability, commit provenance, authorization and no-resend behavior. Use existing error namespace; no additional unrelated DDL or broad guard expansion. If the existing kernel boundary cannot support complete atomicity within this authority, report HOLD rather than expanding the transaction architecture.",
+          "Preserve previously accepted CR-L1-01/03/04/05, original OD/RD-05 and all later obligations. Both P3 findings explicitly deferred. Fresh synthetic stores only; preserve historical /5 schema identity and /6 R01 digest as historical, record new candidate digest; old incompatible stores refused without mutation. No migration."
+        ],
+        "acceptance": "Independent Claude R1-I01-L1-CR-R02 targeted F-01 and RO-I01–06 plus necessary held authority/disposition interactions. Reproduce and close R01 contradictory pairings, missing/wrong held linkage, contradictory proposals including later effects, unmatched codes, detached commits, and echo-mismatch attribution. Positive controls for every legal terminal class, phased raw reception, legitimate review revisions, historical unbound holds, current authority, rollback, replay and duplicate/late/no-resend. Preserve all 523 WP01 baseline test entries (account for any authorized expectation changes), 392 WP02 and 55 governance, context/readiness, canonical/PIN-01/DC-02/DC-04, historical admission receipt sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9 and actual hard-link result. Focused tests then one complete run per suite; record actual limitations. No new broad audit.",
+        "publication": "Reuse E:\\Development\\PRIMS-WT\\03-engineering and existing task/R1-I01-L1-CR01-05. Start at exact R01 candidate; incorporate new authoritative main authorization through normal governance-only merge if needed, preserve reviewed product bytes before repair. Non-force descendant publication only; no main/integration/accepted branch writes. Evidence product/tests/wp01/EVIDENCE_R1-I01-L1-CR-A01-RP01.md. Report exact identities and new schema digest.",
+        "limits": "One bounded repair only. Existing wp01-i1/5 remains frozen. No re-pin, integration merge, WP02/WP03 claims or services, WP04 merge, I-2, real data, provider calls, dependencies, extra spending, permission/global Git changes, new registered worktree, automatic expert dispatch or release. Stop for material contradiction or failed acceptance; no automatic additional repair.",
+        "disposition": "Superseded by Owner-approved RP02 on 2026-12-15 JST after CR-R02: F-01 original reproductions CLOSED, RO-I01–03/05–06 and held PASS. RO-I04 reciprocal direction B remains HOLD as F-02 P1. RP01 write authority ended."
+      }
+    ]
   }
 }
