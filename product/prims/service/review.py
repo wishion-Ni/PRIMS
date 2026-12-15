@@ -1070,6 +1070,26 @@ def edit_group(store: Store, edit: Any) -> C.RevisionAck:
             trusted_context=bindings["trusted_context"], catalog=catalog,
             domain_id=edit["domain_id"], candidate_types=bindings["candidate_types"],
             actor_ids=actor_ids)
+        old_target_state = _group_state_row(ctx.conn, edit["group_id"], current_revision)
+        if old_target_state is None:
+            raise PrimsError("GROUP_IDENTITY_MISMATCH", "the prior group state is missing",
+                             path="groups")
+        old_codes = _load_codes(old_target_state[3])
+        operations_unchanged = (
+            canonical.canonical_text(old_group.get("operations"))
+            == canonical.canonical_text(new_group.get("operations"))
+        )
+        # Conservative diagnostic inheritance (WP03-R01 F-1): an edit may not erase
+        # stored review/block diagnostics or upgrade group validity merely because
+        # payload bytes changed.  The current partial validator is not an equivalent
+        # revalidation of the original WP02 diagnostic predicates, so material edits
+        # of a group carrying diagnostics fail closed.  Nonmaterial (summary-only)
+        # edits inherit the exact stored codes and validation status.
+        if not operations_unchanged and old_codes:
+            raise PrimsError(
+                "GROUP_SEMANTIC",
+                "a material edit cannot equivalently revalidate stored group diagnostics at this checkpoint",
+                path="diagnostic_revalidation_unavailable")
         old_groups = payload["groups"]
         new_groups = []
         for old in old_groups:
@@ -1105,11 +1125,12 @@ def edit_group(store: Store, edit: Any) -> C.RevisionAck:
                                  path="groups")
             if gid == edit["group_id"]:
                 new_pins = validated["pins"]
-                codes = []
-                status = "valid"
-                if canonical.canonical_text(old_group) == canonical.canonical_text(new_group):
-                    codes = _load_codes(old_state[3])
-                    status = old_state[2]
+                if operations_unchanged:
+                    codes = old_codes
+                    status = old_target_state[2]
+                else:
+                    codes = []
+                    status = "valid"
             else:
                 pin_rows = ctx.x("SELECT object_id, object_revision FROM group_pin WHERE group_id = ? "
                                  "AND proposal_revision = ? ORDER BY object_id, object_revision",

@@ -569,8 +569,8 @@ class AdmissionTests(WP03Case):
         self.assertEqual((profile.schema, profile.digest_domain, profile.wire),
                          ("prims.admission.receipt/1", "prims.admission.receipt/1", True))
         self.assertEqual(schema.schema_digest(),
-                         "sha256:e6a9181c23eaa9b5dbc423f4bcc7006aeb768ed34c6d9a31db2d2343cbce5591")
-        self.assertEqual(facade_mod.INTERFACE_REVISION, "wp01-i1/6")
+                         "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d")
+        self.assertEqual(facade_mod.INTERFACE_REVISION, "wp01-i1/7")
         self.assertEqual(operations.OPERATION_CONTRACTS["admission"].payload_domain,
                          "prims.admission.operation/1")
         self.assertEqual(set(receipt), set(C.AdmissionReceipt.__annotations__))
@@ -671,6 +671,170 @@ class EditAndReliabilityTests(WP03Case):
             "SELECT current_revision FROM proposal WHERE proposal_id = ?",
             (fx.proposal_id,)).fetchone()[0], 1)
         self.assertEqual(self.count("proposal_revision"), 1)
+
+
+class F1DiagnosticInheritanceTests(WP03Case):
+    REVIEW_CODE = [{"class": "review", "code": "GROUP_DUPLICATE_CANDIDATE", "path": "operations.0"}]
+    BLOCK_CODE = [{"class": "block", "code": "GROUP_SEMANTIC", "path": "operations.0"}]
+
+    def stored_state(self, group_id, revision):
+        row = session(self.f.store).conn.execute(
+            "SELECT validation_status, codes FROM group_state WHERE group_id = ? "
+            "AND proposal_revision = ?", (group_id, revision)).fetchone()
+        return row[0], canonical.strict_loads(row[1].encode("utf-8"))
+
+    def edit(self, fx, group_id, revision, new_group, op_id=None):
+        return self.f.edit_group({
+            "operation_id": op_id or fixtures._opid("w3-edit"), "actor": self.actor,
+            "domain_id": self.domain, "proposal_id": fx.proposal_id,
+            "proposal_revision": revision, "group_id": group_id, "new_group": new_group,
+        })
+
+    def test_summary_only_edit_preserves_review_code_and_requires_fresh_ack(self) -> None:
+        fx = self.ds10_fixture(review_codes={"g1": self.REVIEW_CODE})
+        batch = self.open(fx)
+        grp = self.group_of(batch, "g1")
+        initial = self.decide(fx, "g1", acknowledged=grp["codes"], batch=batch)
+        new_group = copy.deepcopy(grp["group"])
+        new_group["summary"] = "summary-only edit"
+        edit = self.edit(fx, grp["group_id"], 1, new_group)
+        self.assertEqual(edit["proposal_revision"], 2)
+        self.assertEqual(edit["invalidated_approvals"], 1)
+        after = self.open(fx)
+        grp2 = self.group_of(after, "g1")
+        self.assertEqual(grp2["codes"], grp["codes"])
+        self.assertEqual(grp2["group_state"], "pending_review")
+        self.assertNotEqual(grp2["group_digest"], grp["group_digest"])
+        self.assert_code("APPR_DIGEST_MISMATCH",
+                         lambda: self.decide(fx, "g1", acknowledged=[], batch=after))
+        ack = self.decide(fx, "g1", acknowledged=grp2["codes"], batch=after)
+        self.assertEqual(ack["group_state"], "approved")
+        self.assertEqual((ack["approval"]["proposal_revision"], ack["approval"]["review_generation"]),
+                         (2, 1))
+        self.assertEqual(ack["approval"]["group_digest"], grp2["group_digest"])
+        conn = session(self.f.store).conn
+        self.assertEqual(conn.execute("SELECT approval_status FROM approval WHERE approval_id = ?",
+                                      (initial["approval"]["approval_id"],)).fetchone()[0],
+                         "invalidated")
+        out = self.admit(fx, "g1", ack["approval"]["approval_id"], revision=2,
+                         digest=grp2["group_digest"])
+        self.assertEqual(len(out["receipt"]["records"]), 1)
+
+    def test_blocked_summary_only_edit_preserves_blocking_and_cannot_be_admitted(self) -> None:
+        group = fixtures.ds10_group("g1", specimen_id=self.specimen, specimen_revision=1,
+                                    instrument_id=self.instrument, instrument_revision=1)
+        fx = fixtures.commit_proposal(
+            self.kit, source_id=self.source["source_id"],
+            candidates=[(self.specimen, 1), (self.instrument, 1)], groups=[group],
+            blocked_codes={"g1": self.BLOCK_CODE})
+        before = self.open(fx)
+        grp = self.group_of(before, "g1")
+        self.assertEqual(grp["group_state"], "blocked")
+        self.assertEqual(self.stored_state(grp["group_id"], 1), ("blocked", self.BLOCK_CODE))
+        new_group = copy.deepcopy(grp["group"])
+        new_group["summary"] = "summary-only edit of a blocked group"
+        edit = self.edit(fx, grp["group_id"], 1, new_group)
+        self.assertEqual(edit["proposal_revision"], 2)
+        after = self.open(fx)
+        grp2 = self.group_of(after, "g1")
+        self.assertEqual(grp2["group_state"], "blocked")
+        self.assertEqual(self.stored_state(grp2["group_id"], 2), ("blocked", self.BLOCK_CODE))
+        self.assert_code("GROUP_SEMANTIC", lambda: self.decide(fx, "g1", acknowledged=[], batch=after))
+        self.assertEqual(self.count("approval"), 0)
+        self.assertEqual(self.count("group_admission"), 0)
+
+    def test_material_edit_of_diagnosed_group_fails_closed_without_effect(self) -> None:
+        fx = self.ds10_fixture(review_codes={"g1": self.REVIEW_CODE})
+        batch = self.open(fx)
+        grp = self.group_of(batch, "g1")
+        initial = self.decide(fx, "g1", acknowledged=grp["codes"], batch=batch)
+        material = fixtures.minimal_group("g1")
+        error = self.assert_code("GROUP_SEMANTIC",
+                                 lambda: self.edit(fx, grp["group_id"], 1, material))
+        self.assertEqual(error.detail.get("path"), "diagnostic_revalidation_unavailable")
+        conn = session(self.f.store).conn
+        self.assertEqual(conn.execute("SELECT current_revision FROM proposal WHERE proposal_id = ?",
+                                      (fx.proposal_id,)).fetchone()[0], 1)
+        self.assertEqual(conn.execute("SELECT approval_status FROM approval WHERE approval_id = ?",
+                                      (initial["approval"]["approval_id"],)).fetchone()[0], "active")
+        self.assertEqual(conn.execute("SELECT count(*) FROM proposal_revision WHERE proposal_id = ?",
+                                      (fx.proposal_id,)).fetchone()[0], 1)
+        # A blocked diagnosed group also refuses material edits conservatively.
+        blocked_group = fixtures.ds10_group(
+            "g1", specimen_id=self.specimen, specimen_revision=1,
+            instrument_id=self.instrument, instrument_revision=1)
+        blocked = fixtures.commit_proposal(
+            self.kit, source_id=self.source["source_id"],
+            candidates=[(self.specimen, 1), (self.instrument, 1)],
+            groups=[blocked_group], blocked_codes={"g1": self.BLOCK_CODE})
+        blocked_batch = self.open(blocked)
+        b_grp = self.group_of(blocked_batch, "g1")
+        error = self.assert_code("GROUP_SEMANTIC",
+                                 lambda: self.edit(blocked, b_grp["group_id"], 1,
+                                                   fixtures.minimal_group("g1")))
+        self.assertEqual(error.detail.get("path"), "diagnostic_revalidation_unavailable")
+        self.assertEqual(self.open(blocked)["groups"][0]["group_state"], "blocked")
+        # A nonmaterial retry after the rejected material edit remains lawful and preserves codes.
+        retry_group = copy.deepcopy(grp["group"])
+        retry_group["summary"] = "summary retry after failed material edit"
+        retry = self.edit(fx, grp["group_id"], 1, retry_group)
+        self.assertEqual(retry["proposal_revision"], 2)
+        self.assertEqual(self.group_of(self.open(fx), "g1")["codes"], grp["codes"])
+
+    def test_clean_group_material_edit_remains_lawful_and_preserves_sibling_block(self) -> None:
+        g1 = fixtures.ds10_group("g1", specimen_id=self.specimen, specimen_revision=1,
+                                 instrument_id=self.instrument, instrument_revision=1)
+        g2 = fixtures.ds10_group("g2", specimen_id=self.specimen, specimen_revision=1,
+                                 instrument_id=self.instrument, instrument_revision=1)
+        fx = fixtures.commit_proposal(
+            self.kit, source_id=self.source["source_id"],
+            candidates=[(self.specimen, 1), (self.instrument, 1)], groups=[g1, g2],
+            blocked_codes={"g2": self.BLOCK_CODE})
+        before = self.open(fx)
+        g1_before = self.group_of(before, "g1")
+        g2_before = self.group_of(before, "g2")
+        edit = self.edit(fx, g1_before["group_id"], 1, fixtures.minimal_group("g1"))
+        self.assertEqual(edit["proposal_revision"], 2)
+        after = self.open(fx)
+        g1_after = self.group_of(after, "g1")
+        g2_after = self.group_of(after, "g2")
+        self.assertEqual(g1_after["group_state"], "pending_review")
+        self.assertEqual(g1_after["codes"], [])
+        self.assertEqual(g2_after["group_state"], "blocked")
+        self.assertEqual(g2_after["pins"], g2_before["pins"])
+        self.assertEqual(g2_after["base"], g2_before["base"])
+        self.assertEqual(self.stored_state(g2_after["group_id"], 2), ("blocked", self.BLOCK_CODE))
+
+    def test_sibling_review_diagnostics_survive_other_group_summary_edit_and_replay(self) -> None:
+        g1 = fixtures.ds10_group("g1", specimen_id=self.specimen, specimen_revision=1,
+                                 instrument_id=self.instrument, instrument_revision=1)
+        g2 = fixtures.ds10_group("g2", specimen_id=self.specimen, specimen_revision=1,
+                                 instrument_id=self.instrument, instrument_revision=1)
+        fx = fixtures.commit_proposal(
+            self.kit, source_id=self.source["source_id"],
+            candidates=[(self.specimen, 1), (self.instrument, 1)], groups=[g1, g2],
+            review_codes={"g1": self.REVIEW_CODE})
+        batch = self.open(fx)
+        grp1 = self.group_of(batch, "g1")
+        grp2 = self.group_of(batch, "g2")
+        initial = self.decide(fx, "g1", acknowledged=grp1["codes"], batch=batch)
+        new_group = copy.deepcopy(grp2["group"])
+        new_group["summary"] = "sibling summary-only edit"
+        op_id = fixtures._opid("w3-sibling-edit")
+        edit = self.edit(fx, grp2["group_id"], 1, new_group, op_id=op_id)
+        self.assertEqual((edit["proposal_revision"], edit["invalidated_approvals"]), (2, 1))
+        after = self.open(fx)
+        self.assertEqual(self.group_of(after, "g1")["codes"], grp1["codes"])
+        self.assertEqual(self.group_of(after, "g1")["group_state"], "pending_review")
+        conn = session(self.f.store).conn
+        self.assertEqual(conn.execute("SELECT approval_status FROM approval WHERE approval_id = ?",
+                                      (initial["approval"]["approval_id"],)).fetchone()[0],
+                         "invalidated")
+        replay = self.edit(fx, grp2["group_id"], 1, new_group, op_id=op_id)
+        self.assertTrue(replay["replayed"])
+        self.assertEqual((replay["proposal_revision"], replay["invalidated_approvals"]), (2, 1))
+        self.assertEqual(conn.execute("SELECT count(*) FROM proposal_revision WHERE proposal_id = ?",
+                                      (fx.proposal_id,)).fetchone()[0], 2)
 
 
 class FailClosedTests(WP03Case):
