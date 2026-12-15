@@ -1,0 +1,47 @@
+{
+  "_synthetic_test_profile_note": "TEST PROFILE ONLY. Reconstructed by WP02 tests from the DS-10 section 2.7 tables so the section 2.8 group can run through the pure orchestration. NOT the accepted DS-10 catalog, NOT a WP04 definition, NOT digest-bound, NOT evidence of Domain coverage.",
+  "version": "prims.catalog/test-cf02-reconstructed",
+  "object_types": {
+    "specimen": {"kind": "specimen", "type_version": 1, "attributes": {"material": "text", "note": "text"}},
+    "instrument": {"kind": "instrument", "type_version": 1, "attributes": {"model": "text", "note": "text"}},
+    "experiment_plan": {"kind": "experiment_plan", "type_version": 1, "attributes": {"label": "text"}},
+    "configuration_revision": {"kind": "configuration_revision", "type_version": 1, "attributes": {"label": "text"}},
+    "calibration": {"kind": "calibration", "type_version": 1, "attributes": {"label": "text"}},
+    "experiment_attempt": {
+      "kind": "experiment_attempt", "type_version": 1,
+      "attributes": {
+        "status": {"enum": ["started", "paused", "resumed", "completed", "aborted", "failed", "unknown"]},
+        "actual_start": "time",
+        "actual_end": "time",
+        "operator": "actor"
+      }
+    },
+    "configuration_use_binding": {
+      "kind": "configuration_use_binding", "type_version": 1,
+      "attributes": {
+        "role": {"enum": ["pump_path", "probe_path", "analyzer_path", "detector_chain", "environment", "other"]},
+        "effective_scope": "time",
+        "applicability": {"enum": ["actual", "reported", "assumed", "unknown"]}
+      }
+    },
+    "observation": {
+      "kind": "observation", "type_version": 1,
+      "attributes": {
+        "quantity": "quantity",
+        "epistemic_status": {"enum": ["observed", "measured", "derived", "estimated", "reported", "unknown"]},
+        "observation_time": "time"
+      }
+    }
+  },
+  "relation_types": {
+    "attempt_realizes_plan": {"subject": ["experiment_attempt"], "object": ["experiment_plan"], "qualifiers": {"intent": ["actual", "planned"], "evidence_status": ["stated", "inferred", "pending"]}},
+    "attempt_participates": {"subject": ["experiment_attempt"], "object": ["specimen"], "qualifiers": {"role": ["specimen"], "evidence_status": ["stated", "inferred", "pending"]}},
+    "binding_of_attempt": {"subject": ["configuration_use_binding"], "object": ["experiment_attempt"], "qualifiers": {"evidence_status": ["stated", "inferred", "pending"]}},
+    "binding_uses_instrument": {"subject": ["configuration_use_binding"], "object": ["instrument"], "qualifiers": {"evidence_status": ["stated", "inferred", "pending"]}},
+    "binding_uses_configuration": {"subject": ["configuration_use_binding"], "object": ["configuration_revision"], "qualifiers": {"evidence_status": ["stated", "inferred", "pending"]}},
+    "binding_uses_calibration": {"subject": ["configuration_use_binding"], "object": ["calibration"], "qualifiers": {"evidence_status": ["stated", "inferred", "pending"]}},
+    "observation_of_attempt": {"subject": ["observation"], "object": ["experiment_attempt"], "qualifiers": {"evidence_status": ["stated", "inferred", "pending"]}},
+    "observation_of_specimen": {"subject": ["observation"], "object": ["specimen"], "qualifiers": {"role": ["specimen"], "evidence_status": ["stated", "inferred", "pending"]}},
+    "observation_uses_condition": {"subject": ["observation"], "object": ["configuration_use_binding"], "qualifiers": {"evidence_status": ["stated", "inferred", "pending"]}}
+  }
+}

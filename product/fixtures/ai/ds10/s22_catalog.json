@@ -1,0 +1,78 @@
+{
+  "version": "prims.catalog/1",
+  "object_types": {
+    "specimen": {
+      "kind": "specimen",
+      "type_version": 1,
+      "attributes": {
+        "material": "text",
+        "note": "text"
+      }
+    },
+    "instrument": {
+      "kind": "instrument",
+      "type_version": 1,
+      "attributes": {
+        "model": "text",
+        "note": "text"
+      }
+    },
+    "measurement_event": {
+      "kind": "measurement_event",
+      "type_version": 1,
+      "attributes": {
+        "occurred": "time",
+        "attempt_count": "integer",
+        "observation": "text"
+      }
+    },
+    "configuration_change": {
+      "kind": "configuration_change",
+      "type_version": 1,
+      "attributes": {
+        "occurred": "time",
+        "component": "text",
+        "note": "text"
+      }
+    }
+  },
+  "relation_types": {
+    "measured_specimen": {
+      "subject": [
+        "measurement_event"
+      ],
+      "object": [
+        "specimen"
+      ],
+      "qualifiers": {
+        "role": [
+          "specimen"
+        ],
+        "evidence_status": [
+          "stated",
+          "inferred",
+          "pending"
+        ]
+      }
+    },
+    "used_instrument": {
+      "subject": [
+        "measurement_event",
+        "configuration_change"
+      ],
+      "object": [
+        "instrument"
+      ],
+      "qualifiers": {
+        "role": [
+          "instrument"
+        ],
+        "evidence_status": [
+          "stated",
+          "inferred",
+          "pending"
+        ]
+      }
+    }
+  }
+}

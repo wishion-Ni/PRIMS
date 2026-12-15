@@ -1,0 +1,96 @@
+{
+  "note": "Fixtures are verbatim parses of fenced JSON blocks of the accepted DS-10 specification; synthetic public data only. Regenerate with spec_extract.py.",
+  "spec_path": "architecture/DS10_R1_MINIMUM_CONTRACT.md",
+  "spec_blob_oid": "e6ccc80f78eef1e3078f402d4efaf1d2a6980d01",
+  "spec_lf_sha256": "9263617cbccbe092b785ee50a7481b0dd27a3346cf5fcf1a131677731b0f0f0d",
+  "blocks": {
+    "s22_catalog": {
+      "file": "s22_catalog.json",
+      "spec_fence_lines": [
+        70,
+        122
+      ],
+      "description": "DS-10 §2.2 narrow catalog"
+    },
+    "s25_proposal": {
+      "file": "s25_proposal.json",
+      "spec_fence_lines": [
+        229,
+        371
+      ],
+      "description": "DS-10 §2.5 synthetic proposal (g1 valid, g2 blocked)"
+    },
+    "s28_cf01_group": {
+      "file": "s28_cf01_group.json",
+      "spec_fence_lines": [
+        473,
+        852
+      ],
+      "description": "DS-10 §2.8 complete C-F01/C-F02 group cf01"
+    },
+    "s28_pin_snapshot": {
+      "file": "s28_pin_snapshot.json",
+      "spec_fence_lines": [
+        856,
+        868
+      ],
+      "description": "DS-10 §2.8 historical-pin snapshot summary"
+    },
+    "s62_context": {
+      "file": "s62_context.json",
+      "spec_fence_lines": [
+        1544,
+        1621
+      ],
+      "description": "DS-10 §6.2 complete disclosed context"
+    },
+    "s62_authority_metadata": {
+      "file": "s62_authority_metadata.json",
+      "spec_fence_lines": [
+        1627,
+        1654
+      ],
+      "description": "DS-10 §6.2 trusted request authority metadata"
+    },
+    "p13_context": {
+      "file": "p13_context.json",
+      "spec_fence_lines": [
+        1227,
+        1307
+      ],
+      "description": "DS-10 §5.6 V1-P13 context"
+    },
+    "p13_authority_preimage": {
+      "file": "p13_authority_preimage.json",
+      "spec_fence_lines": [
+        1311,
+        1336
+      ],
+      "description": "DS-10 §5.6 V1-P13 authority preimage"
+    },
+    "p13_proposal": {
+      "file": "p13_proposal.json",
+      "spec_fence_lines": [
+        1340,
+        1461
+      ],
+      "description": "DS-10 §5.6 V1-P13 proposal payload"
+    },
+    "p13_approval_binding": {
+      "file": "p13_approval_binding.json",
+      "spec_fence_lines": [
+        1467,
+        1495
+      ],
+      "description": "DS-10 §5.6 V1-P13 approval binding"
+    },
+    "p13_admission_operation": {
+      "file": "p13_admission_operation.json",
+      "spec_fence_lines": [
+        1499,
+        1515
+      ],
+      "description": "DS-10 §5.6 V1-P13 admission operation"
+    }
+  }
+}
