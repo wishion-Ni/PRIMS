@@ -413,7 +413,9 @@ class Boundary(rp._Kit):
         # /6 R01 digest sha256:5d6b1e0f..., the RP01 digest sha256:d6a2bfd0...
         # and the RP02 digest sha256:9cc55764... remain historical; the
         # transaction-kind precondition removal changes the candidate identity.
-        self.assertEqual(schema.schema_digest(), "sha256:e6a9181c23eaa9b5dbc423f4bcc7006aeb768ed34c6d9a31db2d2343cbce5591")
+        # wp01-i1/7 (CR07): the frozen /6 digest sha256:e6a9181c... is historical; the
+        # matched held/REQ_CONTEXT_STALE outcome changes the candidate identity.
+        self.assertEqual(schema.schema_digest(), "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d")
         for ro in (False, True, False):
             c = session(self.kit.reopen(read_only=ro, full_check=True).store).conn
             self.assertTrue(integrity.schema_matches(c))
