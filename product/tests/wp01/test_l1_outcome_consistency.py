@@ -8,7 +8,7 @@ import unittest
 from prims.core import canonical
 from prims.core.errors import PrimsError
 from prims.core.ids import new_id
-from prims.store import held, operations
+from prims.store import held, operations, schema
 from prims.store.kernel_guard import BODY, KernelGuard
 from tests.support import load_fixture
 from tests.support.rawdb import RawDB
@@ -128,13 +128,65 @@ class OutcomeMatrixTests(unittest.TestCase):
                     self.assertEqual(self.db.one(
                         "SELECT created_seq FROM held_response WHERE held_id = ?", held_id), row[3])
 
+    def test_matched_stale_context_hold_is_terminal(self) -> None:
+        """DS-09 §7.2 / DS-10 §4.2: stale source/catalog after dispatch is held and consumed."""
+        req, att = self.response_ready()
+        held_id = self.settle_held(req, att, reason="REQ_CONTEXT_STALE")
+        self.assertEqual(self.db.conn.execute(
+            "SELECT outcome, error_code, held_id FROM request_outcome WHERE attempt_id = ?", (att,)).fetchone(),
+            ("held", "REQ_CONTEXT_STALE", held_id))
+        self.assertEqual(self.db.one("SELECT reason_code FROM held_response WHERE held_id = ?", held_id),
+                         "REQ_CONTEXT_STALE")
+        with self.assertRaises(sqlite3.IntegrityError) as cm:
+            with self.db.txn("ingest") as t:
+                self.insert_initial_proposal(t, req)
+                self.insert_outcome(t, req, att, "committed", None)
+        self.assertIn("PROPOSAL_TERMINAL_OUTCOME", str(cm.exception))
+
+        # The held reason must still equal the terminal code, in the same commit.
+        req, att = self.response_ready()
+        with self.assertRaises(sqlite3.IntegrityError) as cm:
+            with self.db.txn("ingest") as t:
+                held_id = self.db.nid("held")
+                self.insert_held(t, held_id, req, "REQ_SOURCE")
+                self.insert_outcome(t, req, att, "held", "REQ_CONTEXT_STALE", held_id)
+        self.assertIn("OUTCOME_HELD_LINK", str(cm.exception))
+        self.assertEqual(self.db.one("SELECT count(*) FROM held_response WHERE claimed_request_id = ?", req), 0)
+
+    def test_outcome_code_matrix_is_exactly_the_approved_one(self) -> None:
+        """CR07: every outcome/code pair, legal or not, against the table CHECK alone."""
+        approved = {
+            "not_sent": {"REQ_CONTEXT_STALE", "REQ_BINDING", "REQ_SOURCE"},
+            "rejected": {"RESP_STRUCTURE", "RESP_SCHEMA", "RESP_SOURCE_INTEGRITY", "RESP_DOMAIN"},
+            "held": {"REQ_BINDING", "REQ_SOURCE", "NO_REVIEWABLE_GROUP", "REQ_CONTEXT_STALE"},
+            "committed": {None},
+        }
+        conn = sqlite3.connect(":memory:", isolation_level=None)
+        self.addCleanup(conn.close)
+        conn.execute("PRAGMA foreign_keys=OFF")
+        conn.execute(next(t for t in schema.TABLES if t.startswith("CREATE TABLE request_outcome ")))
+        codes = [None, *schema.REQUEST_OUTCOME_CODES, "REC_OLD_LINEAGE", "REC_ATTEMPT_NOT_FOUND"]
+        for outcome, legal in approved.items():
+            for code in codes:
+                for held_id in (None, "held_x"):
+                    allowed = code in legal and (held_id is not None) == (outcome == "held")
+                    with self.subTest(outcome=outcome, code=code, held=held_id is not None):
+                        row = ("req", "att", "dom", "inst", "lin", outcome, code, held_id, 1)
+                        conn.execute("DELETE FROM request_outcome")
+                        if allowed:
+                            conn.execute("INSERT INTO request_outcome VALUES (?,?,?,?,?,?,?,?,?)", row)
+                        else:
+                            with self.assertRaises(sqlite3.IntegrityError):
+                                conn.execute("INSERT INTO request_outcome VALUES (?,?,?,?,?,?,?,?,?)", row)
+
     def test_invalid_outcome_error_pairings_and_unmatched_codes_are_refused(self) -> None:
         cases = [
             ("not_sent", "RESP_STRUCTURE"), ("not_sent", "NO_REVIEWABLE_GROUP"),
             ("not_sent", "REC_OLD_LINEAGE"), ("not_sent", "REC_ATTEMPT_NOT_FOUND"),
             ("rejected", "REQ_BINDING"), ("rejected", "NO_REVIEWABLE_GROUP"),
             ("rejected", "REC_OLD_LINEAGE"), ("rejected", None),
-            ("held", "RESP_STRUCTURE"), ("held", "REQ_CONTEXT_STALE"),
+            ("held", "RESP_STRUCTURE"), ("rejected", "REQ_CONTEXT_STALE"),
+            ("committed", "REQ_CONTEXT_STALE"),
             ("held", "REC_OLD_LINEAGE"), ("held", "REC_ATTEMPT_NOT_FOUND"),
             ("committed", "REQ_BINDING"), ("committed", "RESP_STRUCTURE"),
             ("committed", "REC_OLD_LINEAGE"), ("committed", "NO_REVIEWABLE_GROUP"),
@@ -506,7 +558,7 @@ class _RealStoreCase(unittest.TestCase):
             "state_seq = ? WHERE attempt_id = ?",
             (canonical.raw_sha256(self.RAW), self.RAW, seq, att)).rowcount)
 
-    def settle_not_sent(self, seeded):
+    def settle_not_sent(self, seeded, *, reason="REQ_BINDING"):
         req, att, domain = seeded["req"], seeded["att"], seeded["domain"]
 
         def body(conn, seq, now):
@@ -514,9 +566,9 @@ class _RealStoreCase(unittest.TestCase):
                          "WHERE attempt_id = ?", (seq, att))
             conn.execute("INSERT INTO request_outcome (request_id, attempt_id, domain_id, store_instance_id, "
                          "lineage_id, outcome, error_code, held_id, created_seq) "
-                         "VALUES (?,?,?,?,?,'not_sent','REQ_BINDING',NULL,?)",
+                         "VALUES (?,?,?,?,?,'not_sent',?,NULL,?)",
                          (req, att, domain, self.store.identity.store_instance_id,
-                          self.store.identity.lineage_id, seq))
+                          self.store.identity.lineage_id, reason, seq))
             return seq
 
         self.sys_txn("dispatch", domain, body)
@@ -610,6 +662,83 @@ class RealStoreTerminalOutcomeTests(_RealStoreCase):
                 self.assertEqual(session(self.store).conn.execute(
                     "SELECT count(*) FROM proposal WHERE request_id = ?", (seeded["req"],)).fetchone()[0],
                     1 if outcome == "committed" else 0)
+
+
+class StaleContextSettlementTests(_RealStoreCase):
+    """CR07: the complete matched ``held``/``REQ_CONTEXT_STALE`` settlement on the real kernel path."""
+
+    LABEL = "cr07-stale-context"
+
+    def rows(self, seeded):
+        conn = session(self.store).conn
+        return tuple(conn.execute(sql, (key,)).fetchone()[0] for sql, key in (
+            ("SELECT count(*) FROM request_outcome WHERE attempt_id = ?", seeded["att"]),
+            ("SELECT count(*) FROM held_response WHERE claimed_request_id = ?", seeded["req"]),
+            ("SELECT count(*) FROM proposal WHERE request_id = ?", seeded["req"])))
+
+    def test_stale_response_is_held_consumed_and_linked(self) -> None:
+        seeded = self.seed_request(label="stale")
+        self.dispatch_and_raw(seeded)
+        held_id = self.settle_held(seeded, claimed=seeded["req"], reason="REQ_CONTEXT_STALE")
+        row = session(self.store).conn.execute(
+            "SELECT o.outcome, o.error_code, o.held_id, h.reason_code, h.created_seq = o.created_seq, "
+            "a.attempt_state, a.state_seq < o.created_seq, a.raw_bytes = h.raw_bytes, a.raw_sha256 = h.raw_sha256, "
+            "a.raw_bytes FROM request_outcome o JOIN request_attempt a USING (attempt_id) "
+            "JOIN held_response h ON h.held_id = o.held_id WHERE o.attempt_id = ?", (seeded["att"],)).fetchone()
+        self.assertEqual(row, ("held", "REQ_CONTEXT_STALE", held_id, "REQ_CONTEXT_STALE", 1,
+                               "response_received", 1, 1, 1, self.RAW))
+        self.assertEqual(self.rows(seeded), (1, 1, 0))
+        view = held.view_for_request(self.store, actor=self.owner, domain_id=self.domain, request_id=seeded["req"])
+        self.assertEqual((view["held_id"], view["reason_code"]), (held_id, "REQ_CONTEXT_STALE"))
+
+        # Duplicate settlement and any later contradictory result leave the terminal facts unchanged.
+        for again in (lambda: self.settle_held(seeded, claimed=seeded["req"], reason="REQ_CONTEXT_STALE"),
+                      lambda: self.settle_rejected(seeded), lambda: self.settle_committed(seeded)):
+            with self.assertRaises((PrimsError, sqlite3.IntegrityError)):
+                again()
+            self.assertEqual(self.rows(seeded), (1, 1, 0))
+        self.assertTrue(self.kit.reopen().verify(actor=self.owner)["ok"])
+
+    def test_failed_stale_settlement_rolls_back_completely(self) -> None:
+        seeded = self.seed_request(label="rollback")
+        self.dispatch_and_raw(seeded)
+        with self.assertRaises((PrimsError, sqlite3.IntegrityError)):
+            self.settle_held(seeded, claimed=seeded["req"], reason="REQ_CONTEXT_STALE", raw=b"other bytes")
+        self.assertEqual(self.rows(seeded), (0, 0, 0))
+        self.settle_held(seeded, claimed=seeded["req"], reason="REQ_CONTEXT_STALE")
+        self.assertEqual(self.rows(seeded), (1, 1, 0))
+
+    def test_stale_settlement_needs_current_authority(self) -> None:
+        seeded = self.seed_request(label="authority")
+        self.dispatch_and_raw(seeded)
+        reader = self.new_actor("read", label="Synthetic CR07 reader")
+        ident = self.store.identity
+
+        def body(conn, seq, now):
+            held_id = new_id("held")
+            conn.execute("INSERT INTO held_response VALUES (?,?,'REQ_CONTEXT_STALE',NULL,?,?,?,?)",
+                         (held_id, seeded["req"], ident.store_instance_id, canonical.raw_sha256(self.RAW),
+                          self.RAW, seq))
+            conn.execute("INSERT INTO request_outcome VALUES (?,?,?,?,?,'held','REQ_CONTEXT_STALE',?,?)",
+                         (seeded["req"], seeded["att"], self.domain, ident.store_instance_id, ident.lineage_id,
+                          held_id, seq))
+            return seq
+
+        with self.assertRaises(PrimsError) as cm:
+            self.sys_txn("ingest", self.domain, body, actor=reader)
+        self.assertEqual(cm.exception.code, "AUTH_NOT_FOUND_OR_DENIED")
+        self.assertEqual(self.rows(seeded), (0, 0, 0))
+
+    def test_predispatch_staleness_remains_not_sent(self) -> None:
+        seeded = self.seed_request(label="predispatch")
+        with self.assertRaises((PrimsError, sqlite3.IntegrityError)):
+            self.settle_held(seeded, claimed=seeded["req"], reason="REQ_CONTEXT_STALE")
+        self.assertEqual(self.rows(seeded), (0, 0, 0))
+        self.settle_not_sent(seeded, reason="REQ_CONTEXT_STALE")
+        self.assertEqual(session(self.store).conn.execute(
+            "SELECT outcome, error_code, held_id FROM request_outcome WHERE attempt_id = ?",
+            (seeded["att"],)).fetchone(), ("not_sent", "REQ_CONTEXT_STALE", None))
+        self.assertEqual(self.rows(seeded), (1, 0, 0))
 
 
 class HeldAssociationTests(_RealStoreCase):
