@@ -84,12 +84,12 @@
         "limits": "Original allowed paths only; no real data, provider calls, extra spending, I-2, new dependencies, host permission changes, automatic freeze, product integration or release. Original independent evidence preserved; reviewer not a product writer."
       },
       "repair_authorization": {
-        "attempt": "R1-I01-A02-BD02-RP02",
-        "owner_approval_date_jst": "2026-12-14",
-        "review": "R1-I01-BD02-R02 — HOLD; BD02-R01-01 closed, BD02-R02-01 P1 and BD02-R02-02 P2 only; no P0; preserve other 16 BD-T criteria subject to existing environment limit.",
-        "reviewed_head": "b9e588a6a01e844359b3cab5bc00be0fffe193bb",
-        "reviewed_tree": "bc4a17e5175a6f514e68414178e51f3dcfd25fb0",
-        "scope": "Explicit coordinator reassessment and Owner-authorized bounded resumption. Only persistent operation identity/payload binding and consistent recovery guidance at the Journal/CLI boundary. Preserve Foundation kernel, Journal v2 durable intent, checked publication, recovery and local mutual exclusion. No schema or historical digest change.",
+        "attempt": "R1-I01-A02-BD02-RP03",
+        "owner_approval_date_jst": "2026-12-15",
+        "review": "R1-I01-BD02-R03 — HOLD accepted; bounded coordinator reassessment completed; Owner approved J-S01–J-S05 and one limited repair of BD02-R03-01 only.",
+        "reviewed_head": "f08ed0d8317149b15afd5abee6fb86e8be26b163",
+        "reviewed_tree": "c8e905320f137d8b99657293424270090178ba95",
+        "scope": "Repair only the Journal/CLI interpretation and settlement of an existing Store commit when the original committed request is absent from the local Journal, including conflict marker publication faults and restored legitimate authority. Preserve validated Foundation kernel, Journal v2, persistent intent ownership, checked publication and local mutual exclusion. No architecture redesign, physical schema or historical digest change.",
         "invariants": [
           "J-I01: Established durable intent binds scoped operation identity to exact original payload digest and original draft, independently of temporary draft state.",
           "J-I02: Revocation, binding mismatch and attention do not release the binding.",
@@ -98,16 +98,23 @@
           "J-I05: Restored legitimate authority and binding provide an explicit lawful recovery path for the original request.",
           "J-I06: Preserve committed exact replay and conflict semantics.",
           "J-I07: Distinct operation IDs and legitimate first captures remain usable.",
-          "J-I08: Restart and supported journal faults preserve the binding; ambiguous legacy history requires conservative reconciliation rather than arbitrary selection."
+          "J-I08: Restart and supported journal faults preserve the binding; ambiguous legacy history requires conservative reconciliation rather than arbitrary selection.",
+          "J-S01: Verified Store committed facts do not depend on presence of the original committed request in the local Journal.",
+          "J-S02: Preserve committed exact replay and different-payload conflict semantics under the existing operation scope and current authority.",
+          "J-S03: Current authorization denial does not alter durable Store facts or release an unresolved original intent binding.",
+          "J-S04: Lawful verified recovery after Journal publication faults must be executable and must not permanently strand a known committed conflict.",
+          "J-S05: Insufficient, malformed, contradictory or unverifiable evidence, genuinely unknown outcomes and insufficient authority remain conservatively isolated."
         ],
         "repair_rules": [
-          "Establish finite state/transition and interaction matrix before implementation; verify invariants across combinations, not merely original examples. Prefer reconstructing binding from existing checked durable journal history. No new database table, automatic release, reassignment or replacement ID.",
-          "BD02-R02-02: Preserve database persistence truth; make recovery guidance consistent with verified journal state, including terminal publication with failed final checks. Readability alone is not evidence of durability.",
-          "Retain prior RP01 invariants, current authorization, single-local-journal cooperating writer model, exact payload and scope, no automatic resend of unknown results."
+          "Before implementation define a small fixed settlement matrix separating verified completed match, verified completed mismatch, authorized absence, unknown/incomplete/unverifiable, authorization denial and binding mismatch; cross with necessary Journal publication and restart states. Reproduce the actual R03 cases on the exact reviewed baseline.",
+          "Use the existing trusted Store operation lookup, authority and scoped receipt integrity contract. A verified completed conflict does not require another local draft matching the receipt. Validate evidence independently of the current draft's expected payload; do not treat a malformed receipt or a mere inequality as a verified conflict. If the existing trusted contract cannot support the required distinction, stop and request a bounded decision, not an unapproved shared-interface change.",
+          "Persist conflict/occupancy only under existing checked Journal publication rules; preserve exact original intent binding when Store absence is established or outcome remains unknown. Do not reinterpret occupancy as blanket submission permission, disclose cached receipts without current authority, invent or replace an operation ID, or permit automatic retry of an unresolved operation.",
+          "Preserve database truth and actionable recovery guidance across normal, ENOSPC, short write, fsync and final-check failures. A readable terminal marker is not itself proof of durability. No new data model, no mixed-version or multi-host Journal guarantees.",
+          "Retain all original RP01/RP02 invariants and restrictions, and the independently accepted 16 BD-T criteria and 7 Journal invariants. Limit tests to meaningful settlement classes, exact R03 reproductions, necessary adjacent regressions and one full suite."
         ],
-        "acceptance": "Target BD-T11/CO-1, original R02 P1/P2 and finite state matrix, verified original-payload recovery, legal independent capture, restart and durable evidence. Preserve previous BD-T01–T17 evidence and full WP01/governance regressions, 51 historical RP02 probes, original 15 transaction cases and unchanged physical schema and historical receipt digests. Independent BD02-R03 before separate freeze decision.",
-        "publication": "Existing task/R1-I01-A02-kernel-boundary only, non-force, descendant of reviewed HEAD; preserve all prior candidates and evidence.",
-        "limits": "No I-2, real data, provider calls, new spend, dependencies, permission changes, automatic freeze, main product integration or release. Further material failure stops for coordinator reassessment."
+        "acceptance": "Independent R1-I01-BD02-R04 targeted BD02-R03-01/J-I06/BD-T11/CO-1 review. Verify pre-existing committed A absent locally, conflicting B, normal and failed conflict publication (ENOSPC/fsync/short-write/final check as applicable), current authority denial/restoration, repeated authorized reconciliation without staging A, and lawful exact replay A without additional business writes. Verify independent SQLite facts, exact receipts, current authority, scope and malformed/unverifiable evidence controls, restart, no unsafe replay or replacement, original-payload binding and authorized-absence controls. Preserve prior 16 BD-T criteria and seven Journal invariant passes, historical 51 probes, 9 original/17 additional journal and 15 transaction cases, full WP01/governance regressions, unchanged schema and historical admission receipt digests. Hard-link environment limitation stays NOT_RUN unless actually exercised.",
+        "publication": "Existing task/R1-I01-A02-kernel-boundary only, non-force descendant of reviewed HEAD; retain all prior candidates and evidence. Reuse existing Foundation implementation worktree.",
+        "limits": "One bounded repair only. Original claim restrictions remain; no I-2, real data, provider calls, extra spend, dependencies, permission/global Git changes, new public interface, schema, automatic freeze, main product integration or release. Material remaining failure or contract contradiction stops for Project Control/Owner decision, no automatic further repair."
       },
       "repair_history": [
         {
@@ -127,6 +134,33 @@
           "publication": "Existing task/R1-I01-A02-kernel-boundary only, non-force; descendant of reviewed head; targeted independent BD02-R02 before any separate freeze decision.",
           "limits": "No I-2, real data, provider calls, new expenditure, dependencies, permission changes, automatic freeze, main product integration or release. Further material failure stops for coordinator reassessment.",
           "disposition": "BD02-R02: original BD02-R01-01 CLOSED; nine original scenarios and 17 additional fault combinations pass; BD-T11/CO-1 HOLD on adjacent persistent operation binding defect BD02-R02-01 P1; BD02-R02-02 P2. 490 WP01 passed, one hard-link environment skip; 55 governance passed. Owner accepted this disposition."
+        },
+        {
+          "attempt": "R1-I01-A02-BD02-RP02",
+          "owner_approval_date_jst": "2026-12-14",
+          "review": "R1-I01-BD02-R02 — HOLD; BD02-R01-01 closed, BD02-R02-01 P1 and BD02-R02-02 P2 only; no P0; preserve other 16 BD-T criteria subject to existing environment limit.",
+          "reviewed_head": "b9e588a6a01e844359b3cab5bc00be0fffe193bb",
+          "reviewed_tree": "bc4a17e5175a6f514e68414178e51f3dcfd25fb0",
+          "scope": "Explicit coordinator reassessment and Owner-authorized bounded resumption. Only persistent operation identity/payload binding and consistent recovery guidance at the Journal/CLI boundary. Preserve Foundation kernel, Journal v2 durable intent, checked publication, recovery and local mutual exclusion. No schema or historical digest change.",
+          "invariants": [
+            "J-I01: Established durable intent binds scoped operation identity to exact original payload digest and original draft, independently of temporary draft state.",
+            "J-I02: Revocation, binding mismatch and attention do not release the binding.",
+            "J-I03: Authorized absence permits the original payload to retry, not a replacement payload.",
+            "J-I04: Different-payload siblings cannot acquire the established operation identity through ordinary submission or replay.",
+            "J-I05: Restored legitimate authority and binding provide an explicit lawful recovery path for the original request.",
+            "J-I06: Preserve committed exact replay and conflict semantics.",
+            "J-I07: Distinct operation IDs and legitimate first captures remain usable.",
+            "J-I08: Restart and supported journal faults preserve the binding; ambiguous legacy history requires conservative reconciliation rather than arbitrary selection."
+          ],
+          "repair_rules": [
+            "Establish finite state/transition and interaction matrix before implementation; verify invariants across combinations, not merely original examples. Prefer reconstructing binding from existing checked durable journal history. No new database table, automatic release, reassignment or replacement ID.",
+            "BD02-R02-02: Preserve database persistence truth; make recovery guidance consistent with verified journal state, including terminal publication with failed final checks. Readability alone is not evidence of durability.",
+            "Retain prior RP01 invariants, current authorization, single-local-journal cooperating writer model, exact payload and scope, no automatic resend of unknown results."
+          ],
+          "acceptance": "Target BD-T11/CO-1, original R02 P1/P2 and finite state matrix, verified original-payload recovery, legal independent capture, restart and durable evidence. Preserve previous BD-T01–T17 evidence and full WP01/governance regressions, 51 historical RP02 probes, original 15 transaction cases and unchanged physical schema and historical receipt digests. Independent BD02-R03 before separate freeze decision.",
+          "publication": "Existing task/R1-I01-A02-kernel-boundary only, non-force, descendant of reviewed HEAD; preserve all prior candidates and evidence.",
+          "limits": "No I-2, real data, provider calls, new spend, dependencies, permission changes, automatic freeze, main product integration or release. Further material failure stops for coordinator reassessment.",
+          "disposition": "R1-I01-BD02-R03: HOLD accepted by Owner 2026-12-15 JST. BD02-R01-01 remains CLOSED; BD02-R02-01 CLOSED; BD02-R02-02 original three terminal-publication cases PASS, full recovery interaction remains HOLD under BD02-R03-01 P1. J-I01–J-I05/J-I07–J-I08 PASS, J-I06 HOLD; BD-T11/CO-1 interaction HOLD, other 16 BD-T criteria retained subject to hard-link NOT_RUN. Independent 500 WP01 PASS/1 SKIP, 55 governance PASS, 51 probes, 9 original/17 additional journal/15 transaction cases PASS, schema and admission receipt digests unchanged. No confirmed P0, duplicate submission, corruption or authority bypass. Bounded coordinator reassessment accepted; RP02 superseded."
         }
       ]
     },
@@ -356,6 +390,7 @@
     "2026-12-14 JST: Owner accepted both independent HOLD decisions and explicitly approved bounded resumption of BD02-RP01 and WP02-RP01 under unchanged sole writers and original branches. BD02 remains unfrozen; WP02 remains early pure scope. I-09 and associated bounded interpretation decisions are recorded in WP02 repair authorization; formal contract/interface freeze remains separate. WP04 checkpoint unchanged. No product integration or expanded external authority.",
     "2026-12-14 JST: Owner accepted BD02-R02 and R1-I02-R02 HOLD, closed original BD02-R01-01, preserved verified kernel and Journal v2, approved bounded BD02-RP02 and WP02-RP02 under existing writers and branches. RP01 authorizations are historical, not continuing write scope. Both repairs require invariant/finite combination matrices before implementation. Pending participant interpretation clarified, RD-02–07 deferred as recorded, verified I-09 retained. No new public wire field or product integration/freeze/activation authority.",
     "2026-12-15 JST: Owner accepted R1-I02-R03 HOLD and bounded reassessment, closed parse lifecycle and original context shape issues, retained prior independent evidence, approved RD-01 endpoint-specific catalog qualifier interpretation with conservative unresolved-mention fallback and DG-I01–I03, and authorized one bounded R1-I02-A02-RP03 under the existing sole writer and branch. RP02 becomes historical. No automatic positive pending deferral, shared contract freeze, product integration or external activation. Foundation remains awaiting independent BD02-R03; WP04 unchanged.",
-    "2026-12-15 JST: Owner explicitly approved RD-01C positive pending deferral from the WP02 early checkpoint while retaining full R1 obligations, accepted R1-I02-R04 independent technical PASS on 0df988835dd6f487206427a24a42cb2967fa4761, and closed R1-I02-A02 as checkpoint_review_passed. The R04 governance-only HOLD is resolved by this record; positive pending is DEFERRED / NOT IMPLEMENTED, not PASS. RP03 authority ended and is historical. Reassess RD-01C no later than WP02/WP03 integration contract confirmation; conservative unresolved-mention fallback remains. No further WP02 repair/review cycle, freeze, product integration, provider activation or release authorized. WP01 and WP04 claims unchanged."
+    "2026-12-15 JST: Owner explicitly approved RD-01C positive pending deferral from the WP02 early checkpoint while retaining full R1 obligations, accepted R1-I02-R04 independent technical PASS on 0df988835dd6f487206427a24a42cb2967fa4761, and closed R1-I02-A02 as checkpoint_review_passed. The R04 governance-only HOLD is resolved by this record; positive pending is DEFERRED / NOT IMPLEMENTED, not PASS. RP03 authority ended and is historical. Reassess RD-01C no later than WP02/WP03 integration contract confirmation; conservative unresolved-mention fallback remains. No further WP02 repair/review cycle, freeze, product integration, provider activation or release authorized. WP01 and WP04 claims unchanged.",
+    "2026-12-15 JST: Owner accepted independent BD02-R03 HOLD (BD02-R03-01 P1), retained BD02-R01-01 and BD02-R02-01 closures, original BD02-R02-02 cases and other independent passes, approved bounded coordinator reassessment J-S01–J-S05 and one R1-I01-A02-BD02-RP03 repair under existing sole writer and branch. RP02 historical. The repair distinguishes verified Store committed facts from local Journal intent without relaxing current authority or unknown-outcome isolation. No architecture redesign, shared-interface freeze, product integration, I-2 or external activation. WP02 and WP04 accepted early checkpoints unchanged."
   ]
 }
