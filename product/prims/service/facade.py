@@ -1,4 +1,4 @@
-"""PRIMS WP01 service facade — interface revision ``wp01-i1/5`` (I-1 candidate, not frozen).
+"""PRIMS WP01 service facade — interface revision ``wp01-i1/6`` (L1 candidate, not frozen).
 
 This is the single entry point other packages (WP02 stream/AI, WP03 review/
 admission, WP04 scientific workflow, WP05 recovery, WP06 desktop) and the
@@ -117,6 +117,17 @@ Revision history
     requires read and propose. All historical comparisons require read. Unknown writes
     require reconciliation with the original ID and payload.
 
+    wp01-i1/6 (R1-I01-L1-CR-A01, unfrozen candidate): the 16 WP02/WP03
+    methods delegate through exact owner-module functions while genuinely
+    absent targets remain typed ``NotImplementedYet``; ``get_held`` resolves
+    ``request_id`` only through an explicit unique store-held lookup; dispatch
+    and ingest gain the immutable matched-request ``request_outcome`` table;
+    rejection invalidates only the rejected group's active approvals;
+    ``ContextSource.captured_at`` is optional by omission and ``ReviewBatch``
+    carries source-grounded unresolved mentions; ``get_relation`` and exact
+    source-anchor evidence fields are additive. The frozen /5 schema digest
+    remains historical.
+
     Earlier revision ``wp01-i1/4`` (RP02 Owner-authorized repair after review R1-I01-R02):
 
     - ``run_system_transaction`` derives its capability from the
@@ -147,7 +158,8 @@ Revision history
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+import importlib
+from dataclasses import dataclass, replace
 from typing import Any
 
 from prims.core import contracts as C
@@ -164,15 +176,20 @@ from prims.store import lifecycle as _lifecycle
 from prims.store import operations as _operations
 from prims.store import schema as _schema
 
-INTERFACE_REVISION = "wp01-i1/5"
+INTERFACE_REVISION = "wp01-i1/6"
 
-#: Implemented in WP01 at I-1 (everything else on the facade is a typed stub).
+#: Implemented in WP01 (the 16 WP02/WP03 methods delegate to their owning service
+#: modules and still raise typed ``NotImplementedYet`` when the target is absent).
 IMPLEMENTED = (
     "create_store", "open", "close", "status", "verify", "capture_source", "capture_source_bytes",
     "import_source", "correct_capture", "get_operation", "get_source", "list_stream", "search_sources",
     "refresh_projection", "trusted_capture_time", "install_catalog", "get_catalog", "create_record",
     "revise_record", "get_record", "list_revisions", "find_candidates", "create_actor", "create_domain",
     "issue_grant", "revoke_grant", "revise_policy",
+    "get_relation",
+    "request_enrichment", "build_context", "request_proposal", "cancel_enrichment", "get_attempt",
+    "store_raw_response", "decode_response", "validate_proposal", "get_held", "dispose_held",
+    "open_review", "decide_group", "edit_group", "reject_group", "reopen_group", "admit_group",
 )
 
 
@@ -277,12 +294,65 @@ INTERFACES = {spec.method: spec for spec in (
         ("restore_inspect", "WP05"), ("promote", "WP05"), ("export", "WP05"))),
 )}
 
+#: Exact owning-module delegation targets (CR-L1-01).  WP02 owns request and held
+#: response implementations; WP03 owns review and admission implementations.
+_DELEGATE_TARGETS = {
+    "request_enrichment": ("prims.service.request", "request_enrichment"),
+    "build_context": ("prims.service.request", "build_context"),
+    "request_proposal": ("prims.service.request", "request_proposal"),
+    "cancel_enrichment": ("prims.service.request", "cancel_enrichment"),
+    "get_attempt": ("prims.service.request", "get_attempt"),
+    "store_raw_response": ("prims.service.request", "store_raw_response"),
+    "decode_response": ("prims.service.request", "decode_response"),
+    "validate_proposal": ("prims.service.request", "validate_proposal"),
+    "get_held": ("prims.service.request", "get_held"),
+    "dispose_held": ("prims.service.request", "dispose_held"),
+    "open_review": ("prims.service.review", "open_review"),
+    "decide_group": ("prims.service.review", "decide_group"),
+    "edit_group": ("prims.service.review", "edit_group"),
+    "reject_group": ("prims.service.review", "reject_group"),
+    "reopen_group": ("prims.service.review", "reopen_group"),
+    "admit_group": ("prims.service.admission", "admit_group"),
+}
+for _delegated in _DELEGATE_TARGETS:
+    INTERFACES[_delegated] = replace(INTERFACES[_delegated], unimplemented="")
+INTERFACES["get_held"] = replace(
+    INTERFACES["get_held"],
+    transaction="read transaction (kernel view: prims.store.held.view by held_id; request_id resolved only "
+                "through prims.store.held.view_for_request)",
+    binds="request_id (resolved only through an explicit unique request-to-held lookup; never substituted "
+          "as held_id); claimed request, request_matched, requested/current instance, receiving actor")
+INTERFACES["reject_group"] = replace(
+    INTERFACES["reject_group"],
+    replay=_OP_REPLAY + "; active approvals of the rejected group invalidated in the same authorized transaction")
+
 #: Typed stubs: method -> (owning package, checkpoint).
 STUBS = {name: (spec.owner, spec.checkpoint) for name, spec in INTERFACES.items() if not spec.implemented}
 
 
 def _wrap(result: _operations.OperationResult) -> dict:
     return {"receipt": result.receipt, "replayed": result.replayed}
+
+
+def _service_call(store: _lifecycle.Store, name: str, *args: Any, **kwargs: Any) -> Any:
+    """Call the designated owning-package function; absent target stays typed NotImplementedYet.
+
+    Only a genuinely missing target module/attribute is converted.  An internal
+    import failure or any exception raised by the implementation propagates.
+    """
+    module_name, function_name = _DELEGATE_TARGETS[name]
+    try:
+        module = importlib.import_module(module_name)
+    except ModuleNotFoundError as exc:
+        if exc.name == module_name:
+            spec = INTERFACES[name]
+            raise NotImplementedYet(name, spec.owner, spec.checkpoint) from None
+        raise
+    function = getattr(module, function_name, None)
+    if function is None:
+        spec = INTERFACES[name]
+        raise NotImplementedYet(name, spec.owner, spec.checkpoint)
+    return function(store, *args, **kwargs)
 
 
 class PrimsFacade:
@@ -413,6 +483,12 @@ class PrimsFacade:
         return _records.get_record(self._store, actor=actor, domain_id=domain_id, record_id=record_id,
                                    revision=revision)
 
+    def get_relation(self, *, actor: str, domain_id: str, relation_id: str,
+                     revision: int | None = None) -> dict:
+        """Current (``revision=None``) or exact historical relation, with source-linked evidence anchors."""
+        return _records.get_relation(self._store, actor=actor, domain_id=domain_id, relation_id=relation_id,
+                                     revision=revision)
+
     def list_revisions(self, *, actor: str, domain_id: str, record_id: str) -> list:
         return _records.list_revisions(self._store, actor=actor, domain_id=domain_id, record_id=record_id)
 
@@ -445,68 +521,72 @@ class PrimsFacade:
     # WP02 — request preparation, context binding, attempts, held responses (DS-09 §4/§8, DS-10 §6/§9)
     def request_enrichment(self, request: C.EnrichmentRequest) -> C.AttemptAck:
         """DS-09 §4.4: persist request + attempt ``prepared`` with context and authority digests (T-REQ)."""
-        self._stub("request_enrichment")
+        return _service_call(self._store, "request_enrichment", request)
 
     def build_context(self, request: C.ContextRequest) -> C.ContextSnapshot:
         """DS-10 §9: the complete disclosed context, binding the authorized candidate snapshot."""
-        self._stub("build_context")
+        return _service_call(self._store, "build_context", request)
 
     def request_proposal(self, request: C.ProposalRequest) -> C.AttemptAck:
         """DS-10 §9 dispatch: ``dispatched`` durably before send; disclosure rechecked (T-DISPATCH)."""
-        self._stub("request_proposal")
+        return _service_call(self._store, "request_proposal", request)
 
     def cancel_enrichment(self, *, actor: str, domain_id: str, attempt_id: str) -> C.CancelAck:
         """DS-09 §4.4."""
-        self._stub("cancel_enrichment")
+        return _service_call(self._store, "cancel_enrichment", actor=actor, domain_id=domain_id,
+                             attempt_id=attempt_id)
 
     def get_attempt(self, *, actor: str, domain_id: str, attempt_id: str) -> C.AttemptView:
         """DS-09 §4.4 / DS-10 §9 ``get_attempt(AttemptQuery)``."""
-        self._stub("get_attempt")
+        return _service_call(self._store, "get_attempt", actor=actor, domain_id=domain_id,
+                             attempt_id=attempt_id)
 
     def store_raw_response(self, response: C.RawResponse) -> C.ResponseAck:
         """DS-10 §9: raw bytes and digest stored apart from any proposal (T-INGEST)."""
-        self._stub("store_raw_response")
+        return _service_call(self._store, "store_raw_response", response)
 
     def decode_response(self, request: C.ResponseDecodeRequest) -> C.ProposalEnvelope:
         """DS-10 §9: strict decode of the stored raw response (``RESP_`` faults)."""
-        self._stub("decode_response")
+        return _service_call(self._store, "decode_response", request)
 
     def validate_proposal(self, request: C.ValidationRequest) -> C.ValidationResult:
         """DS-10 §9 / §4: envelope and group validation; stores the inert proposal and its groups."""
-        self._stub("validate_proposal")
+        return _service_call(self._store, "validate_proposal", request)
 
     def get_held(self, *, actor: str, domain_id: str, request_id: str) -> C.HeldView:
         """DS-09 §9 / §8.4."""
-        self._stub("get_held")
+        return _service_call(self._store, "get_held", actor=actor, domain_id=domain_id,
+                             request_id=request_id)
 
     def dispose_held(self, decision: C.HeldDecision) -> C.DispositionAck:
         """DS-09 §9: an explicit disposition; never an automatic resend."""
-        self._stub("dispose_held")
+        return _service_call(self._store, "dispose_held", decision)
 
     # WP03 — review, approval and admission (DS-09 §6, DS-10 §5)
     def open_review(self, *, actor: str, domain_id: str, request_id: str) -> C.ReviewBatch:
         """DS-09 §6.5."""
-        self._stub("open_review")
+        return _service_call(self._store, "open_review", actor=actor, domain_id=domain_id,
+                             request_id=request_id)
 
     def decide_group(self, decision: C.GroupDecision) -> C.ApprovalAck:
         """DS-09 §6.5: ``approve`` (exact revision/generation/digest, review codes acknowledged) or ``defer``."""
-        self._stub("decide_group")
+        return _service_call(self._store, "decide_group", decision)
 
     def edit_group(self, edit: C.GroupEdit) -> C.RevisionAck:
         """DS-09 §6.5: a new proposal revision; invalidates every unconsumed approval of the proposal."""
-        self._stub("edit_group")
+        return _service_call(self._store, "edit_group", edit)
 
     def reject_group(self, rejection: C.GroupRejection) -> C.DecisionAck:
         """DS-09 §6.3/§6.5: locks the group until ``reopen_group``."""
-        self._stub("reject_group")
+        return _service_call(self._store, "reject_group", rejection)
 
     def reopen_group(self, reopen: C.GroupReopen) -> C.ReopenAck:
         """DS-09 §6.3/§6.5: one fresh review generation; never for an admitted group."""
-        self._stub("reopen_group")
+        return _service_call(self._store, "reopen_group", reopen)
 
     def admit_group(self, request: C.AdmissionRequest) -> C.AdmissionOutcome:
         """DS-10 §5.3: one dependency-closed group per transaction, kernel-validated receipt (T-ADMIT)."""
-        self._stub("admit_group")
+        return _service_call(self._store, "admit_group", request)
 
     # Later checkpoints (I-2)
     def create_relation(self, request: dict) -> dict:

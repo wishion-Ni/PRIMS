@@ -1,5 +1,10 @@
 """Executable SQLite schema v1 for the I-1 kernel (DS-12 SC §§1–9, 11–13, 15).
 
+Candidate interface ``wp01-i1/6`` adds the immutable ``request_outcome``
+table (CR-L1-02) and the scoped rejection-invalidation trigger (CR-L1-04).
+The frozen ``wp01-i1/5`` schema digest is historical; stores carrying that
+digest are rejected by the existing fail-closed schema-identity check.
+
 Single owner: WP01. Other packages request changes; they never write DDL.
 
 Rules realized here (SC §1):
@@ -97,6 +102,13 @@ EPISTEMIC_STATUSES = ("reported", "measured", "derived", "estimated", "assumed",
 EVIDENCE_STATUSES = ("stated", "inferred", "pending")
 MATCH_CLASSES = ("identifier", "exact_alias", "scoped_context", "substring")
 ATTEMPT_STATES = ("prepared", "dispatched", "response_received", "not_sent", "timeout", "unknown", "cancelled")
+REQUEST_OUTCOMES = ("not_sent", "rejected", "held", "committed")
+#: The finite RD-05 outcome error codes from the existing DS-09/DS-10 namespace.
+REQUEST_OUTCOME_CODES = (
+    "REQ_CONTEXT_STALE", "REQ_BINDING", "REQ_SOURCE",
+    "RESP_STRUCTURE", "RESP_SCHEMA", "RESP_SOURCE_INTEGRITY", "RESP_DOMAIN",
+    "NO_REVIEWABLE_GROUP", "REC_OLD_LINEAGE", "REC_ATTEMPT_NOT_FOUND",
+)
 APPROVAL_STATUSES = ("active", "invalidated", "suspended", "consumed")
 INCIDENT_KINDS = ("receipt_digest_mismatch", "receipt_links_mismatch", "missing_receipt",
                   "approval_binding_mismatch", "ack_mismatch", "base_noncanonical", "managed_bytes_missing",
@@ -759,6 +771,21 @@ TABLES: list[str] = [
   FOREIGN KEY (lineage_id, store_instance_id) REFERENCES lineage(lineage_id, store_instance_id),
   CHECK ((raw_bytes IS NULL) = (raw_sha256 IS NULL))
 ) STRICT""",
+    f"""CREATE TABLE request_outcome (
+  request_id TEXT NOT NULL,
+  attempt_id TEXT NOT NULL,
+  domain_id TEXT NOT NULL,
+  store_instance_id TEXT NOT NULL,
+  lineage_id TEXT NOT NULL,
+  outcome TEXT NOT NULL CHECK (outcome IN {_in(REQUEST_OUTCOMES)}),
+  error_code TEXT CHECK (error_code IS NULL OR error_code IN {_in(REQUEST_OUTCOME_CODES)}),
+  created_seq {SEQ},
+  PRIMARY KEY (request_id, attempt_id),
+  FOREIGN KEY (domain_id, request_id) REFERENCES proposal_request(domain_id, request_id),
+  FOREIGN KEY (attempt_id) REFERENCES request_attempt(attempt_id),
+  FOREIGN KEY (lineage_id, store_instance_id) REFERENCES lineage(lineage_id, store_instance_id),
+  CHECK ((outcome = 'committed') = (error_code IS NULL))
+) STRICT""",
     f"""CREATE TABLE held_response (
   held_id TEXT PRIMARY KEY CHECK {_id('held_id')},
   claimed_request_id TEXT,
@@ -998,6 +1025,7 @@ INDEXES: list[str] = [
     "CREATE INDEX operation_anchor_source ON operation_anchor(domain_id, source_id, source_revision)",
     "CREATE UNIQUE INDEX operation_anchor_target ON operation_anchor(ifnull(record_id, relation_id), "
     "ifnull(record_revision, relation_revision), target_kind)",
+    "CREATE INDEX held_response_claimed_request ON held_response(claimed_request_id)",
     "CREATE UNIQUE INDEX approval_one_active ON approval(group_id) WHERE approval_status = 'active'",
     "CREATE UNIQUE INDEX group_decision_rejected ON group_decision(group_id, generation) WHERE decision = 'rejected'",
     "CREATE INDEX integrity_incident_open ON integrity_incident(domain_id, incident_status) "
@@ -1515,6 +1543,30 @@ BEGIN
     AND NOT (OLD.raw_sha256 IS NULL AND NEW.attempt_state = 'response_received');
   {_abort('ATTEMPT_DISPATCHED_DIGEST')} WHERE NEW.attempt_state = 'dispatched' AND NEW.dispatch_authority_digest IS NULL;
 END""",
+    f"""CREATE TRIGGER request_outcome_insert BEFORE INSERT ON request_outcome
+BEGIN
+  {_abort('OUTCOME_REQUEST_BINDING')} WHERE NOT EXISTS (
+    SELECT 1 FROM request_attempt a JOIN proposal_request r ON r.request_id = a.request_id
+    WHERE a.attempt_id = NEW.attempt_id AND a.request_id = NEW.request_id
+      AND r.domain_id = NEW.domain_id
+      AND a.store_instance_id = NEW.store_instance_id AND a.lineage_id = NEW.lineage_id);
+  {_abort('OUTCOME_PROVENANCE')} WHERE
+    (SELECT actor_id FROM commit_log WHERE seq = NEW.created_seq) IS NULL
+    OR (SELECT lineage_id FROM commit_log WHERE seq = NEW.created_seq) IS NOT NEW.lineage_id;
+  {_abort('OUTCOME_TRANSACTION_KIND')} WHERE
+    (SELECT txn_kind FROM commit_log WHERE seq = NEW.created_seq) IS NOT
+      CASE NEW.outcome WHEN 'not_sent' THEN 'dispatch' ELSE 'ingest' END;
+  {_abort('OUTCOME_STATE')} WHERE CASE WHEN NEW.outcome = 'not_sent' THEN
+      (SELECT attempt_state FROM request_attempt WHERE attempt_id = NEW.attempt_id) IS NOT 'not_sent'
+    ELSE
+      (SELECT attempt_state FROM request_attempt WHERE attempt_id = NEW.attempt_id) IS NOT 'response_received'
+      OR (SELECT raw_sha256 FROM request_attempt WHERE attempt_id = NEW.attempt_id) IS NULL
+    END;
+  {_abort('OUTCOME_DUPLICATE')} WHERE EXISTS (SELECT 1 FROM request_outcome
+    WHERE request_id = NEW.request_id AND attempt_id = NEW.attempt_id);
+  {_abort('OUTCOME_COMMITTED_PROPOSAL')} WHERE NEW.outcome = 'committed'
+    AND NOT EXISTS (SELECT 1 FROM proposal WHERE request_id = NEW.request_id);
+END""",
     # ---- proposal, groups, pins (DC-02) --------------------------------------
     f"""CREATE TRIGGER proposal_insert BEFORE INSERT ON proposal
 BEGIN
@@ -1591,8 +1643,12 @@ BEGIN
     OR (SELECT domain_id FROM operation WHERE operation_pk = NEW.operation_pk) IS NOT
        (SELECT domain_id FROM proposal_group WHERE group_id = NEW.group_id)
     OR (SELECT actor_id FROM operation WHERE operation_pk = NEW.operation_pk) IS NOT NEW.actor_id;
-  {_abort('DECISION_ACTIVE_APPROVAL')} WHERE NEW.decision = 'rejected' AND EXISTS (SELECT 1 FROM approval
-    WHERE group_id = NEW.group_id AND approval_status = 'active');
+END""",
+    """CREATE TRIGGER group_decision_reject_approvals AFTER INSERT ON group_decision
+WHEN NEW.decision = 'rejected'
+BEGIN
+  UPDATE approval SET approval_status = 'invalidated', status_seq = NEW.created_seq
+   WHERE group_id = NEW.group_id AND approval_status = 'active';
 END""",
     # ---- approval: pins-first and acks-first sealing (DC-02, SC §9.1) ---------
     f"""CREATE TRIGGER approval_pin_insert BEFORE INSERT ON approval_pin

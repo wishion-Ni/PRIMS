@@ -1,4 +1,4 @@
-"""Typed I-1 boundary shapes for WP02/WP03 (DS-09 §4.4/§6/§9, DS-10 §3.2/§5/§6.2/§9) — ``wp01-i1/3``.
+"""Typed I-1 boundary shapes for WP02/WP03 (DS-09 §4.4/§6/§9, DS-10 §3.2/§5/§6.2/§9) — ``wp01-i1/6``.
 
 These are the request/result types of the facade's proposal, review and
 admission stubs (:data:`prims.service.facade.INTERFACES`). WP01 implements none
@@ -123,11 +123,17 @@ class AuthorityBinding(TypedDict):
     authority_binding_digest: Digest
 
 
-class ContextSource(TypedDict):
+class _ContextSourceRequired(TypedDict):
     source_id: Id
     revision: int
     text: str
     text_sha256: Digest
+
+
+class ContextSource(_ContextSourceRequired, total=False):
+    # L1/OD-4: present only when the locally established capture clock is
+    # trusted and usable.  Omitted (never null or fabricated) otherwise; the
+    # canonical disclosure bytes contain exactly the fields actually disclosed.
     captured_at: Instant
 
 
@@ -327,11 +333,20 @@ class ReviewGroup(TypedDict):
     codes: list           # review codes the reviewer must acknowledge
 
 
+class UnresolvedMention(TypedDict):
+    """Accepted top-level unresolved payload shape (DS-10 §2.5): source-grounded, no selected identity."""
+    mention: str
+    anchor: dict          # {"start": int, "end": int, "quote": str}
+    reason: str
+    candidate_ids: list   # authorized candidate object ids, never a chosen identity
+
+
 class ReviewBatch(TypedDict):
     request_id: Id
     proposal_id: Id
     proposal_revision: int
     groups: list          # [ReviewGroup]
+    unresolved: list      # [UnresolvedMention]: presented as unresolved, never a fabricated edge
 
 
 class GroupDecision(TypedDict):
@@ -393,6 +408,12 @@ class DecisionAck(TypedDict):
     group_state: GroupState
     receipt: dict
     replayed: bool
+
+
+#: L1 safe locator for a group whose required interval/actual-use check is
+#: unavailable (OD-2).  The future WP03 implementation fails closed with
+#: ``GROUP_SEMANTIC`` and this locator; interval tables remain I-2 deferred.
+INTERVAL_CHECKS_UNAVAILABLE = "interval_checks_unavailable"
 
 
 class GroupReopen(TypedDict):

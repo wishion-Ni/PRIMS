@@ -153,17 +153,13 @@ class RawSchemaRegressions(unittest.TestCase):
         g = db.group(p, "g1", [(a, 1)])
         return p, g, db.approve(g)
 
-    def test_rel04_rejection_requires_invalidating_active_approval(self) -> None:
+    def test_rel04_rejection_invalidates_active_approval_atomically(self) -> None:
         db = self.db
         _, g, ap = self._approved()
-
-        def reject():
-            with db.txn("review_reject", "review_reject") as t:
-                db.x("INSERT INTO group_decision VALUES (?,?,1,'rejected','synthetic',?,?,?)", db.nid("dec"), g,
-                     db.actor, t.op, t.seq)
-        self.refused("DECISION_ACTIVE_APPROVAL", reject)
+        # CR-L1-04: rejection itself invalidates only the rejected group's active
+        # approvals in the same transaction; the previous explicit UPDATE is not
+        # needed and a stale active approval can no longer survive a rejection.
         with db.txn("review_reject", "review_reject") as t:
-            db.x("UPDATE approval SET approval_status = 'invalidated', status_seq = ? WHERE approval_id = ?", t.seq, ap)
             db.x("INSERT INTO group_decision VALUES (?,?,1,'rejected','synthetic',?,?,?)", db.nid("dec"), g,
                  db.actor, t.op, t.seq)
         self.assertEqual(db.one("SELECT approval_status FROM approval WHERE approval_id = ?", ap), "invalidated")
@@ -185,7 +181,7 @@ class RawSchemaRegressions(unittest.TestCase):
         # exist (as it could for any writer that skipped it), then show the admission itself is refused.
         db = self.db
         _, g, ap = self._approved()
-        db.conn.execute("DROP TRIGGER group_decision_insert")
+        db.conn.execute("DROP TRIGGER group_decision_reject_approvals")
         with db.txn("review_reject", "review_reject") as t:
             db.x("INSERT INTO group_decision VALUES (?,?,1,'rejected','synthetic',?,?,?)", db.nid("dec"), g,
                  db.actor, t.op, t.seq)

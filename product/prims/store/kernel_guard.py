@@ -82,12 +82,12 @@ _EFFECTS = {
                      "catalog_relation_type"},
     "incident_resolve": {"integrity_incident"},
     "request": {"proposal_request", "request_context", "request_candidate", "request_attempt"},
-    "dispatch": {"request_attempt"},
+    "dispatch": {"request_attempt", "request_outcome"},
     "ingest": {"request_attempt", "held_response", "proposal", "proposal_revision", "proposal_group",
-               "group_state", "group_pin", "review_generation"},
+               "group_state", "group_pin", "review_generation", "request_outcome"},
     "review_approve": {"approval", "approval_pin", "approval_ack"},
     "review_edit": {"proposal", "proposal_revision", "proposal_group", "approval", "group_state", "group_pin"},
-    "review_reject": {"group_decision"}, "review_defer": {"group_decision"},
+    "review_reject": {"group_decision", "approval"}, "review_defer": {"group_decision", "approval"},
     "review_reopen": {"review_generation"},
     "admission": _RECORD | {"relation", "relation_revision", "operation_anchor", "approval", "group_admission",
                             "projection_marker"},
@@ -165,6 +165,14 @@ class KernelGuard:
                 if action == sqlite3.SQLITE_UPDATE and arg1 not in _UPDATE.get(self.kind, ()):
                     return self._deny("KERNEL_RESERVED")
                 if action == sqlite3.SQLITE_INSERT and self.kind in ("grant_revoke", "dispatch", "incident_resolve"):
+                    # Dispatch is insert-free except for its immutable matched-request
+                    # terminal outcome; the other restricted kinds stay insert-free.
+                    if not (self.kind == "dispatch" and arg1 == "request_outcome"):
+                        return self._deny("KERNEL_RESERVED")
+                if action == sqlite3.SQLITE_INSERT and arg1 == "approval" \
+                        and self.kind in ("review_reject", "review_defer"):
+                    # The rejection trigger may prepare its scoped UPDATE approval;
+                    # the callback itself never gets a direct approval INSERT.
                     return self._deny("KERNEL_RESERVED")
                 if action == sqlite3.SQLITE_READ:
                     if arg1.startswith("fts_"):

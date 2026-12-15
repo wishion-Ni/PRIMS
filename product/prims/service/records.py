@@ -260,6 +260,55 @@ def _authorized_read(store: Store, actor: Any, domain_id: Any, capability: str =
         yield conn
 
 
+def _field_evidence(conn, target_kind: str, target_id: str, revision: int) -> dict:
+    """Accepted field evidence with exact source anchors when present; never fabricated."""
+    if target_kind == "record":
+        where = "target_kind = 'record' AND record_id = ? AND record_revision = ?"
+    else:
+        where = "target_kind = 'relation' AND relation_id = ? AND relation_revision = ?"
+    evidence = {}
+    rows = conn.execute(
+        "SELECT path, source_id, source_revision, basis, anchor_start, anchor_end, anchor_quote, "
+        "anchor_digest, context_ref, context_value, certainty, epistemic_status, derivation, reason, "
+        f"evidence_origin FROM field_evidence WHERE {where} ORDER BY path", (target_id, revision))
+    for (path, source_id, source_rev, basis, a_start, a_end, a_quote, a_digest, context_ref,
+         context_value, certainty, epistemic, derivation, ev_reason, origin_ev) in rows:
+        e = {"source": {"source_id": source_id, "revision": source_rev}, "certainty": certainty,
+             "epistemic_status": epistemic, "evidence_origin": origin_ev}
+        if basis is not None:
+            e["basis"] = basis
+        if a_start is not None:
+            e["anchor"] = {"start": a_start, "end": a_end, "quote": a_quote}
+            e["anchor_digest"] = a_digest
+        if context_ref is not None:
+            e["context_ref"] = context_ref
+            e["context_value"] = canonical.strict_loads(context_value.encode("utf-8"),
+                                                        catalog_engine.CATALOG_LIMITS)
+        if derivation is not None:
+            e["derivation"] = derivation
+        if ev_reason is not None:
+            e["reason"] = ev_reason
+        evidence[path] = e
+    return evidence
+
+
+def _operation_anchors(conn, target_kind: str, target_id: str, revision: int) -> list:
+    """Accepted operation anchors with exact source locators; empty when none were persisted."""
+    if target_kind == "record":
+        where = ("target_kind = 'record' AND ifnull(record_id, relation_id) = ? "
+                 "AND ifnull(record_revision, relation_revision) = ?")
+    else:
+        where = ("target_kind = 'relation' AND ifnull(record_id, relation_id) = ? "
+                 "AND ifnull(record_revision, relation_revision) = ?")
+    return [{"source": {"source_id": source_id, "revision": source_rev},
+             "anchor": {"start": start, "end": end, "quote": quote},
+             "anchor_digest": digest}
+            for source_id, source_rev, start, end, quote, digest in conn.execute(
+                "SELECT source_id, source_revision, anchor_start, anchor_end, anchor_quote, anchor_digest "
+                f"FROM operation_anchor WHERE {where} ORDER BY anchor_start, anchor_end, anchor_row_id",
+                (target_id, revision))]
+
+
 def record_view(conn, domain_id: str, record_id: str, revision: int | None = None) -> dict | None:
     head = conn.execute("SELECT kind, type_key, current_revision FROM record WHERE record_id = ? AND domain_id = ?",
                         (record_id, domain_id)).fetchone()
@@ -280,24 +329,13 @@ def record_view(conn, domain_id: str, record_id: str, revision: int | None = Non
             (record_id, rev)):
         name = path[len("attributes."):]
         attributes[name] = {"actor_id": slot_actor} if slot_actor else {"unknown": True, "reason": slot_reason}
-    evidence = {}
-    for path, source_id, source_rev, certainty, epistemic, derivation, ev_reason, origin_ev in conn.execute(
-            "SELECT path, source_id, source_revision, certainty, epistemic_status, derivation, reason, "
-            "evidence_origin FROM field_evidence WHERE target_kind = 'record' AND record_id = ? AND "
-            "record_revision = ? ORDER BY path", (record_id, rev)):
-        e = {"source": {"source_id": source_id, "revision": source_rev}, "certainty": certainty,
-             "epistemic_status": epistemic, "evidence_origin": origin_ev}
-        if derivation is not None:
-            e["derivation"] = derivation
-        if ev_reason is not None:
-            e["reason"] = ev_reason
-        evidence[path] = e
+    evidence = _field_evidence(conn, "record", record_id, rev)
     view = {"record_id": record_id, "domain_id": domain_id, "kind": kind, "type": type_key,
             "type_version": type_version, "catalog_version": catalog_version, "current_revision": current,
             "revision": rev, "is_current": rev == current, "revision_id": revision_id, "label": label,
             "attributes": attributes, "unknowns": canonical.strict_loads(unknowns.encode("utf-8")),
             "revision_kind": revision_kind, "status": status, "origin": origin, "recorded_utc": recorded,
-            "evidence": evidence}
+            "evidence": evidence, "operation_anchors": _operation_anchors(conn, "record", record_id, rev)}
     if base is not None:
         view["base_revision"] = base
     if reason is not None:
@@ -322,6 +360,54 @@ def get_record(store: Store, *, actor: Any, domain_id: Any, record_id: Any, revi
         raise PrimsError("QRY_INVALID", "invalid revision", field="revision")
     with _authorized_read(store, actor, domain_id) as conn:
         view = record_view(conn, domain_id, record_id, revision) if is_id(record_id) else None
+    if view is None:
+        raise auth.deny()
+    return view
+
+
+def relation_view(conn, domain_id: str, relation_id: str, revision: int | None = None) -> dict | None:
+    head = conn.execute("SELECT current_revision FROM relation WHERE relation_id = ? AND domain_id = ?",
+                        (relation_id, domain_id)).fetchone()
+    if head is None:
+        return None
+    current = head[0]
+    rev = current if revision is None else revision
+    row = conn.execute("SELECT rel_type, rel_version, validated_catalog_version, subject_record_id, "
+                       "subject_mode, subject_revision, object_record_id, object_mode, object_revision, "
+                       "qualifiers, evidence_status, intent, relation_status, base_revision, reason, origin, "
+                       "recorded_utc FROM relation_revision WHERE relation_id = ? AND revision = ?",
+                       (relation_id, rev)).fetchone()
+    if row is None:
+        return None
+    (rel_type, rel_version, catalog_version, subject_id, subject_mode, subject_rev, object_id, object_mode,
+     object_rev, qualifiers, evidence_status, intent, status, base, reason, origin, recorded) = row
+    view = {
+        "relation_id": relation_id, "domain_id": domain_id, "rel_type": rel_type,
+        "rel_version": rel_version, "catalog_version": catalog_version,
+        "current_revision": current, "revision": rev, "is_current": rev == current,
+        "subject": {"record_id": subject_id, "mode": subject_mode, "revision": subject_rev},
+        "object": {"record_id": object_id, "mode": object_mode, "revision": object_rev},
+        "qualifiers": canonical.strict_loads(qualifiers.encode("utf-8"), catalog_engine.CATALOG_LIMITS),
+        "evidence_status": evidence_status, "intent": intent, "status": status, "origin": origin,
+        "recorded_utc": recorded,
+        "evidence": _field_evidence(conn, "relation", relation_id, rev),
+        "operation_anchors": _operation_anchors(conn, "relation", relation_id, rev),
+    }
+    if base is not None:
+        view["base_revision"] = base
+    if reason is not None:
+        view["reason"] = reason
+    return view
+
+
+def get_relation(store: Store, *, actor: Any, domain_id: Any, relation_id: Any,
+                 revision: Any = None) -> dict:
+    """Current (``revision=None``) or exact historical relation revision; never substitutes one for the other."""
+    if revision is not None and (isinstance(revision, bool) or not isinstance(revision, int)
+                                 or not 1 <= revision <= (1 << 63) - 1):
+        raise PrimsError("QRY_INVALID", "invalid revision", field="revision")
+    with _authorized_read(store, actor, domain_id) as conn:
+        view = relation_view(conn, domain_id, relation_id, revision) if is_id(relation_id) else None
     if view is None:
         raise auth.deny()
     return view

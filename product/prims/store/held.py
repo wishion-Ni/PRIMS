@@ -77,6 +77,30 @@ def view(store: Store, *, actor: Any, domain_id: Any, held_id: Any) -> C.HeldVie
         return _view(_visible_row(conn, actor, domain_id, held_id))
 
 
+def view_for_request(store: Store, *, actor: Any, domain_id: Any, request_id: Any) -> C.HeldView:
+    """Resolve one request-keyed held view without ever treating ``request_id`` as ``held_id``.
+
+    The lookup is explicit and conservative: the request must exist in this
+    domain and there must be exactly one persisted hold claiming it.  An
+    unmatched request, a foreign-domain request or an ambiguous set of holds
+    gets the same uniform denial.  WP02's ``get_held`` uses this kernel view;
+    the facade itself only forwards the request key.
+    """
+    with _read(store) as conn:
+        auth.authorize(conn, actor, domain_id, "read", now=store.now())
+        if not is_id(request_id):
+            raise auth.deny()
+        request = conn.execute("SELECT 1 FROM proposal_request WHERE request_id = ? AND domain_id = ?",
+                               (request_id, domain_id)).fetchone()
+        if request is None:
+            raise auth.deny()
+        rows = conn.execute("SELECT held_id FROM held_response WHERE claimed_request_id = ? "
+                            "ORDER BY held_id", (request_id,)).fetchall()
+        if len(rows) != 1:
+            raise auth.deny()
+        return _view(_visible_row(conn, actor, domain_id, rows[0][0]))
+
+
 def dispose(store: Store, decision: Any) -> C.DispositionAck:
     """Record one explicit disposition of a persisted held response (kernel operation ``held_dispose``)."""
     if not isinstance(decision, dict) or set(decision) != set(DECISION_KEYS):
