@@ -456,6 +456,78 @@
     "2026-12-15 JST: Owner accepted R1-I02-R03 HOLD and bounded reassessment, closed parse lifecycle and original context shape issues, retained prior independent evidence, approved RD-01 endpoint-specific catalog qualifier interpretation with conservative unresolved-mention fallback and DG-I01–I03, and authorized one bounded R1-I02-A02-RP03 under the existing sole writer and branch. RP02 becomes historical. No automatic positive pending deferral, shared contract freeze, product integration or external activation. Foundation remains awaiting independent BD02-R03; WP04 unchanged.",
     "2026-12-15 JST: Owner explicitly approved RD-01C positive pending deferral from the WP02 early checkpoint while retaining full R1 obligations, accepted R1-I02-R04 independent technical PASS on 0df988835dd6f487206427a24a42cb2967fa4761, and closed R1-I02-A02 as checkpoint_review_passed. The R04 governance-only HOLD is resolved by this record; positive pending is DEFERRED / NOT IMPLEMENTED, not PASS. RP03 authority ended and is historical. Reassess RD-01C no later than WP02/WP03 integration contract confirmation; conservative unresolved-mention fallback remains. No further WP02 repair/review cycle, freeze, product integration, provider activation or release authorized. WP01 and WP04 claims unchanged.",
     "2026-12-15 JST: Owner accepted independent BD02-R03 HOLD (BD02-R03-01 P1), retained BD02-R01-01 and BD02-R02-01 closures, original BD02-R02-02 cases and other independent passes, approved bounded coordinator reassessment J-S01–J-S05 and one R1-I01-A02-BD02-RP03 repair under existing sole writer and branch. RP02 historical. The repair distinguishes verified Store committed facts from local Journal intent without relaxing current authority or unknown-outcome isolation. No architecture redesign, shared-interface freeze, product integration, I-2 or external activation. WP02 and WP04 accepted early checkpoints unchanged.",
-    "2026-12-15 JST: Owner explicitly accepted R1-I01-BD02-R04 independent PASS, closed Foundation early checkpoint R1-I01-A02 as checkpoint_review_passed and ended BD02/RP03 implementation authority, then separately approved minimal I-1 freeze wp01-i1/5 at 30ad8bf8c51c5489b3ee9e9f4679201eb6ff8170, tree c00a1d85240def85fd2f90718a513a5591092b07. Hard-link NOT_RUN and all later obligations retained; no product merge/integration, new claim, I-2 or external activation authorized. WP02 and WP04 accepted early checkpoints unchanged. Prepare bounded L1 integration proposal separately."
-  ]
+    "2026-12-15 JST: Owner explicitly accepted R1-I01-BD02-R04 independent PASS, closed Foundation early checkpoint R1-I01-A02 as checkpoint_review_passed and ended BD02/RP03 implementation authority, then separately approved minimal I-1 freeze wp01-i1/5 at 30ad8bf8c51c5489b3ee9e9f4679201eb6ff8170, tree c00a1d85240def85fd2f90718a513a5591092b07. Hard-link NOT_RUN and all later obligations retained; no product merge/integration, new claim, I-2 or external activation authorized. WP02 and WP04 accepted early checkpoints unchanged. Prepare bounded L1 integration proposal separately.",
+    "2026-12-15 JST: Owner approved DSH/Claude-first bounded L1-00/A01 and L1-01/A01 preparation using existing projects; Codex reserved. Authorize isolated integration/r1-l1 preparation of exact accepted WP01 and early WP02 only, contingent on safe native Git and no conflicts/changes to reviewed bytes, and read-only contract decision packet. No WP04 merge, new product implementation claim, I-2, provider activation or release. All accepted claims unchanged."
+  ],
+  "l1_preparation": {
+    "owner_approval_date_jst": "2026-12-15",
+    "status": "bounded_preparation_authorized",
+    "authority": "Owner approved L1 preparation and DSH/Claude-first allocation; no new WP product implementation claim.",
+    "reviewed_governance_baseline": "880987653cc6b0d1083b1b4001ce630eea183f6a",
+    "pinned_i1": "wp01-i1/5",
+    "accepted_candidates": {
+      "foundation": {
+        "branch": "task/R1-I01-A02-kernel-boundary",
+        "head": "30ad8bf8c51c5489b3ee9e9f4679201eb6ff8170",
+        "tree": "c00a1d85240def85fd2f90718a513a5591092b07"
+      },
+      "intelligence": {
+        "branch": "task/R1-I02-A02-early-intelligence",
+        "head": "0df988835dd6f487206427a24a42cb2967fa4761",
+        "tree": "dd78c1777f37f70dcea01cd35586117dc4436ff5"
+      },
+      "domain": {
+        "branch": "task/R1-I04-A02-catalog-definitions",
+        "head": "3c5b07c18499d90b023f8f2e0185db07819e8dce",
+        "tree": "034ce0bff9f083c49ebd289f73b2642c91c935b2"
+      }
+    },
+    "resource_policy": "Prefer existing DSH and Claude sessions; Codex reserved for exceptional Owner-approved use. No assumed capacity, automatic expert dispatch, new spend or publication of personal quota figures.",
+    "tasks": [
+      {
+        "task_id": "R1-L1-00",
+        "attempt": "R1-L1-00-A01",
+        "owner": "DSH Engineering",
+        "status": "reserved_authorized",
+        "workspace": "Reuse existing PRIMS-Engineering Project; verify actual local repository and workspace before any operation.",
+        "scope": "Read-only local Git/DNS/index/worktree diagnosis and bounded preparation of a separate integration candidate using exact accepted WP01 then early WP02 commits and the current authoritative main including this authorization. No WP04 product merge yet.",
+        "allowed_paths": [
+          "No original product-file edits. Only Git integration metadata and unchanged reviewed source trees on integration/r1-l1; external synthetic test directories and read-only diagnostic evidence."
+        ],
+        "dependencies": [
+          "I-1 frozen",
+          "Current authoritative main",
+          "Exact accepted WP01 and WP02 identities"
+        ],
+        "checkpoint": "If safe native Git is usable and the selected existing workspace is suitable, create integration/r1-l1 from current main and merge exact WP01 then WP02 histories without modifying reviewed product bytes; verify ancestry, paths, governance preservation, one combined regression and remote readback. This is a preparation candidate, not package integration acceptance. If environment or conflicts block clean integration, return HOLD with diagnostic evidence and proposed minimal next action.",
+        "stop_criteria": [
+          "Unexpected dirty/unverified worktree, Git object/ref mismatch, DNS/index failure preventing safe native operations, existing conflicting integration ref, any merge conflict or need to alter product/governance files.",
+          "Any host/ACL/global Git changes, force/reset/clean/stash of unverified changes, new registered worktree, new dependency or product scope expansion."
+        ],
+        "publication": "Only integration/r1-l1, normal non-force publication after verification; no main or source branch writes."
+      },
+      {
+        "task_id": "R1-L1-01",
+        "attempt": "R1-L1-01-A01",
+        "owner": "Claude Integration Contract",
+        "status": "reserved_authorized",
+        "workspace": "Reuse an existing Claude project/session; new conversation only if useful; read-only.",
+        "scope": "Bounded WP02/WP03 contract mapping against frozen I-1 and accepted early logic, before next-stage implementation claims. No product or governance writes.",
+        "allowed_paths": [
+          "Read-only exact accepted source and design contract inspection; report decision packet in chat."
+        ],
+        "dependencies": [
+          "I-1 frozen",
+          "Exact early WP02 candidate",
+          "Retained RD-01C/RD-02–07 obligations",
+          "PIN-01 and engineering acceptance obligations"
+        ],
+        "checkpoint": "Return actionable minimal L1 mapping, required Owner decisions and any bounded WP01 facade/DDL change requests; resolve or explicitly hold RD-01C representation and later obligations, RD-05, RD-06/DC-01, O-7/PIN-01, D-03/IV-T, shared catalog and typed service wiring. Separate L1 from full package freeze, I-2, L2/RV-04 and release.",
+        "stop_criteria": [
+          "No unilateral contract extension, product writes, provider calls, real data, new spend or automatic expert dispatch. Escalate unresolved contradictions; do not claim full acceptance."
+        ]
+      }
+    ],
+    "limits": "Preparation only. WP01/WP02/WP04 closed checkpoints and freeze unchanged. No WP02 persistence or WP03 implementation authority, no I-2, no product merge into main, no activation or release. Owner manually dispatches both tasks. Further claims require separate decision."
+  }
 }
