@@ -303,10 +303,19 @@ class OutcomeTableSchemaTests(unittest.TestCase):
                       canonical.text_sha256(raw.decode()), raw, t.seq, att)
         return req, att
 
-    def insert_outcome(self, t, req, att, outcome, code):
+    def insert_outcome(self, t, req, att, outcome, code, held_id=None):
         self.db.x("INSERT INTO request_outcome (request_id, attempt_id, domain_id, store_instance_id, "
-                  "lineage_id, outcome, error_code, created_seq) VALUES (?,?,?,?,?,?,?,?)",
-                  req, att, self.db.d1, self.db.inst, self.db.lin, outcome, code, t.seq)
+                  "lineage_id, outcome, error_code, held_id, created_seq) VALUES (?,?,?,?,?,?,?,?,?)",
+                  req, att, self.db.d1, self.db.inst, self.db.lin, outcome, code, held_id, t.seq)
+
+    def insert_initial_proposal(self, t, req):
+        proposal = self.db.nid("prop")
+        payload = {"request_id": req, "groups": []}
+        self.db.x("INSERT INTO proposal VALUES (?,?,?,1,?)", proposal, self.db.d1, req, t.seq)
+        self.db.x("INSERT INTO proposal_revision VALUES (?,1,?,?,'model_response',NULL,NULL,NULL,?)",
+                  proposal, canonical.canonical_text(payload),
+                  canonical.digest("prims.proposal.payload/1", payload), t.seq)
+        return proposal
 
     def test_not_sent_is_dispatch_terminal_and_immutable(self) -> None:
         req, att = self.new_attempt()
@@ -320,7 +329,7 @@ class OutcomeTableSchemaTests(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError) as cm:
             with self.db.txn("dispatch") as t:
                 self.insert_outcome(t, req, att, "not_sent", "REQ_SOURCE")
-        self.assertIn("OUTCOME_DUPLICATE", str(cm.exception))
+        self.assertIn("OUTCOME_TRANSITION", str(cm.exception))
         with self.assertRaises(sqlite3.IntegrityError):
             with self.db.txn("dispatch") as t:
                 self.db.x("UPDATE request_outcome SET error_code = 'REQ_SOURCE' "
@@ -330,15 +339,21 @@ class OutcomeTableSchemaTests(unittest.TestCase):
                 self.db.x("DELETE FROM request_outcome WHERE attempt_id = ?", att)
 
     def test_ingest_outcomes_are_rejected_held_or_committed(self) -> None:
-        for outcome, code, with_proposal in (("rejected", "RESP_STRUCTURE", False),
-                                              ("held", "NO_REVIEWABLE_GROUP", False),
-                                              ("committed", None, True)):
+        for outcome, code in (("rejected", "RESP_STRUCTURE"),
+                              ("held", "NO_REVIEWABLE_GROUP"),
+                              ("committed", None)):
             with self.subTest(outcome=outcome):
                 req, att = self.response_ready()
-                if with_proposal:
-                    self.db.proposal(req)
                 with self.db.txn("ingest") as t:
-                    self.insert_outcome(t, req, att, outcome, code)
+                    held_id = None
+                    if outcome == "held":
+                        held_id = self.db.nid("held")
+                        raw = b'{"synthetic": true}'
+                        self.db.x("INSERT INTO held_response VALUES (?,?,'NO_REVIEWABLE_GROUP',NULL,?,?,?,?)",
+                                  held_id, req, self.db.inst, canonical.text_sha256(raw.decode()), raw, t.seq)
+                    elif outcome == "committed":
+                        self.insert_initial_proposal(t, req)
+                    self.insert_outcome(t, req, att, outcome, code, held_id=held_id)
                 self.assertEqual(self.db.conn.execute(
                     "SELECT outcome, error_code FROM request_outcome WHERE attempt_id = ?", (att,)).fetchone(),
                     (outcome, code))
@@ -374,14 +389,18 @@ class OutcomeTableSchemaTests(unittest.TestCase):
             with self.db.txn("dispatch") as t:
                 self.db.x("UPDATE request_attempt SET attempt_state = 'not_sent', state_seq = ? "
                           "WHERE attempt_id = ?", t.seq, att)
-                self.db.x("INSERT INTO request_outcome VALUES (?,?,?,?,?,'not_sent','REQ_BINDING',?)",
+                self.db.x("INSERT INTO request_outcome (request_id, attempt_id, domain_id, store_instance_id, "
+                          "lineage_id, outcome, error_code, held_id, created_seq) "
+                          "VALUES (?,?,?,?,?,'not_sent','REQ_BINDING',NULL,?)",
                           other_req, att, self.db.d1, self.db.inst, self.db.lin, t.seq)
         self.assertIn("OUTCOME_REQUEST_BINDING", str(cm.exception))
         with self.assertRaises(sqlite3.IntegrityError):
             with self.db.txn("dispatch") as t:
                 self.db.x("UPDATE request_attempt SET attempt_state = 'not_sent', state_seq = ? "
                           "WHERE attempt_id = ?", t.seq, att)
-                self.db.x("INSERT INTO request_outcome VALUES (?,?,?,?,?,'not_sent','REQ_BINDING',?)",
+                self.db.x("INSERT INTO request_outcome (request_id, attempt_id, domain_id, store_instance_id, "
+                          "lineage_id, outcome, error_code, held_id, created_seq) "
+                          "VALUES (?,?,?,?,?,'not_sent','REQ_BINDING',NULL,?)",
                           req, other_att, self.db.d1, self.db.inst, self.db.lin, t.seq)
 
 
@@ -628,18 +647,19 @@ class SchemaIdentityTests(_StoreCase):
 
     def test_old_schema_digest_is_rejected_without_mutating_the_store(self) -> None:
         self.f.close()
-        old = "sha256:9dc4a0228c5055eca7b53059e3f2df6e0a17acbfd9341d07430eacf8b3262210"
         db = self.kit.store_dir / DB_NAME
-        with sqlite3.connect(str(db)) as conn:
-            trigger = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'trigger' "
-                                   "AND name = 'schema_migration_immutable'").fetchone()[0]
-            conn.execute("DROP TRIGGER schema_migration_immutable")
-            conn.execute("UPDATE schema_migration SET migration_digest = ? WHERE to_version = 1", (old,))
-            conn.execute(trigger)
-            conn.commit()
-        before = db.read_bytes()
-        with self.assertRaises(PrimsError) as cm:
-            F.PrimsFacade.open(self.kit.store_dir, dev_root=self.kit.dev_root)
-        self.assertEqual(cm.exception.code, "STORE_SCHEMA_UNSUPPORTED")
-        self.assertEqual(cm.exception.detail.get("stage"), "ddl")
-        self.assertEqual(db.read_bytes(), before)
+        for old in ("sha256:9dc4a0228c5055eca7b53059e3f2df6e0a17acbfd9341d07430eacf8b3262210",
+                    "sha256:5d6b1e0f0e9d474731d85dea5ad4a0858ecd6cddb1940acd35f7a95c8fb2279c"):
+            with self.subTest(old=old), sqlite3.connect(str(db)) as conn:
+                trigger = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'trigger' "
+                                       "AND name = 'schema_migration_immutable'").fetchone()[0]
+                conn.execute("DROP TRIGGER schema_migration_immutable")
+                conn.execute("UPDATE schema_migration SET migration_digest = ? WHERE to_version = 1", (old,))
+                conn.execute(trigger)
+                conn.commit()
+            before = db.read_bytes()
+            with self.assertRaises(PrimsError) as cm:
+                F.PrimsFacade.open(self.kit.store_dir, dev_root=self.kit.dev_root)
+            self.assertEqual(cm.exception.code, "STORE_SCHEMA_UNSUPPORTED")
+            self.assertEqual(cm.exception.detail.get("stage"), "ddl")
+            self.assertEqual(db.read_bytes(), before)

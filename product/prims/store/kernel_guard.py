@@ -114,8 +114,10 @@ _READ_EXTRA = {
                                                "captured_literal", "clock_status", "event_time_expr", "declared_context"}},
     "manual_create": {"source_capture": {"captured_at_us", "clock_status"}},
     "manual_revise": {"source_capture": {"captured_at_us", "clock_status"}},
-    "dispatch": {"request_attempt": {"attempt_state"}, "request_context": {"context_digest", "context_canonical"}},
-    "ingest": {"request_attempt": {"attempt_state", "dispatch_authority_digest"}},
+    "dispatch": {"request_attempt": {"attempt_state"}, "request_context": {"context_digest", "context_canonical"},
+                 "held_response": {"held_id"}},
+    "ingest": {"request_attempt": {"attempt_state", "dispatch_authority_digest"},
+               "held_response": {"held_id"}},
 }
 _UPDATE = {
     "grant_revoke": {"grant_"}, "policy_revise": {"grant_", "domain"},

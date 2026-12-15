@@ -184,7 +184,13 @@ def operation(conn, spec, now, *, historical=False):
 
 
 def held_target(conn, actor, domain, held_id):
-    """Unmatched evidence has no attributable domain. Only the genesis Owner can use it."""
+    """Verified matched association is authoritative; unbound evidence keeps the conservative contract."""
+    verified = conn.execute("SELECT domain_id FROM request_outcome "
+                            "WHERE held_id = ? AND outcome = 'held'", (held_id,)).fetchone()
+    if verified is not None:
+        if verified[0] != domain:
+            raise deny()
+        return
     row = conn.execute("SELECT q.domain_id FROM held_response h LEFT JOIN proposal_request q "
                        "ON q.request_id=h.claimed_request_id WHERE h.held_id=?", (held_id,)).fetchone()
     if not row:

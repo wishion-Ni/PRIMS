@@ -7,7 +7,9 @@ The view reports exactly what the store holds. Three fields depend on stored
 data:
 
 - ``claimed_request_id`` is ``None`` when the hold was not attributable.
-- ``request_matched`` says whether the claim names a request this store holds.
+- ``request_matched`` says whether the claim names a request this store holds
+  in the requested domain (so a verified associate does not disclose a
+  foreign-domain claim).
 - ``requested_store_instance_id`` is ``None`` when the requested instance is
   unknown.
 
@@ -18,6 +20,11 @@ Visibility follows authority without cross-domain attribution. A hold whose
 claimed request is in a domain is visible in that domain with current ``read``.
 A hold with no matched request belongs to no domain, so only the Store Owner
 sees it. Anything else is the uniform denial.
+
+RP01 F-01: when a verified held terminal association exists, that association
+is authoritative for domain attribution and request-keyed lookup even when the
+response's claimed request differs. Genuinely unbound/historical holds retain
+the conservative claimed-request/Owner rule.
 
 A disposition is the kernel operation ``held_dispose``:
 
@@ -63,9 +70,10 @@ def _visible_row(conn, actor: Any, domain_id: Any, held_id: Any):
     return row
 
 
-def _view(row) -> C.HeldView:
+def _view(row, domain_id: Any) -> C.HeldView:
     return {"held_id": row[0], "held_state": "held_persisted", "reason_code": row[2],
-            "claimed_request_id": row[1], "request_matched": row[9] is not None,
+            "claimed_request_id": row[1],
+            "request_matched": row[9] is not None and row[10] == domain_id,
             "requested_store_instance_id": row[3], "current_store_instance_id": row[4], "raw_sha256": row[5],
             "raw_size": row[6], "received_by": row[8], "received_seq": row[7]}
 
@@ -74,17 +82,19 @@ def view(store: Store, *, actor: Any, domain_id: Any, held_id: Any) -> C.HeldVie
     """One persisted held response, as stored (read transaction; current read first)."""
     with _read(store) as conn:
         auth.authorize(conn, actor, domain_id, "read", now=store.now())
-        return _view(_visible_row(conn, actor, domain_id, held_id))
+        return _view(_visible_row(conn, actor, domain_id, held_id), domain_id)
 
 
 def view_for_request(store: Store, *, actor: Any, domain_id: Any, request_id: Any) -> C.HeldView:
     """Resolve one request-keyed held view without ever treating ``request_id`` as ``held_id``.
 
-    The lookup is explicit and conservative: the request must exist in this
-    domain and there must be exactly one persisted hold claiming it.  An
-    unmatched request, a foreign-domain request or an ambiguous set of holds
-    gets the same uniform denial.  WP02's ``get_held`` uses this kernel view;
-    the facade itself only forwards the request key.
+    A verified held terminal association is authoritative even when the
+    response's claimed request differs.  Otherwise the request must exist in
+    this domain and there must be exactly one persisted unassociated hold
+    claiming it; a terminal non-held request, an unmatched/foreign request or
+    an ambiguous set of holds gets the same uniform denial.  WP02's
+    ``get_held`` uses this kernel view; the facade itself only forwards the
+    request key.
     """
     with _read(store) as conn:
         auth.authorize(conn, actor, domain_id, "read", now=store.now())
@@ -94,11 +104,20 @@ def view_for_request(store: Store, *, actor: Any, domain_id: Any, request_id: An
                                (request_id, domain_id)).fetchone()
         if request is None:
             raise auth.deny()
-        rows = conn.execute("SELECT held_id FROM held_response WHERE claimed_request_id = ? "
-                            "ORDER BY held_id", (request_id,)).fetchall()
+        outcome = conn.execute("SELECT held_id FROM request_outcome "
+                               "WHERE request_id = ? AND outcome = 'held'", (request_id,)).fetchone()
+        if outcome is not None:
+            if outcome[0] is None:
+                raise auth.deny()
+            return _view(_visible_row(conn, actor, domain_id, outcome[0]), domain_id)
+        if conn.execute("SELECT 1 FROM request_outcome WHERE request_id = ?", (request_id,)).fetchone():
+            raise auth.deny()
+        rows = conn.execute("SELECT h.held_id FROM held_response h WHERE h.claimed_request_id = ? "
+                            "AND NOT EXISTS (SELECT 1 FROM request_outcome o WHERE o.held_id = h.held_id) "
+                            "ORDER BY h.held_id", (request_id,)).fetchall()
         if len(rows) != 1:
             raise auth.deny()
-        return _view(_visible_row(conn, actor, domain_id, rows[0][0]))
+        return _view(_visible_row(conn, actor, domain_id, rows[0][0]), domain_id)
 
 
 def dispose(store: Store, decision: Any) -> C.DispositionAck:

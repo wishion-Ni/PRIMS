@@ -409,9 +409,10 @@ class Boundary(rp._Kit):
     def test_t14(self):
         fixtures = load_fixture("ds10/receipt.json")
         self.assertEqual(op.receipt_digest("admission", fixtures), rp.ADM_DIGEST)
-        # wp01-i1/6 (CR-L1-02): historical /5 digest sha256:9dc4a022... is retained in
-        # prior evidence; the authorized request_outcome table changes the candidate identity.
-        self.assertEqual(schema.schema_digest(), "sha256:5d6b1e0f0e9d474731d85dea5ad4a0858ecd6cddb1940acd35f7a95c8fb2279c")
+        # wp01-i1/6 (RP01 F-01): the historical /5 digest sha256:9dc4a022... and the
+        # earlier unfrozen /6 R01 digest sha256:5d6b1e0f... remain historical; the
+        # repaired terminal consistency DDL changes the candidate identity.
+        self.assertEqual(schema.schema_digest(), "sha256:d6a2bfd072d7fae6c58501c8ed6673eabf0fa70fe17757df3da58e9c63985596")
         for ro in (False, True, False):
             c = session(self.kit.reopen(read_only=ro, full_check=True).store).conn
             self.assertTrue(integrity.schema_matches(c))

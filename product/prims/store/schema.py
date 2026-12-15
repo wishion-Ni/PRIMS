@@ -5,6 +5,10 @@ table (CR-L1-02) and the scoped rejection-invalidation trigger (CR-L1-04).
 The frozen ``wp01-i1/5`` schema digest is historical; stores carrying that
 digest are rejected by the existing fail-closed schema-identity check.
 
+RP01 F-01 tightens ``request_outcome`` to the approved finite outcome/error
+matrix, binds matched held outcomes through an explicit unique held identity,
+and enforces same-commit terminal effects and no later contradictory proposal.
+
 Single owner: WP01. Other packages request changes; they never write DDL.
 
 Rules realized here (SC §1):
@@ -103,11 +107,12 @@ EVIDENCE_STATUSES = ("stated", "inferred", "pending")
 MATCH_CLASSES = ("identifier", "exact_alias", "scoped_context", "substring")
 ATTEMPT_STATES = ("prepared", "dispatched", "response_received", "not_sent", "timeout", "unknown", "cancelled")
 REQUEST_OUTCOMES = ("not_sent", "rejected", "held", "committed")
-#: The finite RD-05 outcome error codes from the existing DS-09/DS-10 namespace.
+#: The finite RD-05 terminal error codes.  ``REC_OLD_LINEAGE`` and
+#: ``REC_ATTEMPT_NOT_FOUND`` remain unbound held-response reasons only.
 REQUEST_OUTCOME_CODES = (
     "REQ_CONTEXT_STALE", "REQ_BINDING", "REQ_SOURCE",
     "RESP_STRUCTURE", "RESP_SCHEMA", "RESP_SOURCE_INTEGRITY", "RESP_DOMAIN",
-    "NO_REVIEWABLE_GROUP", "REC_OLD_LINEAGE", "REC_ATTEMPT_NOT_FOUND",
+    "NO_REVIEWABLE_GROUP",
 )
 APPROVAL_STATUSES = ("active", "invalidated", "suspended", "consumed")
 INCIDENT_KINDS = ("receipt_digest_mismatch", "receipt_links_mismatch", "missing_receipt",
@@ -779,12 +784,25 @@ TABLES: list[str] = [
   lineage_id TEXT NOT NULL,
   outcome TEXT NOT NULL CHECK (outcome IN {_in(REQUEST_OUTCOMES)}),
   error_code TEXT CHECK (error_code IS NULL OR error_code IN {_in(REQUEST_OUTCOME_CODES)}),
+  held_id TEXT REFERENCES held_response(held_id),
   created_seq {SEQ},
   PRIMARY KEY (request_id, attempt_id),
+  UNIQUE (held_id),
   FOREIGN KEY (domain_id, request_id) REFERENCES proposal_request(domain_id, request_id),
   FOREIGN KEY (attempt_id) REFERENCES request_attempt(attempt_id),
   FOREIGN KEY (lineage_id, store_instance_id) REFERENCES lineage(lineage_id, store_instance_id),
-  CHECK ((outcome = 'committed') = (error_code IS NULL))
+  CHECK (
+    (outcome = 'not_sent' AND error_code IS NOT NULL
+     AND error_code IN {_in(("REQ_CONTEXT_STALE", "REQ_BINDING", "REQ_SOURCE"))}
+     AND held_id IS NULL)
+    OR (outcome = 'rejected' AND error_code IS NOT NULL AND error_code IN
+        {_in(("RESP_STRUCTURE", "RESP_SCHEMA", "RESP_SOURCE_INTEGRITY", "RESP_DOMAIN"))}
+        AND held_id IS NULL)
+    OR (outcome = 'held' AND error_code IS NOT NULL
+        AND error_code IN {_in(("REQ_BINDING", "REQ_SOURCE", "NO_REVIEWABLE_GROUP"))}
+        AND held_id IS NOT NULL)
+    OR (outcome = 'committed' AND error_code IS NULL AND held_id IS NULL)
+  )
 ) STRICT""",
     f"""CREATE TABLE held_response (
   held_id TEXT PRIMARY KEY CHECK {_id('held_id')},
@@ -1026,6 +1044,7 @@ INDEXES: list[str] = [
     "CREATE UNIQUE INDEX operation_anchor_target ON operation_anchor(ifnull(record_id, relation_id), "
     "ifnull(record_revision, relation_revision), target_kind)",
     "CREATE INDEX held_response_claimed_request ON held_response(claimed_request_id)",
+    "CREATE INDEX held_response_created_seq ON held_response(created_seq)",
     "CREATE UNIQUE INDEX approval_one_active ON approval(group_id) WHERE approval_status = 'active'",
     "CREATE UNIQUE INDEX group_decision_rejected ON group_decision(group_id, generation) WHERE decision = 'rejected'",
     "CREATE INDEX integrity_incident_open ON integrity_incident(domain_id, incident_status) "
@@ -1542,6 +1561,9 @@ BEGIN
   {_abort('ATTEMPT_RAW_ONCE')} WHERE (NEW.raw_sha256 IS NOT OLD.raw_sha256 OR NEW.raw_bytes IS NOT OLD.raw_bytes)
     AND NOT (OLD.raw_sha256 IS NULL AND NEW.attempt_state = 'response_received');
   {_abort('ATTEMPT_DISPATCHED_DIGEST')} WHERE NEW.attempt_state = 'dispatched' AND NEW.dispatch_authority_digest IS NULL;
+  {_abort('ATTEMPT_STATE_SEQ')} WHERE NEW.state_seq IS NOT (SELECT max(seq) FROM commit_log);
+  {_abort('ATTEMPT_STATE_SEQ')} WHERE NEW.state_seq IS NOT OLD.state_seq
+    AND NEW.attempt_state IS OLD.attempt_state;
 END""",
     f"""CREATE TRIGGER request_outcome_insert BEFORE INSERT ON request_outcome
 BEGIN
@@ -1558,19 +1580,50 @@ BEGIN
       CASE NEW.outcome WHEN 'not_sent' THEN 'dispatch' ELSE 'ingest' END;
   {_abort('OUTCOME_STATE')} WHERE CASE WHEN NEW.outcome = 'not_sent' THEN
       (SELECT attempt_state FROM request_attempt WHERE attempt_id = NEW.attempt_id) IS NOT 'not_sent'
+      OR (SELECT raw_sha256 FROM request_attempt WHERE attempt_id = NEW.attempt_id) IS NOT NULL
     ELSE
       (SELECT attempt_state FROM request_attempt WHERE attempt_id = NEW.attempt_id) IS NOT 'response_received'
       OR (SELECT raw_sha256 FROM request_attempt WHERE attempt_id = NEW.attempt_id) IS NULL
     END;
+  {_abort('OUTCOME_TRANSITION')} WHERE CASE WHEN NEW.outcome = 'not_sent' THEN
+      (SELECT state_seq FROM request_attempt WHERE attempt_id = NEW.attempt_id) IS NOT NEW.created_seq
+    ELSE
+      (SELECT state_seq FROM request_attempt WHERE attempt_id = NEW.attempt_id) IS NULL
+      OR (SELECT state_seq FROM request_attempt WHERE attempt_id = NEW.attempt_id) >= NEW.created_seq
+    END;
   {_abort('OUTCOME_DUPLICATE')} WHERE EXISTS (SELECT 1 FROM request_outcome
     WHERE request_id = NEW.request_id AND attempt_id = NEW.attempt_id);
-  {_abort('OUTCOME_COMMITTED_PROPOSAL')} WHERE NEW.outcome = 'committed'
-    AND NOT EXISTS (SELECT 1 FROM proposal WHERE request_id = NEW.request_id);
+  {_abort('OUTCOME_HELD_DUPLICATE')} WHERE NEW.held_id IS NOT NULL AND EXISTS
+    (SELECT 1 FROM request_outcome WHERE held_id = NEW.held_id);
+  {_abort('OUTCOME_NOT_SENT_EFFECTS')} WHERE NEW.outcome = 'not_sent' AND (
+    EXISTS (SELECT 1 FROM proposal WHERE request_id = NEW.request_id)
+    OR (SELECT count(*) FROM held_response WHERE created_seq = NEW.created_seq) <> 0);
+  {_abort('OUTCOME_REJECTED_EFFECTS')} WHERE NEW.outcome = 'rejected' AND (
+    EXISTS (SELECT 1 FROM proposal WHERE request_id = NEW.request_id)
+    OR (SELECT count(*) FROM held_response WHERE created_seq = NEW.created_seq) <> 0);
+  {_abort('OUTCOME_HELD_LINK')} WHERE NEW.outcome = 'held' AND (
+    EXISTS (SELECT 1 FROM proposal WHERE request_id = NEW.request_id)
+    OR NOT EXISTS (SELECT 1 FROM held_response h WHERE h.held_id = NEW.held_id
+         AND h.created_seq = NEW.created_seq
+         AND h.current_instance = NEW.store_instance_id
+         AND h.raw_sha256 = (SELECT raw_sha256 FROM request_attempt WHERE attempt_id = NEW.attempt_id)
+         AND h.raw_bytes = (SELECT raw_bytes FROM request_attempt WHERE attempt_id = NEW.attempt_id)
+         AND h.reason_code = NEW.error_code)
+    OR (SELECT count(*) FROM held_response WHERE created_seq = NEW.created_seq) IS NOT 1);
+  {_abort('OUTCOME_COMMITTED_PROPOSAL')} WHERE NEW.outcome = 'committed' AND (
+    (SELECT count(*) FROM held_response WHERE created_seq = NEW.created_seq) <> 0
+    OR NOT EXISTS (SELECT 1 FROM proposal p JOIN proposal_revision r
+         ON r.proposal_id = p.proposal_id AND r.revision = 1
+         WHERE p.request_id = NEW.request_id
+           AND p.created_seq = NEW.created_seq
+           AND r.created_seq = NEW.created_seq));
 END""",
     # ---- proposal, groups, pins (DC-02) --------------------------------------
     f"""CREATE TRIGGER proposal_insert BEFORE INSERT ON proposal
 BEGIN
   {_abort('PROPOSAL_INITIAL_POINTER')} WHERE NEW.current_revision <> 1;
+  {_abort('PROPOSAL_TERMINAL_OUTCOME')} WHERE EXISTS
+    (SELECT 1 FROM request_outcome WHERE request_id = NEW.request_id);
 END""",
     f"""CREATE TRIGGER proposal_pointer BEFORE UPDATE OF current_revision ON proposal
 WHEN NEW.current_revision IS NOT OLD.current_revision
