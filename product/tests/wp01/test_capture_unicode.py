@@ -321,11 +321,11 @@ class DS09CaptureCases(unittest.TestCase):
             f = kit.facade
             ack = f.capture_source(kit.capture_request("cu-ns01"))["receipt"]
             self.assertEqual((ack["outcome"], ack["durability"]), ("committed", "committed"))
-            with self.assertRaises(PrimsError) as cm:  # enrichment is WP02: an honest stub, never a fake queue
+            with self.assertRaises(PrimsError) as cm:  # enrichment is WP02: a route that was never registered is refused, never queued
                 f.request_enrichment({"actor": kit.actor, "domain_id": kit.domain, "source_id": ack["source_id"],
                                       "source_revision": 1, "route_id": "route_synthetic", "recipient": None,
                                       "prompt_template_version": "pt_syn", "disclosure_scope": []})
-            self.assertEqual(cm.exception.code, "WP_NOT_IMPLEMENTED")
+            self.assertEqual(cm.exception.code, "AUTH_NOT_FOUND_OR_DENIED")
             f.refresh_projection(actor=owner_of(f))
             got = f.search_sources(actor=kit.actor, domain_id=kit.domain, query="氧化镓薄膜")
             self.assertEqual([i["source_id"] for i in got["items"]], [ack["source_id"]])

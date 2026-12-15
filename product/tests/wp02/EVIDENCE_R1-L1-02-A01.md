@@ -104,7 +104,7 @@ Defined once in `prims/ai/persisted.py` (pure; `test_purity` enforces no store/s
 | Suite | Result |
 |---|---|
 | WP02 `python product/tests/wp02/run_tests.py` | **475 tests, OK** (392 existing + 83 new) |
-| WP01 `unittest discover -s tests/wp01 -t .` (`PRIMS_LAB_ROOT` outside any checkout) | 556 run, **555 pass, 1 fail** (the stale I-1 stub assertion in section 5 item 1; run twice, same result, once before and once after the last code change) |
+| WP01 `unittest discover -s tests/wp01 -t .` (`PRIMS_LAB_ROOT` outside any checkout) | 556 run, **556 pass** after the one authorized assertion update in section 5 item 1 (before that update: 555 pass, 1 fail, run twice with the same result) |
 | Governance `tests/test_context.py` | 55 OK |
 | `scripts/context.py validate` | OK (30 requirements, 12 decisions, 19 tasks; structural only) |
 
@@ -126,13 +126,13 @@ through kernel `grant_issue` / `route_register` operations because the facade ca
 
 ## 5. Known limits, deviations and open items
 
-1. **WP01 test conflict (needs a decision, not edited here).** `tests/wp01/test_capture_unicode.py`
-   `DS09CaptureCases.test_ns01_capture_needs_no_model_and_is_searchable` (lines 324-328) asserts that
-   `request_enrichment` is `WP_NOT_IMPLEMENTED`, a deliberate I-1 stub-era assertion. Implementing the delegate, which
-   this claim requires, makes that call return `AUTH_NOT_FOUND_OR_DENIED` for the test's non-existent route. The
-   capture / search part of the test is unaffected. WP01 files are outside this claim's allowed paths and the
-   task forbids additional WP01 work, so the assertion was left as is and the WP01 suite shows that single failure.
-   Project Control / the WP01 owner should authorize updating that one assertion.
+1. **WP01 test assertion updated on explicit user authorization (outside the claim's allowed paths).**
+   `tests/wp01/test_capture_unicode.py` `DS09CaptureCases.test_ns01_capture_needs_no_model_and_is_searchable`
+   (lines 324-328) asserted that `request_enrichment` is `WP_NOT_IMPLEMENTED`, a deliberate I-1 stub-era assertion.
+   Implementing the delegate, which this claim requires, makes that call return `AUTH_NOT_FOUND_OR_DENIED` for the
+   test's never-registered route. Only that expected code and its comment changed; the capture / search part of the
+   test is untouched. Because this is a WP01-owned file edited outside the packet's allowed paths, the independent
+   reviewer should confirm the authorization and the one-line scope.
 2. Late and duplicate responses are inert (typed refusal, no hold row), following the frozen RD-05 matrix; DS-09 §8.4
    prose says "held". Only never-sent, unmatched and old-lineage responses create unbound holds.
 3. The candidate snapshot is service-derived because `EnrichmentRequest` carries no candidate input: current admitted
