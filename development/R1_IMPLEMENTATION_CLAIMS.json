@@ -162,25 +162,34 @@
       ],
       "replaces": "R1-I02-A01",
       "repair_authorization": {
-        "attempt": "R1-I02-A02-RP02",
-        "owner_approval_date_jst": "2026-12-14",
-        "review": "R1-I02-R02 — HOLD; only P1-03 pending participant remains open, two related P2 residuals; no P0. Preserve other P1 closures and independently verified I-09.",
-        "reviewed_head": "80d98892a14842feae0d54b7f12b29fcc87625c0",
-        "reviewed_tree": "88549c5c82c4337038b1a3de96d995108fdf700f",
-        "scope": "Remaining pending participant semantics, candidate shape/digest verification and truthful parse-stage reporting only, within original WP02 early pure paths. No production catalog engine or new public wire field.",
+        "attempt": "R1-I02-A02-RP03",
+        "owner_approval_date_jst": "2026-12-15",
+        "review": "R1-I02-R03 — HOLD accepted; bounded coordinator reassessment completed; Owner approved RD-01 option B with conservative unresolved-mention fallback and one limited repair.",
+        "reviewed_head": "a7a54b0988713af99636dfec2f14315fb1283f2d",
+        "reviewed_tree": "7aa05541e2047f1375f1b897b7d136600f74aef6",
+        "scope": "Only P1-03 RD-01 endpoint-specific identity declaration and P2 DigestPort residuals within original early pure WP02 paths. Withdraw or replace provisional participant_identity_attributes and erroneous attribute-derived reverse rule. No new top-level wire fields, operation types, reference forms or production catalog engine.",
         "approved_interpretations": {
           "I-04": "Preserve pre-parse local authority/lineage gates; distinguish received echo mismatch from never-parsed lifecycle; precise shared service outcome mapping remains an integration decision.",
           "I-05": "Envelope contract failures reject envelope; local anchor and semantic failures block owning group without suppressing valid siblings.",
           "I-09": "Trusted valid device instant preserves exact literal in source.captured_at and matching trusted_context entry. Untrusted or unusable clock omits both, retains trusted_context object and local original clock evidence. Disclosure scope inventories actual fields; existing context and authority digest rules apply. Preserve historical trusted fixtures; add untrusted variant evidence before context freeze.",
           "I-10": "Use existing error namespaces and align shared mapping later; distinguish pure validation from unknown durable outcomes; no new competing error registry.",
           "I-11": "Pending requires all of catalog permission for the specific endpoint, valid participant reference, explicit unresolved declaration about that participant itself, and contract-conforming evidence. A temp ID, unrelated unknown attribute, or relation-level unknown evidence alone is insufficient. Preserve mandatory edge-only, edge-or-unknown, optional slot and optional calibration behavior.",
-          "I-12": "Group index is a pure pre-persistence locator, not a durable group ID; authorized service maps to group_id later."
+          "I-12": "Group index is a pure pre-persistence locator, not a durable group ID; authorized service maps to group_id later.",
+          "RD-01": "Use a dedicated catalog-declared relation qualifier (proposed unresolved_participant with subject/object value) and its own conforming field evidence to declare the identity of the participant at that endpoint unresolved, separately from relation $assertion. Existing reference validity still applies. Do not invent a specimen, select a candidate arbitrarily, or conflate a known participant with unknown attributes. Only a genuinely representable source-grounded participant may support a pending edge; otherwise preserve existing unresolved mention and stop for an explicit checkpoint deferral decision if the required positive pending case cannot be expressed. This is a bounded early synthetic interpretation, not a frozen shared catalog, admission or persistence contract."
         },
         "repair_rules": [
-          "Before implementation define finite semantic combination matrix for participant declaration, reference mode, endpoint-specific catalog permission, evidence and contradictions. Preserve paired legitimate resolved/unresolved cases and valid sibling groups.",
-          "Reuse accepted shared semantics without conflating Unknown value, Unknowns reference slots and participant identity. A labeled test profile and narrow shared port may express a contract-conforming provisional declaration. If no accepted representation suffices, stop and request a minimal contract decision; no unilateral wire extension.",
-          "P2 context: validate candidate label and aliases types and other exact candidate shape requirements; a requested digest verification cannot silently succeed without its required digest dependency. Preserve finite diagnostics.",
-          "P2 parse lifecycle: a successfully decoded response rejected for group-count limit must retain actual decoded/parsed stage and existing response code."
+          "RD01-I01: Object identity, attribute completeness and relation evidence status are independent.",
+          "RD01-I02: Explicit unresolved identity declaration identifies the specific relation endpoint, using the dedicated catalog-declared qualifier, not a generic attribute.",
+          "RD01-I03: Catalog permission is required at the specific endpoint.",
+          "RD01-I04: Valid existing-contract endpoint reference, explicit identity declaration, endpoint permission and conforming declaration evidence and assertion evidence must all hold together.",
+          "RD01-I05: Temp ID, ordinary Unknown attribute, Unknowns slot or relation-level unknown evidence alone cannot declare identity unresolved.",
+          "RD01-I06: Identified participants with incomplete attributes may have valid stated or inferred associations with appropriate evidence; remove attribute-derived unresolved_participant_requires_pending behavior.",
+          "RD01-I07: Never fabricate a participant, arbitrarily select a candidate, or represent unresolved association as established scientific fact. A declaration contradictory to an established exact identity is not a legal positive pending case.",
+          "RD01-I08: When legal representation is impossible, preserve existing unresolved mention for human resolution; no silent discard or fabricated placeholder. If a genuine positive pending case cannot be expressed within current reference contract, stop and request explicit Owner deferral/contract decision; fallback is not automatic checkpoint PASS.",
+          "DG-I01: Put required DigestPort lookup/access and invocation within finite exception handling.",
+          "DG-I02: Validate existing DS-10 digest representation (sha256: followed by 64 lowercase hexadecimal characters) for applicable supplied catalog digest, expected context digest and recomputed port values, before equality; no algorithm change.",
+          "DG-I03: Required verification failure returns finite context_invalid; no silent bypass or escaping ordinary exception. Preserve historical no-verification-requested behavior.",
+          "Before implementation use Owner-approved semantic equivalence classes: identified known/unknown attributes with stated/inferred evidence; pending without declaration; correct/wrong endpoint; absent permission/evidence; contradictions; genuine unresolved with legal reference; no legal reference fallback; independent relations and valid sibling group. Do not use an artificial placeholder as a positive oracle. Keep closed parse lifecycle and context shape behavior."
         ],
         "deferred_decisions": {
           "RD-02": "Shared catalog multiplicity later.",
@@ -190,9 +199,9 @@
           "RD-06": "Keep clearly labeled conservative trusted-clock policy; settle before context freeze.",
           "RD-07": "Retain compatible early summary/count interpretation; truthful parse stage now."
         },
-        "acceptance": "Original R02 remaining P1 and P2 residuals plus finite semantic matrix, independent expected outcomes, full WP02/governance regressions and preserved historical/I-09/PIN-01 evidence. Review actual R02 report and retain labeled test doubles. Independent R1-I02-R03 only within repaired early scope.",
+        "acceptance": "Independent R1-I02-R04 targeted review of RD-01 and DigestPort only. Reproduce original R03 counterexamples, require independent semantic positive/negative controls and full WP02/governance regressions; preserve prior P1 closures, mandatory/optional slots, parse lifecycle, context shape, 11 historical fixtures and manifest, 44-vector traceability, both I-09 shapes/digests and PIN-01. Retain labeled test doubles. If positive pending representation is not safely expressible, stop for explicit Owner decision rather than claim acceptance.",
         "publication": "Existing task/R1-I02-A02-early-intelligence only, non-force, descendant of reviewed HEAD; retain prior candidates/evidence.",
-        "limits": "Original claim restrictions remain. No shared DDL, service signatures, new public wire fields, provider or persistence, real data, extra spend, permission changes, automatic freeze, integration or release. Third critical candidate failure requires reassessment under existing governance."
+        "limits": "Original claim restrictions remain. No shared DDL, service signatures, new top-level public wire fields, new operation/reference type, provider or persistence, real data, extra spend, dependencies, permission changes, automatic freeze, product integration or release. Reuse existing implementation workspace. No automatic further repair; material failure or contract contradiction stops for Project Control/Owner decision."
       },
       "repair_history": [
         {
@@ -214,6 +223,40 @@
           "publication": "Existing task/R1-I02-A02-early-intelligence only, non-force; descendant of reviewed head; independent R1-I02-R02.",
           "limits": "Original claim restrictions remain. No shared DDL, service signatures, provider or persistence, real data, extra spend, automatic freeze, product integration or release.",
           "disposition": "R1-I02-R02: P1-01, P1-02, P1-04 closed, mandatory edge portion of P1-03 passed, pending participant portion remains P1; two related P2 residuals. I-09 independently verified, including actual Foundation canonical API agreement. 315 WP02 and 55 governance passed. Owner accepted HOLD."
+        },
+        {
+          "attempt": "R1-I02-A02-RP02",
+          "owner_approval_date_jst": "2026-12-14",
+          "review": "R1-I02-R02 — HOLD; only P1-03 pending participant remains open, two related P2 residuals; no P0. Preserve other P1 closures and independently verified I-09.",
+          "reviewed_head": "80d98892a14842feae0d54b7f12b29fcc87625c0",
+          "reviewed_tree": "88549c5c82c4337038b1a3de96d995108fdf700f",
+          "scope": "Remaining pending participant semantics, candidate shape/digest verification and truthful parse-stage reporting only, within original WP02 early pure paths. No production catalog engine or new public wire field.",
+          "approved_interpretations": {
+            "I-04": "Preserve pre-parse local authority/lineage gates; distinguish received echo mismatch from never-parsed lifecycle; precise shared service outcome mapping remains an integration decision.",
+            "I-05": "Envelope contract failures reject envelope; local anchor and semantic failures block owning group without suppressing valid siblings.",
+            "I-09": "Trusted valid device instant preserves exact literal in source.captured_at and matching trusted_context entry. Untrusted or unusable clock omits both, retains trusted_context object and local original clock evidence. Disclosure scope inventories actual fields; existing context and authority digest rules apply. Preserve historical trusted fixtures; add untrusted variant evidence before context freeze.",
+            "I-10": "Use existing error namespaces and align shared mapping later; distinguish pure validation from unknown durable outcomes; no new competing error registry.",
+            "I-11": "Pending requires all of catalog permission for the specific endpoint, valid participant reference, explicit unresolved declaration about that participant itself, and contract-conforming evidence. A temp ID, unrelated unknown attribute, or relation-level unknown evidence alone is insufficient. Preserve mandatory edge-only, edge-or-unknown, optional slot and optional calibration behavior.",
+            "I-12": "Group index is a pure pre-persistence locator, not a durable group ID; authorized service maps to group_id later."
+          },
+          "repair_rules": [
+            "Before implementation define finite semantic combination matrix for participant declaration, reference mode, endpoint-specific catalog permission, evidence and contradictions. Preserve paired legitimate resolved/unresolved cases and valid sibling groups.",
+            "Reuse accepted shared semantics without conflating Unknown value, Unknowns reference slots and participant identity. A labeled test profile and narrow shared port may express a contract-conforming provisional declaration. If no accepted representation suffices, stop and request a minimal contract decision; no unilateral wire extension.",
+            "P2 context: validate candidate label and aliases types and other exact candidate shape requirements; a requested digest verification cannot silently succeed without its required digest dependency. Preserve finite diagnostics.",
+            "P2 parse lifecycle: a successfully decoded response rejected for group-count limit must retain actual decoded/parsed stage and existing response code."
+          ],
+          "deferred_decisions": {
+            "RD-02": "Shared catalog multiplicity later.",
+            "RD-03": "Retain provisional evidence descendant restriction for accepted cases; shared typed selector contract later.",
+            "RD-04": "Scientific qualifier declaration at WP01/WP04 lowering.",
+            "RD-05": "Authoritative persistence mapping at service integration.",
+            "RD-06": "Keep clearly labeled conservative trusted-clock policy; settle before context freeze.",
+            "RD-07": "Retain compatible early summary/count interpretation; truthful parse stage now."
+          },
+          "acceptance": "Original R02 remaining P1 and P2 residuals plus finite semantic matrix, independent expected outcomes, full WP02/governance regressions and preserved historical/I-09/PIN-01 evidence. Review actual R02 report and retain labeled test doubles. Independent R1-I02-R03 only within repaired early scope.",
+          "publication": "Existing task/R1-I02-A02-early-intelligence only, non-force, descendant of reviewed HEAD; retain prior candidates/evidence.",
+          "limits": "Original claim restrictions remain. No shared DDL, service signatures, new public wire fields, provider or persistence, real data, extra spend, permission changes, automatic freeze, integration or release. Third critical candidate failure requires reassessment under existing governance.",
+          "disposition": "R1-I02-R03: HOLD accepted by Owner 2026-12-15 JST. P1-03 remains open: provisional material-based identity declaration contradicts DS-04; same-endpoint mechanics and slots passed. Context label/aliases shape and parse lifecycle closed. Digest accessor exception and malformed equal digest residuals remain. 356 WP02 and 55 governance passed; 11 historical fixtures, 44 vectors/119 references, 20 packet fingerprints, I-09 and PIN-01 retained. Third critical candidate reassessment completed by Project Control; RP02 authority superseded."
         }
       ]
     },
@@ -278,6 +321,7 @@
     "2026-12-13 JST Owner authorization: R1-I04-A01 (DSH Domain) withdrawn before dispatch, per owner report; prior record retained at b4ff07def14577a426c123b2265589b915720947. R1-I04-A02 is the sole replacement claim, same registration baseline, paths, checkpoint, dependencies and restrictions. Old attempt may not write or integrate. Owner must manually dispatch the replacement.",
     "2026-12-13 JST: Owner accepted R1-I04-R02 early checkpoint only. No product merge, no full WP04 acceptance. Owner approved BD01 after R03 HOLD and replaced R1-I01-A01 (Claude Core), preserving its branch and evidence, with R1-I01-A02 (Codex Foundation). Previous RP02 authority remains historical at 4e6a4998f2d7078cb64075bab1a1d54526c6f046 and no longer permits writes. R1-I02-A01 (DSH Intelligence) withdrawn before dispatch per owner report; R1-I02-A02 (Claude Intelligence) retains original baseline and early pure scope. Only replacement attempts may write, after manual Owner dispatch.",
     "2026-12-14 JST: Owner accepted both independent HOLD decisions and explicitly approved bounded resumption of BD02-RP01 and WP02-RP01 under unchanged sole writers and original branches. BD02 remains unfrozen; WP02 remains early pure scope. I-09 and associated bounded interpretation decisions are recorded in WP02 repair authorization; formal contract/interface freeze remains separate. WP04 checkpoint unchanged. No product integration or expanded external authority.",
-    "2026-12-14 JST: Owner accepted BD02-R02 and R1-I02-R02 HOLD, closed original BD02-R01-01, preserved verified kernel and Journal v2, approved bounded BD02-RP02 and WP02-RP02 under existing writers and branches. RP01 authorizations are historical, not continuing write scope. Both repairs require invariant/finite combination matrices before implementation. Pending participant interpretation clarified, RD-02–07 deferred as recorded, verified I-09 retained. No new public wire field or product integration/freeze/activation authority."
+    "2026-12-14 JST: Owner accepted BD02-R02 and R1-I02-R02 HOLD, closed original BD02-R01-01, preserved verified kernel and Journal v2, approved bounded BD02-RP02 and WP02-RP02 under existing writers and branches. RP01 authorizations are historical, not continuing write scope. Both repairs require invariant/finite combination matrices before implementation. Pending participant interpretation clarified, RD-02–07 deferred as recorded, verified I-09 retained. No new public wire field or product integration/freeze/activation authority.",
+    "2026-12-15 JST: Owner accepted R1-I02-R03 HOLD and bounded reassessment, closed parse lifecycle and original context shape issues, retained prior independent evidence, approved RD-01 endpoint-specific catalog qualifier interpretation with conservative unresolved-mention fallback and DG-I01–I03, and authorized one bounded R1-I02-A02-RP03 under the existing sole writer and branch. RP02 becomes historical. No automatic positive pending deferral, shared contract freeze, product integration or external activation. Foundation remains awaiting independent BD02-R03; WP04 unchanged."
   ]
 }
