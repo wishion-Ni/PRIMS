@@ -372,3 +372,135 @@ class PersistentBinding(rp._Kit):
         replay = self.journal.submit(exact, self.f.capture_source, b)
         self.assertEqual(replay["ack"], {"receipt": ack, "replayed": True})
         self.assertEqual(durable(self.kit), before)
+
+    def test_r03_existing_commit_without_local_original(self):
+        for mode in ("normal", "failure", "short", "fsync", "final", "denied"):
+            with self.subTest(mode=mode):
+                self.path = self.kit.case / mode
+                original = dict(self.req, capture_operation_id=mode)
+                ack = self.f.capture_source(original)["receipt"]
+                self.assertEqual(self.check_capture(original), ack)
+                if mode == "denied":
+                    self.revoke(self.actor, "read")
+                before = durable(self.kit)
+                self.assertFalse(self.path.exists())
+                args = ["--operation-id", mode, "--captured-at", original["captured_at"],
+                        "--language", original["original"]["language"], "--text"]
+                out = io.StringIO()
+                self.f.close()
+                fault = (conflict_readback_error() if mode == "final" else
+                         journal_fault("attention", "normal" if mode == "denied" else mode))
+                with fault:
+                    code = cli.main(["--dev-root", str(self.kit.dev_root), "capture", *self.args(),
+                                     *args, "different-B"], stdout=out)
+                self.kit.reopen()
+                doc = json.loads(out.getvalue())
+                expected = (4, "CAP_SCOPE_DENIED") if mode == "denied" else (3, "CAP_OPERATION_CONFLICT")
+                self.assertEqual((code, doc["error"]["code"]), expected)
+                d = doc["draft_id"]
+                self.assertEqual(doc["operation_id"], mode)
+                self.assertNotIn(ack["source_id"], out.getvalue())
+                self.assertNotIn(ack["payload_digest"], out.getvalue())
+                if mode not in ("normal", "denied"):
+                    self.assertEqual(doc["error"]["user_action"], "reconcile")
+                    self.assertFalse(doc["error"]["retryable"])
+                if mode in ("failure", "short", "fsync", "final"):
+                    self.assertEqual(self.journal.state()[d]["state"], "reconciliation_required")
+                self.assertEqual(durable(self.kit), before)
+                recover = ("journal-reconcile", "--draft-id", d)
+                if mode == "denied":
+                    denied = self.child(*recover, exit_code=4)
+                    self.assertEqual(denied["error"]["code"], "CAP_SCOPE_DENIED")
+                    self.assertNotIn(ack["source_id"], json.dumps(denied))
+                    self.assertNotIn(ack["payload_digest"], json.dumps(denied))
+                    self.assertEqual(durable(self.kit), before)
+                    self.grant(self.actor, "read")
+                    before = durable(self.kit)
+                for _ in range(2):
+                    result = self.child(*recover, exit_code=3)
+                    self.assertEqual(result["error"]["code"], "CAP_OPERATION_CONFLICT")
+                    self.assertNotEqual(result["error"]["user_action"], "reconcile")
+                    self.assertNotIn(ack["source_id"], json.dumps(result))
+                    drafts = self.journal.state()
+                    self.assertEqual(list(drafts), [d])
+                    self.assertEqual(drafts[d]["request"]["original"]["text"], "different-B")
+                    self.assertEqual(drafts[d]["code"], "CAP_OPERATION_CONFLICT")
+                    self.assertEqual(drafts[d]["state"], "attention")
+                replay = self.child("capture", *args, "original-A")
+                self.assertEqual(replay["receipt"], ack)
+                self.assertEqual(self.check_capture(original), ack)
+                self.assertEqual(durable(self.kit), before)
+
+    def test_r03_conflict_republication_and_evidence(self):
+        b = self.binding
+        ack = self.f.capture_source(self.req)["receipt"]
+        before = durable(self.kit)
+        d = self.journal.stage(self.other, b)
+        with journal_fault("attention", "failure"):
+            lost = self.journal.submit(d, self.f.capture_source, b)
+        self.assertFalse(lost["journal_persisted"])
+        self.assertEqual(lost["code"], "CAP_OPERATION_CONFLICT")
+        view = self.f.get_operation(actor=self.actor, domain_id=self.kit.domain, kind="capture",
+                                    operation_id=self.req["capture_operation_id"])
+        self.assertEqual(view["receipt"], self.check_capture(self.req))
+        history = self.path.read_bytes()
+        with patch.object(self.f, "get_operation") as lookup:
+            for field in b:
+                wrong = dict(b, **{field: "other_id"})
+                self.assertEqual(self.journal.reconcile(d, self.f, wrong)["code"], "OP_UNKNOWN_OUTCOME")
+            lookup.assert_not_called()
+            invalid = [dict(view, state="unknown"), dict(view, state="started"),
+                       dict(view, reconciliation_required=True), dict(view, domain_id="other_domain"),
+                       dict(view, receipt=None), dict(view, payload_digest="sha256:" + "0" * 64)]
+            for change in (dict(capture_operation_id="another"), dict(source_id="actor_other"),
+                           dict(outcome="pending"), dict(durability="pending"), dict(revision=True),
+                           dict(committed_at="2026-02-31T00:00:00.000Z"), dict(actor="actor_other")):
+                invalid.append(dict(view, receipt=dict(ack, **change)))
+            for bad in (None, "bad", "sha256:" + "x" * 64):
+                invalid.append(dict(view, receipt=dict(ack, payload_digest=bad), payload_digest=bad))
+            for evidence in invalid:
+                lookup.return_value = evidence
+                self.assertEqual(self.journal.reconcile(d, self.f, b)["code"], "OP_UNKNOWN_OUTCOME")
+            lookup.side_effect = PrimsError("ADM_RECEIPT_INTEGRITY")
+            with self.assertRaises(PrimsError) as error:
+                self.journal.reconcile(d, self.f, b)
+            self.assertEqual(error.exception.code, "ADM_RECEIPT_INTEGRITY")
+        self.assertEqual(self.path.read_bytes(), history)
+        for fault in (journal_fault("attention", "fsync"), conflict_readback_error(),
+                      journal_fault("attention", "delimiter"), final_check_error("attention")):
+            with fault:
+                result = self.journal.reconcile(d, self.f, b)
+            self.assertFalse(result["journal_persisted"])
+            self.assertTrue(result["reconciliation_required"])
+            self.assertEqual((result["draft_id"], result["operation_id"]), (d, self.req["capture_operation_id"]))
+            self.assertEqual((result["code"], result["user_action"]), ("CAP_OPERATION_CONFLICT", "reconcile"))
+            self.assertEqual(self.journal.replay(self.fail, b), [])
+        # The final size check failed after LF. A fresh lookup must still
+        # publish again even though this reader already sees the marker.
+        size = self.path.stat().st_size
+        settled = self.child("journal-reconcile", "--draft-id", d, exit_code=3)
+        self.assertEqual(settled["error"]["code"], "CAP_OPERATION_CONFLICT")
+        self.assertGreater(self.path.stat().st_size, size)
+        self.assertEqual(durable(self.kit), before)
+        self.revoke(self.actor, "read")
+        denied = self.child("journal-reconcile", "--draft-id", d, exit_code=4)
+        self.assertEqual(denied["error"]["code"], "CAP_SCOPE_DENIED")
+        self.assertNotIn(ack["source_id"], json.dumps(denied))
+        self.assertEqual(self.check_capture(self.req), ack)
+
+
+@contextmanager
+def conflict_readback_error():
+    """Fail the checked read after the actual conflict write and sync."""
+    read, hits = os.read, []
+
+    def reading(fd, size):
+        data = read(fd, size)
+        if b'"code":"CAP_OPERATION_CONFLICT"' in data:
+            hits.append(fd)
+            raise OSError("synthetic conflict readback fault")
+        return data
+
+    with patch.object(os, "read", reading):
+        yield
+    assert len(hits) == 1, hits

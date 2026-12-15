@@ -382,7 +382,9 @@ class DraftJournal:
         # A failed fsync can leave every byte visible. Publish eligibility only
         # after syncing the checksummed body. Loss of the final LF can only
         # suppress a transition. The next intent flushes that LF too.
-        publish = entry["type"] in ("draft", "retry", "acknowledged")
+        # Conflict attention also enables siblings to reach the Store.
+        publish = (entry["type"] in ("draft", "retry", "acknowledged") or
+                   (entry["type"] == "attention" and entry.get("code") == "CAP_OPERATION_CONFLICT"))
         data = line if publish else line + b"\n"
         if os.write(fd, data) != len(data):
             raise OSError("incomplete journal write")
@@ -570,12 +572,28 @@ class DraftJournal:
         return self._finish(fd, draft_id, draft, "acknowledged", ack=ack)
 
     @staticmethod
-    def _matches(ack, req):
-        return (isinstance(ack, dict) and ack.get("payload_digest") == canonical.digest(CAPTURE_DOMAIN, req)
-                and ack.get("capture_operation_id") == req["capture_operation_id"]
-                and ack.get("outcome") == ack.get("durability") == "committed"
-                and isinstance(ack.get("committed_at"), str) and is_id(ack.get("source_id"))
-                and type(ack.get("revision")) is int and ack["revision"] == 1)
+    def _committed(ack, operation_id):
+        """Check the capture receipt profile independently of the draft's payload."""
+        if not isinstance(ack, dict) or ack.keys() != {
+            "capture_operation_id", "source_id", "revision", "outcome",
+            "durability", "payload_digest", "committed_at",
+        }:
+            return False
+        try:
+            instant = parse_rfc3339(ack["committed_at"], "committed_at")
+        except PrimsError:
+            return False
+        return (ack["capture_operation_id"] == operation_id
+                and ack["outcome"] == ack["durability"] == "committed"
+                and ack["committed_at"].endswith("Z") and ack["committed_at"] == fmt_utc(instant, "milliseconds")
+                and is_id(ack["source_id"]) and ack["source_id"].startswith("src_")
+                and type(ack["revision"]) is int and ack["revision"] == 1
+                and canonical.is_digest_string(ack["payload_digest"]))
+
+    @classmethod
+    def _matches(cls, ack, req):
+        return (cls._committed(ack, req["capture_operation_id"])
+                and ack["payload_digest"] == canonical.digest(CAPTURE_DOMAIN, req))
 
     def _finish(self, fd, draft_id, draft, state, **fields):
         result = {"draft_id": draft_id, "state": state, **fields}
@@ -622,19 +640,16 @@ class DraftJournal:
                 if scope in occupied or (scope in owners and owners[scope] != self._identity(draft_id, draft)):
                     return self._unknown(draft_id, draft)
                 return self._finish(fd, draft_id, draft, "retry", code="CAP_NOT_DURABLE")
-            if isinstance(view, dict) and view.get("state") == "completed":
-                ack = view.get("receipt")
-                if (not view.get("reconciliation_required") and isinstance(ack, dict)
-                        and view.get("payload_digest") == ack.get("payload_digest")):
-                    if self._matches(ack, req):
-                        return self._finish(fd, draft_id, draft, "acknowledged", ack=ack)
-                    # A lost conflict marker on a sibling must not strand
-                    # the whole scope. Require a verified match to a known
-                    # request before settling the other draft as a conflict.
-                    if any(self._scope(other) == self._scope(draft) and self._matches(ack, other["request"])
-                           for other in drafts.values()):
-                        return self._finish(fd, draft_id, draft, "attention", code="CAP_OPERATION_CONFLICT")
-            return self._unknown(draft_id, draft)
+            # get_operation checks current read authority, scope, seal and
+            # stored receipt integrity. The original may never have been here.
+            if (not isinstance(view, dict) or view.keys() != {"state", "payload_digest", "receipt"}
+                    or view["state"] != "completed"
+                    or not self._committed(view["receipt"], req["capture_operation_id"])
+                    or view["payload_digest"] != view["receipt"]["payload_digest"]):
+                return self._unknown(draft_id, draft)
+            if view["payload_digest"] == canonical.digest(CAPTURE_DOMAIN, req):
+                return self._finish(fd, draft_id, draft, "acknowledged", ack=view["receipt"])
+            return self._finish(fd, draft_id, draft, "attention", code="CAP_OPERATION_CONFLICT")
 
     def replay(self, submit: Callable[[dict], dict], binding: dict) -> list[dict]:
         results = []
