@@ -9,6 +9,11 @@ RP01 F-01 tightens ``request_outcome`` to the approved finite outcome/error
 matrix, binds matched held outcomes through an explicit unique held identity,
 and enforces same-commit terminal effects and no later contradictory proposal.
 
+CR07: candidate interface ``wp01-i1/7`` additionally admits ``REQ_CONTEXT_STALE`` as a
+matched ``held`` terminal code (DS-09 §7.2, DS-10 §4.2: a response whose source
+or catalog went stale after dispatch is held and consumed). Stores carrying the
+``wp01-i1/6`` digest are rejected by the same fail-closed check.
+
 Single owner: WP01. Other packages request changes; they never write DDL.
 
 Rules realized here (SC §1):
@@ -799,7 +804,7 @@ TABLES: list[str] = [
         {_in(("RESP_STRUCTURE", "RESP_SCHEMA", "RESP_SOURCE_INTEGRITY", "RESP_DOMAIN"))}
         AND held_id IS NULL)
     OR (outcome = 'held' AND error_code IS NOT NULL
-        AND error_code IN {_in(("REQ_BINDING", "REQ_SOURCE", "NO_REVIEWABLE_GROUP"))}
+        AND error_code IN {_in(("REQ_CONTEXT_STALE", "REQ_BINDING", "REQ_SOURCE", "NO_REVIEWABLE_GROUP"))}
         AND held_id IS NOT NULL)
     OR (outcome = 'committed' AND error_code IS NULL AND held_id IS NULL)
   )

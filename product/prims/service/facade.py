@@ -1,4 +1,4 @@
-"""PRIMS WP01 service facade — interface revision ``wp01-i1/6`` (L1 candidate, not frozen).
+"""PRIMS WP01 service facade — interface revision ``wp01-i1/7`` (L1 candidate, not frozen).
 
 This is the single entry point other packages (WP02 stream/AI, WP03 review/
 admission, WP04 scientific workflow, WP05 recovery, WP06 desktop) and the
@@ -117,6 +117,11 @@ Revision history
     requires read and propose. All historical comparisons require read. Unknown writes
     require reconciliation with the original ID and payload.
 
+    wp01-i1/7 (R1-I01-L1-CR07-A01, unfrozen candidate): ``request_outcome`` also accepts
+    ``held``/``REQ_CONTEXT_STALE`` for a matched response whose source or
+    catalog went stale after dispatch. No signature, shape or authority
+    change. Stores carrying the /6 schema digest are refused.
+
     wp01-i1/6 (R1-I01-L1-CR-A01, unfrozen candidate): the 16 WP02/WP03
     methods delegate through exact owner-module functions while genuinely
     absent targets remain typed ``NotImplementedYet``; ``get_held`` resolves
@@ -176,7 +181,7 @@ from prims.store import lifecycle as _lifecycle
 from prims.store import operations as _operations
 from prims.store import schema as _schema
 
-INTERFACE_REVISION = "wp01-i1/6"
+INTERFACE_REVISION = "wp01-i1/7"
 
 #: Implemented in WP01 (the 16 WP02/WP03 methods delegate to their owning service
 #: modules and still raise typed ``NotImplementedYet`` when the target is absent).
