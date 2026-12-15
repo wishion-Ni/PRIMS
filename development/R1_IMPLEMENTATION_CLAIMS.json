@@ -607,6 +607,74 @@
           "superseded_date_jst": "2026-12-16",
           "reason": "Owner-approved /7 re-pin after verified controlled integration; preserve /6 historical evidence and all prior claim limits."
         }
+      ],
+      "scope_exception": {
+        "kind": "one_time_exact_candidate_test_compatibility_exception",
+        "recorded_date_jst": "2026-12-16",
+        "authority": "Owner confirmation conveyed in prior conversation and in submitted R1-L1-02-R01 final decision; retrospective, candidate-specific. Not a new general WP01 write grant.",
+        "commit": "af600a30abe423804a2d08c30d515b1564c6f7df",
+        "parent": "57aa02910f96156fb5dade989539de07dd767a5b",
+        "tree": "7d220a22c8018a3fdda69070915755ec20885bb9",
+        "path": "product/tests/wp01/test_capture_unicode.py",
+        "test": "DS09CaptureCases.test_ns01_capture_needs_no_model_and_is_searchable",
+        "change": "Replace expected WP_NOT_IMPLEMENTED with AUTH_NOT_FOUND_OR_DENIED for never-registered route, and corresponding comment only. Capture/search and other assertions unchanged. Final commit also updates WP02 evidence.",
+        "verification": "Project Control remote diff verified exact two added/two removed lines in WP01 file; no production change.",
+        "limits": "Accept exact exception only. Original allowed_paths and all other WP01/shared write prohibitions unchanged. No new edits or freeze/integration authority."
+      },
+      "review_submission": {
+        "review": "R1-L1-02-R01",
+        "reviewed_head": "af600a30abe423804a2d08c30d515b1564c6f7df",
+        "reviewed_tree": "7d220a22c8018a3fdda69070915755ec20885bb9",
+        "submitted_date_jst": "2026-12-16",
+        "disposition": "PASS — READY FOR L1 WP02 CHECKPOINT ACCEPTANCE",
+        "scope_exception": "Reviewer reports Owner confirmed retrospective exact assertion exception; recorded separately.",
+        "evidence": "Submitted final decision reports technical pass unchanged, no rerun for final governance update. Original full technical review packet not supplied in current record; implementer WP02 475, WP01 556, governance 55 recorded as implementer evidence only. No invented independent counts.",
+        "limits": "No validator equivalence, restore/old-lineage acceptance, real transport/provider, concurrent-process behavior, positive pending, intervals, I-2 or release; no merge authorized.",
+        "owner_checkpoint_acceptance": "pending separate Project Control/Owner joint decision"
+      },
+      "open_findings": [
+        {
+          "id": "R1-L1-02-R01/F-1",
+          "severity": "P2",
+          "status": "open_nonblocking_l1",
+          "description": "Process death after dispatch leaves attempt dispatched instead of unknown.",
+          "gate": "Assign owner before any provider work or L2; require disposition and safety evidence before activation. Preserve no automatic resend."
+        },
+        {
+          "id": "R1-L1-02-R01/F-2",
+          "severity": "P3",
+          "status": "open_nonblocking_l1",
+          "description": "Exact finding text not present in submitted final decision; retrieve original technical review before disposition. No assumption of resolution.",
+          "gate": "Accept or correct before full WP02 freeze."
+        },
+        {
+          "id": "R1-L1-02-R01/F-3",
+          "severity": "P3",
+          "status": "open_nonblocking_l1",
+          "description": "Exact finding text not present in submitted final decision; retrieve original technical review before disposition. No assumption of resolution.",
+          "gate": "Accept or correct before full WP02 freeze."
+        },
+        {
+          "id": "R1-L1-02-R01/F-4",
+          "severity": "P3",
+          "status": "open_nonblocking_l1",
+          "description": "Exact finding text not present in submitted final decision; retrieve original technical review before disposition. No assumption of resolution.",
+          "gate": "Accept or correct before full WP02 freeze."
+        },
+        {
+          "id": "R1-L1-02-R01/F-5",
+          "severity": "P3",
+          "status": "open_nonblocking_l1",
+          "description": "Exact finding text not present in submitted final decision; retrieve original technical review before disposition. No assumption of resolution.",
+          "gate": "Accept or correct before full WP02 freeze."
+        },
+        {
+          "id": "R1-L1-02-R01/F-6",
+          "severity": "P3",
+          "status": "open_nonblocking_l1",
+          "description": "Exact finding text not present in submitted final decision; reviewer assigns to combined validator gate.",
+          "gate": "Resolve at combined WP02/WP03 validator gate before joint acceptance."
+        }
       ]
     },
     {
@@ -757,6 +825,18 @@
         "evidence_path": "product/tests/wp03/EVIDENCE_R1-L1-03-A01-RP01.md",
         "publication": "Reuse exact existing WP03 branch and workspace; normal non-force merge of verified /7 then current main governance, no rebase/force or lost prior product bytes. Publish descendant only, exact merge/implementation/final HEAD/tree, tests and remote readback.",
         "limits": "No F-2–F-5 repair, other shared or production edits, WP02 merge, I-2, real provider/data, new dependency/spend, release, automatic further repair or integration. Stop on scope/contract contradiction or material failure."
+      },
+      "review_submission": {
+        "review": "R1-L1-03-R02",
+        "reviewed_head": "5ca94154e228b90920ac36d1118a9d86d89294da",
+        "reviewed_tree": "197f0c84339ebde17cc1e4efc8f592e3f96dd2e4",
+        "implementation": "41c71aa616e442cadaa1dd6feebd087536fc5aba",
+        "submitted_date_jst": "2026-12-16",
+        "disposition": "PASS — READY FOR L1 WP03 CHECKPOINT ACCEPTANCE",
+        "finding": "F-1 closed by independent reviewer; no new findings; F-2–F-5 remain deferred under prior Owner decision.",
+        "evidence": "20 WP03 and 41 adjacent /7 tests independently PASS; R01 probes 66/66 PASS, S01f not applicable after S01e refusal. R02 edit controls 14 PASS and one probe error: hostile approval setup refused by DDL APPROVAL_GROUP_STATE, not admission execution. Original two F-1 defects reproduced on /6 and closed on /7. Exact diagnostics/status, ack, blocked guard, material fail-closed, lawful clean edits, sibling/pins, invalidation, replay, rollback/retry, operation-only comparison and blocked-code invariant verified. Schema and historical receipt independently recomputed. Implementer full regression accepted, not independently rerun. Five prior passes retained as historical and targeted adjacent evidence.",
+        "limits": "Validator equivalence/shared validator and actual WP02 proposal integration still mandatory; intervals, D-03/IV-T, RD-01C, production catalog, I-2, full WP03 acceptance deferred. No integration authority.",
+        "owner_checkpoint_acceptance": "pending separate Project Control/Owner joint decision"
       }
     }
   ],
@@ -787,7 +867,8 @@
     "2026-12-15 JST: controlled integration/r1-l1 fast-forward verified at exact frozen /6 commit 411df4644cb0552a21c8fbfcb8aeeda90783abec, identical tree; accepted source branches unchanged. Owner-approved R1-L1-02-A01 (Claude Intelligence) and R1-L1-03-A01 (DSH Engineering) registered on this common baseline, disjoint paths and synthetic-only scope. No main product merge, I-2, provider activation, real data, full package acceptance or release.",
     "2026-12-15 JST: Owner approved R1-I01-L1-CR07-A01 temporary Claude WP01 write authority for held/REQ_CONTEXT_STALE and /7 identity only; post_dispatch_staleness added separately to RD-05, effective only after separate /7 acceptance/re-pin. DEV-only proposed dev_fixture interpretation approved without authority bypass or external transport. WP02 held pending re-pin; published WP03 /6 candidate 6d9e4cf24e19a665bc374e2711da1da98c65f337 preserved for independent review. Incremental acceptance approved; no /7 freeze/integration yet.",
     "2026-12-16 JST: Owner accepted CR07-R01 incremental PASS, closed temporary Claude WP01 authority and froze /7 at 0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8; /5 and /6 history preserved. Accepted WP03-R01 HOLD (F-1 P1 only), retained five target passes and other independent evidence, deferred F-2–F-5. Approved controlled /7 fast-forward then existing WP02 claim resumption and WP03 F-1-only RP01 plus /7 compatibility. Validator equivalence required before joint acceptance. No I-2, real provider/data or release.",
-    "2026-12-16 JST: integration/r1-l1 exact non-force fast-forward to frozen /7 verified; original claims re-pinned with /6 history preserved. WP02 resumed under original scope plus approved post-dispatch staleness and DEV fixture interpretation; WP03 RP01 F-1-only conservative diagnostic inheritance and /7 compatibility authorized on existing branch. F-2–F-5 and validator equivalence obligations retained. No I-2, provider/data or release."
+    "2026-12-16 JST: integration/r1-l1 exact non-force fast-forward to frozen /7 verified; original claims re-pinned with /6 history preserved. WP02 resumed under original scope plus approved post-dispatch staleness and DEV fixture interpretation; WP03 RP01 F-1-only conservative diagnostic inheritance and /7 compatibility authorized on existing branch. F-2–F-5 and validator equivalence obligations retained. No I-2, provider/data or release.",
+    "2026-12-16 JST: recorded retrospective Owner-confirmed exact WP02 test_capture_unicode.py compatibility exception at af600a30abe423804a2d08c30d515b1564c6f7df, no expansion of allowed_paths. Registered submitted WP02-R01 and WP03-R02 PASS decision packets as evidence awaiting Owner checkpoint acceptance; WP02 F-1–F-6 open nonblocking L1 with reported deadlines, exact F-2–F-6 descriptions still needed from original technical review. WP03 F-1 reviewer closed; prior deferred F-2–F-5 retained. No merge, release, new implementation or shared-interface authority."
   ],
   "l1_preparation": {
     "owner_approval_date_jst": "2026-12-15",
