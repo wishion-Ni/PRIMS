@@ -3,10 +3,18 @@
 Implementer claims and implementer-run checks only. Nothing here is independent verification,
 acceptance, a frozen-interface claim or full WP02 acceptance. Review verdict: **not yet reviewed**.
 
-**Outcome: `HOLD - RD-01 REPRESENTABILITY DECISION REQUIRED`.** The DigestPort residual and the
-erroneous attribute-derived identity rule are repaired. The *positive* pending obligation could not be
-expressed safely with the existing reference forms (section 3); an Owner decision is requested instead
-of inventing an identity model.
+**Outcome of the RP03 candidate `708803a`: `HOLD - RD-01 REPRESENTABILITY DECISION REQUIRED`.** The DigestPort
+residual and the erroneous attribute-derived identity rule are repaired. The *positive* pending obligation could
+not be expressed safely with the existing reference forms (section 3).
+
+**Owner decision (received in the session chat after that candidate): "Defer positive pending".** The positive
+pending case is therefore deferred to a later checkpoint, not accepted and not satisfied; the stop condition is
+resolved by that decision and no code behavior changes (every pending edge stays refused, the unresolved mention
+is the supported representation). This follow-up commit changes only this file and `INTEGRATION_CONTRACT.md`
+(RD-01 row and section 6). The claim record on main has not been updated by me: Project Control should record the
+deferral. The next review (R1-I02-R04) is limited to RD-01 mechanics (declaration, evidence, permission,
+independence of identity from attributes, the representability refusals) and the DigestPort repair, and must not
+expect a positive pending PASS.
 
 ## 1. Identity
 

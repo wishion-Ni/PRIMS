@@ -145,8 +145,9 @@ tokens>)`. This does not replace the dispatch-time authority recomputation.
   edge is accepted** and no fabricated edge is produced; the information is preserved by the existing top-level
   `unresolved` mention (with `candidate_ids`, no arbitrary selection). An Owner decision is needed on how a genuine
   unresolved participant is to be represented (for example a source-grounded anonymous-mention object with an explicit
-  rule, an unresolved endpoint form, or deferral of positive pending to a later checkpoint). Until then the early-logic
-  positive pending case is **not** claimed. Evidence: `tests/wp02/test_rp03_identity.py` (`RepresentabilityGap`).
+  rule, an unresolved endpoint form, or deferral of positive pending to a later checkpoint). **Owner decision (recorded after RP03, via the session chat): defer the positive pending case.** Until a later
+  checkpoint decides the representation, the early-logic positive pending case is **not** claimed; every pending edge is
+  refused by design, conservatively, and the unresolved mention is the supported representation. Evidence: `tests/wp02/test_rp03_identity.py` (`RepresentabilityGap`).
 - Slots: `edge_only` (`binding_of_attempt`, `binding_uses_instrument` in the CF02 test profile) - edge required, unknown
   refused; `edge_or_unknown` (`plan_ref`, `configuration_ref`) - exactly one; `optional` (`calibration_refs`) - edge, explicit
   unknown or neither, never both.
@@ -180,7 +181,7 @@ tokens>)`. This does not replace the dispatch-time authority recomputation.
 
 | ID | Decision needed |
 |---|---|
-| RD-01 | Declaration form approved by the Owner (relation qualifier `unresolved_participant`, RD01-I01..I08). **Open (blocking for the positive pending obligation):** how a genuinely unresolved participant is carried by an edge endpoint (section 6, representability gap). Needs an explicit Owner/contract decision; WP02 does not invent an identity model. |
+| RD-01 | Declaration form approved by the Owner (relation qualifier `unresolved_participant`, RD01-I01..I08). **Positive pending case: deferred by Owner decision** (chat, after RP03) to a later checkpoint; how a genuinely unresolved participant is carried by an edge endpoint (section 6 gap) stays open and WP02 invents no identity model. Project Control should record the deferral in the claim; this file does not edit shared records. |
 | RD-02 | Broader catalog multiplicity: e.g. whether more than one `binding_uses_instrument` edge, or several `attempt_realizes_plan` edges, are legal. WP02 enforces presence/absence only. |
 | RD-03 | Whether evidence descendant paths beyond interval `.start/.end/.boundary` (e.g. quantity unit, uncertainty) are permitted, and who declares them. |
 | RD-04 | Which relation qualifiers are "scientific" is catalog-declared; the declaration form is a WP01/WP04 decision. |
