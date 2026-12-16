@@ -1,0 +1,140 @@
+{
+  "version": "prims.catalog/integration-l1",
+  "object_types": {
+    "specimen": {
+      "kind": "specimen",
+      "type_version": 1,
+      "attributes": {
+        "material": "text",
+        "note": "text"
+      }
+    },
+    "instrument": {
+      "kind": "instrument",
+      "type_version": 1,
+      "attributes": {
+        "model": "text",
+        "note": "text"
+      }
+    },
+    "measurement_event": {
+      "kind": "measurement_event",
+      "type_version": 1,
+      "attributes": {
+        "occurred": "time",
+        "attempt_count": "integer",
+        "observation": "text"
+      }
+    },
+    "configuration_change": {
+      "kind": "configuration_change",
+      "type_version": 1,
+      "attributes": {
+        "occurred": "time",
+        "component": "text",
+        "note": "text"
+      }
+    },
+    "configuration_revision": {
+      "kind": "configuration_revision",
+      "type_version": 1,
+      "attributes": {
+        "label": "text"
+      }
+    },
+    "configuration_use_binding": {
+      "kind": "configuration_use_binding",
+      "type_version": 1,
+      "attributes": {
+        "role": {
+          "enum": [
+            "pump_path",
+            "probe_path",
+            "analyzer_path",
+            "detector_chain",
+            "environment",
+            "other"
+          ]
+        },
+        "effective_scope": "time",
+        "applicability": {
+          "enum": [
+            "actual",
+            "reported",
+            "assumed",
+            "unknown"
+          ]
+        }
+      }
+    }
+  },
+  "relation_types": {
+    "measured_specimen": {
+      "subject": [
+        "measurement_event"
+      ],
+      "object": [
+        "specimen"
+      ],
+      "qualifiers": {
+        "role": [
+          "specimen"
+        ],
+        "evidence_status": [
+          "stated",
+          "inferred",
+          "pending"
+        ]
+      }
+    },
+    "used_instrument": {
+      "subject": [
+        "measurement_event",
+        "configuration_change"
+      ],
+      "object": [
+        "instrument"
+      ],
+      "qualifiers": {
+        "role": [
+          "instrument"
+        ],
+        "evidence_status": [
+          "stated",
+          "inferred",
+          "pending"
+        ]
+      }
+    },
+    "binding_uses_instrument": {
+      "subject": [
+        "configuration_use_binding"
+      ],
+      "object": [
+        "instrument"
+      ],
+      "qualifiers": {
+        "evidence_status": [
+          "stated",
+          "inferred",
+          "pending"
+        ]
+      }
+    },
+    "binding_uses_configuration": {
+      "subject": [
+        "configuration_use_binding"
+      ],
+      "object": [
+        "configuration_revision"
+      ],
+      "qualifiers": {
+        "evidence_status": [
+          "stated",
+          "inferred",
+          "pending"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "schema": "prims.integration.synthetic_note/1",
+  "synthetic_only": true,
+  "text": "Synthetic note: Instrument ALPHA measured Specimen BETA once; the signal looked noisy.",
+  "language": "en",
+  "encoding": "UTF-8",
+  "normalization": "none"
+}
