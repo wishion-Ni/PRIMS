@@ -1601,6 +1601,59 @@
         "write_status": "Closed. Keep exact integration candidate; no further writes, automatic repair, merge to main, re-pin or downstream implementation under this claim.",
         "limits": "Finite synthetic coverage, not universal equivalence. No restore, real provider/data, concurrent-process acceptance, installed verification, /8, I-2, L2, full package freeze or release. O-1–O-3, WP02 F-1–F-5, WP03 F-2–F-5 and all other obligations retained; R01/O-1 resolved before real AI activation. Reviewer no repo edits/commits/pushes."
       }
+    },
+    {
+      "claim_id": "R1-U1-A01",
+      "task_id": "R1-U1-A",
+      "attempt": "R1-U1-A01",
+      "owner": "DSH Engineering",
+      "status": "reserved_authorized",
+      "owner_approval_date_jst": "2026-12-16",
+      "authorization_parent_main": "71cf7d5de876f6e680e6bec95dda16a35b2e734d",
+      "baseline": "c50c83a10459daac429dce0c1f5d540fd2d1e315",
+      "baseline_tree": "a916594b5bbffaa3508bea62285dce72dc7fed3f",
+      "baseline_branch": "integration/r1-l1",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "publication_branch": "task/R1-U1-A01-workspace",
+      "workspace": "Reuse existing PRIMS-Engineering Project/conversation and E:\\Development\\PRIMS-WT\\03-engineering. Verify clean state and exact refs; create designated branch from accepted integration tip only; no new registered worktree or project.",
+      "scope": "WP06 bounded synthetic DEV interactive validation workspace using Tk/ttk and toolkit-neutral application coordination. Real Capture/Review/Admission/Query via accepted public facade; session-only clearly labeled mock feedback interaction. No formal GUI activation, collaborative review persistence or provider integration.",
+      "allowed_paths": [
+        "product/prims/ui/common/",
+        "product/prims/ui/tk/",
+        "product/prims/app.py",
+        "product/tests/wp06/",
+        "product/README.md"
+      ],
+      "path_limit": "New WP06 files only (README documentation allowed); no edits to accepted service/core/store/ai/catalog/CLI, fixtures or old tests, governance or experiments. All UI/application calls use public Facade, no SQL/private storage access. DEV-only test launcher under tests/wp06 may reuse exact existing L1 test harness/l1kit synthetic route setup and fixture register/take seams; production UI/common/app never imports tests or creates egress/route grants, never invokes kernel seeding. Inject narrow fixture driver from DEV harness; no new production authority or route bootstrap. Existing journal only through supported capture client API if available; no new persistence or direct journal internals. If a needed public path is absent, document gap; stop only for material acceptance blocker, no scope expansion.",
+      "dependencies": [
+        "Exact accepted L1 c50c83a / R1-L1-04-R02 / Owner closure",
+        "WP06 ownership and DS-12 technology decision; Tk validation only",
+        "HR-01–08 approved requirements; A01 limited partial implementation and demonstration",
+        "U1-P01 preparation accepted; U1-B01/A1-P01 design-only may proceed in parallel"
+      ],
+      "merge_rules": "Start exact accepted L1, incorporate current main through normal governance-only merge, verify product bytes unchanged. Publish only new designated task branch non-force; preserve integration and accepted source branches. Stop if branch exists unexpectedly, conflict or identity mismatch.",
+      "implementation_requirements": [
+        "Use a single service worker with explicit shutdown, queue results to Tk main thread, prevent duplicate clicks/stale responses; toolkit-neutral controller tested without display. Keep UI responsive, sanitize errors, no raw secrets, no fake success. No hidden model or network calls.",
+        "Stream: user types arbitrary synthetic notes, save explicit capture with stable operation identity; preserve text and drafts on refusal, exact readback and receipt, duplicate text distinct when intentionally submitted; search/list pages and source history as supported. Reuse existing lawful capture recovery/operation lookup where available; document unsaved draft limitations; no blind retry after unknown. Do not claim raw editor bytes that toolkit changes; test Chinese/scientific characters and newline behavior.",
+        "Review: actual WP02-created fixture proposals only for explicitly supported scenario, visibly label fixture; arbitrary text save works but unsupported fixture interpretation explicitly unavailable. User-driven open_review by known request ID/current session, full group/evidence/pin/source detail, unresolved mentions, exact review ack selection, direct edit, approve/defer/reject/reopen and explicit admission separate. Show all active unconsumed approvals invalidated on new revision (including siblings); stale responses reload. No automatic approval/admission, no bypass of diagnosed material edit or rejected/admitted restrictions; show blocked state honestly even if reasons missing. No fake pending queue.",
+        "Explore: find_candidates with coverage, get_record/get_relation/get_source exact revisions and evidence links from actual admitted receipt; no pretend graph/list API. Reopen known request/record IDs via legal calls after restart; disclose no durable discovery queue/history APIs.",
+        "Natural-language feedback mock: target group/field/relationship/evidence/proposal, free-form comments, batch fixture reply/explanation/question/alternative/diff; clearly session-only and simulated, no authoritative persistence, no AI calls, no scientific writes from comments/mock result. Do not silently apply or treat as facts; direct editing remains lawful explicit user action. Mark HR-02–08 remaining limitations.",
+        "Use actual synthetic fixture DEV launcher; explicitly supported note text and context, no fixed response for arbitrary input; existing l1kit test-only setup isolated, no production dependency on tests. User can save other notes independently. No real research data, no route expansion.",
+        "Provide exact local launch instructions for existing Windows checkout and external fresh DEV root, restart existing synthetic store without overwriting. No dependency install or formal packaging. Record actual active effort, limitations, commands and evidence."
+      ],
+      "checkpoint": "Implementer automated PASS + ready for Owner interactive acceptance. Test new WP06 controller/service integrations with real DEV store, manual visible Tk if available and actual owner launch instructions; preserve existing 1143 test IDs and run combined regression once, context/readiness and frozen digests. No default new independent full review for bounded UI-only changes; if any new persistence/authority/core change or material defect, HOLD for targeted Project Control review. Owner separately executes free-input, save/restart, actual fixture edit/defer/reject/reopen/approve/admit, stale approval, source trace, mock feedback; report actual NOT_RUN rather than simulated human pass.",
+      "evidence_path": "product/tests/wp06/EVIDENCE_R1-U1-A01.md",
+      "stop_criteria": [
+        "Identity mismatch, dirty worktree, unauthorized path, failed material regression, needed new shared interface/schema/authority, unsafe fixture boundary, inability to demonstrate true user-driven accepted service path: HOLD, no publication until resolved.",
+        "No automatic repair, dependency activation, real model/data, spending, new worktree, integration/main/accepted branch writes or release."
+      ],
+      "retained_obligations": "All L1 deferred findings including R01 O-1–O-3, R02 O-4, WP02 F-1–F-5, WP03 F-2–F-5, I-2, O-1 provider and S-UI1/O-2 UI activation, installed/recovery/real-use gates retained. A01 is not full HR acceptance."
     }
   ],
   "ui01_continuation": {
@@ -2280,7 +2333,7 @@
     }
   },
   "mvp_followup": {
-    "status": "owner_approved_requirements_and_planning_only",
+    "status": "owner_approved_bounded_workspace_implementation_and_parallel_design",
     "owner_approval_date_jst": "2026-12-16",
     "accepted_l1": {
       "head": "c50c83a10459daac429dce0c1f5d540fd2d1e315",
@@ -2332,6 +2385,27 @@
     ],
     "planning": "Project Control authorized read-only MVP Gap Assessment against accepted L1, DS-12, WP01–WP06 and UI01. Assess reuse, feedback persistence and revision/context contracts, UI stack, dependencies, parallelism, actual effort/review budget and shortest safe path; suggest bounded claims. Proposed HR/U1/A1/D1/S1 identifiers are planning labels, not task claims.",
     "ui_boundary": "UI01 remains isolated evidence; no merge. PySide6 conditionally preferred, not activated; existing O-2/S-UI1/licence obligations retained. WP06 product work requires separate claim. No alternate ungoverned scientific store or direct UI database writes.",
-    "limits": "No new product implementation, interface/schema changes, /8, I-2, L2, external model calls, real data, dependency activation, spending, installation or release authorization. Existing approved source branches and integration exact candidate remain unchanged; all historical obligations retained."
+    "limits": "Only registered U1-A01 bounded synthetic implementation is authorized. U1-B01 and A1-P01 design-only; no Foundation/schema/interface change, /8, I-2, L2, external model calls, real data, PySide6 activation, spending, installation or release. Exact integration candidate preserved.",
+    "preparation": {
+      "id": "R1-U1-P01",
+      "status": "accepted",
+      "owner_approval_date_jst": "2026-12-16",
+      "conclusion": "Reuse /7 facade for direct Stream/Review/Explore. Missing public request discovery, full block diagnostics, historical proposal reads, relation traversal, persisted feedback and revision/context contracts. Current transport dev_fixture only. All unconsumed approvals invalidated per new proposal revision; material edits of diagnosed groups fail closed. Tk thin validation, PySide6 conditional."
+    },
+    "implementation_claim": "R1-U1-A01",
+    "design_tasks": [
+      {
+        "id": "R1-U1-B01",
+        "owner": "Project Control",
+        "status": "authorized_design_only",
+        "scope": "Read extension, feedback/response/candidate persistence, exact revision targets, supplemental evidence, re-proposal, authority/disclosure, restart and coordination with I-2; consolidate shared CR, no implementation."
+      },
+      {
+        "id": "R1-A1-P01",
+        "owner": "Project Control",
+        "status": "authorized_design_only",
+        "scope": "Actual HTTPS/manual bridge gaps, deferred provider prerequisites incl. R01 O-1 and WP02 F-1–F-5, no-resend/recovery, route/recipient/cost approval and review context. No provider selection/activation/calls."
+      }
+    ]
   }
 }
