@@ -1653,7 +1653,55 @@
         "Identity mismatch, dirty worktree, unauthorized path, failed material regression, needed new shared interface/schema/authority, unsafe fixture boundary, inability to demonstrate true user-driven accepted service path: HOLD, no publication until resolved.",
         "No automatic repair, dependency activation, real model/data, spending, new worktree, integration/main/accepted branch writes or release."
       ],
-      "retained_obligations": "All L1 deferred findings including R01 O-1–O-3, R02 O-4, WP02 F-1–F-5, WP03 F-2–F-5, I-2, O-1 provider and S-UI1/O-2 UI activation, installed/recovery/real-use gates retained. A01 is not full HR acceptance."
+      "retained_obligations": "All L1 deferred findings including R01 O-1–O-3, R02 O-4, WP02 F-1–F-5, WP03 F-2–F-5, I-2, O-1 provider and S-UI1/O-2 UI activation, installed/recovery/real-use gates retained. A01 is not full HR acceptance.",
+      "checkpoint_result": {
+        "disposition": "Owner usability refinement required; A01 technical implementation evidence retained, no full Owner acceptance.",
+        "reported_date_jst": "2026-12-16",
+        "candidate": {
+          "head": "9117ed63ecdf0c409cde3176b3ea6b677734aaad",
+          "tree": "9af3a88e29886f1d6a6c14fa1016ef99586c111d",
+          "implementation": "db8c08f624f26925d4cd572782977720c2a402b1",
+          "implementation_tree": "1e51c5cb8103826b907c7ba5871fac229a60b0f8",
+          "governance_merge": "45f94fdc72811b7b7fd19403d6ab4516dfdd3897"
+        },
+        "implementer_evidence": "1160 PASS incl. 1143 retained +17 WP06, visible automated Tk launch/reopen, context/readiness and frozen digests reported PASS; Project Control verified remote identity, scope and selected implementation source, not local execution.",
+        "owner_feedback": "Stream input looks acceptable initially; Review and Explore purpose and workflow unclear; excessive code-like technical strings obstruct readability. No full capture/restart/review/admission/explore human PASS claimed. Owner approved researcher-oriented refinement and bilingual UI; requested design consideration of delayed supplementation and correction.",
+        "write_status": "A01 original broad implementation authority superseded by bounded RP01 only."
+      },
+      "repair_authorization": {
+        "attempt": "R1-U1-A01-RP01",
+        "owner": "DSH Engineering",
+        "owner_approval_date_jst": "2026-12-16",
+        "authorization_parent_main": "b1d4e6db112e4bfa0cea868a473db7e0ac7bfc53",
+        "starting_local_head": "9117ed63ecdf0c409cde3176b3ea6b677734aaad",
+        "starting_local_tree": "9af3a88e29886f1d6a6c14fa1016ef99586c111d",
+        "expected_remote_head": "9117ed63ecdf0c409cde3176b3ea6b677734aaad",
+        "publication_branch": "task/R1-U1-A01-workspace",
+        "workspace": "Reuse existing PRIMS-Engineering Project/conversation and E:\\Development\\PRIMS-WT\\03-engineering. Verify clean state and exact refs; create designated branch from accepted integration tip only; no new registered worktree or project.",
+        "allowed_paths": [
+          "product/prims/ui/common/",
+          "product/prims/ui/tk/",
+          "product/prims/app.py",
+          "product/tests/wp06/",
+          "product/README.md"
+        ],
+        "path_limit": "Modify existing/new WP06 common/Tk/app, tests/wp06 and README only. Preserve original A01 evidence and all 1160 test IDs; no existing core/service/AI/schema/catalog/CLI/fixture/experiment/governance edits. No new persistent store or mutation API; late source update contract design only; read-only exact source revision/base/reason/time inspection is permitted using existing facade.",
+        "scope": "Researcher-oriented interaction refinement and zh-Hans/en localization. DEV synthetic only; no formal Qt activation or HR acceptance.",
+        "requirements": [
+          "Retain genuine Stream capture and existing worker/controller/service behavior; default researcher view with comprehensible titles, short explanation of purpose, guided next step. Review default cards or table grouped by scientific information, human-readable operation/field labels, named entities and exact source quotes; distinguish observations/hypotheses/unknowns, never invent facts or reasons. Map actual typed quantities and known catalog labels; unknown type fallback honest. No code strings in normal view; technical diagnostics explicitly expandable, exact values preserved and copyable.",
+          "Allow selecting actual displayed information to add natural-language comments with automatically populated target where possible, entire-proposal and group comments, session-local feedback clearly simulated; do not invent AI understanding or apply suggestions. Plain summary edit and bounded typed fields only if lawful and validated by existing edit_group, preserve advanced JSON editor in collapsed developer panel; do not implement generic schema editing or new revision contracts. Present exact approval and explicit admission as understandable separate user actions; no unattended admission, no changes to approval/diagnostic/authority semantics.",
+          "Research Library/Explore: actual scoped candidate list, readable name/type/attributes/evidence, known record/relation and exact source navigation; expose coverage and limitations; no fake full list/graph/counts or new SQL. Hide technical identifiers and digests by default; keep advanced known-ID access and exact diagnostics available. Stream: preserve functioning input, improve human-readable source details and read-only navigation of source revision chain where safely supported.",
+          "Chinese (zh-Hans) and English selectable in workspace; toolkit-neutral resource dictionary for visible labels/actions/help/status/errors/diagnostic explanations; sensible fallback, preserve identifiers and exact original scientific text, units, symbols, source quotes and user comments regardless of locale. No network translation. Locale session-only acceptable and documented; no new settings persistence infrastructure. Use explicit unknown/unsupported display instead of fabricated translations or unsupported scientific details.",
+          "Delayed supplementation/correction is a required design consideration for U1-B01, not a new write path in RP01. Can show source history, revision reason and recorded time via existing get_source; do not expose unwired buttons as functional, implement a new correction/supplement/re-proposal workflow, silently update old proposal or admitted records, or put ungoverned links in declared_context. Clearly document missing capability.",
+          "Reuse same worktree and existing task branch at exact A01 tip, merge latest authoritative main governance only. No new project/worktree. Normal non-force descendant publication, retain L1 and A01 evidence. One combined regression, all 1160 prior IDs retained, new focused localization/presentation/feedback/trace tests, no loosened safety assertions; truthful actual Tk visible and human NOT_RUN evidence. User-facing launch/reopen instructions and simple before/after workflow. No need broad independent review absent new persistence/authority/core change."
+        ],
+        "evidence_path": "product/tests/wp06/EVIDENCE_R1-U1-A01-RP01.md",
+        "checkpoint": "READY FOR OWNER INTERACTIVE RE-ACCEPTANCE after focused implementation/regression and scope verification; owner evaluates readability and language switching plus real workflow. Do not claim full HR/MVP acceptance.",
+        "stop_criteria": [
+          "Any need for new shared API, persistence, core mutation or authority; baseline mismatch; material failure or unauthorized path: stop and report HOLD.",
+          "No automatic further repair, real model/data, network, new dependencies, spending, /8, I-2, L2, formal Qt activation, integration/main advance or release."
+        ]
+      }
     }
   ],
   "ui01_continuation": {
@@ -2406,6 +2454,17 @@
         "status": "authorized_design_only",
         "scope": "Actual HTTPS/manual bridge gaps, deferred provider prerequisites incl. R01 O-1 and WP02 F-1–F-5, no-resend/recovery, route/recipient/cost approval and review context. No provider selection/activation/calls."
       }
-    ]
+    ],
+    "workspace_refinement": {
+      "id": "R1-U1-A01-RP01",
+      "status": "owner_authorized",
+      "owner_approval_date_jst": "2026-12-16",
+      "focus": "Researcher-oriented readability, guided interaction, bilingual zh-Hans/en UI, scientific source history without changing content."
+    },
+    "late_information_design": {
+      "status": "owner_requested_design_consideration_only",
+      "assigned_to": "R1-U1-B01",
+      "scope": "Distinguish correction of original entry (immutable revision), late factual supplement (independent source with explicit typed target link and observation/recorded times), changed interpretation (hypothesis/evidence and review), and correction of admitted record/relation (explicit revision or compensating change). Exact old sources/receipts preserved. Assess source-correction impact on current/pending proposals and admitted records; verify stale/approval rules; no automatic retroactive mutation, no ungoverned link or new mutation authority. Reuse existing capture/get_source/correct_capture/revise_record only after explicit contract and lawful workflow acceptance."
+    }
   }
 }
