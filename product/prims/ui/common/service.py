@@ -82,6 +82,7 @@ class WorkspaceService:
             "last_admission": None,
             "known_records": [],
             "known_relations": [],
+            "resolved_objects": {},
             "candidate_search": None,
             "selected_record": None,
             "record_revisions": [],
@@ -336,6 +337,21 @@ class WorkspaceService:
             "label": "SYNTHETIC FIXTURE PROPOSAL — DEV ONLY",
             "blocking_diagnostics_exposed": False,
         }
+        try:
+            context = self._facade.build_context({
+                "actor": self._owner, "domain_id": self._domain, "request_id": request_id})
+            self._state["review"]["catalog"] = context.get("catalog")
+            self._state["review"]["catalog_version"] = context.get("catalog_version")
+            self._state["review"]["candidates"] = list(context.get("candidates", []))
+            for candidate in context.get("candidates", []):
+                if isinstance(candidate, dict):
+                    self._remember_object(
+                        candidate.get("object_id"), candidate.get("label"),
+                        candidate.get("type"), candidate.get("revision"))
+        except PrimsError:
+            self._state["review"]["catalog"] = None
+            self._state["review"]["catalog_version"] = None
+            self._state["review"]["candidates"] = []
         self._state["current_request_id"] = request_id
         self._state["current_proposal_id"] = batch.get("proposal_id")
         self._state["current_source"] = source_view
@@ -523,17 +539,65 @@ class WorkspaceService:
             rid = item.get("record_id")
             if isinstance(rid, str) and not any(
                     r.get("record_id") == rid for r in self._state["known_records"]):
+                record_view = self._try_get_record(rid)
                 self._state["known_records"].append(
                     {"record_id": rid, "temp_id": item.get("temp_id"),
-                     "revision": item.get("revision")})
+                     "revision": item.get("revision"),
+                     "label": record_view.get("label") if record_view else None,
+                     "type": record_view.get("type") if record_view else None})
         for item in receipt.get("relations", []):
             if not isinstance(item, dict):
                 continue
             rel_id = item.get("relation_id")
             if isinstance(rel_id, str) and not any(
                     r.get("relation_id") == rel_id for r in self._state["known_relations"]):
+                relation_view = self._try_get_relation(rel_id)
+                subject = (relation_view or {}).get("subject") or {}
+                obj = (relation_view or {}).get("object") or {}
+                subject_label = self._object_label(subject.get("record_id"))
+                object_label = self._object_label(obj.get("record_id"))
                 self._state["known_relations"].append(
-                    {"relation_id": rel_id, "rel_type": item.get("rel_type")})
+                    {"relation_id": rel_id, "rel_type": item.get("rel_type"),
+                     "subject_record_id": subject.get("record_id"),
+                     "subject_label": subject_label,
+                     "object_record_id": obj.get("record_id"),
+                     "object_label": object_label})
+
+    def _try_get_record(self, record_id: str | None) -> dict | None:
+        if not isinstance(record_id, str) or not record_id:
+            return None
+        try:
+            view = self._facade.get_record(
+                actor=self._owner, domain_id=self._domain, record_id=record_id)
+        except PrimsError:
+            return None
+        self._remember_object(record_id, view.get("label"), view.get("type"),
+                              view.get("revision"))
+        return view
+
+    def _try_get_relation(self, relation_id: str | None) -> dict | None:
+        if not isinstance(relation_id, str) or not relation_id:
+            return None
+        try:
+            return self._facade.get_relation(
+                actor=self._owner, domain_id=self._domain, relation_id=relation_id)
+        except PrimsError:
+            return None
+
+    def _remember_object(self, record_id: str | None, label: Any, type_key: Any,
+                         revision: Any = None) -> None:
+        if isinstance(record_id, str) and record_id:
+            self._state["resolved_objects"][record_id] = {
+                "label": label, "type": type_key, "revision": revision}
+
+    def _object_label(self, record_id: str | None) -> str | None:
+        if not isinstance(record_id, str) or not record_id:
+            return None
+        resolved = self._state["resolved_objects"].get(record_id)
+        if resolved and isinstance(resolved.get("label"), str):
+            return resolved["label"]
+        view = self._try_get_record(record_id)
+        return view.get("label") if isinstance(view, dict) else None
 
     # -- Explore ------------------------------------------------------------------
     def find_candidates(self, mention: str, *, limit: int = 20,
@@ -543,6 +607,10 @@ class WorkspaceService:
             actor=self._owner, domain_id=self._domain, mention=mention, limit=limit,
             type_keys=type_keys)
         self._state["candidate_search"] = result
+        for item in result.get("items", []):
+            if isinstance(item, dict):
+                self._remember_object(item.get("object_id"), item.get("label"),
+                                      item.get("type"), item.get("revision"))
         return self.snapshot()
 
     def open_record(self, record_id: str, revision: int | None = None) -> dict:
@@ -552,12 +620,19 @@ class WorkspaceService:
             actor=self._owner, domain_id=self._domain, record_id=record_id)
         self._state["selected_record"] = view
         self._state["record_revisions"] = revisions
+        self._remember_object(view.get("record_id"), view.get("label"),
+                              view.get("type"), view.get("revision"))
         return self.snapshot()
 
     def open_relation(self, relation_id: str, revision: int | None = None) -> dict:
         view = self._facade.get_relation(actor=self._owner, domain_id=self._domain,
                                         relation_id=relation_id, revision=revision)
         self._state["selected_relation"] = view
+        for end in ("subject", "object"):
+            endpoint = view.get(end) or {}
+            record_id = endpoint.get("record_id")
+            if isinstance(record_id, str):
+                self._try_get_record(record_id)
         rel_type = view.get("rel_type")
         if not any(r.get("relation_id") == relation_id
                    for r in self._state["known_relations"]):

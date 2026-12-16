@@ -75,11 +75,15 @@ class FeedbackSession:
                         "target_reference": "", "text": ""})
         ref = target.get("target_reference") or "(not specified)"
         kind = target.get("target_label") or "proposal"
+        target_kind = target.get("target_kind") or "proposal"
         count = len(self._comments)
         responses = [
             {
                 "kind": "explanation",
                 "title": "Simulated explanation",
+                "title_key": "feedback.title.explanation",
+                "text_key": "feedback.text.explanation",
+                "context": {"target_kind": target_kind, "ref": ref, "count": count},
                 "text": (f"Simulated explanation for the {kind} target ({ref}) with "
                          f"{count} session comment(s): this template would summarise the "
                          "selected structure and the owner's concern. It is not an AI interpretation."),
@@ -87,12 +91,18 @@ class FeedbackSession:
             {
                 "kind": "clarifying_question",
                 "title": "Simulated clarifying question",
+                "title_key": "feedback.title.clarifying_question",
+                "text_key": "feedback.text.clarifying_question",
+                "context": {"target_kind": target_kind, "ref": ref, "count": count},
                 "text": ("Which exact operation, field path, relation or source anchor should "
                          "any correction be limited to, and should the rest of the group remain unchanged?"),
             },
             {
                 "kind": "alternative_representations",
                 "title": "Simulated alternative representations",
+                "title_key": "feedback.title.alternative_representations",
+                "text_key": "feedback.text.alternative_representations",
+                "context": {"target_kind": target_kind, "ref": ref, "count": count},
                 "text": ("Alternative A: keep the current structure and edit one field. "
                          "Alternative B: reject/reopen for a later revision. "
                          "Alternative C: request a new synthetic fixture proposal — no option is applied here."),
@@ -100,6 +110,9 @@ class FeedbackSession:
             {
                 "kind": "candidate_correction",
                 "title": "Simulated candidate diff (illustrative only)",
+                "title_key": "feedback.title.candidate_correction",
+                "text_key": "feedback.text.candidate_correction",
+                "context": {"target_kind": target_kind, "ref": ref, "count": count},
                 "text": ("Illustrative candidate diff, NOT APPLIED: change only the discussed field "
                          "after inspecting its source anchor and evidence. The owner must perform any "
                          "actual edit explicitly through the Review edit action."),
@@ -107,6 +120,9 @@ class FeedbackSession:
             {
                 "kind": "continued_discussion",
                 "title": "Simulated continued discussion",
+                "title_key": "feedback.title.continued_discussion",
+                "text_key": "feedback.text.continued_discussion",
+                "context": {"target_kind": target_kind, "ref": ref, "count": count},
                 "text": ("This session can add more free-form comments before any explicit review action. "
                          "Comments and these templates are not facts, approvals or persisted feedback."),
             },

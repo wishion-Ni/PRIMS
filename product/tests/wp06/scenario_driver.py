@@ -36,6 +36,21 @@ class SyntheticScenarioDriver:
                 "contains one unresolved 'noisy' mention. Only this exact note text is supported."
             ),
             note_text=SOURCE_TEXT,
+            title_i18n={
+                "en": "L1 measurement fixture (synthetic)",
+                "zh-Hans": "L1 测量示例（合成）",
+            },
+            description_i18n={
+                "en": (
+                    "Explicit synthetic scenario. The deterministic fixture builds three groups: "
+                    "g1 valid, g2 blocked, and g3 duplicate-content advisory review; it also "
+                    "contains one unresolved 'noisy' mention. Only this exact note text is supported."
+                ),
+                "zh-Hans": (
+                    "明确的合成场景。确定性示例会构建三个分组：g1 有效、g2 受阻、g3 可能重复的审核提示；"
+                    "还包含一个未解析的“noisy”提及。仅支持此精确笔记文本。"
+                ),
+            },
         )
         self._env: L1Env | None = None
         self._facade: Any = None
