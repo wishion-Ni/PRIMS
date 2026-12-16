@@ -1029,13 +1029,13 @@
         }
       },
       "repair_authorization": {
-        "attempt": "R1-L1-04-A01-RP02",
+        "attempt": "R1-L1-04-A01-RP02-S01",
         "owner": "DSH Engineering",
         "owner_approval_date_jst": "2026-12-16",
-        "authorization_parent_main": "52c68b24f6be0a837c6fac45beb78da1297b6b6c",
-        "scope": "Bounded Validator Constraint Restoration: J-1, J-2, J-3 only. Preserve RP01 shared validator and all independently passed behavior. No broad audit or redesign.",
-        "starting_local_head": "70a2d0acf3387decc7fb6b412535c5b3cf46db47",
-        "starting_local_tree": "09b4ed5523d07897a6719ee02e5018f48e674b5f",
+        "authorization_parent_main": "70dd86b8cb911820d81aa55ef67e62b9d9c3fe07",
+        "scope": "Continuous supplemental authorization, not RP03: complete residual J-2/J-3 shared semantic alignment and explicitly approved adjacent pre-existing J-2A label NUL; preserve completed RP02 J-1 and WP03 restoration. Review entire RP02+S01 together.",
+        "starting_local_head": "5d22bb2f016d36d573b4635ec69ddb124bebb356",
+        "starting_local_tree": "0fa8794f307e50e2ab5383e6fd8bffbd59917191",
         "workspace": "Reuse E:\\Development\\PRIMS-WT\\03-engineering and existing PRIMS-Engineering conversation/project. Preserve exact WP03 branch. Switch only after clean verified state; no new registered worktree or Project.",
         "local_branch": "integration/r1-l1",
         "expected_remote_head": "70a2d0acf3387decc7fb6b412535c5b3cf46db47",
@@ -1047,11 +1047,14 @@
           "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d"
         },
         "allowed_paths": [
+          "product/prims/ai/groups.py",
+          "product/prims/service/request.py",
           "product/prims/service/review.py",
+          "product/tests/wp02/",
           "product/tests/wp03/",
           "product/tests/integration/"
         ],
-        "path_limit": "Only review.py production edits; tests and new evidence strictly necessary for J-1–J-3. No changes to shared validator, WP02, admission.py, core/values.py, Catalog Engine, schema, kernel, authority, public interface, production UI or other paths. If exact semantic equivalence or necessary repair requires additional paths, stop and request minimal supplemental Owner authorization. No masking discrepancies or weakened tests.",
+        "path_limit": "groups.py only J-2/J-2A text/evidence predicates, respecting pure dependencies; request.py only CatalogEnginePort.check_relation J-3 L1 evidence_status compatibility, not request lifecycle/transport/authority or other methods; review.py only necessary shared-validation linkage and retained defensive constraints. Focused tests/new evidence. No ports.py, pipeline.py, l1_validation.py, wire/envelope limits, admission.py, frozen core/text.py or core/values.py, Catalog Engine, schema, kernel, shared/public interface, CLI/UI or other paths. Stop if additional production scope necessary.",
         "contract_decisions": [
           {
             "id": "VA-01",
@@ -1071,24 +1074,26 @@
           }
         ],
         "implementation_rules": [
-          "Verify exact clean existing workspace, starting HEAD/Tree and remote refs. Incorporate latest authoritative main with governance-only merge; prove pre-repair product bytes unchanged. No new Project/worktree, no source branch or main writes, no reset/rebase/force.",
-          "J-1: derive current sibling temp IDs from persisted proposal snapshot for approve/defer/edit, exact case-sensitive group-local semantics, consistent GROUP_INDEPENDENCE and canonical path; eliminate existing public-path test skip. Inspect admission caller for analogous omission, report out-of-scope need rather than edit.",
-          "J-2: restore original HOLD WP03 text/evidence checks, not invented rules; boundary 4000/4001, NUL reason/derivation, valid Unicode, direct WP02 and edit paths. No normalization, truncation or evidence loss. Compare WP02 statuses/diagnostics against restored WP03; if shared change necessary to satisfy existing VA-04, HOLD with minimal supplemental request, do not call local constraint restoration full equivalence. Pre-existing label NUL separate; incidental natural improvement only if explicit and tested.",
-          "J-3: typed GROUP_SEMANTIC before normalization when legal installed catalog relation lacks required evidence_status; approve/defer/edit; never default or synthesize status, never catch arbitrary KeyError broadly. Check WP02 discrepancy as for J-2; no change to catalog installation.",
-          "Retain authority-before-content, deterministic primary error, exact structured paths, original F-1 conservative material-edit rules, sibling retention, approval/ack, admission, provenance, rollback/replay; preserve all VA decisions and prior tests. O-1–O-3 are not in RP02 scope."
+          "Verify exact clean existing local HOLD tip/Tree, original RP02 implementation and governance ancestry, remote integration and latest main/Claim. Merge latest main governance only; verify no product changes; retain all prior local commits and evidence. No reset/rebase/force, new Project/worktree or writes to main/source branches.",
+          "J-2: complete shared pure groups.py label/evidence text predicates matching existing applicable downstream constraints (4000 code points, scalar text, NUL evidence reason/derivation). Preserve nonblank and existing stronger checks, exact text/Unicode, existing diagnostic precedence, pure imports and no normalization. Maintain wire-level 4001 RESP_STRUCTURE where already applicable; compare like validation stages, do not change wire limits. WP03 edit 4001 GROUP_SEMANTIC. Reuse existing pure limits/helpers where appropriate.",
+          "J-2A: explicitly refuse NUL label at shared group validation before approval/admission; classify GROUP_SEMANTIC at operations[i].label, document as historical admission-only defect not RP01 regression. Do not modify frozen require_text or change raw source capture.",
+          "J-3: only CatalogEnginePort.check_relation in request.py may require L1 relation catalog declaration and supplied evidence_status, via existing Problem and safe qualifiers locator. Preserve legal install_catalog and valid relation normalization, never invent status; no protocol/Catalog Engine changes. Preserve existing checks and deterministic primary order. Review.py defensive check may remain; only necessary linkage changes authorized.",
+          "Compare actual WP02 persisted status/diagnostics, shared validator and WP03 public approve/defer/edit. For new blocked inputs with valid sibling, persist correct blocked diagnostics and valid sibling remains reviewable/admissible; all blocked held/NO_REVIEWABLE_GROUP no proposal/admission, retain raw/outcome as contract requires. Do not manufacture proposal to assert public behavior in unreachable states; use legal mixed-group controls and distinguish pure/edit cases.",
+          "J-1 retained; verify admission missing sibling IDs remains unreachable through lawful valid group transitions, no admission.py modification. All VA-01–04, original F-1 conservative edits, authority-before-content, provenance, pins/base, transaction/replay/rollback, CF01 exact raw fixture and historical digests preserved. O-1–O-3, other findings not implementation scope."
         ],
         "acceptance": [
-          "Reproduce J-1–J-3; run actual public API regression tests and relevant differential matrix (53-case R01 evidence, remove J-1 skip); include J-2 boundary/Unicode and J-3 legal installable catalog, no write on refusals. Preserve valid paths and exact diagnostics. Reuse reviewer mutation sweep script if available; otherwise report what was executed, relevant subset and limits. No universal equivalence claim.",
-          "One complete combined regression on exact repaired implementation tree: all 1130 prior IDs preserved, account for new IDs and changed expectations, no weakening. Run relevant actual WP02 lifecycle controls, CLI demo, context/readiness and hard-link status; verify /7 schema and historical receipt digest. No redundant Foundation audit. Tk accurately NOT_RUN unless actually exercised.",
-          "Only publish non-force descendant of exact expected remote candidate after implementer gates pass, remote refs unchanged and authorized scope verified; separate readback HEAD/Tree. Publication for targeted independent R02 only; no final Owner L1 acceptance. If any gate fails, retain local HOLD, publish nothing further and report exact evidence and smallest scope request."
+          "Reproduce residual J-2/J-3 and J-2A from exact local HOLD; test 4000/4001, legal CJK/Unicode, NUL label/reason/derivation, missing evidence_status from legal catalog and supplied qualifiers, valid controls, mixed faults/primary ordering, exact code/path and no refused-operation writes. Direct WP02 persistence plus actual WP03 public paths; retain 57-path matrix and J-1.",
+          "Actual mixed valid/blocked siblings and all-blocked settlement, admission and exact receipt/source links, retained lifecycle controls; one full combined regression of at least 1135 existing IDs (556 WP01, 483 WP02, 20 WP03, 55 governance, 21 integration) plus new tests; no removal/weakening, account changed expectations. Reuse R01 scripts only if available, report actual coverage and stage distinctions. Context/readiness, actual hard-link, frozen schema and receipt digests, fresh CLI demo; Tk truthful.",
+          "Publish only after all gates PASS: normal non-force descendant of exact remote RP01 tip, verify current refs and read back exact final HEAD/Tree. Evidence separate from implementation, preserve original RP02 HOLD evidence. No final L1 acceptance; single targeted independent R02 covers RP02+S01, reuse original reviewer/scripts."
         ],
-        "evidence_path": "product/tests/integration/EVIDENCE_R1-L1-04-A01-RP02.md",
-        "checkpoint": "READY FOR TARGETED INDEPENDENT L1 JOINT RE-REVIEW (R1-L1-04-R02) or HOLD with exact reason. Reuse R01 reviewer and evidence; targeted public-path independent reruns, relevant differential and lifecycle controls, full implementer regression evidence check.",
+        "evidence_path": "product/tests/integration/EVIDENCE_R1-L1-04-A01-RP02-S01.md",
+        "checkpoint": "READY FOR TARGETED INDEPENDENT L1 JOINT RE-REVIEW — R1-L1-04-R02 (combined RP02 + S01), or HOLD with precise unresolved evidence. No interim RP02-only independent review.",
         "stop_criteria": [
-          "Identity/scope/remote movement, dirty workspace, governance-only merge product mismatch, new material discrepancy, necessary out-of-scope change or failed acceptance gate: HOLD, no automatic RP03.",
-          "No O-1 frozen-file edits, /8, I-2, L2, real provider/data, spend, new dependencies, host/ACL/global configuration, release or further scope expansion."
+          "Unverified local/remote identity, dirty worktree, product changes in governance merge, scope breach, residual material mismatch, failed test or additional required production path: HOLD and no remote advance.",
+          "No automatic RP03, O-1 frozen-file edits, /8, I-2, L2, real provider/data, new dependencies/spend, host/ACL/global changes or release."
         ],
-        "retained_obligations": "Original WP02 F-1–F-5, WP03 F-2–F-5 and all historic obligations unchanged. F-6/JOINT-01 technically verified but close only on joint acceptance; JOINT-02 open. After separate Owner L1 acceptance, prioritize interactive synthetic research-record prototype; no current authority for that work."
+        "retained_obligations": "Original WP02 F-1–F-5, WP03 F-2–F-5 and all historic obligations unchanged. F-6/JOINT-01 technically verified but close only on joint acceptance; JOINT-02 open. After separate Owner L1 acceptance, prioritize interactive synthetic research-record prototype; no current authority for that work.",
+        "local_identity_status": "Implementer report only; unpublished local candidate, exact identity and ancestry to be verified locally before continuation."
       },
       "repair_history": [
         {
@@ -1222,6 +1227,114 @@
             "limits": "Finite tests, not universal equivalence. Restore, real providers, concurrent processes, I-2, L2 and release not exercised. WP02 F-1–F-5, WP03 F-2–F-5, other deferred obligations unchanged. Reviewer made no repository edits."
           },
           "write_status": "Closed by Owner acceptance of independent HOLD; no further RP01 writes. Exact candidate and evidence retained."
+        },
+        {
+          "attempt": "R1-L1-04-A01-RP02",
+          "owner": "DSH Engineering",
+          "owner_approval_date_jst": "2026-12-16",
+          "authorization_parent_main": "52c68b24f6be0a837c6fac45beb78da1297b6b6c",
+          "scope": "Bounded Validator Constraint Restoration: J-1, J-2, J-3 only. Preserve RP01 shared validator and all independently passed behavior. No broad audit or redesign.",
+          "starting_local_head": "70a2d0acf3387decc7fb6b412535c5b3cf46db47",
+          "starting_local_tree": "09b4ed5523d07897a6719ee02e5018f48e674b5f",
+          "workspace": "Reuse E:\\Development\\PRIMS-WT\\03-engineering and existing PRIMS-Engineering conversation/project. Preserve exact WP03 branch. Switch only after clean verified state; no new registered worktree or Project.",
+          "local_branch": "integration/r1-l1",
+          "expected_remote_head": "70a2d0acf3387decc7fb6b412535c5b3cf46db47",
+          "expected_remote_tree": "09b4ed5523d07897a6719ee02e5018f48e674b5f",
+          "pinned_interface": {
+            "revision": "wp01-i1/7",
+            "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+            "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+            "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d"
+          },
+          "allowed_paths": [
+            "product/prims/service/review.py",
+            "product/tests/wp03/",
+            "product/tests/integration/"
+          ],
+          "path_limit": "Only review.py production edits; tests and new evidence strictly necessary for J-1–J-3. No changes to shared validator, WP02, admission.py, core/values.py, Catalog Engine, schema, kernel, authority, public interface, production UI or other paths. If exact semantic equivalence or necessary repair requires additional paths, stop and request minimal supplemental Owner authorization. No masking discrepancies or weakened tests.",
+          "contract_decisions": [
+            {
+              "id": "VA-01",
+              "rule": "DS-10 §2.3 group-local temp_id is an exact nonblank unique string within its group; mixed-case and hyphen allowed, no case folding/normalization, no substitution for permanent IDs or catalog/group keys. Creation and references must use identical original values. Reject empty/whitespace-only, duplicate, unresolved and cross-group temp references. Prefer local WP03 parsing/adapter for temporary refs without changing shared classify_ref; preserve original shape/type/authorization checks for all non-temp refs. Verify real admission and exact receipt mapping; if frozen shared restrictions prevent this, stop."
+            },
+            {
+              "id": "VA-02",
+              "rule": "For L1 only, when add_relation $assertion FieldEvidence carries an anchor, require its exact start/end/quote equality with operation anchor. Both independently valid but distinct anchors block at WP02 and WP03 as GROUP_ANCHOR, with canonical locator for the conflicting assertion evidence. Do not overwrite, coalesce, drop evidence, or force all evidence to have an anchor; preserve lawful trusted/derived evidence and separate qualifier/attribute anchors. Do not alter historical receipt profile or digest. Richer multi-anchor representation deferred."
+            },
+            {
+              "id": "VA-03",
+              "rule": "Missing, malformed or nonmatching operation anchor classifies GROUP_ANCHOR at operations[i].anchor, including otherwise structurally valid create_object/add_relation. Preserve envelope-vs-group rules, authority-before-content, all other finite classifications and established precedence. Do not reclassify unrelated malformed fields as anchor faults."
+            },
+            {
+              "id": "VA-04",
+              "rule": "Adopt WP02 structural diagnostic locator convention, including bracket operation indexes and field names (operations[i].anchor, operations[i].type, operations[i].qualifiers). Preserve approved special safe locator interval_checks_unavailable; reason/detail informational, not part of equivalence key. For shared semantic validation compare status and exact deduplicated (class,code,path) diagnostic set plus deterministic primary-error ordering where an API exposes only first error. No path-only masking or fabricated full diagnostic sets from a single exception; demonstrate actual shared validation/adapter outputs and public WP03 behavior. Keep scope/protected identities out of outward diagnostics. Intentional conservative material-edit refusal and duplicate-content advisory handling remain separately documented, not relabeled equivalent."
+            }
+          ],
+          "implementation_rules": [
+            "Verify exact clean existing workspace, starting HEAD/Tree and remote refs. Incorporate latest authoritative main with governance-only merge; prove pre-repair product bytes unchanged. No new Project/worktree, no source branch or main writes, no reset/rebase/force.",
+            "J-1: derive current sibling temp IDs from persisted proposal snapshot for approve/defer/edit, exact case-sensitive group-local semantics, consistent GROUP_INDEPENDENCE and canonical path; eliminate existing public-path test skip. Inspect admission caller for analogous omission, report out-of-scope need rather than edit.",
+            "J-2: restore original HOLD WP03 text/evidence checks, not invented rules; boundary 4000/4001, NUL reason/derivation, valid Unicode, direct WP02 and edit paths. No normalization, truncation or evidence loss. Compare WP02 statuses/diagnostics against restored WP03; if shared change necessary to satisfy existing VA-04, HOLD with minimal supplemental request, do not call local constraint restoration full equivalence. Pre-existing label NUL separate; incidental natural improvement only if explicit and tested.",
+            "J-3: typed GROUP_SEMANTIC before normalization when legal installed catalog relation lacks required evidence_status; approve/defer/edit; never default or synthesize status, never catch arbitrary KeyError broadly. Check WP02 discrepancy as for J-2; no change to catalog installation.",
+            "Retain authority-before-content, deterministic primary error, exact structured paths, original F-1 conservative material-edit rules, sibling retention, approval/ack, admission, provenance, rollback/replay; preserve all VA decisions and prior tests. O-1–O-3 are not in RP02 scope."
+          ],
+          "acceptance": [
+            "Reproduce J-1–J-3; run actual public API regression tests and relevant differential matrix (53-case R01 evidence, remove J-1 skip); include J-2 boundary/Unicode and J-3 legal installable catalog, no write on refusals. Preserve valid paths and exact diagnostics. Reuse reviewer mutation sweep script if available; otherwise report what was executed, relevant subset and limits. No universal equivalence claim.",
+            "One complete combined regression on exact repaired implementation tree: all 1130 prior IDs preserved, account for new IDs and changed expectations, no weakening. Run relevant actual WP02 lifecycle controls, CLI demo, context/readiness and hard-link status; verify /7 schema and historical receipt digest. No redundant Foundation audit. Tk accurately NOT_RUN unless actually exercised.",
+            "Only publish non-force descendant of exact expected remote candidate after implementer gates pass, remote refs unchanged and authorized scope verified; separate readback HEAD/Tree. Publication for targeted independent R02 only; no final Owner L1 acceptance. If any gate fails, retain local HOLD, publish nothing further and report exact evidence and smallest scope request."
+          ],
+          "evidence_path": "product/tests/integration/EVIDENCE_R1-L1-04-A01-RP02.md",
+          "checkpoint": "READY FOR TARGETED INDEPENDENT L1 JOINT RE-REVIEW (R1-L1-04-R02) or HOLD with exact reason. Reuse R01 reviewer and evidence; targeted public-path independent reruns, relevant differential and lifecycle controls, full implementer regression evidence check.",
+          "stop_criteria": [
+            "Identity/scope/remote movement, dirty workspace, governance-only merge product mismatch, new material discrepancy, necessary out-of-scope change or failed acceptance gate: HOLD, no automatic RP03.",
+            "No O-1 frozen-file edits, /8, I-2, L2, real provider/data, spend, new dependencies, host/ACL/global configuration, release or further scope expansion."
+          ],
+          "retained_obligations": "Original WP02 F-1–F-5, WP03 F-2–F-5 and all historic obligations unchanged. F-6/JOINT-01 technically verified but close only on joint acceptance; JOINT-02 open. After separate Owner L1 acceptance, prioritize interactive synthetic research-record prototype; no current authority for that work.",
+          "implementation_result": {
+            "attempt": "R1-L1-04-A01-RP02",
+            "reported_date_jst": "2026-12-16",
+            "disposition": "HOLD — PROJECT CONTROL DECISION REQUIRED",
+            "owner_disposition": "Owner accepted bounded RP02 implementation HOLD and explicitly authorized continuous RP02-S01 including pre-existing label NUL J-2A on 2026-12-16 JST.",
+            "local_candidate": {
+              "governance_merge": "e2829687011fff2145d64ef788baacc3a3babc41",
+              "governance_tree": "bb423ac7f525648930b2a9140e27a2c56eb6638b",
+              "implementation": "0fcad9cf674122c57f2a385986f4777c7d1a5f18",
+              "implementation_tree": "b332cdcd47dc3a158232f05f25aa2ce0c50ce6cc",
+              "head": "5d22bb2f016d36d573b4635ec69ddb124bebb356",
+              "tree": "0fa8794f307e50e2ab5383e6fd8bffbd59917191",
+              "verification": "Implementer report only; unpublished local candidate, exact identity and ancestry to be verified locally before continuation."
+            },
+            "remote_verified": {
+              "main": "70dd86b8cb911820d81aa55ef67e62b9d9c3fe07",
+              "claim_blob": "599e8139a0fa4c8c6e93ac95831df491640ce86b",
+              "integration_head": "70a2d0acf3387decc7fb6b412535c5b3cf46db47",
+              "integration_tree": "09b4ed5523d07897a6719ee02e5018f48e674b5f"
+            },
+            "evidence": "Implementer reports clean worktree, governance merge only Claim and zero product diff; production review.py +51/-9; integration support.py, test_validator_equivalence.py and new RP02 evidence only. WP01 556, WP02 483, WP03 20, governance 55, integration 21: 1135 total PASS, all 1130 prior IDs preserved, five additions; 19-case matrix executes 57 public approve/defer/edit refusals and no-write checks. Context/readiness, actual hard-link, CLI DEMO_OK, schema/receipt PASS; Tk NOT_RUN. R01 independent 53-case/3348-mutation scripts unavailable to implementer, not rerun. No coordinator local tests or independent RP02 acceptance.",
+            "findings": [
+              {
+                "id": "R1-L1-04-R01/J-1",
+                "status": "implementer_repaired_pending_joint_review",
+                "detail": "Sibling IDs collected from current persisted snapshot for approve/defer/edit; matching GROUP_INDEPENDENCE at operations[0].subject; skip removed. Admission caller omits sibling IDs but implementer reports legal-state gate rejects non-valid group before validation; retain as pending targeted verification, no admission.py edits."
+              },
+              {
+                "id": "R1-L1-04-R01/J-2",
+                "status": "partial_repair_residual_blocking_joint",
+                "detail": "Original WP03 text/evidence constraints restored. 4000 CJK accepted and exact admitted text, 4001 edits refused GROUP_SEMANTIC, 4001 direct wire rejected RESP_STRUCTURE. NUL reason/derivation edits typed refusal and unchanged evidence; direct WP02 NUL evidence still valid while WP03 refuses."
+              },
+              {
+                "id": "R1-L1-04-R01/J-3",
+                "status": "partial_repair_residual_blocking_joint",
+                "detail": "WP03 explicit typed GROUP_SEMANTIC at operations[i].qualifiers for missing catalog/wire evidence_status, no write or catalog change. WP02 and shared adapter still valid. Need common validator alignment."
+              },
+              {
+                "id": "R1-L1-04-A01-RP02/J-2A",
+                "status": "open_authorized_adjacent_constraint",
+                "detail": "Label NUL accepted by historical HOLD, RP01 and restored require_text, then refused by store. Not RP01 regression. Owner explicitly authorizes early shared-validator refusal in S01."
+              }
+            ],
+            "limits": "Remote integration not advanced. Preserve R01 independent evidence and original open/deferred obligations. No new worktree, provider, release, /8, I-2 or L2."
+          },
+          "write_status": "Initial RP02 bounded implementation completed with HOLD; preserved as ancestor. Further writes only under separately authorized RP02-S01."
         }
       ],
       "review_submission": {
