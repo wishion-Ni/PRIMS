@@ -211,6 +211,26 @@ def _payload_group(payload: dict, group_key: str) -> dict:
     return found[0]
 
 
+def _sibling_temp_ids(payload: dict, group_key: str) -> set[str]:
+    """Collect exact sibling create_object temp IDs from the current proposal payload."""
+    temp_ids: set[str] = set()
+    groups = payload.get("groups")
+    if not isinstance(groups, list):
+        return temp_ids
+    for sibling in groups:
+        if not isinstance(sibling, dict) or sibling.get("group_key") == group_key:
+            continue
+        operations = sibling.get("operations")
+        if not isinstance(operations, list):
+            continue
+        for op in operations:
+            if isinstance(op, dict) and op.get("op") == "create_object":
+                temp_id = op.get("temp_id")
+                if isinstance(temp_id, str):
+                    temp_ids.add(temp_id)
+    return temp_ids
+
+
 # ---------------------------------------------------------------------------
 # Group binding, pins and semantic validation
 
@@ -236,6 +256,33 @@ def _check_anchor_value(source_text: str, anchor: Any, path: str) -> None:
     except PrimsError:
         raise PrimsError("GROUP_ANCHOR", "the source anchor does not match the pinned source",
                          path=path) from None
+
+
+def _validate_l1_restored_constraints(group: dict, catalog) -> None:
+    """Restore HOLD WP03 text/evidence and evidence_status compatibility checks."""
+    for index, op in enumerate(group["operations"]):
+        op_path = f"operations[{index}]"
+        if op["op"] == "create_object":
+            try:
+                require_text(op["label"], "label", code="GROUP_SEMANTIC")
+            except PrimsError:
+                raise _semantic("the label is invalid", f"{op_path}.label") from None
+        else:
+            relation_type = catalog.relation_type(op["rel_type"])
+            qualifiers = op["qualifiers"]
+            if "evidence_status" not in relation_type.qualifiers:
+                raise _semantic("the relation catalog rule lacks evidence_status",
+                                f"{op_path}.qualifiers")
+            if not isinstance(qualifiers, dict) or "evidence_status" not in qualifiers:
+                raise _semantic("evidence_status is required", f"{op_path}.qualifiers")
+        evidence = op["field_evidence"]
+        if not isinstance(evidence, dict):
+            raise _semantic("field evidence is not valid", f"{op_path}.field_evidence")
+        for evidence_path, entry in evidence.items():
+            try:
+                values.validate_field_evidence(entry, f"field_evidence.{evidence_path}")
+            except PrimsError:
+                raise _semantic("field evidence is not valid", f"{op_path}.field_evidence") from None
 
 
 def validate_group_content(group: Any, *, source_text: str, trusted_context: dict, catalog,
@@ -290,6 +337,7 @@ def validate_group_content(group: Any, *, source_text: str, trusted_context: dic
             raise PrimsError(primary.code, "the group failed validation",
                              path=primary.path or "group")
         raise _semantic("the group failed validation", "group")
+    _validate_l1_restored_constraints(group, catalog)
 
     temp_types = {}
     for op in operations:
@@ -659,6 +707,7 @@ def decide_group(store: Store, decision: Any) -> C.ApprovalAck:
             raise PrimsError("APPR_DIGEST_MISMATCH", "the proposal payload does not match its digest",
                              field="payload")
         group_snapshot = _payload_group(payload, group_key)
+        sibling_temp_ids = _sibling_temp_ids(payload, group_key)
         catalog_version = ctx.x("SELECT catalog_version FROM proposal_request WHERE request_id = ?",
                                 request_id).fetchone()
         if catalog_version is None:
@@ -690,7 +739,7 @@ def decide_group(store: Store, decision: Any) -> C.ApprovalAck:
                 group_snapshot, source_text=bindings["source_text"],
                 trusted_context=bindings["trusted_context"], catalog=catalog,
                 domain_id=decision["domain_id"], candidate_types=bindings["candidate_types"],
-                actor_ids=actor_ids)
+                actor_ids=actor_ids, other_temp_ids=sibling_temp_ids)
             if kind == "review_approve":
                 computed = compute_group_digest(
                     group_id=decision["group_id"], group_key=group_key, proposal_id=proposal_id,
@@ -910,14 +959,7 @@ def edit_group(store: Store, edit: Any) -> C.RevisionAck:
         if catalog.digest != bindings["catalog_digest"]:
             raise _semantic("the catalog digest is not current", "catalog")
         actor_ids = {a for (a,) in ctx.x("SELECT actor_id FROM actor").fetchall()}
-        sibling_temp_ids = set()
-        for sibling in payload.get("groups", []):
-            if isinstance(sibling, dict) and sibling.get("group_key") != group_key:
-                for sibling_op in sibling.get("operations", []):
-                    if isinstance(sibling_op, dict) and sibling_op.get("op") == "create_object":
-                        sibling_tid = sibling_op.get("temp_id")
-                        if isinstance(sibling_tid, str):
-                            sibling_temp_ids.add(sibling_tid)
+        sibling_temp_ids = _sibling_temp_ids(payload, group_key)
         validated = validate_group_content(
             new_group, source_text=bindings["source_text"],
             trusted_context=bindings["trusted_context"], catalog=catalog,

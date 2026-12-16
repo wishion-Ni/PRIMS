@@ -174,6 +174,38 @@ def derived_assertion_group(ctx, key="g2"):
     return group
 
 
+def label_group(ctx, key="g1", label="synthetic measurement"):
+    group = measure_group(ctx, key)
+    group["operations"][0]["label"] = label
+    return group
+
+
+def evidence_text_group(ctx, key="g1", *, field="reason", value="synthetic"):
+    group = measure_group(ctx, key)
+    group["operations"][0]["field_evidence"]["attributes.occurred"][field] = value
+    return group
+
+
+def catalog_without_evidence_status():
+    catalog = load_integration_catalog()
+    catalog["version"] = "prims.catalog/l1-rp02-no-evidence-status"
+    catalog["relation_types"]["measured_specimen"]["qualifiers"].pop("evidence_status", None)
+    return catalog
+
+
+def install_catalog_without_evidence_status(env):
+    return env.f.install_catalog({
+        "operation_id": "rp02-catalog-no-evidence-status", "actor": env.owner,
+        "domain_id": env.domain, "catalog": catalog_without_evidence_status(),
+    })
+
+
+def relation_without_evidence_status_group(ctx, key="g1"):
+    group = measure_group(ctx, key)
+    group["operations"][1]["qualifiers"].pop("evidence_status", None)
+    return group
+
+
 def missing_operation_anchor_group(ctx, key="g2", op_index=0):
     group = measure_group(ctx, key)
     del group["operations"][op_index]["anchor"]
