@@ -637,44 +637,56 @@
           "id": "R1-L1-02-R01/F-1",
           "severity": "P2",
           "status": "open_nonblocking_l1",
-          "description": "Process death after dispatch leaves attempt dispatched instead of unknown.",
-          "gate": "Assign owner before any provider work or L2; require disposition and safety evidence before activation. Preserve no automatic resend."
+          "description": "After process death during delivery, reopened attempt stays dispatched instead of unknown; never resent, but late response still accepted as matched. Evidence: child exit 7, reopened dispatched; resend/cancel REQ_NOT_SENDABLE, late response accepted.",
+          "gate": "Assign owner before any provider work or L2; require disposition and safety evidence before activation. Preserve no automatic resend.",
+          "source": "request.py:684-700,746-757,797-798; DS-09 §4.3/§8.2 lines 190,429.",
+          "evidence_status": "Original detailed review record supplied 2026-12-16 JST; historical independent results, no new run. Reviewer recovered exact text, line locations looked up later."
         },
         {
           "id": "R1-L1-02-R01/F-2",
           "severity": "P3",
           "status": "open_nonblocking_l1",
-          "description": "Exact finding text not present in submitted final decision; retrieve original technical review before disposition. No assumption of resolution.",
-          "gate": "Accept or correct before full WP02 freeze."
+          "description": "Delivery result can be misreported: if response stored before fixture timeout, call returns timeout while durable state is response_received; revoke propose during delivery yields denial, timeout not recorded, stays dispatched. Regrant second send refused; later response accepted.",
+          "gate": "Accept or correct before full WP02 freeze.",
+          "source": "request.py:698-712; _mark_attempt no-op ignored and _ack reports final.",
+          "evidence_status": "Original detailed review record supplied 2026-12-16 JST; historical independent results, no new run. Reviewer recovered exact text, line locations looked up later."
         },
         {
           "id": "R1-L1-02-R01/F-3",
           "severity": "P3",
           "status": "open_nonblocking_l1",
-          "description": "Exact finding text not present in submitted final decision; retrieve original technical review before disposition. No assumption of resolution.",
-          "gate": "Accept or correct before full WP02 freeze."
+          "description": "Candidate scan bound 5000 vs DS-09 §5.5 bound 500; 507 records accepted with 2 candidates; stored match_class only scoped_context, containment basis lost. 101 matches refused REQ_BINDING without write. >5000 refusal code-read only.",
+          "gate": "Accept or correct before full WP02 freeze.",
+          "source": "request.py:73-74,424-442; DS-09 lines 211,268.",
+          "evidence_status": "Original detailed review record supplied 2026-12-16 JST; historical independent results, no new run. Reviewer recovered exact text, line locations looked up later."
         },
         {
           "id": "R1-L1-02-R01/F-4",
           "severity": "P3",
           "status": "open_nonblocking_l1",
-          "description": "Exact finding text not present in submitted final decision; retrieve original technical review before disposition. No assumption of resolution.",
-          "gate": "Accept or correct before full WP02 freeze."
+          "description": "Absent persisted route_status treated as proposed; register/request/dispatch succeeds without row. Approved DEV-only rule requires persisted proposed route; exposure remains DEV-only.",
+          "gate": "Accept or correct before full WP02 freeze.",
+          "source": "request.py:343-345,359; original claim rule at line 571.",
+          "evidence_status": "Original detailed review record supplied 2026-12-16 JST; historical independent results, no new run. Reviewer recovered exact text, line locations looked up later."
         },
         {
           "id": "R1-L1-02-R01/F-5",
           "severity": "P3",
           "status": "open_nonblocking_l1",
-          "description": "Exact finding text not present in submitted final decision; retrieve original technical review before disposition. No assumption of resolution.",
-          "gate": "Accept or correct before full WP02 freeze."
+          "description": "Matched response >1 MiB refused RESP_STRUCTURE with no durable record; attempt stays dispatched; smaller later response accepted.",
+          "gate": "Accept or correct before full WP02 freeze.",
+          "source": "request.py:69,802-803.",
+          "evidence_status": "Original detailed review record supplied 2026-12-16 JST; historical independent results, no new run. Reviewer recovered exact text, line locations looked up later."
         },
         {
           "id": "R1-L1-02-R01/F-6",
           "severity": "P3",
           "status": "open_nonblocking_l1",
-          "description": "Exact finding text not present in submitted final decision; reviewer assigns to combined validator gate.",
+          "description": "Original report: WP02 and WP03 disagree on some valid groups; settle at separate combined validator gate. Two probes: Tmp-M temp_id with matching refs and distinct $assertion source anchor BETA vs operation anchor, both committed/valid/no codes by WP02, pending_review by WP03 then approval refused respectively GROUP_SEMANTIC path operations and GROUP_ANCHOR path operations.1. Reviewer did not select correct anchor rule or specify acceptance vectors. Additional recorded but originally omitted path mismatch operations[0].anchor vs operations.0. Both original counterexamples fail safely.",
           "gate": "Resolve at combined WP02/WP03 validator gate before joint acceptance.",
-          "integration_dependency": "Original detailed R1-L1-02-R01 report not recovered after conversation/Library and repository evidence search. Exact original wording and source must be supplied from independent reviewer/Owner before validator gate can be closed. Do not substitute inference. Preliminary merge, non-F6 validation and demo may proceed; no final L1 PASS until F-6 is understood and resolved with evidence."
+          "integration_dependency": "Original F-6 content recovered; evidence-source gap closed. Semantic equivalence remains OPEN: resolve temp_id, assertion anchor and diagnostic classification/path incompatibilities under separately authorized repair and joint gate. No production repair authority under A01.",
+          "source": "WP02 groups.py:269-270,426,452-460; WP03 review.py:337-338,362-363,470-475; core/ids.py:25; DS-10 §2.3 line 135, lines 207,1195. Original detailed findings recovered from reviewer transcript/probe outputs supplied by Owner, not rerun.",
+          "evidence_status": "Original detailed review record supplied 2026-12-16 JST; historical independent results, no new run. Reviewer recovered exact text, line locations looked up later."
         }
       ],
       "checkpoint_acceptance": {
@@ -891,7 +903,7 @@
       "task_id": "R1-L1-04",
       "attempt": "R1-L1-04-A01",
       "owner": "DSH Engineering",
-      "status": "reserved_authorized",
+      "status": "blocked",
       "owner_approval_date_jst": "2026-12-16",
       "authorization_parent_main": "23d9652c0c33670f3414d92f79a289692a9ac26c",
       "baseline": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
@@ -974,7 +986,44 @@
         "Unexpected refs, dirty workspace, overlapping/missing/extra product bytes, production merge conflict, any required production or interface change, material diagnostic/authority/digest mismatch, failed acceptance control or regression.",
         "Missing original F-6 prevents final PASS/publication but not authorized local merge or unaffected verification. No automatic repair, no broad audit, no external transport, real data, costs, new dependencies, host/ACL/global Git changes or release."
       ],
-      "retained_obligations": "WP02 F-1 P2 assign owner before provider work/L2, resolve before activation; F-2–F-5 P3 retrieve exact descriptions and disposition before full WP02 freeze; F-6 P3 resolve at joint gate; WP03 F-2–F-5 deferred unchanged. Preserve all earlier deferred obligations including RD-01C, D-03/IV-T, CR-L1-06, I-2, WP04, restore, installed and release gates."
+      "retained_obligations": "WP02 F-1 P2 assign owner before provider work/L2, resolve before activation; F-2–F-5 P3 retrieve exact descriptions and disposition before full WP02 freeze; F-6 P3 resolve at joint gate; WP03 F-2–F-5 deferred unchanged. Preserve all earlier deferred obligations including RD-01C, D-03/IV-T, CR-L1-06, I-2, WP04, restore, installed and release gates.",
+      "checkpoint_result": {
+        "disposition": "HOLD — local candidate and evidence preserved, no remote integration advance.",
+        "reported_date_jst": "2026-12-16",
+        "local_candidate": {
+          "head": "35e037ed681c3a1f1cc606faeb8bcb7b58938be2",
+          "tree": "0d6de39dae52bd65eede1f43445774149e7a7023",
+          "implementation": "dcab5f15a4a7bc448d1198e9fa9510d809e55ea8",
+          "implementation_tree": "28bbebfb4fe388d3dc13bd977fde14fcecc36db2",
+          "wp02_merge": "8425b220918eb82236d16fb3d0e8ee0fcc625c37",
+          "wp03_merge": "35e7aa835f57f758859d8a1c113ada3005cb1d54",
+          "governance_merge": "598ba87b7e95769e2a8c8e5f452f7b0535883783",
+          "verification": "Implementer report only; local candidate not published, coordinator cannot independently verify local tree or tests."
+        },
+        "remote_verified": {
+          "integration_head": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+          "integration_tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+          "main": "382eb1af4ed213088ef59d6a2499a892fedd1d90",
+          "wp02": "af600a30abe423804a2d08c30d515b1564c6f7df",
+          "wp03": "5ca94154e228b90920ac36d1118a9d86d89294da"
+        },
+        "implementer_evidence": "Accepted source union reported 0 missing/extra/altered, no product overlap, 10 paths per source, only new integration paths. Actual DEV-store WP02-generated proposal to WP03 review/admission/query positive chain and adverse controls reported PASS. Combined WP01 556, WP02 475, WP03 20, governance 55, integration 13 (1119 total), context/readiness and actual local-volume hard-link PASS, schema/receipt reverified. CLI demo_l1.py manual/automatic tested; Tk NOT_RUN headless. No independent joint acceptance.",
+        "findings": [
+          {
+            "id": "JOINT-01",
+            "status": "open_blocking_joint",
+            "description": "Original F-6: valid mixed-case/hyphen group-local temp_id refused by WP03; valid WP02 relation with different operation and $assertion anchors refused by WP03. Contract adjudication and scoped repair required."
+          },
+          {
+            "id": "JOINT-02",
+            "status": "open_blocking_joint",
+            "description": "Missing operation anchor WP02 GROUP_ANCHOR vs WP03 GROUP_SEMANTIC; blocked diagnostic paths diverge including operations[0].anchor vs operations.0, operations[1].qualifiers vs pending_not_supported, operations[0].type vs type. Need equivalent structural locator and semantic diagnostic mapping; not only string normalization."
+          }
+        ],
+        "f6_source_status": "Recovered original F-6 text from independent reviewer report supplied by Owner. Original source absence no longer blocker; actual semantic gate remains open.",
+        "retained_limits": "Intentional conservative diagnosed material edit refusal and no duplicate recomputation remain. All F-1–F-5 and WP03 deferred findings remain. No local implementation acceptance or remote publication.",
+        "write_status": "HOLD. Preserve exact reported local candidate, no additional implementation, repair or publication without separate Owner decision."
+      }
     }
   ],
   "ui01_continuation": {
@@ -1006,7 +1055,8 @@
     "2026-12-16 JST: Owner accepted CR07-R01 incremental PASS, closed temporary Claude WP01 authority and froze /7 at 0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8; /5 and /6 history preserved. Accepted WP03-R01 HOLD (F-1 P1 only), retained five target passes and other independent evidence, deferred F-2–F-5. Approved controlled /7 fast-forward then existing WP02 claim resumption and WP03 F-1-only RP01 plus /7 compatibility. Validator equivalence required before joint acceptance. No I-2, real provider/data or release.",
     "2026-12-16 JST: integration/r1-l1 exact non-force fast-forward to frozen /7 verified; original claims re-pinned with /6 history preserved. WP02 resumed under original scope plus approved post-dispatch staleness and DEV fixture interpretation; WP03 RP01 F-1-only conservative diagnostic inheritance and /7 compatibility authorized on existing branch. F-2–F-5 and validator equivalence obligations retained. No I-2, provider/data or release.",
     "2026-12-16 JST: recorded retrospective Owner-confirmed exact WP02 test_capture_unicode.py compatibility exception at af600a30abe423804a2d08c30d515b1564c6f7df, no expansion of allowed_paths. Registered submitted WP02-R01 and WP03-R02 PASS decision packets as evidence awaiting Owner checkpoint acceptance; WP02 F-1–F-6 open nonblocking L1 with reported deadlines, exact F-2–F-6 descriptions still needed from original technical review. WP03 F-1 reviewer closed; prior deferred F-2–F-5 retained. No merge, release, new implementation or shared-interface authority.",
-    "2026-12-16 JST: Owner accepted WP02-R01 and WP03-R02 exact bounded L1 checkpoint PASS; original implementation and WP03 RP01 authority closed, WP03 F-1 closed. Authorized sole DSH R1-L1-04-A01 for controlled local integration of exact accepted sources, validator equivalence, actual WP02-to-WP03 DEV end-to-end, joint regressions and test-only CLI/Tk demonstration. Preserve source refs and /7. Original F-6 description still unavailable after search; obtain original review and resolve before joint PASS/publication. All findings/deferred obligations preserved; no production repair, shared-interface change, I-2, provider, real data or release."
+    "2026-12-16 JST: Owner accepted WP02-R01 and WP03-R02 exact bounded L1 checkpoint PASS; original implementation and WP03 RP01 authority closed, WP03 F-1 closed. Authorized sole DSH R1-L1-04-A01 for controlled local integration of exact accepted sources, validator equivalence, actual WP02-to-WP03 DEV end-to-end, joint regressions and test-only CLI/Tk demonstration. Preserve source refs and /7. Original F-6 description still unavailable after search; obtain original review and resolve before joint PASS/publication. All findings/deferred obligations preserved; no production repair, shared-interface change, I-2, provider, real data or release.",
+    "2026-12-16 JST: recorded R1-L1-04-A01 implementer HOLD, local reported HEAD 35e037ed681c3a1f1cc606faeb8bcb7b58938be2, remote integration remains frozen /7. Recovered original WP02 R01 F-1–F-6 descriptions and probe evidence; F-6 source gap closed, validator semantic incompatibilities remain blocking joint acceptance. No new repair authority; all deferred obligations retained."
   ],
   "l1_preparation": {
     "owner_approval_date_jst": "2026-12-15",
