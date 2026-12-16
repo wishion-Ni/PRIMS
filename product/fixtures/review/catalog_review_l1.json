@@ -1,0 +1,86 @@
+{
+  "version": "prims.catalog/review-l1",
+  "object_types": {
+    "instrument": {
+      "kind": "instrument",
+      "type_version": 1,
+      "attributes": {
+        "model": "text",
+        "note": "text"
+      }
+    },
+    "configuration_revision": {
+      "kind": "configuration_revision",
+      "type_version": 1,
+      "attributes": {
+        "label": "text"
+      }
+    },
+    "measurement_event": {
+      "kind": "measurement_event",
+      "type_version": 1,
+      "attributes": {
+        "occurred": "time",
+        "attempt_count": "integer",
+        "observation": "text"
+      }
+    },
+    "configuration_use_binding": {
+      "kind": "configuration_use_binding",
+      "type_version": 1,
+      "attributes": {
+        "role": {
+          "enum": [
+            "pump_path",
+            "probe_path",
+            "analyzer_path",
+            "detector_chain",
+            "environment",
+            "other"
+          ]
+        },
+        "effective_scope": "time",
+        "applicability": {
+          "enum": [
+            "actual",
+            "reported",
+            "assumed",
+            "unknown"
+          ]
+        }
+      }
+    }
+  },
+  "relation_types": {
+    "binding_uses_instrument": {
+      "subject": [
+        "configuration_use_binding"
+      ],
+      "object": [
+        "instrument"
+      ],
+      "qualifiers": {
+        "evidence_status": [
+          "stated",
+          "inferred",
+          "pending"
+        ]
+      }
+    },
+    "binding_uses_configuration": {
+      "subject": [
+        "configuration_use_binding"
+      ],
+      "object": [
+        "configuration_revision"
+      ],
+      "qualifiers": {
+        "evidence_status": [
+          "stated",
+          "inferred",
+          "pending"
+        ]
+      }
+    }
+  }
+}
