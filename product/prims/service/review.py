@@ -22,7 +22,7 @@ from prims.core import canonical, contracts as C, pins, values
 from prims.core.errors import PrimsError
 from prims.core.ids import is_id, is_key, is_operation_id, new_id
 from prims.core.text import check_anchor, parse_anchor, require_text
-from prims.service import intervals, receipts
+from prims.service import receipts
 from prims.store import authority as auth
 from prims.store.coordinator import _read
 from prims.store.lifecycle import Store
@@ -33,10 +33,10 @@ _PAYLOAD_LIMITS = canonical.Limits(max_bytes=1 << 20, max_depth=32, max_object_k
 _ACK_NOTE = "acknowledged"
 _DEFER_REASON = "review deferred"
 _GROUP_KEYS = ("group_key", "summary", "operations")
-_CREATE_REQUIRED = {"op", "temp_id", "type", "label", "attributes", "field_evidence", "anchor"}
-_CREATE_ALLOWED = _CREATE_REQUIRED | {"unknowns"}
-_RELATION_REQUIRED = {"op", "rel_type", "subject", "object", "qualifiers", "field_evidence", "anchor"}
-_RELATION_ALLOWED = _RELATION_REQUIRED
+_CREATE_REQUIRED = {"op", "temp_id", "type", "label", "attributes", "field_evidence"}
+_CREATE_ALLOWED = _CREATE_REQUIRED | {"unknowns", "anchor"}
+_RELATION_REQUIRED = {"op", "rel_type", "subject", "object", "qualifiers", "field_evidence"}
+_RELATION_ALLOWED = _RELATION_REQUIRED | {"anchor"}
 
 _DECISION_KEYS = tuple(C.GroupDecision.__annotations__)
 _EDIT_KEYS = tuple(C.GroupEdit.__annotations__)
@@ -238,83 +238,16 @@ def _check_anchor_value(source_text: str, anchor: Any, path: str) -> None:
                          path=path) from None
 
 
-def _check_anchors_in(value: Any, source_text: str, path: str) -> None:
-    if isinstance(value, dict):
-        if set(value) == {"start", "end", "quote"}:
-            _check_anchor_value(source_text, value, path)
-            return
-        for child in value.values():
-            _check_anchors_in(child, source_text, path)
-    elif isinstance(value, list):
-        for child in value:
-            _check_anchors_in(child, source_text, path)
-
-
-def _resolve_trusted_in(value: Any, trusted_context: dict) -> None:
-    if isinstance(value, dict):
-        if set(value) == {"context_ref", "value"}:
-            values.resolve_trusted_context_ref(value, trusted_context)
-            return
-        for child in value.values():
-            _resolve_trusted_in(child, trusted_context)
-    elif isinstance(value, list):
-        for child in value:
-            _resolve_trusted_in(child, trusted_context)
-
-
-def _validate_field_evidence(evidence: Any, *, allowed: set, required: set, source_text: str,
-                             trusted_context: dict, operation_path: str) -> dict:
-    if not isinstance(evidence, dict):
-        raise _semantic("field_evidence must be an object", operation_path)
-    if any(not isinstance(k, str) for k in evidence) or not set(evidence) <= allowed \
-            or not required <= set(evidence):
-        raise _semantic("field_evidence paths do not match the supplied values", operation_path)
-    for path, ev in evidence.items():
-        try:
-            values.validate_field_evidence(ev, f"field_evidence.{path}")
-        except PrimsError as exc:
-            if exc.code in ("GROUP_ANCHOR", "GROUP_TRUSTED_CONTEXT", "GROUP_SEMANTIC"):
-                raise
-            if "anchor" in path:
-                raise PrimsError("GROUP_ANCHOR", "the field evidence anchor is invalid",
-                                 path=path) from None
-            raise _semantic("field evidence is not valid", operation_path) from None
-        if "anchor" in ev:
-            _check_anchor_value(source_text, ev["anchor"], path)
-        if "context_ref" in ev:
-            values.resolve_trusted_context_ref(ev["context_ref"], trusted_context)
-    return evidence
-
-
-def _validate_attributes(object_type, attributes: Any) -> dict:
-    try:
-        return catalog_engine.validate_attributes(object_type, attributes)
-    except PrimsError:
-        raise _semantic("attributes are not valid for the catalog type", "attributes") from None
-
-
-def _object_type(catalog, key: Any):
-    try:
-        return catalog.object_type(key)
-    except PrimsError:
-        raise _semantic("the type is not a rule of the installed catalog", "type") from None
-
-
-def _relation_type(catalog, key: Any):
-    try:
-        return catalog.relation_type(key)
-    except PrimsError:
-        raise _semantic("the relation type is not a rule of the installed catalog", "rel_type") from None
-
-
 def validate_group_content(group: Any, *, source_text: str, trusted_context: dict, catalog,
-                           domain_id: str, candidate_types: dict, actor_ids: set) -> dict:
+                           domain_id: str, candidate_types: dict, actor_ids: set,
+                           other_temp_ids: tuple = ()) -> dict:
     """Validate one group snapshot and return its normalized operations/pins.
 
-    This validates the exact wire group against the installed catalog, the
-    pinned source text, the disclosed trusted context and the authorized
-    candidate snapshot.  It fails closed for interval/actual-use validation,
-    positive pending edges and missing catalog rules.
+    The structural/semantic validation is the actual shared WP02 pure
+    validation (VA-01–VA-04, R1-L1-04-A01-RP01), including its deterministic
+    finding order and WP02 structural locators.  Normalization below preserves
+    the exact supplied values/evidence for WP03 admission preparation; it is
+    not a second validator.
     """
     if not isinstance(group, dict) or set(group) != set(_GROUP_KEYS):
         raise _semantic("the group has unexpected or missing fields", "group")
@@ -325,62 +258,55 @@ def validate_group_content(group: Any, *, source_text: str, trusted_context: dic
     operations = group["operations"]
     if not isinstance(operations, list) or not operations:
         raise _semantic("the group has no operations", "operations")
-
-    intervals.require_supported(group)
-
-    temp_ids = {}
-    temp_types_early = {}
-    for op in operations:
-        if isinstance(op, dict) and op.get("op") == "create_object":
-            temp = op.get("temp_id")
-            if isinstance(temp, str):
-                if not is_key(temp):
-                    raise _semantic("a temp id is invalid", "operations")
-                if temp in temp_ids:
-                    raise PrimsError("GROUP_TEMP_DUPLICATE", "a temp id is created twice",
-                                     path="operations")
-                temp_ids[temp] = None
-                if isinstance(op.get("type"), str):
-                    try:
-                        temp_types_early[temp] = catalog.object_type(op["type"]).key
-                    except PrimsError:
-                        pass
-
-    records: list[dict] = []
-    relations: list[dict] = []
-    pin_pairs: set[tuple[str, int]] = set()
-    temp_types: dict[str, str] = dict(temp_types_early)
-
     for index, op in enumerate(operations):
-        op_path = f"operations.{index}"
+        op_path = f"operations[{index}]"
         if not isinstance(op, dict) or op.get("op") not in ("create_object", "add_relation"):
             raise _semantic("the operation is not a V1 operation", op_path)
         if op["op"] == "create_object":
             if set(op) - _CREATE_ALLOWED or not _CREATE_REQUIRED <= set(op):
                 raise _semantic("the create_object has unexpected or missing fields", op_path)
+        else:
+            if set(op) - _RELATION_ALLOWED or not _RELATION_REQUIRED <= set(op):
+                raise _semantic("the add_relation has unexpected or missing fields", op_path)
+
+    from prims.ai import l1_validation
+    from prims.service.request import CatalogEnginePort
+
+    catalog_value = catalog.canonical_value
+    wp02_context = {
+        "source": {"text": source_text},
+        "catalog": catalog_value,
+        "trusted_context": trusted_context,
+        "candidates": [
+            {"object_id": object_id, "revision": revision, "type": type_key}
+            for (object_id, revision), type_key in sorted(candidate_types.items())
+        ],
+    }
+    result = l1_validation.validate_group(
+        0, group, wp02_context, CatalogEnginePort(catalog_value), set(other_temp_ids))
+    if result.status != "valid":
+        primary = result.primary
+        if primary is not None:
+            raise PrimsError(primary.code, "the group failed validation",
+                             path=primary.path or "group")
+        raise _semantic("the group failed validation", "group")
+
+    temp_types = {}
+    for op in operations:
+        if op["op"] == "create_object":
+            temp_types[op["temp_id"]] = catalog.object_type(op["type"]).key
+
+    records: list[dict] = []
+    relations: list[dict] = []
+    pin_pairs: set[tuple[str, int]] = set()
+    for index, op in enumerate(operations):
+        op_path = f"operations[{index}]"
+        if op["op"] == "create_object":
+            object_type = catalog.object_type(op["type"])
             temp_id = op["temp_id"]
-            if not isinstance(temp_id, str) or not is_key(temp_id):
-                raise _semantic("the temp id is invalid", op_path)
-            object_type = _object_type(catalog, op["type"])
-            try:
-                label = require_text(op["label"], "label", code="GROUP_SEMANTIC")
-            except PrimsError:
-                raise _semantic("the label is invalid", op_path) from None
-            if not isinstance(op["attributes"], dict):
-                raise _semantic("attributes must be an object", op_path)
-            attributes = _validate_attributes(object_type, op["attributes"])
-            unknowns = op.get("unknowns", [])
-            try:
-                values.validate_unknowns_list(unknowns)
-            except PrimsError:
-                raise _semantic("unknowns are malformed", op_path) from None
-            if any(item["slot"] in op["attributes"] for item in unknowns):
-                raise _semantic("a slot cannot be both valued and listed unknown", op_path)
-            _check_anchors_in(attributes, source_text, op_path)
-            _resolve_trusted_in(attributes, trusted_context)
             stored_attributes = {}
             slots = {}
-            for name, value in attributes.items():
+            for name, value in op["attributes"].items():
                 kind = values.attribute_kind(object_type.attributes[name])
                 if kind == "actor":
                     slots[name] = value
@@ -389,43 +315,33 @@ def validate_group_content(group: Any, *, source_text: str, trusted_context: dic
                             raise _semantic("a referenced actor is not known", op_path)
                 else:
                     stored_attributes[name] = value
-            allowed_paths = {f"attributes.{name}" for name in op["attributes"]}
-            allowed_paths |= {f"unknowns.{u['slot']}" for u in unknowns}
-            required_paths = set(allowed_paths)
-            evidence = _validate_field_evidence(
-                op["field_evidence"], allowed=allowed_paths, required=required_paths,
-                source_text=source_text, trusted_context=trusted_context, operation_path=op_path)
-            if "anchor" not in op:
-                raise PrimsError("GROUP_ANCHOR", "the operation requires an exact source anchor",
-                                 path=op_path)
-            _check_anchor_value(source_text, op["anchor"], op_path)
-            temp_types[temp_id] = object_type.key
             records.append({
-                "temp_id": temp_id, "object_type": object_type, "label": label,
-                "attributes": stored_attributes, "unknowns": unknowns, "actor_slots": slots,
-                "field_evidence": evidence, "anchor": op["anchor"],
+                "temp_id": temp_id, "object_type": object_type, "label": op["label"],
+                "attributes": stored_attributes, "unknowns": list(op.get("unknowns", [])),
+                "actor_slots": slots, "field_evidence": op["field_evidence"],
+                "anchor": op["anchor"],
             })
         else:
-            if set(op) - _RELATION_ALLOWED or not _RELATION_REQUIRED <= set(op):
-                raise _semantic("the add_relation has unexpected or missing fields", op_path)
-            relation_type = _relation_type(catalog, op["rel_type"])
+            relation_type = catalog.relation_type(op["rel_type"])
             endpoints = {}
             for end_name in ("subject", "object"):
                 ref = op[end_name]
-                try:
-                    mode = values.classify_ref(ref, end_name)
-                except PrimsError:
-                    raise _semantic("the relation endpoint is malformed", op_path) from None
-                if mode == "temp":
+                if isinstance(ref, dict) and set(ref) == {"temp_id"}:
                     temp_id = ref["temp_id"]
-                    if temp_id not in temp_ids:
+                    if temp_id not in temp_types:
                         raise PrimsError("GROUP_INDEPENDENCE",
-                                         "a relation references a temp id outside this group", path=op_path)
+                                         "a relation references a temp id outside this group",
+                                         path=op_path)
                     resolved = {"mode": "temp", "temp_id": temp_id}
-                    type_key = temp_types.get(temp_id)
-                    if type_key is None:
-                        raise _semantic("a temp reference is not resolved", op_path)
-                elif mode == "pinned":
+                    type_key = temp_types[temp_id]
+                else:
+                    try:
+                        mode = values.classify_ref(ref, end_name)
+                    except PrimsError:
+                        raise _semantic("the relation endpoint is malformed", op_path) from None
+                    if mode != "pinned":
+                        raise _semantic("logical navigation references are not supported in L1",
+                                        op_path)
                     pair = (ref["existing_id"], ref["expected_revision"])
                     if pair not in candidate_types:
                         raise PrimsError("GROUP_REF_UNAVAILABLE",
@@ -434,92 +350,21 @@ def validate_group_content(group: Any, *, source_text: str, trusted_context: dic
                     resolved = {"mode": "pinned", "object_id": pair[0], "revision": pair[1]}
                     type_key = candidate_types[pair]
                     pin_pairs.add(pair)
-                else:
-                    raise _semantic("logical navigation references are not supported in L1", op_path)
                 allowed_types = relation_type.subject if end_name == "subject" else relation_type.object
                 if type_key not in allowed_types:
                     raise _semantic("the relation endpoint type is not allowed by the catalog", op_path)
                 endpoints[end_name] = resolved
-            if not isinstance(op["qualifiers"], dict):
-                raise _semantic("qualifiers must be an object", op_path)
-            if "evidence_status" not in relation_type.qualifiers:
-                raise _semantic("the relation catalog rule lacks evidence_status", op_path)
-            if "evidence_status" not in op["qualifiers"]:
-                raise _semantic("evidence_status is required", op_path)
-            if "role" in relation_type.qualifiers and "role" not in op["qualifiers"]:
-                raise _semantic("role is required by the relation catalog rule", op_path)
-            for qname, qvalue in op["qualifiers"].items():
-                if qname not in relation_type.qualifiers or not isinstance(qvalue, str) \
-                        or qvalue not in relation_type.qualifiers[qname]:
-                    raise _semantic("a qualifier is not allowed by the catalog", op_path)
-            allowed_ev_paths = {"$assertion"} | {f"qualifiers.{q}" for q in op["qualifiers"]}
-            evidence = _validate_field_evidence(
-                op["field_evidence"], allowed=allowed_ev_paths, required={"$assertion"},
-                source_text=source_text, trusted_context=trusted_context, operation_path=op_path)
-            assertion_ev = evidence["$assertion"]
-            evidence_status = op["qualifiers"]["evidence_status"]
-            if evidence_status == "pending" or any(v == "pending" for v in op["qualifiers"].values()):
-                raise _semantic("positive pending edges are deferred and not supported in L1",
-                                "pending_not_supported")
-            if not values.evidence_status_consistent(evidence_status, assertion_ev):
-                raise _semantic("evidence_status does not match the assertion evidence", op_path)
-            if "anchor" not in op:
-                raise PrimsError("GROUP_ANCHOR", "the operation requires an exact source anchor",
-                                 path=op_path)
-            _check_anchor_value(source_text, op["anchor"], op_path)
-            if "anchor" in assertion_ev:
-                # One receipt path must retain one exact anchor.
-                if assertion_ev["anchor"] != op["anchor"]:
-                    raise PrimsError("GROUP_ANCHOR",
-                                     "the assertion evidence anchor differs from the operation anchor",
-                                     path=op_path)
+            qualifiers = dict(op["qualifiers"])
             relations.append({
                 "rel_type": op["rel_type"], "relation_type": relation_type,
                 "subject": endpoints["subject"], "object": endpoints["object"],
-                "qualifiers": dict(op["qualifiers"]), "evidence_status": evidence_status,
-                "intent": op["qualifiers"].get("intent"),
-                "field_evidence": evidence, "anchor": op["anchor"],
+                "qualifiers": qualifiers, "evidence_status": qualifiers["evidence_status"],
+                "intent": qualifiers.get("intent"),
+                "field_evidence": op["field_evidence"], "anchor": op["anchor"],
             })
 
     return {"records": records, "relations": relations,
-            "pins": sorted(pin_pairs), "temp_ids": temp_ids}
-
-
-def semantic_gate_without_source(group: Any, catalog) -> None:
-    """Fail-closed interval/pending/catalog gate usable without source text."""
-    intervals.require_supported(group)
-    if not isinstance(group, dict) or not isinstance(group.get("operations"), list):
-        raise _semantic("the group is malformed", "group")
-    for op in group["operations"]:
-        if not isinstance(op, dict):
-            raise _semantic("the operation is malformed", "operations")
-        if op.get("op") == "create_object":
-            object_type = _object_type(catalog, op.get("type"))
-            attributes = op.get("attributes")
-            if not isinstance(attributes, dict):
-                raise _semantic("attributes must be an object", "operations")
-            for name in attributes:
-                if name not in object_type.attributes:
-                    raise _semantic("an attribute is not defined by the catalog", "operations")
-        elif op.get("op") == "add_relation":
-            relation_type = _relation_type(catalog, op.get("rel_type"))
-            qualifiers = op.get("qualifiers")
-            if not isinstance(qualifiers, dict):
-                raise _semantic("qualifiers must be an object", "operations")
-            if "evidence_status" not in relation_type.qualifiers or "evidence_status" not in qualifiers:
-                raise _semantic("the relation catalog rule lacks evidence_status", "operations")
-            if qualifiers.get("evidence_status") == "pending" or any(v == "pending"
-                                                                    for v in qualifiers.values()):
-                raise _semantic("positive pending edges are deferred and not supported in L1",
-                                "pending_not_supported")
-            if "role" in relation_type.qualifiers and "role" not in qualifiers:
-                raise _semantic("role is required by the relation catalog rule", "operations")
-            for qname, qvalue in qualifiers.items():
-                if qname not in relation_type.qualifiers or not isinstance(qvalue, str) \
-                        or qvalue not in relation_type.qualifiers[qname]:
-                    raise _semantic("a qualifier is not allowed by the catalog", "operations")
-        else:
-            raise _semantic("the operation is not a V1 operation", "operations")
+            "pins": sorted(pin_pairs), "temp_ids": {key: None for key in temp_types}}
 
 
 # ---------------------------------------------------------------------------
@@ -774,10 +619,8 @@ def decide_group(store: Store, decision: Any) -> C.ApprovalAck:
     kind = "review_approve" if decision["decision"] == "approve" else "review_defer"
     spec = OperationSpec(kind, decision["operation_id"], decision["domain_id"], decision["actor"],
                          decision)
-    bindings = None
-    if kind == "review_approve":
-        bindings = _preflight_by_group(store, decision["actor"], decision["domain_id"], "review",
-                                       decision["group_id"], decision["proposal_id"])
+    bindings = _preflight_by_group(store, decision["actor"], decision["domain_id"], "review",
+                                   decision["group_id"], decision["proposal_id"])
     captured: dict = {}
 
     def body(ctx: TxnContext) -> dict:
@@ -824,7 +667,7 @@ def decide_group(store: Store, decision: Any) -> C.ApprovalAck:
             catalog = catalog_engine.load(ctx.conn, catalog_version[0])
         except PrimsError:
             raise _semantic("the installed catalog rule is unavailable", "catalog") from None
-        if kind == "review_approve" and bindings is not None:
+        if bindings is not None:
             if payload.get("request_id") != request_id \
                     or payload.get("domain_id") != decision["domain_id"] \
                     or payload.get("catalog_version") != bindings["catalog_version"] \
@@ -848,25 +691,27 @@ def decide_group(store: Store, decision: Any) -> C.ApprovalAck:
                 trusted_context=bindings["trusted_context"], catalog=catalog,
                 domain_id=decision["domain_id"], candidate_types=bindings["candidate_types"],
                 actor_ids=actor_ids)
-            computed = compute_group_digest(
-                group_id=decision["group_id"], group_key=group_key, proposal_id=proposal_id,
-                proposal_revision=current_revision, context_digest=bindings["context_digest"],
-                source=payload["source"], catalog_version=bindings["catalog_version"],
-                domain_id=decision["domain_id"], base=_parse_base(base_canonical),
-                group=group_snapshot)
-            if computed != group_digest:
-                raise PrimsError("APPR_DIGEST_MISMATCH", "the group digest does not bind this content",
-                                 field="group_digest")
-            group_pin_rows = ctx.x("SELECT object_id, object_revision FROM group_pin WHERE group_id = ? "
-                                   "AND proposal_revision = ? ORDER BY object_id, object_revision",
-                                   decision["group_id"], current_revision).fetchall()
-            pin_list = [(o, r) for o, r in group_pin_rows]
-            if not pins.base_matches_pins(_parse_base(base_canonical), pin_list) \
-                    or [(o, r) for o, r in validated["pins"]] != pin_list:
-                raise PrimsError("APPR_DIGEST_MISMATCH", "the base is not the pin derivation",
-                                 field="base")
+            if kind == "review_approve":
+                computed = compute_group_digest(
+                    group_id=decision["group_id"], group_key=group_key, proposal_id=proposal_id,
+                    proposal_revision=current_revision, context_digest=bindings["context_digest"],
+                    source=payload["source"], catalog_version=bindings["catalog_version"],
+                    domain_id=decision["domain_id"], base=_parse_base(base_canonical),
+                    group=group_snapshot)
+                if computed != group_digest:
+                    raise PrimsError("APPR_DIGEST_MISMATCH",
+                                     "the group digest does not bind this content",
+                                     field="group_digest")
+                group_pin_rows = ctx.x("SELECT object_id, object_revision FROM group_pin WHERE group_id = ? "
+                                       "AND proposal_revision = ? ORDER BY object_id, object_revision",
+                                       decision["group_id"], current_revision).fetchall()
+                pin_list = [(o, r) for o, r in group_pin_rows]
+                if not pins.base_matches_pins(_parse_base(base_canonical), pin_list) \
+                        or [(o, r) for o, r in validated["pins"]] != pin_list:
+                    raise PrimsError("APPR_DIGEST_MISMATCH", "the base is not the pin derivation",
+                                     field="base")
         else:
-            semantic_gate_without_source(group_snapshot, catalog)
+            raise _semantic("the review binding is unavailable", "request")
         codes = _load_codes(codes_text)
         if validation_status == "blocked" or state_name == "blocked":
             blocking = next((c.get("code") for c in codes if isinstance(c, dict) and c.get("class") == "block"
@@ -1065,11 +910,19 @@ def edit_group(store: Store, edit: Any) -> C.RevisionAck:
         if catalog.digest != bindings["catalog_digest"]:
             raise _semantic("the catalog digest is not current", "catalog")
         actor_ids = {a for (a,) in ctx.x("SELECT actor_id FROM actor").fetchall()}
+        sibling_temp_ids = set()
+        for sibling in payload.get("groups", []):
+            if isinstance(sibling, dict) and sibling.get("group_key") != group_key:
+                for sibling_op in sibling.get("operations", []):
+                    if isinstance(sibling_op, dict) and sibling_op.get("op") == "create_object":
+                        sibling_tid = sibling_op.get("temp_id")
+                        if isinstance(sibling_tid, str):
+                            sibling_temp_ids.add(sibling_tid)
         validated = validate_group_content(
             new_group, source_text=bindings["source_text"],
             trusted_context=bindings["trusted_context"], catalog=catalog,
             domain_id=edit["domain_id"], candidate_types=bindings["candidate_types"],
-            actor_ids=actor_ids)
+            actor_ids=actor_ids, other_temp_ids=sibling_temp_ids)
         old_target_state = _group_state_row(ctx.conn, edit["group_id"], current_revision)
         if old_target_state is None:
             raise PrimsError("GROUP_IDENTITY_MISMATCH", "the prior group state is missing",

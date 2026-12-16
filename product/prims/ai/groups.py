@@ -452,6 +452,11 @@ class _GroupValidator:
         ev = self._evidence_map(op, p, permitted, required)
         a = ev.get("$assertion")
         if a is not None:
+            # VA-02 (L1 only): if the relation $assertion evidence carries an anchor,
+            # it must be exactly the operation anchor.  Both are preserved as supplied;
+            # only the accepted diagnostic is emitted and no evidence is rewritten.
+            if "anchor" in a and "anchor" in op and a["anchor"] != op["anchor"]:
+                self.add(codes.GROUP_ANCHOR, p + ".field_evidence", "assertion_anchor_mismatch")
             if status == "stated" and not (
                 (a["basis"] == "source_anchor" and a["certainty"] in STATED_CERTAINTY)
                 or a["basis"] == "trusted_context"

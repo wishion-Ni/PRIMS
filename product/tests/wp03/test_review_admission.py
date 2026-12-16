@@ -650,7 +650,7 @@ class EditAndReliabilityTests(WP03Case):
                 "certainty": "explicit_statement", "epistemic_status": "reported"}},
             "anchor": {"start": 7, "end": 15, "quote": "测量了氧化镓薄膜"},
         })
-        self.assert_code("GROUP_INDEPENDENCE", lambda: edit_with(missing_temp))
+        self.assert_code("GROUP_SEMANTIC", lambda: edit_with(missing_temp))
         undisclosed = copy.deepcopy(base)
         undisclosed["operations"].append({
             "op": "add_relation", "rel_type": "measured_specimen",
@@ -892,11 +892,11 @@ class FailClosedTests(WP03Case):
             self.kit, source_id=self.source["source_id"], candidates=[(self.specimen, 1)],
             groups=[fixtures.pending_group(specimen_id=self.specimen, specimen_revision=1)],
             hostile=True)
-        self._seed_and_check(hostile, "pend", "pending_not_supported")
+        self._seed_and_check(hostile, "pend", "operations[1].qualifiers")
         missing = fixtures.commit_proposal(
             self.kit, source_id=self.source["source_id"], candidates=[],
             groups=[fixtures.missing_catalog_group()], hostile=True)
-        self._seed_and_check(missing, "ms", "type")
+        self._seed_and_check(missing, "ms", "operations[0].type")
         # A lawful proposal edited to a missing catalog rule also fails closed, with no revision.
         lawful = fixtures.commit_proposal(
             self.kit, source_id=self.source["source_id"], candidates=[],

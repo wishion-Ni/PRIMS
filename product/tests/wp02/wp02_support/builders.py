@@ -95,8 +95,26 @@ def cf01_proposal(snapshot: ctxmod.ContextSnapshot | None = None) -> dict:
         "schema": "prims.proposal/1", "request_id": "req_cf01",
         "source": {"source_id": "src_cf01", "revision": 1, "text_sha256": loader.CF01_SOURCE_SHA256},
         "domain_id": "dom_synthetic_personal", "catalog_version": snapshot.context["catalog_version"],
-        "groups": [loader.ds10("s28_cf01_group")], "unresolved": [],
+        "groups": [_l1_aligned_assertion_anchors(loader.ds10("s28_cf01_group"))], "unresolved": [],
     }
+
+
+def _l1_aligned_assertion_anchors(group: dict) -> dict:
+    """Test-support copy of a fixture under the L1 VA-02 assertion-anchor equality rule.
+
+    The canonical DS-10 fixture bytes are unchanged.  Tests of unrelated CF01
+    semantics use this in-memory aligned copy; focused VA-02 tests start from
+    the raw fixture or restore a distinct anchor explicitly.
+    """
+    out = copy.deepcopy(group)
+    for op in out.get("operations", []):
+        if not isinstance(op, dict) or op.get("op") != "add_relation":
+            continue
+        ev = op.get("field_evidence")
+        assertion = ev.get("$assertion") if isinstance(ev, dict) else None
+        if isinstance(assertion, dict) and "anchor" in assertion and "anchor" in op:
+            assertion["anchor"] = copy.deepcopy(op["anchor"])
+    return out
 
 
 def cf01_shared() -> DoubleCatalogValidator:
