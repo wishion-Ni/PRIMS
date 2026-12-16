@@ -1718,7 +1718,7 @@
       "task_id": "R1-U1-B01",
       "attempt": "R1-U1-B01-A01",
       "owner": "Codex Foundation",
-      "status": "reserved_authorized",
+      "status": "checkpoint_review_passed",
       "owner_approval_date_jst": "2026-12-16",
       "authorization_parent_main": "7c2bc3d01549d67a18c7e8aef40e26930ffb0282",
       "baseline": "91461bf2f3cf3153c545618f29f08d41bf450865",
@@ -1760,7 +1760,86 @@
         "Baseline drift, unauthorized path, need new schema/mutation/frozen interface modification, material regression or authority exposure: HOLD; no automatic further repair.",
         "No real data, provider/network, new dependencies/spending, release, /8, I-2, L2, UI activation or accepted branch advance."
       ],
-      "retained_obligations": "All L1 and WP06 outstanding obligations retained. No full RP01 Owner acceptance; no HR closure. A1-P01 and remaining U1-B01 design only."
+      "retained_obligations": "All L1 and WP06 outstanding obligations retained. No full RP01 Owner acceptance; no HR closure. A1-P01 and remaining U1-B01 design only.",
+      "review_submission": {
+        "review": "R1-U1-B01-R01",
+        "reviewed_head": "876d0c82a261443d68de8a9251dbfb550540e451",
+        "reviewed_tree": "3f7b82ba2ece601749169864d5eb5c11f09093d0",
+        "implementation": "24c0823e305c9f70af114b6981a516502995718f",
+        "implementation_tree": "6c703c385def77614216217a8a29a43e4b791e2a",
+        "reviewed_main": "2dc9a0da487b313a423ed0b70cd0ba582918b245",
+        "reviewed_claim_blob": "3690eeed1a75112ab0ef99b31a52f663913a62c8",
+        "disposition": "PASS — READY FOR OWNER READ-ONLY CHECKPOINT ACCEPTANCE",
+        "independent_evidence": "DSH reviewer read-only temporary archive; 13/13 new tests PASS; hard-link alias refusal PASS (previous environment skip not reproduced); frozen identity PASS; context/readiness checks no holds. No independent full regression rerun. Implementer 1179 PASS/1 environmental skip, 1180 total, all 1167 prior IDs retained. Verified scope, durable discovery, pagination, authorization, mixed states, active approval binding, no scientific writes and batched state equivalence. No reviewer source writes or push.",
+        "finding": {
+          "id": "B01-SC-01",
+          "severity": "P1",
+          "status": "deferred_required_before_correction_write_workflow_or_real_use",
+          "description": "Existing write services permit approving/admitting a proposal pinned to old source revision after correction; active approval before correction can still admit. Before dispatch and before settlement stale source rejected/held correctly. Already admitted history and receipt preserved. Read port signals source_changed and refuses stale recovery; cannot prevent direct write-service calls. Not introduced or repaired by A01.",
+          "disposition": "Nonblocking for read-only checkpoint and bounded synthetic UI consumption with historical-only mode. No new correction path. Must resolve in evolution/write contract before enabling correction/supplement workflow or real-data use."
+        },
+        "limits": "No full HR acceptance, interface freeze, new write path, schema, provider, real data or release. Blocking code/path details absent; only latest-prior revision flags, no exhaustive history."
+      },
+      "checkpoint_acceptance": {
+        "review": "R1-U1-B01-R01",
+        "head": "876d0c82a261443d68de8a9251dbfb550540e451",
+        "tree": "3f7b82ba2ece601749169864d5eb5c11f09093d0",
+        "result": "Owner expressly accepted targeted read-only checkpoint and bounded A02 integration.",
+        "write_status": "Closed; retain exact branch and evidence. No further A01 writes.",
+        "limits": "No full HR acceptance, interface freeze, new write path, schema, provider, real data or release. Blocking code/path details absent; only latest-prior revision flags, no exhaustive history."
+      }
+    },
+    {
+      "claim_id": "R1-U1-B01-A02",
+      "task_id": "R1-U1-B01",
+      "attempt": "R1-U1-B01-A02",
+      "owner": "DSH Engineering",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "2dc9a0da487b313a423ed0b70cd0ba582918b245",
+      "baseline": "876d0c82a261443d68de8a9251dbfb550540e451",
+      "baseline_tree": "3f7b82ba2ece601749169864d5eb5c11f09093d0",
+      "baseline_branch": "task/R1-U1-B01-A01-workspace-read",
+      "publication_branch": "task/R1-U1-B01-A02-workspace-integration",
+      "workspace": "Reuse E:\\Development\\PRIMS-WT\\03-engineering and existing Engineering Project/conversation. Verify clean exact RP01 worktree; create designated task branch from accepted read candidate. No new registered worktree or project. Preserve all Foundation local changes (including reported 30 changes).",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "scope": "Bounded WP06 synthetic DEV integrated research workflow. Consume exact accepted WorkspaceReadPort in composition, connect Research Notes, Review & Organize and Research Library with durable discovery, reopening, pagination and bilingual presentation. No new persistence, scientific mutation semantics or provider.",
+      "allowed_paths": [
+        "product/prims/ui/common/",
+        "product/prims/ui/tk/",
+        "product/prims/app.py",
+        "product/tests/wp06/",
+        "product/README.md"
+      ],
+      "path_limit": "Only WP06 app/UI/tests/docs. Preserve exact workspace_query.py, test_workspace_query.py, all A01/RP01 evidence, existing facade/core/store/schema/query/request/review/admission/CLI/fixtures/governance. Do not alter test semantics outside authorized WP06 presentation updates. Composition may construct WorkspaceReadPort(facade.store) on service worker; UI must not access store/SQL/private APIs. No direct service bypass.",
+      "dependencies": [
+        "Accepted R1-U1-B01-A01/R01 exact read candidate",
+        "RP01 provisional bilingual UI baseline; integrated Owner acceptance still open",
+        "Frozen wp01-i1/7; accepted L1 integration unchanged",
+        "B01-SC-01 P1 open; synthetic-only historical-source guard required"
+      ],
+      "merge_rules": "Start accepted read candidate from exact ref, merge current authoritative main governance-only, confirm product bytes unchanged. Publish only designated task branch non-force; preserve read candidate and old UI/integration/main branches. Stop on unexpected ref/dirty worktree/conflict.",
+      "requirements": [
+        "Use existing single service worker. Construct WorkspaceReadPort(facade.store) in service composition only, use its real typed Page/Cursor/WorkspaceSource/WorkspaceRequest/WorkspaceGroup/ApprovalReference data. No duplicate database query or persisted UI task list. Discover on startup/reopen and refresh after successful save, request, review state change/admission; refresh from zero for evolving state, preserve selection and drafts; stable bounded pagination, handle denied/incomplete separately; no global counts inferred from page. No automatic dispatch or retry.",
+        "Research Notes: human-readable source preview, date/time displayed with explicit local offset and original UTC available, distinguish manual_structured from ordinary notes (no raw JSON in default list; honest structured source label and exact evidence on demand). Distinct same-text entries remain distinct. Status from durable current revision flags plus actual request/group page where loaded; no request only on authorized complete evidence; if request exists but state detail not fetched, say so. From selected note open its actual organizing task without ID typing. Preserve raw note and existing capture/recovery.",
+        "Review & Organize: default real work inbox with saved unrequested sources, existing requests, actual proposal/group statuses; explicit selection of multiple requests per exact source revision, load more using returned Cursor, resume existing proposal via open_review; preserve historical prior-revision flags without claiming exhaustive history. Do not infer finished from committed proposal or one admitted group; distinguish mixed, pending, deferred, blocked, rejected, approved, admitted, unknown, held, timeout and no proposal. Dispatched is last recorded handoff, not live processing. Arbitrary text remains saved but actual AI unavailable. Only explicitly supported synthetic note can request fixture, with explicit user action; if existing request present resume by default; no automatic duplicate requests or resend.",
+        "B01-SC-01: changed-source proposals are historical-only. In service adapter, guard every review mutation entry (approve, defer, edit, reject, reopen, admit), recovery and use of cached approval against freshly authorized exact source/current revision and exact selection; if changed, denied, ambiguous or stale, fail closed before forwarding. GUI disables actions, displays reason and original/current source; historical inspection allowed. No new correction/supplement controls. These are synthetic UI adapter safeguards, not transaction-atomic repair; concurrent external correction remains a limitation and real use prohibited. No claim P1 closed. Do not hide already-admitted history or rewrite receipts. No cached reference reuse for changed sources; recover via exact selection only and explicit user admission still required; surface refusal without bypass.",
+        "Research Library: retain actual candidate search/record/relation/source reads and show lawful admitted information from existing supported APIs; open actual source-linked objects when known from admission receipts/session or existing authorized search. Read port group status alone does not enumerate receipt effects/record IDs; no fake cross-restart admitted-object list or graph; if missing exact public link report limitation, do not add API/SQL. Preserve navigation back to original source.",
+        "Preserve zh-Hans/en dictionary and human-readable presentation; localize added inbox, statuses, errors and empty/denied/partial states. Language switch no service writes/draft loss. Advanced IDs/diagnostics hidden; no fabricated block reasons or AI replies. Existing simulated comments remain clearly session-only.",
+        "Tests: actual existing synthetic root saved notes + reopen; source list without requests and manual structured, multiple requests, resume existing proposal without new capture/dispatch, active approval recover after restart and explicit admit, mixed group states, pagination/denial, exact historic source view, changed-source guard on every action incl cached approval, stale correction after opening before action, no unintended writes or fixture deliveries on reads/reopen, bilingual switch and drafts, actual source-linked library where supported. Preserve all 1180 prior IDs, run one combined regression and frozen/context/readiness checks, accurately report hard-link environment skips. Actual visible Tk smoke, human Owner NOT_RUN until performed. No separate broad independent review for bounded WP06-only implementation."
+      ],
+      "checkpoint": "READY FOR OWNER INTEGRATED WORKSPACE ACCEPTANCE, after implementer tests and remote scope verification. Owner actually reopens earlier synthetic store and discovers notes and prior requests without IDs; verify navigation, explicit fixture and review/admission, read-only historical view. This is partial synthetic MVP, not real AI or final HR acceptance.",
+      "evidence_path": "product/tests/wp06/EVIDENCE_R1-U1-B01-A02.md",
+      "stop_criteria": [
+        "Baseline mismatch, unauthorized file, needed read-port/core/schema/authority/write change, unsafe historical handling or material regression: HOLD; no scope expansion.",
+        "No real data/provider/network/model call, new dependencies, spending, Qt activation, /8, I-2, L2, integration/main advancement, automatic further repair or release."
+      ],
+      "retained_obligations": "B01-SC-01 P1 open, R01 O-1–O-3, R02 O-4, all WP02/WP03 deferred findings, HR-01–08, S-UI1/O-2, I-2, provider, recovery/installed gates retained."
     }
   ],
   "ui01_continuation": {
@@ -2492,7 +2571,7 @@
     ],
     "planning": "Project Control authorized read-only MVP Gap Assessment against accepted L1, DS-12, WP01–WP06 and UI01. Assess reuse, feedback persistence and revision/context contracts, UI stack, dependencies, parallelism, actual effort/review budget and shortest safe path; suggest bounded claims. Proposed HR/U1/A1/D1/S1 identifiers are planning labels, not task claims.",
     "ui_boundary": "UI01 remains isolated evidence; no merge. PySide6 conditionally preferred, not activated; existing O-2/S-UI1/licence obligations retained. WP06 product work requires separate claim. No alternate ungoverned scientific store or direct UI database writes.",
-    "limits": "Registered read-only U1-B01-A01 candidate is authorized; original RP01 writes suspended. All other U1-B01/A1-P01 work design-only. No frozen interface change, schema, /8, I-2, L2, actual provider, real data, new dependencies/spending, formal UI activation or release.",
+    "limits": "A02 bounded synthetic WP06 integration authorized. A01 read checkpoint closed; RP01 write authority suspended. Remaining U1-B01 evolution/feedback and A1-P01 design only. No interface/schema change, real AI/data, historical correction writes, dependencies, spending or release.",
     "preparation": {
       "id": "R1-U1-P01",
       "status": "accepted",
@@ -2526,7 +2605,7 @@
       "scope": "Distinguish correction of original entry (immutable revision), late factual supplement (independent source with explicit typed target link and observation/recorded times), changed interpretation (hypothesis/evidence and review), and correction of admitted record/relation (explicit revision or compensating change). Exact old sources/receipts preserved. Assess source-correction impact on current/pending proposals and admitted records; verify stale/approval rules; no automatic retroactive mutation, no ungoverned link or new mutation authority. Reuse existing capture/get_source/correct_capture/revise_record only after explicit contract and lawful workflow acceptance."
     },
     "workflow_remediation": {
-      "status": "owner_authorized_first_bounded_read_only_slice",
+      "status": "read_checkpoint_accepted_workspace_integration_authorized",
       "claim_id": "R1-U1-B01-A01",
       "decision_date_jst": "2026-12-16",
       "reason": "Stream saved notes but Review empty after restart. Owner requested continued remediation. Read-only additive discovery candidate first, then WP06 integrated queue and source navigation, then feedback/evolution write contract and A1 provider readiness. No existing frozen service signature/schema changes; remaining design-only scopes and real-use gates unchanged.",
@@ -2535,7 +2614,20 @@
         "Separate WP06 consumption and actual Owner interaction",
         "Consolidated feedback/evolution persistence and source correction safety design",
         "A1 real-provider prerequisites and explicit activation"
-      ]
+      ],
+      "accepted_read": {
+        "head": "876d0c82a261443d68de8a9251dbfb550540e451",
+        "tree": "3f7b82ba2ece601749169864d5eb5c11f09093d0",
+        "review": "R1-U1-B01-R01"
+      },
+      "integration_claim": "R1-U1-B01-A02",
+      "source_correction_finding": {
+        "id": "B01-SC-01",
+        "severity": "P1",
+        "status": "deferred_required_before_correction_write_workflow_or_real_use",
+        "description": "Existing write services permit approving/admitting a proposal pinned to old source revision after correction; active approval before correction can still admit. Before dispatch and before settlement stale source rejected/held correctly. Already admitted history and receipt preserved. Read port signals source_changed and refuses stale recovery; cannot prevent direct write-service calls. Not introduced or repaired by A01.",
+        "disposition": "Nonblocking for read-only checkpoint and bounded synthetic UI consumption with historical-only mode. No new correction path. Must resolve in evolution/write contract before enabling correction/supplement workflow or real-data use."
+      }
     }
   }
 }
