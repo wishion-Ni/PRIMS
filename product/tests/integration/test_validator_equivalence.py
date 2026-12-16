@@ -30,6 +30,27 @@ def _table_counts(env):
     return {table: env.count(table) for table in _WATCHED_TABLES}
 
 
+def _assert_all_blocked_durable(case, env, ack, result):
+    case.assertEqual((result["outcome"], result["validation_state"]),
+                     ("held_persisted", "all_blocked"))
+    case.assertIsNone(result["proposal_id"])
+    case.assertEqual(result["groups"], [])
+    case.assertEqual(env.count("proposal"), 0)
+    rows = env.outcome(ack)
+    case.assertEqual([(r[0], r[1]) for r in rows], [("held", "NO_REVIEWABLE_GROUP")])
+    held_id = rows[0][2]
+    case.assertTrue(held_id)
+    case.assertEqual(env.count("held_response"), 1)
+    raw = env.one("SELECT length(raw_bytes) FROM request_attempt WHERE attempt_id = ?",
+                  ack["attempt_id"])
+    case.assertGreater(raw, 0)
+    case.assertEqual(env.one("SELECT length(raw_bytes) FROM held_response WHERE held_id = ?",
+                             held_id), raw)
+    for table in ("group_admission", "operation_anchor", "relation"):
+        case.assertEqual(env.count(table), 0, table)
+    case.assertEqual(env.count("record"), 2)
+
+
 class ValidatorEquivalenceTests(unittest.TestCase):
     def test_valid_group_digest_pins_base_anchors_and_review_batch_equivalence(self) -> None:
         with l1_env("l1-diff-valid") as env:
@@ -620,25 +641,30 @@ class ValidatorEquivalenceTests(unittest.TestCase):
                 self.assertEqual(env.count("proposal"), 0)
 
     def test_j2_nul_evidence_restored_and_residual_wp02_validity(self) -> None:
+        # RP02 test ID retained; S01 closes the residual so WP02, shared and WP03 refuse.
         expected_path = "operations[0].field_evidence"
         for field in ("reason", "derivation"):
             with self.subTest(field=field), l1_env("l1-rp02-j2-nul-" + field) as env:
                 value = "synthetic\x00" + field
                 _cap, ack, result, ctx = I.commit_response(
-                    env, lambda c: [I.evidence_text_group(c, "g1", field=field, value=value)])
+                    env, lambda c: [I.valid_measure_group(c, "g1"),
+                                    I.evidence_text_group(c, "g2", field=field, value=value)])
                 self.assertEqual((result["outcome"], result["validation_state"]),
-                                 ("proposal_committed", "valid"))
+                                 ("proposal_committed", "partially_blocked"))
                 proposal_id = result["proposal_id"]
-                stored = I.wp02_states(env, proposal_id)["g1"]
-                self.assertEqual((stored["status"], stored["codes"]), ("valid", []))
-                groups = I.payload_groups(env, proposal_id)
-                group = groups["g1"]
+                stored = I.wp02_states(env, proposal_id)
+                self.assertEqual((stored["g1"]["status"], stored["g1"]["codes"]), ("valid", []))
+                self.assertEqual(stored["g2"]["status"], "blocked")
                 self.assertEqual(
-                    group["operations"][0]["field_evidence"]["attributes.occurred"][field], value)
-                shared, codes = I.shared_validate(env, ctx, group)
-                self.assertEqual((shared.status, codes), ("valid", []))
+                    [(c["class"], c["code"], c["path"]) for c in stored["g2"]["codes"]],
+                    [("block", "GROUP_SEMANTIC", expected_path)])
+                groups = I.payload_groups(env, proposal_id)
+                others = I.group_temp_ids(groups, exclude_key="g2")
+                shared, codes = I.shared_validate(
+                    env, ctx, groups["g2"], index=1, other_temp_ids=others)
+                self.assertEqual(codes, [("block", "GROUP_SEMANTIC", expected_path)])
                 batch = I.open_batch(env, ack["request_id"])
-                grp = I.group_of(batch, "g1")
+                grp = I.group_of(batch, "g2")
                 before = _table_counts(env)
                 for decision in ("approve", "defer"):
                     with self.assertRaises(PrimsError) as cm:
@@ -648,22 +674,14 @@ class ValidatorEquivalenceTests(unittest.TestCase):
                     self.assertEqual((cm.exception.code, cm.exception.detail.get("path")),
                                      ("GROUP_SEMANTIC", expected_path))
                 with self.assertRaises(PrimsError) as cm:
-                    I.edit(env, proposal_id, 1, grp, copy.deepcopy(group),
+                    I.edit(env, proposal_id, 1, grp, copy.deepcopy(groups["g2"]),
                            op_id="rp02-j2-nul-" + field + "-edit")
                 self.assertEqual((cm.exception.code, cm.exception.detail.get("path")),
                                  ("GROUP_SEMANTIC", expected_path))
                 self.assertEqual(_table_counts(env), before)
                 self.assertEqual(
-                    I.payload_groups(env, proposal_id)["g1"]["operations"][0]
+                    I.payload_groups(env, proposal_id)["g2"]["operations"][0]
                     ["field_evidence"]["attributes.occurred"][field], value)
-        # Label NUL is a pre-existing HOLD admission constraint, not an RP01/RP02 regression.
-        with l1_env("l1-rp02-j2-label-nul") as env:
-            _cap, _ack, result, ctx = I.commit_response(
-                env, lambda c: [I.label_group(c, "g1", "x\x00y")])
-            self.assertEqual((result["outcome"], result["validation_state"]),
-                             ("proposal_committed", "valid"))
-            group = I.payload_groups(env, result["proposal_id"])["g1"]
-            self.assertEqual(I.wp03_validate(env, ctx, group)["classification"], "accepted")
 
     def test_j3_catalog_without_evidence_status_is_typed_refusal(self) -> None:
         with l1_env("l1-rp02-j3") as env:
@@ -672,19 +690,26 @@ class ValidatorEquivalenceTests(unittest.TestCase):
             self.assertEqual(installed["receipt"]["catalog_version"], version)
             self.assertEqual(env.catalog_version(), version)
             _cap, ack, result, ctx = I.commit_response(
-                env, lambda c: [I.relation_without_evidence_status_group(c)])
+                env, lambda c: [I.valid_used_instrument_group(c, "g1"),
+                                I.relation_without_evidence_status_group(c, "g2")])
             self.assertEqual((result["outcome"], result["validation_state"]),
-                             ("proposal_committed", "valid"))
+                             ("proposal_committed", "partially_blocked"))
             proposal_id = result["proposal_id"]
-            stored = I.wp02_states(env, proposal_id)["g1"]
-            self.assertEqual((stored["status"], stored["codes"]), ("valid", []))
+            stored = I.wp02_states(env, proposal_id)
+            self.assertEqual((stored["g1"]["status"], stored["g1"]["codes"]), ("valid", []))
+            self.assertEqual(stored["g2"]["status"], "blocked")
+            self.assertEqual(
+                [(c["class"], c["code"], c["path"]) for c in stored["g2"]["codes"]],
+                [("block", "GROUP_SEMANTIC", "operations[1].qualifiers")])
             groups = I.payload_groups(env, proposal_id)
-            group = groups["g1"]
+            group = groups["g2"]
             self.assertNotIn("evidence_status", group["operations"][1]["qualifiers"])
-            shared, codes = I.shared_validate(env, ctx, group)
-            self.assertEqual((shared.status, codes), ("valid", []))
+            others = I.group_temp_ids(groups, exclude_key="g2")
+            shared, codes = I.shared_validate(env, ctx, group, index=1,
+                                              other_temp_ids=others)
+            self.assertEqual(codes, [("block", "GROUP_SEMANTIC", "operations[1].qualifiers")])
             batch = I.open_batch(env, ack["request_id"])
-            grp = I.group_of(batch, "g1")
+            grp = I.group_of(batch, "g2")
             before = _table_counts(env)
             for decision in ("approve", "defer"):
                 with self.assertRaises(PrimsError) as cm:
@@ -701,7 +726,231 @@ class ValidatorEquivalenceTests(unittest.TestCase):
             self.assertEqual(_table_counts(env), before)
             self.assertNotIn(
                 "evidence_status",
-                I.payload_groups(env, proposal_id)["g1"]["operations"][1]["qualifiers"])
+                I.payload_groups(env, proposal_id)["g2"]["operations"][1]["qualifiers"])
+
+    def test_j2a_label_nul_shared_and_public_paths(self) -> None:
+        expected = [("block", "GROUP_SEMANTIC", "operations[0].label")]
+        with l1_env("l1-s01-j2a-mixed") as env:
+            _cap, ack, result, ctx = I.commit_response(
+                env, lambda c: [I.valid_measure_group(c, "g1"),
+                                I.label_group(c, "g2", "x\x00y")])
+            self.assertEqual((result["outcome"], result["validation_state"]),
+                             ("proposal_committed", "partially_blocked"))
+            proposal_id = result["proposal_id"]
+            stored = I.wp02_states(env, proposal_id)
+            self.assertEqual((stored["g1"]["status"], stored["g1"]["codes"]), ("valid", []))
+            self.assertEqual(stored["g2"]["status"], "blocked")
+            self.assertEqual(
+                [(c["class"], c["code"], c["path"]) for c in stored["g2"]["codes"]], expected)
+            groups = I.payload_groups(env, proposal_id)
+            others = I.group_temp_ids(groups, exclude_key="g2")
+            shared, codes = I.shared_validate(
+                env, ctx, groups["g2"], index=1, other_temp_ids=others)
+            self.assertEqual(codes, expected)
+            batch = I.open_batch(env, ack["request_id"])
+            g2 = I.group_of(batch, "g2")
+            self.assertEqual(g2["group_state"], "blocked")
+            before = _table_counts(env)
+            for decision in ("approve", "defer"):
+                with self.assertRaises(PrimsError) as cm:
+                    I.decide(env, proposal_id, 1, g2, decision=decision,
+                             acknowledged=g2["codes"], op_id="s01-j2a-" + decision)
+                self.assertEqual((cm.exception.code, cm.exception.detail.get("path")),
+                                 ("GROUP_SEMANTIC", "operations[0].label"))
+            with self.assertRaises(PrimsError) as cm:
+                I.edit(env, proposal_id, 1, g2, copy.deepcopy(groups["g2"]),
+                       op_id="s01-j2a-edit-blocked")
+            self.assertEqual((cm.exception.code, cm.exception.detail.get("path")),
+                             ("GROUP_SEMANTIC", "operations[0].label"))
+            self.assertEqual(_table_counts(env), before)
+        with l1_env("l1-s01-j2a-edit") as env:
+            _cap, ack, result, ctx = I.commit_response(
+                env, lambda c: [I.valid_measure_group(c, "g1")])
+            proposal_id = result["proposal_id"]
+            batch = I.open_batch(env, ack["request_id"])
+            group = I.group_of(batch, "g1")
+            before = _table_counts(env)
+            with self.assertRaises(PrimsError) as cm:
+                I.edit(env, proposal_id, 1, group, I.label_group(ctx, "g1", "x\x00y"),
+                       op_id="s01-j2a-edit-nul")
+            self.assertEqual((cm.exception.code, cm.exception.detail.get("path")),
+                             ("GROUP_SEMANTIC", "operations[0].label"))
+            self.assertEqual(_table_counts(env), before)
+            good = "测量氧化镓薄膜"
+            edited = I.edit(env, proposal_id, 1, group,
+                            I.label_group(ctx, "g1", good), op_id="s01-j2a-edit-unicode")
+            self.assertEqual(edited["proposal_revision"], 2)
+            self.assertEqual(
+                I.payload_groups(env, proposal_id, 2)["g1"]["operations"][0]["label"], good)
+
+    def test_j3_missing_supplied_status_and_legal_catalog_controls(self) -> None:
+        expected = [("block", "GROUP_SEMANTIC", "operations[1].qualifiers")]
+        with l1_env("l1-s01-j3-supplied-missing") as env:
+            _cap, ack, result, ctx = I.commit_response(
+                env, lambda c: [I.valid_measure_group(c, "g1"),
+                                I.relation_without_evidence_status_group(c, "g2")])
+            self.assertEqual((result["outcome"], result["validation_state"]),
+                             ("proposal_committed", "partially_blocked"))
+            proposal_id = result["proposal_id"]
+            stored = I.wp02_states(env, proposal_id)
+            self.assertEqual((stored["g1"]["status"], stored["g1"]["codes"]), ("valid", []))
+            self.assertEqual(
+                [(c["class"], c["code"], c["path"]) for c in stored["g2"]["codes"]], expected)
+            groups = I.payload_groups(env, proposal_id)
+            others = I.group_temp_ids(groups, exclude_key="g2")
+            _shared, codes = I.shared_validate(
+                env, ctx, groups["g2"], index=1, other_temp_ids=others)
+            self.assertEqual(codes, expected)
+        with l1_env("s01-j3-cat-supplied") as env:
+            installed = I.install_catalog_without_evidence_status(env)
+            self.assertEqual(installed["receipt"]["catalog_version"],
+                             "prims.catalog/l1-rp02-no-evidence-status")
+            _cap, ack, result, ctx = I.commit_response(
+                env, lambda c: [I.valid_used_instrument_group(c, "g1"),
+                                I.measure_group(c, "g2")])
+            self.assertEqual((result["outcome"], result["validation_state"]),
+                             ("proposal_committed", "partially_blocked"))
+            stored = I.wp02_states(env, result["proposal_id"])
+            self.assertEqual(
+                [(c["class"], c["code"], c["path"]) for c in stored["g2"]["codes"]], expected)
+            self.assertEqual((stored["g1"]["status"], stored["g1"]["codes"]), ("valid", []))
+
+    def test_s01_mixed_sibling_and_all_blocked_settlement(self) -> None:
+        families = (
+            ("j2_reason", False,
+             lambda c: I.evidence_text_group(c, "g2", field="reason", value="x\x00y"),
+             "operations[0].field_evidence"),
+            ("j2_derivation", False,
+             lambda c: I.evidence_text_group(c, "g2", field="derivation", value="x\x00y"),
+             "operations[0].field_evidence"),
+            ("j2a_label", False, lambda c: I.label_group(c, "g2", "x\x00y"),
+             "operations[0].label"),
+            ("j3_catalog", True,
+             lambda c: I.relation_without_evidence_status_group(c, "g2"),
+             "operations[1].qualifiers"),
+        )
+        for name, custom, invalid_builder, expected_path in families:
+            with self.subTest(family=name, mode="mixed"), \
+                    l1_env("l1-s01-mixed-" + name) as env:
+                if custom:
+                    I.install_catalog_without_evidence_status(env)
+                valid_builder = (I.valid_used_instrument_group if custom
+                                 else I.valid_measure_group)
+                _cap, ack, result, ctx = I.commit_response(
+                    env, lambda c, valid_builder=valid_builder,
+                    invalid_builder=invalid_builder: [valid_builder(c, "g1"),
+                                                      invalid_builder(c)])
+                self.assertEqual((result["outcome"], result["validation_state"]),
+                                 ("proposal_committed", "partially_blocked"))
+                proposal_id = result["proposal_id"]
+                stored = I.wp02_states(env, proposal_id)
+                self.assertEqual((stored["g1"]["status"], stored["g1"]["codes"]),
+                                 ("valid", []))
+                expected = [("block", "GROUP_SEMANTIC", expected_path)]
+                self.assertEqual(
+                    [(c["class"], c["code"], c["path"]) for c in stored["g2"]["codes"]],
+                    expected)
+                groups = I.payload_groups(env, proposal_id)
+                others = I.group_temp_ids(groups, exclude_key="g2")
+                _shared, codes = I.shared_validate(
+                    env, ctx, groups["g2"], index=1, other_temp_ids=others)
+                self.assertEqual(codes, expected)
+                batch = I.open_batch(env, ack["request_id"])
+                g1 = I.group_of(batch, "g1")
+                g2 = I.group_of(batch, "g2")
+                self.assertEqual((g1["group_state"], g2["group_state"]),
+                                 ("pending_review", "blocked"))
+                before = {t: env.count(t) for t in
+                          ("record", "relation", "field_evidence", "operation_anchor",
+                           "group_admission", "proposal_revision")}
+                approved = I.decide(env, proposal_id, 1, g1, acknowledged=[],
+                                    op_id="s01-mixed-" + name + "-approve")
+                admitted = I.admit(env, proposal_id, 1, g1,
+                                   approved["approval"]["approval_id"],
+                                   op_id="s01-mixed-" + name + "-admit")
+                receipt = admitted["receipt"]
+                self.assertEqual(receipt["schema"], "prims.admission.receipt/1")
+                self.assertTrue(receipt["source_links"])
+                self.assertEqual(len(receipt["records"]), 1)
+                expected_relations = 1 if custom else 2
+                self.assertEqual(len(receipt["relations"]), expected_relations)
+                after = {t: env.count(t) for t in before}
+                self.assertEqual(after["record"] - before["record"], 1)
+                self.assertEqual(after["relation"] - before["relation"],
+                                 expected_relations)
+                self.assertEqual(after["group_admission"] - before["group_admission"], 1)
+                self.assertGreater(after["field_evidence"] - before["field_evidence"], 0)
+                self.assertGreater(after["operation_anchor"] - before["operation_anchor"], 0)
+                self.assertEqual(
+                    [(c["class"], c["code"], c["path"])
+                     for c in I.wp02_states(env, proposal_id)["g2"]["codes"]],
+                    expected)
+                self.assertIsNone(env.one(
+                    "SELECT 1 FROM group_admission WHERE group_id = ?", g2["group_id"]))
+                reopened = I.open_batch(env, ack["request_id"])
+                self.assertEqual(I.group_of(reopened, "g1")["group_state"], "admitted")
+                self.assertEqual(I.group_of(reopened, "g2")["group_state"], "blocked")
+            with self.subTest(family=name, mode="all_blocked"), \
+                    l1_env("l1-s01-allblocked-" + name) as env:
+                if custom:
+                    I.install_catalog_without_evidence_status(env)
+                _cap, ack, result, _ctx = I.commit_response(
+                    env, lambda c, invalid_builder=invalid_builder: [invalid_builder(c)])
+                _assert_all_blocked_durable(self, env, ack, result)
+
+    def test_s01_combined_faults_primary_order(self) -> None:
+        expected = [("block", "GROUP_SEMANTIC", "operations[0].label"),
+                    ("block", "GROUP_ANCHOR", "operations[0].anchor")]
+        with l1_env("l1-s01-combined") as env:
+            def combined(c):
+                group = I.label_group(c, "g2", "x\x00y")
+                del group["operations"][0]["anchor"]
+                return group
+
+            _cap, ack, result, ctx = I.commit_response(
+                env, lambda c: [I.valid_measure_group(c, "g1"), combined(c)])
+            self.assertEqual((result["outcome"], result["validation_state"]),
+                             ("proposal_committed", "partially_blocked"))
+            proposal_id = result["proposal_id"]
+            stored = I.wp02_states(env, proposal_id)["g2"]
+            self.assertEqual(
+                [(c["class"], c["code"], c["path"]) for c in stored["codes"]], expected)
+            groups = I.payload_groups(env, proposal_id)
+            others = I.group_temp_ids(groups, exclude_key="g2")
+            shared, codes = I.shared_validate(
+                env, ctx, groups["g2"], index=1, other_temp_ids=others)
+            self.assertEqual(codes, expected)
+            self.assertEqual((shared.primary.code, shared.primary.path),
+                             ("GROUP_SEMANTIC", "operations[0].label"))
+            batch = I.open_batch(env, ack["request_id"])
+            g2 = I.group_of(batch, "g2")
+            before = _table_counts(env)
+            for decision in ("approve", "defer"):
+                with self.assertRaises(PrimsError) as cm:
+                    I.decide(env, proposal_id, 1, g2, decision=decision,
+                             acknowledged=g2["codes"], op_id="s01-combined-" + decision)
+                self.assertEqual((cm.exception.code, cm.exception.detail.get("path")),
+                                 ("GROUP_SEMANTIC", "operations[0].label"))
+            with self.assertRaises(PrimsError) as cm:
+                I.edit(env, proposal_id, 1, g2, copy.deepcopy(groups["g2"]),
+                       op_id="s01-combined-edit")
+            self.assertEqual((cm.exception.code, cm.exception.detail.get("path")),
+                             ("GROUP_SEMANTIC", "operations[0].label"))
+            self.assertEqual(_table_counts(env), before)
+        with l1_env("l1-s01-combined-edit") as env:
+            _cap, ack, result, ctx = I.commit_response(
+                env, lambda c: [I.valid_measure_group(c, "g1")])
+            proposal_id = result["proposal_id"]
+            batch = I.open_batch(env, ack["request_id"])
+            group = I.group_of(batch, "g1")
+            bad = I.label_group(ctx, "g1", "测" * 4001)
+            del bad["operations"][0]["anchor"]
+            before = _table_counts(env)
+            with self.assertRaises(PrimsError) as cm:
+                I.edit(env, proposal_id, 1, group, bad, op_id="s01-combined-edit-4001")
+            self.assertEqual((cm.exception.code, cm.exception.detail.get("path")),
+                             ("GROUP_SEMANTIC", "operations[0].label"))
+            self.assertEqual(_table_counts(env), before)
 
     def test_frozen_schema_interface_and_historical_receipt_identity(self) -> None:
         self.assertEqual(facade_mod.INTERFACE_REVISION, "wp01-i1/7")

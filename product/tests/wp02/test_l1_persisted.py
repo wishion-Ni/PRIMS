@@ -90,6 +90,24 @@ class CatalogAdapterTests(unittest.TestCase):
                                                  dict(ok, extra="x")))
         self.assertTrue(self.port.check_relation(None, "nope", "measurement_event", "specimen", ok))
 
+    def test_relation_catalog_must_declare_evidence_status(self):
+        cat = load_fixture("ds10/catalog.json")
+        cat["relation_types"]["measured_specimen"]["qualifiers"].pop("evidence_status", None)
+        port = svc.CatalogEnginePort(cat)
+        problems = port.check_relation(
+            None, "measured_specimen", "measurement_event", "specimen", {"role": "specimen"})
+        self.assertTrue(any(p.code == "GROUP_SEMANTIC" and p.path == "qualifiers"
+                            and p.reason == "qualifier_missing" for p in problems))
+        supplied = port.check_relation(
+            None, "measured_specimen", "measurement_event", "specimen",
+            {"role": "specimen", "evidence_status": "stated"})
+        self.assertTrue(supplied)
+        self.assertTrue(all(p.path == "qualifiers" for p in supplied))
+        self.assertEqual(
+            self.port.check_relation(
+                None, "measured_specimen", "measurement_event", "specimen",
+                {"role": "specimen", "evidence_status": "stated"}), [])
+
     def test_deferred_capabilities_fail_closed(self):
         self.assertFalse(self.port.allows_logical_reference(None, "measured_specimen", "object"))
         self.assertFalse(self.port.allows_pending_participant(None, "measured_specimen", "object"))

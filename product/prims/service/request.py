@@ -142,6 +142,8 @@ class CatalogEnginePort:
         for q in qualifiers:
             if q not in r.qualifiers:
                 out.append(Problem("GROUP_SEMANTIC", "qualifiers", "qualifier_not_declared"))
+        if "evidence_status" not in r.qualifiers:
+            out.append(Problem("GROUP_SEMANTIC", "qualifiers", "qualifier_missing"))
         return out
 
     def allows_logical_reference(self, catalog, rel_type, endpoint):

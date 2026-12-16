@@ -206,6 +206,13 @@ def relation_without_evidence_status_group(ctx, key="g1"):
     return group
 
 
+def valid_used_instrument_group(ctx, key="g1"):
+    """A valid sibling under the synthetic catalog lacking measured_specimen evidence_status."""
+    group = measure_group(ctx, key)
+    group["operations"] = [group["operations"][0], group["operations"][2]]
+    return group
+
+
 def missing_operation_anchor_group(ctx, key="g2", op_index=0):
     group = measure_group(ctx, key)
     del group["operations"][op_index]["anchor"]

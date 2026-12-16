@@ -34,6 +34,7 @@ from typing import Any, Mapping, Sequence
 
 from . import codes
 from .envelope import anchor_valid
+from .limits import V1_LIMITS
 from .ports import (
     EDGE_ONLY, EDGE_OR_UNKNOWN, FALLBACK_LOCATION, FALLBACK_REASON, OPTIONAL, SAFE_LOCATIONS,
     SAFE_REASONS, MissingSharedPort, Problem, SharedCatalogValidator,
@@ -54,6 +55,7 @@ EVIDENCE_STATUSES = ("stated", "inferred", "pending")
 # endpoint unresolved. It lives in the existing qualifiers container; it is not a new wire field.
 UNRESOLVED_PARTICIPANT = "unresolved_participant"
 STATED_CERTAINTY = ("explicit_statement", "deterministic_normalization")
+_FIELD_TEXT_LIMIT = V1_LIMITS.string_code_points
 _GROUP_CODES = frozenset({
     codes.GROUP_SEMANTIC, codes.GROUP_ANCHOR, codes.GROUP_REF_UNAVAILABLE, codes.GROUP_TRUSTED_CONTEXT,
     codes.GROUP_TEMP_DUPLICATE, codes.GROUP_INDEPENDENCE, codes.GROUP_SCOPE,
@@ -97,6 +99,17 @@ def _is_str(v: Any) -> bool:
 
 def _nonblank(v: Any) -> bool:
     return isinstance(v, str) and bool(v.strip())
+
+
+def _field_text_ok(v: Any) -> bool:
+    """Existing DS-10 string-field constraints for labels and evidence text (pure)."""
+    if not isinstance(v, str) or "\x00" in v or len(v) > _FIELD_TEXT_LIMIT:
+        return False
+    try:
+        v.encode("utf-8", "strict")
+    except UnicodeEncodeError:
+        return False
+    return True
 
 
 def asserted_value_paths(prefix: str, name: str, value: Any) -> set[str]:
@@ -216,7 +229,8 @@ class _GroupValidator:
             return None
         basis = entry["basis"]
         text_fields = ("derivation", "reason")
-        if any(k in entry and (not isinstance(entry[k], str) or not entry[k].strip()) for k in text_fields):
+        if any(k in entry and (not _field_text_ok(entry[k]) or not entry[k].strip())
+               for k in text_fields):
             self.add(codes.GROUP_SEMANTIC, path, "evidence_text_field")
             return None
         if basis == "source_anchor":
@@ -270,6 +284,8 @@ class _GroupValidator:
             self.add(codes.GROUP_SEMANTIC, p + ".temp_id", "empty_temp_id")
         if not _is_str(op["label"]) or not op["label"].strip():
             self.add(codes.GROUP_SEMANTIC, p + ".label", "empty_label")
+        elif not _field_text_ok(op["label"]):
+            self.add(codes.GROUP_SEMANTIC, p + ".label", "label_text_field")
         self._operation_anchor(op, p)
         typed = _is_str(op["type"])
         attrs = op["attributes"] if isinstance(op["attributes"], dict) else None
