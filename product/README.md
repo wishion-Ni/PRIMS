@@ -8,6 +8,10 @@ Organize / 智能整理**, and **Research Library / 科研资料库**. The inter
 defaults to English and can be switched to Simplified Chinese from the language
 selector; the preference is session-only and switching preserves scientific
 state and drafts.
+The workspace consumes the accepted read-only `WorkspaceReadPort` for durable
+source, request and review-state discovery. **Research Notes** shows saved notes
+and manual structured entries; **Review & Organize** exposes a persisted work
+inbox and reopens existing proposals without request-ID typing.
 
 ## Launch the workspace (Windows)
 
@@ -22,6 +26,10 @@ python -X utf8 product/tests/wp06/launch_workspace.py --dev-root C:\Temp\prims-w
 - `--dev-root` with no store creates a fresh synthetic store, catalog and two
   seeded candidate records.
 - Reusing the same `--dev-root` **reopens the same store** without overwriting it.
+- `C:\Temp\prims-wp06-owner` is the Owner's previous synthetic acceptance store;
+  reusing that path with this command reopens it without overwriting or
+  recreating it. Automated tests use separate synthetic roots and do not modify
+  that Owner store.
 - `--new` refuses to run if that store already exists. Use a different
   `--dev-root` for a separate fresh store.
 - The launcher owns the test-only synthetic route/egress/fixture seams through
@@ -35,57 +43,58 @@ python -X utf8 product/tests/wp06/launch_workspace.py --dev-root C:\Temp\prims-w
 
 ## Owner interactive test sequence — English
 
-1. **Research Notes:** type synthetic notes (including Chinese/English and line
-   breaks) and press **Save note**. Confirm the receipt-backed status and open
-   the saved source from the readable list.
-2. **Restart:** close the window and rerun the same command with the same
-   `--dev-root`. Confirm the notes are listed and openable.
-3. **Search:** search saved notes from the Stream tab; inspect search coverage
-   and projection lag.
-4. **Synthetic scenario:** in **Review & Organize**, choose the supported scenario and
-   press **Capture scenario note**. Then press **Request synthetic fixture
-   proposal**. This creates a real WP02 proposal from the deterministic DEV
-   fixture; it is visibly labelled synthetic.
-5. **Review:** inspect the readable proposed activities, research objects,
-   relations, quantities/unknowns, evidence, exact source quotes and unresolved
-   information. Select a group to see its state and review notices.
-6. **Direct edit:** use the readable Summary field or the selected
-   activity/object name field; the JSON editor is an advanced tool hidden by
-   default. After an edit, observe the new proposal revision and approval
-   invalidation (all unconsumed approvals, including sibling groups).
-7. **Defer / reject / reopen:** use the action buttons; reject/reopen requires a
-   reason. A rejected group is locked until reopened.
-8. **Approve and admit explicitly:** approve an eligible group (select exact
-   review acknowledgment codes when present); admission is a separate button
-   and uses the in-session approval ID.
-9. **Research Library:** search readable candidates, open the admitted record
-    from the session list, inspect attributes, evidence and revisions; open a
-    relation and follow its evidence source reference back to the exact source.
-    Known-ID lookup and raw details are available in the collapsed advanced
-    controls.
-10. **Feedback (simulated):** select a scientific item in Review & Organize to
-    populate a feedback target automatically (or choose proposal/group target),
-    add free-form session comments and simulate the five-part batch response.
-    Comments/responses are session-only deterministic templates, never AI
-    understanding, and are never applied automatically. Switch the language
-    selector at the top to compare the Chinese and English presentation without
-    losing your drafts or scientific selection.
+1. **Reopen the existing store:** close the previous window and rerun the launch
+   command with the same `--dev-root` (for example `C:\Temp\prims-wp06-owner`).
+   Confirm previously saved notes appear; manual structured entries are labelled
+   separately and do not show raw JSON in the default list.
+2. **Discover existing work:** open **Review & Organize**. The persisted work
+   inbox lists saved notes and notes with recorded requests/proposals. Select a
+   saved note to load requests for that exact source revision; select a request
+   with a proposal to open its actual review. No request ID is required.
+3. **Resume and inspect:** inspect the readable proposed activities, research
+   objects, relations, quantities/unknowns, evidence and exact source quotes.
+   Mixed states (pending, deferred, blocked, rejected, approved, admitted) are
+   shown truthfully; a committed proposal is not an admission.
+4. **Synthetic request:** for the exact supported note, use
+   **Request or resume synthetic proposal**. An existing request/proposal is
+   resumed rather than duplicated; arbitrary notes are saved but cannot use the
+   deterministic fixture.
+5. **Review actions:** edit the readable summary or selected object name if
+   lawful; confirm/defer/reject/reopen as appropriate; approval and admission
+   remain separate explicit actions.
+6. **Restart recovery:** after reopening, find an approved group and use
+   **Recover prior approval** for the exact current selection, then explicitly
+   **Commit approved information to library** if eligible. A recovered reference
+   is not admission authority.
+7. **Historical source:** if the source was corrected, the proposal is shown as
+   historical with original/current revision details and all review mutation and
+   admission actions disabled. Preserve the original pinned source; the app
+   does not offer correction/supplement controls.
+8. **Research Library:** search candidates, open records/relations and follow
+   their evidence back to the exact source. Cross-restart admitted-object
+   inventory is not fabricated; use supported search or admission receipt effect
+   navigation where available.
+9. **Bilingual check:** switch **English / 简体中文** and confirm headings,
+   inbox states, errors and historical warnings change while drafts, selected
+   source/request and scientific content are preserved.
+10. **Simulated feedback:** select a scientific item to populate the feedback
+    target, add comments and simulate the batch response. Feedback remains
+    session-only, deterministic and never applied automatically.
 
 ## Owner interaction sequence — 中文
 
-1. **科研记录**：输入合成的科研笔记（可包含中文、英文和换行），点击“保存笔记”。确认出现有回执的保存状态，并在可读列表中打开原始来源。
-2. **重新打开**：关闭窗口后，用同一个 `--dev-root` 再次运行同一启动命令，确认之前的记录仍在。
-3. 在“科研记录”中搜索已保存的记录；在高级区域可查看原始覆盖信息。
-4. **智能整理**：选择受支持的合成场景，点击“保存场景笔记”，再点击“请求合成示例提案”。
-5. 阅读实际提议的活动、科研对象、关系、数量/未知信息、证据、原文引文和待澄清信息；选择分组查看状态与审核提示。
-6. 使用可读的“分组摘要”或所选活动/对象名称字段进行直接编辑；JSON 编辑器默认折叠在高级详情内。编辑后观察新提案修订和确认失效（包括其他未改动分组的未使用确认）。
-7. 使用“稍后处理”“拒绝”“重新打开”；拒绝/重新打开需要填写原因。
-8. 对合适分组勾选所需审核提示后点击“确认该科研信息”；再单独点击“将已确认信息入库”。两者始终是两个显式步骤。
-9. **科研资料库**：搜索候选记录，打开本次会话入库的条目，查看属性、证据和历史修订；打开关系并沿证据来源回到确切原始文本。已知 ID 与原始详情位于折叠的高级控件中。
-10. 在“智能整理”的协作反馈页选择科研条目（自动填充反馈目标），添加自然语言评论并模拟五段批量回复。反馈仅为当前会话的确定性模板，不是 AI，也不会自动应用。
-11. 使用顶部语言选择器在 English / 简体中文之间切换；切换不会修改科研内容、清空草稿或自动提交操作。
+1. **重新打开既有存储**：关闭之前的窗口，用同一个 `--dev-root`（例如 `C:\Temp\prims-wp06-owner`）再次运行启动命令。确认之前的笔记仍在；手动结构化条目单独标注，默认列表不显示原始 JSON。
+2. **发现既有工作**：打开“智能整理”。持久化工作收件箱会列出已保存笔记以及已有请求/提案的笔记。选择笔记以加载该确切来源修订的请求；选择带提案的请求以打开实际审核，无需输入请求 ID。
+3. **恢复并检查**：阅读实际提议的活动、科研对象、关系、数量/未知信息、证据和原文引文；分组状态如实显示待审核、稍后处理、受阻、已拒绝、已确认、已入库；提案已提交不等于已入库。
+4. **合成请求**：对于精确支持的笔记，使用“请求或恢复合成提案”。已有请求/提案会被恢复而不是重复创建；任意笔记可正常保存，但不能使用确定性示例。
+5. **审核操作**：在合法时编辑可读摘要或所选对象名称；按需要使用确认、稍后处理、拒绝、重新打开；确认与入库始终是两个显式步骤。
+6. **重启恢复**：重新打开后，找到已确认分组，对精确当前选择使用“恢复既有确认”，如符合条件再显式点击“将已确认信息入库”。恢复的引用不是入库权限。
+7. **历史来源**：如果来源已被更正，提案显示为历史状态，显示原始/当前修订，并禁用所有审核变更与入库操作；保留原始固定来源；界面不提供更正/补充控件。
+8. **科研资料库**：搜索候选、打开记录/关系并沿证据回到确切来源。不会伪造跨重启入库对象清单；在可用时使用受支持搜索或本次入库回执效果导航。
+9. **双语检查**：切换 **English / 简体中文**，确认标题、收件箱状态、错误与历史警告变化，同时草稿、所选来源/请求和科研内容保留。
+10. **模拟反馈**：选择科研条目自动填充反馈目标，添加评论并模拟批量回复；反馈仍仅限当前会话、确定性且不会自动应用。
 
-## Historical source presentation (RP01 scope)
+## Historical source presentation and B01-SC-01 containment
 
 Source details are read-only and show the revision, recorded time, correction
 reason, base revision and a previous/current revision navigation action when
@@ -93,6 +102,18 @@ lawful through the existing public source read. RP01 exposes no source
 correction, supplement or re-proposal action. A future late-information
 evolution contract remains U1-B01 work; old sources and admitted records are
 never overwritten or silently changed.
+
+B01-SC-01 remains an open existing P1 write-path finding: source corrections can
+leave previously persisted proposals or approvals usable through existing write
+services. This workspace does not repair that defect. In the WP06 service
+adapter, every approve/defer/edit/reject/reopen/admit/recover action refreshes
+the authorized source revision and exact selection and fails closed before
+forwarding when the source is historical/changed, denied, stale or ambiguous.
+Changed-source proposals are read-only and all mutation controls are disabled.
+This is a bounded synthetic UI safeguard, not a transaction-atomic repair
+against a concurrent external correction; real-data operation remains
+prohibited. A recovered approval reference never authorizes admission by
+itself; `admit_group` remains the final authority.
 
 The supported fixture scenario uses this exact synthetic note text:
 
@@ -111,10 +132,15 @@ than fabricating an unrelated proposal.
 - Normal views hide raw identifiers, digests, pins, raw payloads and diagnostic
   strings; known-ID lookup and raw details are available after explicitly
   expanding the advanced/developer controls.
-- There is no durable pending-review discovery queue or historical proposal
-  revision browser in the public facade. Open current-session requests or use
-  the advanced known request ID; approval IDs are available only from an
-  approval performed in the current workspace session.
+- The read port exposes saved sources, exact source-revision requests, current
+  request/proposal/group states and bounded latest-prior revision flags. It is
+  not a complete historical proposal/revision browser and does not enumerate
+  every historically earlier request/revision. Request details are loaded from
+  a bounded page and the UI states when only the first page is loaded.
+- Approval recovery is available only for an exact current selection with
+  current authority and active unconsumed approval; it can refuse and the
+  refusal is shown without bypass. Approval IDs are not listed in ordinary
+  discovery pages.
 - Feedback is session-only and simulated. No authoritative feedback store exists.
 - Unsaved editor drafts are session-only. Capture uses stable operation identity
   and authorized operation lookup for same-text retries; there is no new
@@ -127,7 +153,10 @@ than fabricating an unrelated proposal.
   evolution contract belongs to U1-B01.
 - The Research Library shows actual bounded search results and this session's
   admitted items; it does not fabricate a complete graph, relationship list,
-  full record inventory or project statistics.
+  full cross-restart admitted-object inventory or project statistics.
+- Blocking diagnostic detail remains limited: pages expose stored validation and
+  group state, not every individual stored blocking diagnostic code/path; the
+  UI reports that limitation rather than inventing reasons.
 - The Tk interface is a bounded developer-validation UI, not the final
   production GUI and not a PySide6 activation.
 
@@ -138,4 +167,10 @@ real synthetic DEV stores, controller/worker behavior, launcher metadata,
 widget smoke flows, bilingual presentation/locale switching, selection-based
 feedback targeting, historical source revision display and production boundary
 checks (no test imports, SQL/private store access, or network/model calls in
-production UI/common/app modules).
+production UI/common/app modules). B01-A02 tests additionally cover durable
+discovery on startup/reopen, manual versus ordinary sources, multiple requests
+and pagination, mixed states, authority revocation, approval recovery, explicit
+admission, historical source navigation, changed-source refusal for every
+mutation action, cached-approval refusal and source-linked library navigation.
+The accepted read port is composed only in the WP06 service adapter on the
+worker; the UI imports no store/private SQL, tests, network or model modules.

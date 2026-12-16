@@ -148,9 +148,33 @@ class WorkspaceController:
         return self.submit_method("source", "open_source", source_id, revision=revision,
                                   label="Open source")
 
+    def refresh_workspace_sources(self) -> int | None:
+        return self.submit_method("discovery", "refresh_workspace_sources",
+                                  label="Refresh workspace discovery")
+
+    def load_more_workspace_sources(self) -> int | None:
+        return self.submit_method("discovery", "load_more_workspace_sources",
+                                  label="Load more workspace notes")
+
+    def open_workspace_source(self, source_id: str, revision: int | None = None) -> int | None:
+        return self.submit_method("discovery-source", "open_workspace_source", source_id,
+                                  revision=revision, label="Open workspace source")
+
+    def load_more_workspace_source_requests(self) -> int | None:
+        return self.submit_method("discovery-requests", "load_more_workspace_source_requests",
+                                  label="Load more source requests")
+
     def request_fixture_proposal(self, scenario_id: str) -> int | None:
         return self.submit_method("fixture", "request_fixture_proposal", scenario_id,
                                   label="Request synthetic fixture proposal")
+
+    def request_or_resume_synthetic_proposal(self, scenario_id: str,
+                                             *, source_id: str | None = None,
+                                             source_revision: int | None = None) -> int | None:
+        return self.submit_method(
+            "fixture", "request_or_resume_synthetic_proposal", scenario_id,
+            source_id=source_id, source_revision=source_revision,
+            label="Request or resume synthetic proposal")
 
     def open_review(self, request_id: str) -> int | None:
         return self.submit_method("review", "open_review", request_id, label="Open review")
@@ -187,6 +211,10 @@ class WorkspaceController:
         return self.submit_method(
             "review", "admit_group", group_id,
             operation_id=_new_operation_id("ui-admit"), label="Admit group")
+
+    def recover_approval(self, group_id: str) -> int | None:
+        return self.submit_method("review", "recover_approval", group_id,
+                                  label="Recover approval")
 
     def find_candidates(self, mention: str, *, limit: int = 20,
                         type_keys: list | None = None) -> int | None:

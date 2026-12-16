@@ -9,6 +9,7 @@ digests, pins, payloads and diagnostics out of the normal view.
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 from typing import Any
 
 from .i18n import Localizer
@@ -525,6 +526,139 @@ def source_detail_text(view: dict, loc: Localizer) -> str:
         lines.append(loc.t("stream.source.base", revision=view["base_revision"]))
     lines += ["", loc.t("stream.source.exact"), view.get("text", "")]
     return "\n".join(lines)
+
+
+def local_time_with_offset(utc_text: Any) -> str:
+    """Format a stored UTC timestamp in the local timezone with an explicit offset."""
+    if not isinstance(utc_text, str) or not utc_text:
+        return ""
+    try:
+        value = datetime.fromisoformat(utc_text.replace("Z", "+00:00"))
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value.astimezone().isoformat(sep=" ", timespec="seconds")
+    except ValueError:
+        return utc_text
+
+
+def discovery_source_title(loc: Localizer, source: dict) -> str:
+    if source.get("submission_mode") == "manual_structured":
+        return loc.t("inbox.source.manual_label")
+    preview = source.get("preview")
+    if isinstance(preview, str) and preview:
+        return preview + ("…" if source.get("preview_truncated") else "")
+    return loc.t("inbox.source.no_preview")
+
+
+def discovery_source_category(loc: Localizer, source: dict) -> str:
+    base = loc.t("inbox.category.manual" if source.get("submission_mode") == "manual_structured"
+                 else "inbox.category.ordinary")
+    if source.get("base_revision"):
+        return loc.t("inbox.category.corrected", base=base)
+    return base
+
+
+def discovery_source_organization(loc: Localizer, source: dict) -> str:
+    if source.get("has_proposal"):
+        text = loc.t("inbox.source.has_proposal")
+    elif source.get("has_request"):
+        text = loc.t("inbox.source.has_request_unloaded")
+    else:
+        text = loc.t("inbox.source.no_request")
+    prior = []
+    if source.get("latest_prior_source_revision_with_proposal"):
+        prior.append(loc.t("inbox.source.prior_proposal",
+                           revision=source["latest_prior_source_revision_with_proposal"]))
+    if source.get("latest_prior_source_revision_with_request"):
+        prior.append(loc.t("inbox.source.prior_request",
+                           revision=source["latest_prior_source_revision_with_request"]))
+    if prior:
+        text += " • " + " • ".join(dict.fromkeys(prior))
+    return text
+
+
+def discovery_source_organization_for_view(loc: Localizer, source: dict,
+                                           discovery: dict) -> str:
+    if (discovery.get("requests_loaded")
+            and discovery.get("requests_source_id") == source.get("source_id")
+            and discovery.get("requests_source_revision") == source.get("revision")):
+        requests = discovery.get("requests") or []
+        if requests:
+            states = "; ".join(discovery_request_state(loc, request)
+                               for request in requests)
+            return loc.t("inbox.source.loaded_request_states", states=states)
+        return loc.t("inbox.empty.requests"
+                     if discovery.get("requests_complete", True)
+                     else "inbox.empty.requests_partial")
+    return discovery_source_organization(loc, source)
+
+
+def discovery_prior_revisions(source: dict) -> list[tuple[int, str]]:
+    values = []
+    proposal = source.get("latest_prior_source_revision_with_proposal")
+    request = source.get("latest_prior_source_revision_with_request")
+    if isinstance(proposal, int):
+        values.append((proposal, "proposal"))
+    if isinstance(request, int) and request != proposal:
+        values.append((request, "request"))
+    return values
+
+
+def discovery_request_group_summary(loc: Localizer, request: dict) -> str:
+    groups = request.get("groups") or []
+    return ", ".join(
+        f"{group.get('group_key')}: "
+        f"{loc.label('state', group.get('group_state'), unknown='state.unknown')}"
+        for group in groups if isinstance(group, dict))
+
+
+def discovery_request_state(loc: Localizer, request: dict) -> str:
+    if request.get("proposal_id"):
+        if request.get("source_changed"):
+            return loc.t("inbox.request.historical_proposal")
+        return loc.t("inbox.request.proposal", revision=request.get("proposal_revision"))
+    outcome = request.get("outcome")
+    attempt = request.get("attempt_state")
+    if outcome == "held":
+        base = loc.t("inbox.request.held")
+    elif outcome == "rejected":
+        base = loc.t("inbox.request.rejected")
+    elif outcome == "not_sent":
+        base = loc.t("inbox.request.not_sent")
+    else:
+        base = {
+            "prepared": loc.t("inbox.request.prepared"),
+            "dispatched": loc.t("inbox.request.dispatched"),
+            "response_received": loc.t("inbox.request.response_received"),
+            "timeout": loc.t("inbox.request.timeout"),
+            "unknown": loc.t("inbox.request.unknown"),
+            "cancelled": loc.t("inbox.request.cancelled"),
+        }.get(attempt, loc.t("inbox.request.state_unknown"))
+    code = request.get("error_code")
+    if code:
+        detail = loc.t(f"error.{code}", default=loc.t("value.not_available"))
+        base = loc.t("inbox.request.error_suffix", state=base, detail=detail)
+    return base
+
+
+def discovery_request_details(loc: Localizer, request: dict) -> str:
+    parts = []
+    if request.get("source_changed"):
+        parts.append(loc.t("inbox.request.historical_source",
+                           original=request.get("source_revision"),
+                           current=request.get("current_source_revision")))
+    if request.get("proposal_id"):
+        parts.append(loc.t("inbox.request.proposal_revision",
+                           revision=request.get("proposal_revision")))
+    groups = discovery_request_group_summary(loc, request)
+    if groups:
+        parts.append(loc.t("inbox.request.groups", groups=groups))
+    validation = request.get("stored_validation")
+    if validation:
+        key = f"inbox.validation.{validation}"
+        if loc.has(key):
+            parts.append(loc.t(key))
+    return " • ".join(parts)
 
 
 def _record_attribute_lines(loc: Localizer, record: dict, snapshot: dict) -> list[str]:

@@ -36,6 +36,12 @@ class ProductionBoundaryTests(unittest.TestCase):
                     self.assertNotIn(node.func.id, FORBIDDEN_CALLS,
                                      f"{path.name}: {node.func.id}()")
             for name in imports:
+                if (path.name == "service.py" and
+                        name == "prims.service.workspace_query"):
+                    # The accepted read-only workspace port is composed on the
+                    # service worker by the WP06 adapter only; the UI never
+                    # imports it or touches the store directly.
+                    continue
                 self.assertFalse(
                     any(name == prefix or name.startswith(prefix + ".")
                         for prefix in FORBIDDEN_PREFIXES),

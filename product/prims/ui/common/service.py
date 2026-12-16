@@ -9,10 +9,12 @@ mechanics are delegated to an injected test-only scenario driver.
 from __future__ import annotations
 
 import copy
+from dataclasses import asdict
 from datetime import datetime, timezone
 from typing import Any, Sequence
 
 from prims.core.errors import PrimsError
+from prims.service.workspace_query import WorkspaceReadPort
 
 from .errors import WorkspaceError
 from .feedback import TARGET_KINDS, FeedbackSession
@@ -49,6 +51,9 @@ class WorkspaceService:
         self._workspace_label = workspace_label
         self._feedback = FeedbackSession()
         self._approvals: dict[str, dict] = {}
+        self._read_port = WorkspaceReadPort(facade.store)
+        self._workspace_sources_cursor = None
+        self._workspace_requests_cursor = None
         self._scenarios: tuple[ScenarioDescriptor, ...] = ()
         if scenario_driver is not None:
             raw_scenarios = scenario_driver.scenarios()
@@ -88,8 +93,176 @@ class WorkspaceService:
             "record_revisions": [],
             "selected_relation": None,
             "feedback": self._feedback.snapshot(),
+            "discovery": self._empty_discovery(),
         }
         self.refresh_sources()
+
+    # -- durable discovery (accepted WorkspaceReadPort) ---------------------------
+    @staticmethod
+    def _empty_discovery() -> dict:
+        return {
+            "sources": [],
+            "sources_loaded": False,
+            "sources_complete": False,
+            "sources_has_more": False,
+            "sources_error": None,
+            "selected_source_id": None,
+            "selected_source_revision": None,
+            "selected_source": None,
+            "requests": [],
+            "requests_loaded": False,
+            "requests_complete": False,
+            "requests_has_more": False,
+            "requests_error": None,
+            "requests_source_id": None,
+            "requests_source_revision": None,
+        }
+
+    @staticmethod
+    def _discovery_error(exc: Exception) -> dict:
+        return {"code": getattr(exc, "code", None),
+                "message": getattr(exc, "message", str(exc))}
+
+    @staticmethod
+    def _serialize_discovery_source(source: Any) -> dict:
+        data = asdict(source)
+        data["capture_state"] = source.capture_state
+        return data
+
+    @staticmethod
+    def _serialize_discovery_request(request: Any) -> dict:
+        data = asdict(request)
+        data["stored_validation"] = request.stored_validation
+        return data
+
+    def _discovery(self) -> dict:
+        return self._state["discovery"]
+
+    def _refresh_discovery_sources(self, *, reset: bool = True) -> None:
+        disc = self._discovery()
+        if reset:
+            after = 0
+            self._workspace_sources_cursor = None
+        else:
+            after = self._workspace_sources_cursor
+            if after is None:
+                return
+        try:
+            page = self._read_port.list_workspace_sources(
+                self._owner, self._domain, after_seq=after, limit=50)
+        except PrimsError as exc:
+            disc["sources_error"] = self._discovery_error(exc)
+            disc["sources_loaded"] = True
+            disc["sources_complete"] = False
+            return
+        items = [self._serialize_discovery_source(item) for item in page.items]
+        if reset:
+            disc["sources"] = items
+        else:
+            known = {(s.get("source_id"), s.get("revision")) for s in disc["sources"]}
+            disc["sources"].extend(item for item in items
+                                   if (item.get("source_id"), item.get("revision")) not in known)
+        disc["sources_loaded"] = True
+        disc["sources_error"] = None
+        disc["sources_has_more"] = page.has_more
+        disc["sources_complete"] = page.complete
+        self._workspace_sources_cursor = page.next_after_seq
+        selected = disc.get("selected_source_id")
+        if selected:
+            match = next((item for item in disc["sources"]
+                          if item.get("source_id") == selected), None)
+            if match is not None:
+                disc["selected_source"] = match
+
+    def _refresh_discovery_requests(self, source_id: str, source_revision: int,
+                                    *, reset: bool = True) -> None:
+        disc = self._discovery()
+        if reset:
+            after = 0
+            self._workspace_requests_cursor = None
+        else:
+            after = self._workspace_requests_cursor
+            if after is None:
+                return
+        disc["requests_source_id"] = source_id
+        disc["requests_source_revision"] = source_revision
+        try:
+            page = self._read_port.list_source_requests(
+                self._owner, self._domain, source_id, source_revision,
+                after_seq=after, limit=20)
+        except PrimsError as exc:
+            disc["requests_error"] = self._discovery_error(exc)
+            disc["requests_loaded"] = True
+            disc["requests_complete"] = False
+            return
+        items = [self._serialize_discovery_request(item) for item in page.items]
+        if reset:
+            disc["requests"] = items
+        else:
+            known = {(r.get("request_id"), r.get("created_seq")) for r in disc["requests"]}
+            disc["requests"].extend(item for item in items
+                                    if (item.get("request_id"), item.get("created_seq")) not in known)
+        disc["requests_loaded"] = True
+        disc["requests_error"] = None
+        disc["requests_has_more"] = page.has_more
+        disc["requests_complete"] = page.complete
+        self._workspace_requests_cursor = page.next_after_seq
+
+    def _refresh_discovery_after_mutation(self, source_id: str | None = None,
+                                          source_revision: int | None = None) -> None:
+        disc = self._discovery()
+        self._refresh_discovery_sources(reset=True)
+        if source_id and isinstance(source_revision, int):
+            disc["selected_source_id"] = source_id
+            disc["selected_source_revision"] = source_revision
+            match = next((s for s in disc["sources"]
+                          if s.get("source_id") == source_id), None)
+            if match is not None:
+                disc["selected_source"] = match
+            self._refresh_discovery_requests(source_id, source_revision, reset=True)
+        elif disc.get("requests_loaded") and disc.get("requests_source_id") \
+                and isinstance(disc.get("requests_source_revision"), int):
+            self._refresh_discovery_requests(
+                disc["requests_source_id"], disc["requests_source_revision"], reset=True)
+
+    def refresh_workspace_sources(self) -> dict:
+        self._refresh_discovery_sources(reset=True)
+        disc = self._discovery()
+        if disc.get("requests_loaded") and disc.get("requests_source_id") \
+                and isinstance(disc.get("requests_source_revision"), int):
+            self._refresh_discovery_requests(
+                disc["requests_source_id"], disc["requests_source_revision"], reset=True)
+        return self.snapshot()
+
+    def load_more_workspace_sources(self) -> dict:
+        if self._workspace_sources_cursor is not None:
+            self._refresh_discovery_sources(reset=False)
+        return self.snapshot()
+
+    def load_more_workspace_source_requests(self) -> dict:
+        disc = self._discovery()
+        source_id = disc.get("requests_source_id")
+        source_revision = disc.get("requests_source_revision")
+        if source_id and isinstance(source_revision, int) \
+                and self._workspace_requests_cursor is not None:
+            self._refresh_discovery_requests(source_id, source_revision, reset=False)
+        return self.snapshot()
+
+    def open_workspace_source(self, source_id: str, revision: int | None = None) -> dict:
+        view = self._facade.get_source(actor=self._owner, domain_id=self._domain,
+                                      source_id=source_id, revision=revision)
+        self._state["current_source"] = view
+        disc = self._discovery()
+        disc["selected_source_id"] = view.get("source_id")
+        disc["selected_source_revision"] = view.get("revision")
+        match = next((s for s in disc["sources"]
+                      if s.get("source_id") == view.get("source_id")), None)
+        if match is not None:
+            disc["selected_source"] = match
+        if isinstance(view.get("revision"), int):
+            self._refresh_discovery_requests(
+                view.get("source_id"), view["revision"], reset=True)
+        return self.snapshot()
 
     # -- snapshot -----------------------------------------------------------------
     def snapshot(self) -> dict:
@@ -175,6 +348,12 @@ class WorkspaceService:
     # -- Stream -------------------------------------------------------------------
     def refresh_sources(self) -> dict:
         self._refresh_stream()
+        self._refresh_discovery_sources(reset=True)
+        disc = self._discovery()
+        if disc.get("requests_loaded") and disc.get("requests_source_id") \
+                and isinstance(disc.get("requests_source_revision"), int):
+            self._refresh_discovery_requests(
+                disc["requests_source_id"], disc["requests_source_revision"], reset=True)
         return self.snapshot()
 
     def load_more_sources(self) -> dict:
@@ -225,6 +404,8 @@ class WorkspaceService:
                     self._refresh_stream()
                 except PrimsError:
                     pass
+                self._refresh_discovery_after_mutation(
+                    receipt.get("source_id"), receipt.get("revision"))
                 return self.snapshot()
             if view.get("state") != "not_found":
                 raise WorkspaceError(
@@ -256,6 +437,8 @@ class WorkspaceService:
             self._state["current_source"] = source_view
         except PrimsError:
             pass
+        self._refresh_discovery_after_mutation(
+            receipt.get("source_id"), receipt.get("revision"))
         return self.snapshot()
 
     # -- synthetic proposal -------------------------------------------------------
@@ -287,6 +470,18 @@ class WorkspaceService:
                 "Arbitrary natural-language interpretation is not available; save your note "
                 "normally or capture the supported scenario note first.",
                 code="UI_UNSUPPORTED_SCENARIO")
+        existing_requests = self._fresh_requests_for_source(source_id, source_revision)
+        if existing_requests:
+            self._state["current_source"] = source_view
+            self._refresh_discovery_after_mutation(source_id, source_revision)
+            proposal = next((r for r in reversed(existing_requests) if r.proposal_id), None)
+            if proposal is not None:
+                self.open_review(proposal.request_id)
+                return self.snapshot()
+            raise WorkspaceError(
+                "An organizing request already exists for this note but has no proposal. "
+                "Select the existing request in Review & Organize; no duplicate request was created.",
+                code="UI_REQUEST_EXISTS", user_action="open_existing")
         enrichment = self._driver.prepare_enrichment(
             facade=self._facade, actor=self._owner, domain_id=self._domain,
             source_id=source_id, source_revision=source_revision,
@@ -320,7 +515,64 @@ class WorkspaceService:
                 self.open_review(prepared["request_id"])
             except PrimsError as exc:
                 self._state["fixture"]["review_error"] = exc.code
+        self._refresh_discovery_after_mutation(source_id, source_revision)
         return self.snapshot()
+
+    def request_or_resume_synthetic_proposal(self, scenario_id: str, *,
+                                             source_id: str | None = None,
+                                             source_revision: int | None = None) -> dict:
+        if self._driver is None:
+            raise WorkspaceError("No synthetic scenario driver is available in this workspace.",
+                                 code="UI_UNAVAILABLE")
+        scenario = self._scenario(scenario_id)
+        disc = self._discovery()
+        if source_id is None:
+            current = self._state.get("current_source") or {}
+            if isinstance(current, dict) and current.get("source_id"):
+                source_id = current.get("source_id")
+                if source_revision is None:
+                    source_revision = current.get("revision")
+            else:
+                selected = disc.get("selected_source") or {}
+                source_id = selected.get("source_id")
+                source_revision = selected.get("revision")
+        if not isinstance(source_id, str) or not isinstance(source_revision, int):
+            raise WorkspaceError(
+                "Select or save the supported synthetic scenario note before requesting "
+                "its proposal.", code="UI_UNSUPPORTED_SCENARIO")
+        source_view = self._facade.get_source(
+            actor=self._owner, domain_id=self._domain,
+            source_id=source_id, revision=source_revision)
+        if source_view.get("text") != scenario.note_text:
+            raise WorkspaceError(
+                "Actual AI interpretation is not yet available. Only the exact supported "
+                "synthetic scenario note can request the deterministic DEV fixture proposal.",
+                code="UI_UNSUPPORTED_SCENARIO")
+        requests = self._fresh_requests_for_source(source_id, source_revision)
+        if requests:
+            self._state["current_source"] = source_view
+            disc["selected_source_id"] = source_id
+            disc["selected_source_revision"] = source_revision
+            match = next((s for s in disc["sources"]
+                          if s.get("source_id") == source_id), None)
+            if match is not None:
+                disc["selected_source"] = match
+            self._refresh_discovery_after_mutation(source_id, source_revision)
+            proposal = next((r for r in reversed(requests) if r.proposal_id), None)
+            if proposal is not None:
+                self.open_review(proposal.request_id)
+                return self.snapshot()
+            raise WorkspaceError(
+                "An organizing request already exists for this note but has no proposal. "
+                "Select the existing request in Review & Organize; no duplicate request was created.",
+                code="UI_REQUEST_EXISTS", user_action="open_existing")
+        if source_view.get("latest_revision") != source_revision:
+            raise WorkspaceError(
+                "Only the current source revision can request a new synthetic proposal; "
+                "this historical revision is read-only.",
+                code="UI_HISTORICAL_SOURCE", user_action="inspect_history")
+        return self.request_fixture_proposal(
+            scenario_id, source_id=source_id, source_revision=source_revision)
 
     # -- Review -------------------------------------------------------------------
     def open_review(self, request_id: str) -> dict:
@@ -330,12 +582,26 @@ class WorkspaceService:
         source_view = self._facade.get_source(
             actor=self._owner, domain_id=self._domain,
             source_id=source_ref.get("source_id"), revision=source_ref.get("revision"))
+        source_changed = None
+        current_source_revision = None
+        try:
+            request_row = self._find_fresh_request(
+                request_id, source_ref.get("source_id"), source_ref.get("revision"))
+            if request_row is not None:
+                source_changed = bool(request_row.source_changed)
+                current_source_revision = request_row.current_source_revision
+        except (PrimsError, WorkspaceError):
+            source_changed = None
+            current_source_revision = None
         self._state["review"] = {
             "batch": batch,
             "source": source_view,
             "synthetic_fixture": True,
             "label": "SYNTHETIC FIXTURE PROPOSAL — DEV ONLY",
             "blocking_diagnostics_exposed": False,
+            "source_changed": source_changed,
+            "historical": source_changed is True,
+            "current_source_revision": current_source_revision,
         }
         try:
             context = self._facade.build_context({
@@ -359,7 +625,10 @@ class WorkspaceService:
         gids = [g.get("group_id") for g in groups if isinstance(g, dict)]
         if self._state.get("selected_group_id") not in gids:
             self._state["selected_group_id"] = gids[0] if gids else None
-        self._approvals = self._approval_map_for_current()
+        self._approvals = ({} if source_changed is True
+                           else self._approval_map_for_current())
+        self._refresh_discovery_after_mutation(
+            source_ref.get("source_id"), source_ref.get("revision"))
         return self.snapshot()
 
     def refresh_review(self) -> dict:
@@ -389,6 +658,7 @@ class WorkspaceService:
             "acknowledged": list(acknowledged or []),
         }
         try:
+            self._guard_review_selection(batch, group)
             result = self._facade.decide_group(decision)
         except PrimsError as exc:
             self._maybe_reload_after_review_error(exc)
@@ -418,6 +688,7 @@ class WorkspaceService:
             "acknowledged": list(acknowledged or []),
         }
         try:
+            self._guard_review_selection(batch, group)
             result = self._facade.decide_group(decision)
         except PrimsError as exc:
             self._maybe_reload_after_review_error(exc)
@@ -435,6 +706,7 @@ class WorkspaceService:
             raise WorkspaceError("A rejection reason is required.", code="UI_INPUT")
         batch, group = self._batch_and_group(group_id)
         try:
+            self._guard_review_selection(batch, group)
             result = self._facade.reject_group({
                 "operation_id": operation_id, "actor": self._owner, "domain_id": self._domain,
                 "group_id": group["group_id"], "proposal_revision": batch["proposal_revision"],
@@ -456,6 +728,7 @@ class WorkspaceService:
             raise WorkspaceError("A reopen reason is required.", code="UI_INPUT")
         batch, group = self._batch_and_group(group_id)
         try:
+            self._guard_review_selection(batch, group)
             result = self._facade.reopen_group({
                 "operation_id": operation_id, "actor": self._owner, "domain_id": self._domain,
                 "group_id": group["group_id"], "reason": reason})
@@ -475,6 +748,7 @@ class WorkspaceService:
             raise WorkspaceError("The edited group must be a JSON object.", code="UI_INPUT")
         batch, group = self._batch_and_group(group_id)
         try:
+            self._guard_review_selection(batch, group)
             result = self._facade.edit_group({
                 "operation_id": operation_id, "actor": self._owner, "domain_id": self._domain,
                 "proposal_id": batch["proposal_id"],
@@ -519,6 +793,13 @@ class WorkspaceService:
             "approval_id": approval["approval_id"],
         }
         try:
+            self._guard_review_selection(batch, group)
+            reference = self._read_port.recover_active_approval(
+                self._owner, self._domain, batch["request_id"], batch["proposal_id"],
+                batch["proposal_revision"], group["group_id"],
+                group["review_generation"], group["group_digest"])
+            approval["approval_id"] = reference.approval_id
+            request["approval_id"] = reference.approval_id
             result = self._facade.admit_group(request)
         except PrimsError as exc:
             self._maybe_reload_after_review_error(exc)
@@ -530,6 +811,31 @@ class WorkspaceService:
         if isinstance(receipt, dict):
             self._record_receipt_identities(receipt)
         self.open_review(self._state.get("current_request_id"))
+        return self.snapshot()
+
+    def recover_approval(self, group_id: str | None = None) -> dict:
+        """Recover an existing active approval reference without admission/writes."""
+        batch, group = self._batch_and_group(group_id)
+        try:
+            self._guard_review_selection(batch, group)
+            reference = self._read_port.recover_active_approval(
+                self._owner, self._domain, batch["request_id"], batch["proposal_id"],
+                batch["proposal_revision"], group["group_id"],
+                group["review_generation"], group["group_digest"])
+        except PrimsError as exc:
+            self._maybe_reload_after_review_error(exc)
+            raise
+        self._approvals[group["group_id"]] = {
+            "approval_id": reference.approval_id,
+            "proposal_id": batch["proposal_id"],
+            "proposal_revision": batch["proposal_revision"],
+            "recovered": True,
+        }
+        self._state["last_action"] = {
+            "kind": "recover", "group_id": group["group_id"],
+            "result": {"group_state": group.get("group_state"),
+                       "recovered": True},
+        }
         return self.snapshot()
 
     def _record_receipt_identities(self, receipt: dict) -> None:
@@ -598,6 +904,83 @@ class WorkspaceService:
             return resolved["label"]
         view = self._try_get_record(record_id)
         return view.get("label") if isinstance(view, dict) else None
+
+    def _find_fresh_request(self, request_id: str, source_id: str,
+                            source_revision: int) -> Any:
+        after = 0
+        for _ in range(20):
+            page = self._read_port.list_source_requests(
+                self._owner, self._domain, source_id, source_revision,
+                after_seq=after, limit=50)
+            for request in page.items:
+                if request.request_id == request_id:
+                    return request
+            if not page.has_more:
+                return None
+            after = page.next_after_seq
+        raise WorkspaceError(
+            "The request could not be verified within the bounded read window.",
+            code="UI_SELECTION_STALE", user_action="refresh")
+
+    def _fresh_requests_for_source(self, source_id: str,
+                                   source_revision: int) -> list:
+        after = 0
+        rows = []
+        for _ in range(20):
+            page = self._read_port.list_source_requests(
+                self._owner, self._domain, source_id, source_revision,
+                after_seq=after, limit=50)
+            rows.extend(page.items)
+            if not page.has_more:
+                return rows
+            after = page.next_after_seq
+        raise WorkspaceError(
+            "The request history exceeded the bounded read window; no new request was submitted.",
+            code="UI_SELECTION_STALE", user_action="refresh")
+
+    def _guard_review_selection(self, batch: dict, group: dict) -> tuple[dict, Any]:
+        source_ref = batch.get("source") or {}
+        source_id = source_ref.get("source_id")
+        source_revision = source_ref.get("revision")
+        if not isinstance(source_id, str) or not isinstance(source_revision, int):
+            raise WorkspaceError("The current review has no authorized source reference.",
+                                 code="UI_SELECTION_STALE", user_action="refresh")
+        row = self._find_fresh_request(batch.get("request_id"), source_id,
+                                       source_revision)
+        if row is None:
+            raise WorkspaceError(
+                "The selected request is not present in the current authorized read view.",
+                code="UI_SELECTION_STALE", user_action="refresh")
+        if row.source_changed or row.current_source_revision != source_revision:
+            self._mark_review_historical(row.current_source_revision)
+            self._approvals.pop(group.get("group_id"), None)
+            raise WorkspaceError(
+                "The source has changed; this proposal is historical and read-only. "
+                "Review mutation and admission were not forwarded.",
+                code="UI_HISTORICAL_SOURCE", user_action="inspect_history")
+        if row.proposal_id != batch.get("proposal_id") \
+                or row.proposal_revision != batch.get("proposal_revision"):
+            raise PrimsError("REV_STALE_GROUP", "the proposal revision is not current",
+                             field="proposal_revision")
+        fresh_group = next((g for g in row.groups
+                            if g.group_id == group.get("group_id")), None)
+        if fresh_group is None \
+                or fresh_group.review_generation != group.get("review_generation"):
+            raise PrimsError("REV_STALE_GROUP", "the group generation is not current",
+                             field="review_generation")
+        return row, fresh_group
+
+    def _mark_review_historical(self, current_source_revision: int | None) -> None:
+        review = self._state.get("review")
+        if isinstance(review, dict):
+            review["source_changed"] = True
+            review["historical"] = True
+            review["current_source_revision"] = current_source_revision
+        batch = (review or {}).get("batch") if isinstance(review, dict) else None
+        if isinstance(batch, dict):
+            proposal_id = batch.get("proposal_id")
+            self._approvals = {gid: rec for gid, rec in self._approvals.items()
+                               if rec.get("proposal_id") != proposal_id}
 
     # -- Explore ------------------------------------------------------------------
     def find_candidates(self, mention: str, *, limit: int = 20,

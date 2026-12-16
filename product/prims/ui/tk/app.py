@@ -19,7 +19,15 @@ from prims.ui.common.feedback import TARGET_KINDS
 from prims.ui.common.i18n import DEFAULT_LOCALE, LOCALE_LABELS, Localizer, normalize_locale
 from prims.ui.common.presentation import (
     ReviewPresentation,
+    discovery_prior_revisions,
+    discovery_request_details,
+    discovery_request_state,
+    discovery_source_category,
+    discovery_source_organization,
+    discovery_source_organization_for_view,
+    discovery_source_title,
     library_coverage_text,
+    local_time_with_offset,
     record_detail_text,
     relation_detail_text,
     review_code_label,
@@ -33,6 +41,12 @@ _RESULT_LABEL_KEYS = {
     "Load more notes": "operation.load_more_notes",
     "Search notes": "operation.search_notes",
     "Open source": "operation.open_source",
+    "Refresh workspace discovery": "operation.refresh_discovery",
+    "Load more workspace notes": "operation.load_more_sources",
+    "Open workspace source": "operation.open_workspace_source",
+    "Load more source requests": "operation.load_more_requests",
+    "Request or resume synthetic proposal": "operation.request_or_resume",
+    "Recover approval": "operation.recover_approval",
     "Request synthetic fixture proposal": "operation.request_fixture",
     "Open review": "operation.open_review",
     "Refresh review": "operation.refresh_review",
@@ -67,6 +81,10 @@ class TkWorkspaceApp:
         self._scenario_ids: list[str] = []
         self._scenario_display: dict[str, str] = {}
         self._source_items: dict[str, dict] = {}
+        self._inbox_nodes: dict[str, dict] = {}
+        self._inbox_selection_key: tuple | None = None
+        self._last_inbox_activated_key: tuple | None = None
+        self._note_selection_key: tuple | None = None
         self._candidate_items: dict[str, dict] = {}
         self._item_rows: dict[str, dict] = {}
         self._current_group_id: str | None = None
@@ -214,10 +232,11 @@ class TkWorkspaceApp:
         paned.pack(fill="both", expand=True, padx=4, pady=4)
         tree_frame = ttk.Frame(paned)
         self.source_tree = ttk.Treeview(
-            tree_frame, columns=("preview", "rev"), show="headings", height=8)
+            tree_frame, columns=("note", "organization", "recorded"), show="headings", height=8)
         for col, label, width in (
-                ("preview", loc.t("stream.sources.col.preview"), 480),
-                ("rev", loc.t("stream.sources.col.revision"), 60)):
+                ("note", loc.t("notes.col.note"), 380),
+                ("organization", loc.t("notes.col.organization"), 260),
+                ("recorded", loc.t("notes.col.recorded"), 190)):
             self.source_tree.heading(col, text=label)
             self.source_tree.column(col, width=width, anchor="w")
         source_scroll = ttk.Scrollbar(tree_frame, orient="vertical", command=self.source_tree.yview)
@@ -236,6 +255,9 @@ class TkWorkspaceApp:
         self.current_source_button = self._button(
             rev_row, loc.t("stream.source.open_current"), self._on_current_source)
         self.current_source_button.pack(side="left", padx=4)
+        self.open_note_work_button = self._button(
+            rev_row, loc.t("notes.open_organizing"), self._on_open_note_work)
+        self.open_note_work_button.pack(side="left", padx=4)
         self.source_detail = self._scroll_text(detail_frame, height=11, readonly=True)
         self.source_detail._frame.pack(fill="both", expand=True, pady=(4, 0))
         paned.add(detail_frame, weight=2)
@@ -274,6 +296,41 @@ class TkWorkspaceApp:
         self.refresh_review_button = self._button(
             top, loc.t("review.refresh"), self._on_refresh_review)
         self.refresh_review_button.pack(side="left")
+        inbox = ttk.LabelFrame(tab, text=loc.t("review.inbox.heading"))
+        inbox.pack(fill="x", pady=(3, 4))
+        ttk.Label(inbox, text=loc.t("inbox.help"), anchor="w", justify="left",
+                  wraplength=1300, foreground="#555555").pack(fill="x", padx=4, pady=(2, 1))
+        inbox_controls = ttk.Frame(inbox)
+        inbox_controls.pack(fill="x", padx=4, pady=2)
+        self.refresh_inbox_button = self._button(
+            inbox_controls, loc.t("inbox.refresh"), self._on_refresh_inbox)
+        self.refresh_inbox_button.pack(side="left")
+        self.load_more_inbox_button = self._button(
+            inbox_controls, loc.t("inbox.load_more_sources"), self._on_load_more_inbox_sources)
+        self.load_more_inbox_button.pack(side="left", padx=4)
+        self.load_more_requests_button = self._button(
+            inbox_controls, loc.t("inbox.load_more_requests"), self._on_load_more_inbox_requests)
+        self.load_more_requests_button.pack(side="left")
+        self.inbox_status_label = tk.Label(inbox, text="", anchor="w", justify="left",
+                                           wraplength=1300, fg="#555555")
+        self.inbox_status_label.pack(fill="x", padx=4)
+        inbox_tree_frame = ttk.Frame(inbox)
+        inbox_tree_frame.pack(fill="x", padx=4, pady=(2, 3))
+        self.inbox_tree = ttk.Treeview(
+            inbox_tree_frame, columns=("work", "state", "recorded"),
+            show="headings", height=6)
+        for col, label, width in (
+                ("work", loc.t("inbox.col.work"), 480),
+                ("state", loc.t("inbox.col.state"), 260),
+                ("recorded", loc.t("inbox.col.recorded"), 280)):
+            self.inbox_tree.heading(col, text=label)
+            self.inbox_tree.column(col, width=width, anchor="w")
+        inbox_scroll = ttk.Scrollbar(inbox_tree_frame, orient="vertical",
+                                     command=self.inbox_tree.yview)
+        self.inbox_tree.configure(yscrollcommand=inbox_scroll.set)
+        self.inbox_tree.pack(side="left", fill="both", expand=True)
+        inbox_scroll.pack(side="right", fill="y")
+        self.inbox_tree.bind("<<TreeviewSelect>>", self._on_inbox_select)
         self.proposal_info_label = tk.Label(tab, text=loc.t("review.no_review"), anchor="w",
                                             justify="left", wraplength=1300)
         self.proposal_info_label.pack(fill="x", pady=(3, 2))
@@ -290,7 +347,7 @@ class TkWorkspaceApp:
             srow, loc.t("review.scenario.capture"), self._on_capture_scenario)
         self.capture_scenario_button.pack(side="left", padx=4)
         self.request_fixture_button = self._button(
-            srow, loc.t("review.scenario.request"), self._on_request_fixture)
+            srow, loc.t("review.scenario.request_or_resume"), self._on_request_fixture)
         self.request_fixture_button.pack(side="left")
         self.scenario_desc_label = tk.Label(scenario, text="", anchor="w", justify="left",
                                             wraplength=1300)
@@ -362,6 +419,9 @@ class TkWorkspaceApp:
         self.admit_button = self._button(
             action_row, loc.t("review.button.admit"), self._on_admit)
         self.admit_button.pack(side="left")
+        self.recover_approval_button = self._button(
+            action_row, loc.t("review.recover.label"), self._on_recover_approval)
+        self.recover_approval_button.pack(side="left", padx=4)
         ttk.Label(action_row, text=loc.t("review.reason.label")).pack(side="left", padx=(8, 2))
         self.review_reason = ttk.Entry(action_row, width=30)
         self.review_reason.pack(side="left")
@@ -616,6 +676,13 @@ class TkWorkspaceApp:
                 continue
             if result.error is not None:
                 self._set_status(self.localizer.error_message(result.error), error=True)
+                if result.error.code in {
+                        "UI_HISTORICAL_SOURCE", "UI_SELECTION_STALE",
+                        "REV_STALE_GROUP", "GROUP_IDENTITY_MISMATCH"}:
+                    review = (self._snapshot or {}).get("review")
+                    if isinstance(review, dict):
+                        self.controller.refresh_review()
+                        self.controller.refresh_workspace_sources()
             elif result.label:
                 operation = self.localizer.t(
                     _RESULT_LABEL_KEYS.get(result.label, "operation.open_workspace"),
@@ -668,9 +735,49 @@ class TkWorkspaceApp:
                 button.configure(state="disabled" if busy else "normal")
             except tk.TclError:
                 pass
+        self._refresh_action_states(busy)
+
+    def _review_mutable(self) -> bool:
+        snapshot = self._snapshot
+        if not isinstance(snapshot, dict):
+            return False
+        review = snapshot.get("review")
+        if not isinstance(review, dict):
+            return False
+        if review.get("source_changed") is not False:
+            return False
+        return self._selected_group() is not None
+
+    def _refresh_action_states(self, busy: bool) -> None:
+        try:
+            mutable = (not busy) and self._review_mutable()
+            for button in (self.approve_button, self.defer_button, self.reject_button,
+                           self.reopen_button, self.admit_button,
+                           self.apply_summary_button, self.apply_entity_label_button,
+                           self.apply_json_button):
+                button.configure(state="normal" if mutable else "disabled")
+            group = self._selected_group()
+            approvals = (self._snapshot or {}).get("approval_ids") or {}
+            can_recover = (mutable and isinstance(group, dict)
+                           and group.get("group_state") == "approved"
+                           and group.get("group_id") not in approvals)
+            self.recover_approval_button.configure(
+                state="normal" if can_recover else "disabled")
+        except tk.TclError:
+            pass
 
     def _set_status(self, message: str, *, error: bool = False) -> None:
         self.status_label.configure(text=message, fg="#9a1b1b" if error else "#333333")
+
+    def _localized_discovery_error(self, error: Any) -> str:
+        if not isinstance(error, dict):
+            return self.localizer.t("value.not_available")
+        code = error.get("code")
+        if isinstance(code, str) and self.localizer.has(f"error.{code}"):
+            return self.localizer.t(f"error.{code}")
+        message = error.get("message")
+        return message if isinstance(message, str) and message else \
+            self.localizer.t("error.UI_UNEXPECTED")
 
     def _set_review_action_status(self, snapshot: dict) -> None:
         loc = self.localizer
@@ -706,6 +813,8 @@ class TkWorkspaceApp:
                 self._set_status(
                     loc.t(f"error.{code}", default=loc.t("error.UI_UNEXPECTED")),
                     error=True)
+        elif kind == "recover":
+            self._set_status(loc.t("review.action.recover_status"))
 
     # -- locale switching ---------------------------------------------------------
     def _capture_ui_state(self) -> dict:
@@ -730,6 +839,9 @@ class TkWorkspaceApp:
         state["advanced"] = self._advanced_visible
         state["stream_advanced"] = self._stream_advanced_visible
         state["explore_advanced"] = self._explore_advanced_visible
+        state["inbox_selection_key"] = self._inbox_selection_key
+        state["inbox_active_key"] = self._last_inbox_activated_key
+        state["note_selection_key"] = self._note_selection_key
         state["snapshot"] = self._snapshot
         return state
 
@@ -741,6 +853,9 @@ class TkWorkspaceApp:
         self._review_editor_key = None
         self._scenario_ids = []
         self._scenario_display = {}
+        self._inbox_selection_key = state.get("inbox_selection_key")
+        self._last_inbox_activated_key = state.get("inbox_active_key")
+        self._note_selection_key = state.get("note_selection_key")
         if self._snapshot:
             self._apply_snapshot(self._snapshot)
         for attr in ("note_text", "feedback_text", "group_json_editor"):
@@ -858,6 +973,7 @@ class TkWorkspaceApp:
         self._update_scenarios(snapshot.get("scenarios") or [])
         self._update_source_tree(snapshot)
         self._update_review(snapshot)
+        self._update_inbox(snapshot)
         self._update_explore(snapshot)
         self._update_feedback(snapshot)
 
@@ -892,35 +1008,212 @@ class TkWorkspaceApp:
                     descriptions = scenario.get("description_i18n") or {}
                     text = descriptions.get(self.locale) or scenario.get("description", "")
                     desc = (text + "\n" + self.localizer.t("review.scenario.exact_label") + "\n"
-                            + scenario.get("note_text", ""))
+                            + scenario.get("note_text", "") + "\n"
+                            + self.localizer.t("inbox.ai_unavailable"))
                     break
         self.scenario_desc_label.configure(text=desc)
+
+    def _update_inbox(self, snapshot: dict) -> None:
+        loc = self.localizer
+        discovery = snapshot.get("discovery") or {}
+        for child in self.inbox_tree.get_children():
+            self.inbox_tree.delete(child)
+        self._inbox_nodes = {}
+        status = []
+        if discovery.get("sources_error"):
+            status.append(loc.t("inbox.status.sources_error",
+                                detail=self._localized_discovery_error(
+                                    discovery.get("sources_error"))))
+        elif discovery.get("sources_loaded"):
+            if not discovery.get("sources"):
+                status.append(loc.t("inbox.empty.sources"))
+            elif discovery.get("sources_has_more"):
+                status.append(loc.t("inbox.pagination.sources_more"))
+            else:
+                status.append(loc.t("inbox.pagination.sources_complete"))
+        if discovery.get("sources") and not discovery.get("selected_source_id"):
+            status.append(loc.t("inbox.no_selected_source"))
+        if discovery.get("requests_loaded"):
+            if discovery.get("requests_error"):
+                status.append(loc.t("inbox.status.requests_error",
+                                    detail=self._localized_discovery_error(
+                                        discovery.get("requests_error"))))
+            elif discovery.get("requests"):
+                status.append(loc.t("inbox.pagination.requests_more"
+                                    if discovery.get("requests_has_more")
+                                    else "inbox.pagination.requests_complete"))
+            else:
+                status.append(loc.t("inbox.empty.requests"
+                                    if discovery.get("requests_complete", True)
+                                    else "inbox.empty.requests_partial"))
+        self.inbox_status_label.configure(text=" • ".join(dict.fromkeys(status)))
+        sources = discovery.get("sources") or []
+        requests = discovery.get("requests") or []
+        requests_loaded = bool(discovery.get("requests_loaded"))
+        requests_source_id = discovery.get("requests_source_id")
+        requests_revision = discovery.get("requests_source_revision")
+        for index, source in enumerate(sources):
+            source_id = source.get("source_id")
+            source_revision = source.get("revision")
+            iid = f"inbox-src-{index}"
+            self._inbox_nodes[iid] = {
+                "kind": "source", "source": source, "source_id": source_id,
+                "revision": source_revision,
+                "key": ("source", source_id, source_revision),
+            }
+            work = (f"{discovery_source_category(loc, source)} — "
+                    f"{discovery_source_title(loc, source)}").replace("\n", " ")
+            recorded = local_time_with_offset(source.get("recorded_utc"))
+            recorded = recorded + " • " + loc.t(
+                "inbox.source.latest_revision", revision=source_revision)
+            self.inbox_tree.insert("", "end", iid=iid, values=(
+                work, discovery_source_organization_for_view(loc, source, discovery),
+                recorded))
+            prior_nodes = {}
+            for prior_revision, _kind in discovery_prior_revisions(source):
+                piid = f"inbox-prior-{index}-{prior_revision}"
+                self.inbox_tree.insert(iid, "end", iid=piid, values=(
+                    loc.t("inbox.source.prior_label", revision=prior_revision),
+                    loc.t("inbox.source.prior_state"), ""))
+                self._inbox_nodes[piid] = {
+                    "kind": "prior", "source": source, "source_id": source_id,
+                    "revision": prior_revision,
+                    "key": ("prior", source_id, prior_revision),
+                }
+                prior_nodes[prior_revision] = piid
+            if requests_loaded and requests_source_id == source_id:
+                parent = (iid if requests_revision == source_revision
+                          else prior_nodes.get(requests_revision))
+                if parent is None and requests_revision != source_revision:
+                    piid = f"inbox-prior-{index}-{requests_revision}"
+                    self.inbox_tree.insert(iid, "end", iid=piid, values=(
+                        loc.t("inbox.source.prior_label", revision=requests_revision),
+                        loc.t("inbox.source.prior_state"), ""))
+                    self._inbox_nodes[piid] = {
+                        "kind": "prior", "source": source, "source_id": source_id,
+                        "revision": requests_revision,
+                        "key": ("prior", source_id, requests_revision),
+                    }
+                    parent = piid
+                if parent is not None:
+                    if requests:
+                        for ridx, request in enumerate(requests):
+                            riid = f"inbox-req-{ridx}"
+                            self.inbox_tree.insert(parent, "end", iid=riid, values=(
+                                loc.t("inbox.request.label", index=ridx + 1),
+                                discovery_request_state(loc, request),
+                                discovery_request_details(loc, request)))
+                            self._inbox_nodes[riid] = {
+                                "kind": "request", "request": request,
+                                "key": ("request", request.get("request_id")),
+                            }
+                    else:
+                        eiid = f"inbox-empty-req-{index}"
+                        text = loc.t("inbox.empty.requests"
+                                     if discovery.get("requests_complete", True)
+                                     else "inbox.empty.requests_partial")
+                        self.inbox_tree.insert(parent, "end", iid=eiid, values=(
+                            text, "", ""))
+                        self._inbox_nodes[eiid] = {
+                            "kind": "empty",
+                            "key": ("empty", source_id, requests_revision),
+                        }
+        if self._inbox_selection_key:
+            for iid, node in self._inbox_nodes.items():
+                if node.get("key") == self._inbox_selection_key:
+                    self.inbox_tree.selection_set(iid)
+                    self.inbox_tree.see(iid)
+                    break
+
+    def _on_refresh_inbox(self) -> None:
+        self._last_inbox_activated_key = None
+        if self.controller.refresh_workspace_sources() is None:
+            self._set_status(self.localizer.t("status.task_running"), error=True)
+
+    def _on_load_more_inbox_sources(self) -> None:
+        if self.controller.load_more_workspace_sources() is None:
+            self._set_status(self.localizer.t("status.task_running"), error=True)
+
+    def _on_load_more_inbox_requests(self) -> None:
+        if self.controller.load_more_workspace_source_requests() is None:
+            self._set_status(self.localizer.t("status.task_running"), error=True)
+
+    def _on_inbox_select(self, _event=None) -> None:
+        selection = self.inbox_tree.selection()
+        if not selection:
+            return
+        node = self._inbox_nodes.get(selection[0])
+        if not node:
+            return
+        key = node.get("key")
+        if key is not None and key == self._last_inbox_activated_key:
+            return
+        self._inbox_selection_key = key
+        kind = node.get("kind")
+        if kind in ("source", "prior"):
+            self._last_inbox_activated_key = key
+            if self.controller.open_workspace_source(
+                    str(node.get("source_id")), node.get("revision")) is None:
+                self._set_status(self.localizer.t("status.task_running"), error=True)
+        elif kind == "request":
+            request = node.get("request") or {}
+            self._last_inbox_activated_key = key
+            if request.get("proposal_id"):
+                if self.controller.open_review(request.get("request_id")) is None:
+                    self._set_status(self.localizer.t("status.task_running"), error=True)
+            else:
+                self._set_status(self.localizer.t("inbox.request.no_proposal"))
 
     def _update_source_tree(self, snapshot: dict) -> None:
         loc = self.localizer
         search = snapshot.get("source_search")
-        items = search.get("items", []) if isinstance(search, dict) else snapshot.get("sources", [])
+        discovery = snapshot.get("discovery") or {}
+        items = (search.get("items", []) if isinstance(search, dict)
+                 else discovery.get("sources", []))
         self._source_items = {}
         for child in self.source_tree.get_children():
             self.source_tree.delete(child)
         for index, item in enumerate(items):
             iid = f"src-{index}"
             self._source_items[iid] = item
-            preview = item.get("preview")
-            if preview is None:
-                preview = (item.get("text") or "")[:200]
+            if isinstance(search, dict):
+                title = (item.get("preview") or item.get("text") or "")[:200]
+                title = str(title).replace("\n", " ") or loc.t("inbox.source.no_preview")
+                category = loc.t("inbox.category.ordinary")
+                state = loc.t("notes.search.result_state")
+                recorded = loc.t("value.not_available")
+            else:
+                category = discovery_source_category(loc, item)
+                title = discovery_source_title(loc, item).replace("\n", " ")
+                state = discovery_source_organization_for_view(loc, item, discovery)
+                recorded = local_time_with_offset(item.get("recorded_utc"))
+                recorded = (recorded + " • " + loc.t(
+                    "inbox.source.latest_revision", revision=item.get("revision")))
+            work = f"{category} — {title}"
             self.source_tree.insert("", "end", iid=iid, values=(
-                str(preview).replace("\n", " "), item.get("revision")))
+                work, state, recorded))
+        if self._note_selection_key:
+            for iid, item in self._source_items.items():
+                if (item.get("source_id"), item.get("revision")) == self._note_selection_key:
+                    self.source_tree.selection_set(iid)
+                    break
         if isinstance(search, dict):
             self.search_info.configure(text=loc.t(
                 "stream.search.info", count=len(search.get("items", [])),
                 truncated=search.get("truncated"), lag=search.get("projection_lag")))
         else:
-            next_seq = snapshot.get("source_next_after_seq")
-            self.search_info.configure(text=loc.t(
-                "stream.list.info", count=len(items),
-                load_more=loc.t("stream.list.more" if next_seq is not None
-                                else "stream.list.nomore")))
+            if discovery.get("sources_error"):
+                self.search_info.configure(text=loc.t(
+                    "inbox.status.sources_error",
+                    detail=self._localized_discovery_error(discovery.get("sources_error"))))
+            elif discovery.get("sources_loaded") and not discovery.get("sources"):
+                self.search_info.configure(text=loc.t("inbox.empty.sources"))
+            else:
+                text = loc.t("inbox.pagination.sources_more" if discovery.get("sources_has_more")
+                             else "inbox.pagination.sources_complete")
+                self.search_info.configure(
+                    text=loc.t("stream.list.info", count=len(items),
+                               load_more=text))
         current = snapshot.get("current_source")
         if isinstance(current, dict):
             key = (current.get("source_id"), current.get("revision"), current.get("text_sha256"))
@@ -945,6 +1238,7 @@ class TkWorkspaceApp:
             "scenario": snapshot.get("scenarios"),
             "source": snapshot.get("current_source"),
             "source_search": snapshot.get("source_search"),
+            "discovery": snapshot.get("discovery"),
         }
         self._set_text(self.stream_advanced_detail,
                        json.dumps(payload, ensure_ascii=False, indent=2))
@@ -959,11 +1253,11 @@ class TkWorkspaceApp:
             self._set_status(self.localizer.t("status.saving_note"))
 
     def _on_refresh_sources(self) -> None:
-        if self.controller.refresh_sources() is None:
+        if self.controller.refresh_workspace_sources() is None:
             self._set_status(self.localizer.t("status.task_running"), error=True)
 
     def _on_load_more_sources(self) -> None:
-        if self.controller.load_more_sources() is None:
+        if self.controller.load_more_workspace_sources() is None:
             self._set_status(self.localizer.t("status.task_running"), error=True)
 
     def _on_search_sources(self) -> None:
@@ -981,8 +1275,24 @@ class TkWorkspaceApp:
         self.source_id_entry.insert(0, str(item.get("source_id") or ""))
         self.source_rev_entry.delete(0, "end")
         self.source_rev_entry.insert(0, str(item.get("revision") or ""))
-        if self.controller.open_source(str(item.get("source_id") or ""),
-                                       item.get("revision")) is None:
+        self._note_selection_key = (item.get("source_id"), item.get("revision"))
+        self._inbox_selection_key = ("source", item.get("source_id"), item.get("revision"))
+        self._last_inbox_activated_key = self._inbox_selection_key
+        if self.controller.open_workspace_source(str(item.get("source_id") or ""),
+                                                 item.get("revision")) is None:
+            self._set_status(self.localizer.t("status.task_running"), error=True)
+
+    def _on_open_note_work(self) -> None:
+        current = (self._snapshot or {}).get("current_source") or {}
+        source_id = current.get("source_id")
+        if not source_id:
+            self._set_status(self.localizer.t("stream.source.no_id"), error=True)
+            return
+        self.notebook.select(1)
+        self._inbox_selection_key = ("source", source_id, current.get("revision"))
+        self._last_inbox_activated_key = self._inbox_selection_key
+        if self.controller.open_workspace_source(
+                str(source_id), current.get("revision")) is None:
             self._set_status(self.localizer.t("status.task_running"), error=True)
 
     def _on_open_source(self) -> None:
@@ -1044,7 +1354,15 @@ class TkWorkspaceApp:
         if not sid:
             self._set_status(self.localizer.t("status.select_scenario"), error=True)
             return
-        if self.controller.request_fixture_proposal(sid) is None:
+        if self.controller.request_or_resume_synthetic_proposal(sid) is None:
+            self._set_status(self.localizer.t("status.task_running"), error=True)
+
+    def _on_recover_approval(self) -> None:
+        group = self._selected_group()
+        if not group:
+            self._set_status(self.localizer.t("status.select_group"), error=True)
+            return
+        if self.controller.recover_approval(group["group_id"]) is None:
             self._set_status(self.localizer.t("status.task_running"), error=True)
 
     def _selected_group(self) -> dict | None:
@@ -1064,7 +1382,7 @@ class TkWorkspaceApp:
         loc = self.localizer
         review = snapshot.get("review")
         if not isinstance(review, dict):
-            self.proposal_info_label.configure(text=loc.t("review.no_review"))
+            self.proposal_info_label.configure(text=loc.t("review.no_review"), fg="#000000")
             for child in self.group_tree.get_children():
                 self.group_tree.delete(child)
             for child in self.item_tree.get_children():
@@ -1082,9 +1400,18 @@ class TkWorkspaceApp:
         source = review.get("source") or {}
         if batch.get("request_id") and not self.request_id_entry.get().strip():
             self.request_id_entry.insert(0, str(batch.get("request_id")))
-        self.proposal_info_label.configure(text=loc.t(
-            "review.proposal.info", revision=batch.get("proposal_revision"),
-            source_revision=source.get("revision")))
+        info = loc.t("review.proposal.info", revision=batch.get("proposal_revision"),
+                     source_revision=source.get("revision"))
+        color = "#000000"
+        if review.get("source_changed") is True:
+            info += "\n" + loc.t(
+                "review.historical.warning", original=source.get("revision"),
+                current=review.get("current_source_revision"))
+            color = "#7a1f1f"
+        elif review.get("source_changed") is None:
+            info += "\n" + loc.t("review.historical.unknown")
+            color = "#7a1f1f"
+        self.proposal_info_label.configure(text=info, fg=color)
         presenter = self._presentation()
         groups = batch.get("groups", [])
         ids = [g.get("group_id") for g in groups]
