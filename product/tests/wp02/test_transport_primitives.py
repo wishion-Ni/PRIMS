@@ -212,6 +212,32 @@ class HttpsTransportTests(unittest.TestCase):
                 self.assertIsNone(result.envelope_bytes)
                 self.assertNotIn(_TOKEN, repr(result))
 
+    def test_unsupported_success_status_is_rejected_before_body_read(self):
+        body = _envelope()
+        for status in (205, 206):
+            with self.subTest(status=status):
+                response = _Response(body, status=status, length=len(body))
+                self.connector.response = response
+                before = len(self.connector.posts)
+                result = self._send()
+                self.assertEqual((result.binding, result.outcome, result.delivery, result.detail, result.http_status),
+                                 (self.binding, "response_rejected", "response_observed",
+                                  "unsupported_success_status", status))
+                self.assertEqual(response.reads, [])
+                self.assertIsNone(result.envelope_bytes)
+                self.assertIsNone(result.proposal_bytes)
+                self.assertEqual(len(self.connector.posts), before + 1)
+
+    def test_http_200_complete_response_extracts_exact_bytes(self):
+        body = _envelope()
+        self.connector.response = _Response(body, status=200, length=len(body))
+        result = self._send()
+        self.assertEqual((result.binding, result.outcome, result.delivery, result.http_status),
+                         (self.binding, "response_received", "response_observed", 200))
+        self.assertEqual(result.envelope_bytes, body)
+        self.assertEqual(result.proposal_bytes, _PROPOSAL.encode("utf-8"))
+        self.assertEqual(len(self.connector.posts), 1)
+
     def test_preflight_expiry_and_expiry_during_connect_are_not_sent(self):
         for deadline in (None, float("nan"), float("inf"), 10**400, "20"):
             self.assertEqual(self._send(request=replace(self.request, deadline=deadline)).detail,

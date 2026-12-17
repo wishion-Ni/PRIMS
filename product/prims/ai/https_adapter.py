@@ -266,6 +266,9 @@ class HttpsAdapter:
                 return TransportResult(binding, "http_error", "response_observed", "redirect_refused", status)
             if status >= 400:
                 return TransportResult(binding, "http_error", "response_observed", "http_status", status)
+            if status != 200:
+                return TransportResult(binding, "response_rejected", "response_observed",
+                                       "unsupported_success_status", status)
             envelope = self._read_body(response, deadline)
         except TimeoutError:
             return TransportResult(binding, "timeout", "response_observed", "deadline_or_timeout", status)
