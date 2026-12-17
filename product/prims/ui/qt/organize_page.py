@@ -43,6 +43,8 @@ from .widgets import (
     TONE_ROLE,
     Banner,
     Chip,
+    ElideButton,
+    FlowLayout,
     SourceView,
     TwoLineDelegate,
     clear_layout,
@@ -117,20 +119,15 @@ class SuggestionCard(QFrame):
         v = QVBoxLayout(self)
         v.setContentsMargins(12, 10, 12, 10)
         v.setSpacing(6)
-        head = QHBoxLayout()
         title = wrap_label(self.title(), bold=True, point_delta=1, selectable=True)
-        head.addWidget(title, 1)
+        v.addWidget(title)
         state_key = f"card.state.{card.state}" if card.state in STATE_TONES else "card.state.other"
         self.chip = Chip(t(state_key), STATE_TONES.get(card.state, "neutral"))
-        head.addWidget(self.chip, 0, Qt.AlignmentFlag.AlignTop)
-        v.addLayout(head)
 
         # actions sit in the card header, never at the bottom of the window
-        # Two short rows so every action stays reachable in a narrow pane.
-        bar = QHBoxLayout()
-        bar.setSpacing(6)
-        bar2 = QHBoxLayout()
-        bar2.setSpacing(6)
+        # Actions wrap onto further lines so every one stays reachable in a narrow pane.
+        bar = FlowLayout()
+        bar.addWidget(self.chip)
         specs = (("confirm", "card.confirm", True), ("add", "card.add", True),
                  ("later", "card.later", False), ("reject", "card.reject", False),
                  ("reopen", "card.reopen", False), ("edit_fields", "card.edit", False),
@@ -145,15 +142,12 @@ class SuggestionCard(QFrame):
             b.setEnabled(bool(self.actions.get(name)))
             b.clicked.connect(lambda _=False, n=name: self.page.card_action(self, n))
             self.buttons[name] = b
-            (bar2 if name in ("edit_fields", "edit_summary") else bar).addWidget(b)
+            bar.addWidget(b)
         discuss = QPushButton(t("card.discuss"))
         discuss.clicked.connect(lambda: self.page.discuss_card(self))
         self.buttons["discuss"] = discuss
-        bar2.addWidget(discuss)
-        bar.addStretch(1)
-        bar2.addStretch(1)
+        bar.addWidget(discuss)
         v.addLayout(bar)
-        v.addLayout(bar2)
         if "edit_fields" in relevant and card.codes:
             v.addWidget(wrap_label(t("card.edit.locked"), muted=True))
 
@@ -223,8 +217,10 @@ class SuggestionCard(QFrame):
         grid.addWidget(heading, 0, 0, 1, 3)
         row = 1
         if item.anchor and item.anchor.span:
-            grid.addWidget(self._evidence_button(item.anchor, f"{item.label}"), row, 0, 1, 3,
-                           Qt.AlignmentFlag.AlignLeft)
+            anchor_row = QHBoxLayout()
+            anchor_row.addWidget(self._evidence_button(item.anchor, f"{item.label}"), 1)
+            anchor_row.addStretch(0)
+            grid.addLayout(anchor_row, row, 0, 1, 3)
             row += 1
         for field in item.fields:
             name = wrap_label(t.attr_label(field.name), muted=True)
@@ -262,7 +258,7 @@ class SuggestionCard(QFrame):
         if len(quote) > 32:  # long quotes are elided on the button; the note shows them in full
             quote = quote[:31] + "…"
         key = "card.evidence.stated" if evidence.located else "card.evidence.not_found"
-        b = QPushButton(t(key, quote=quote))
+        b = ElideButton(t(key, quote=quote))
         b.setProperty("evidence", True)
         b.setCursor(Qt.CursorShape.PointingHandCursor)
         tip = t("card.evidence.tip")
@@ -464,7 +460,7 @@ class OrganizePage(QWidget):
         iv = QVBoxLayout(inbox)
         iv.setContentsMargins(0, 0, 6, 0)
         head = QHBoxLayout()
-        self.inbox_title = QLabel()
+        self.inbox_title = wrap_label()
         self.inbox_title.setObjectName("paneTitle")
         self.refresh_button = QPushButton()
         self.refresh_button.clicked.connect(lambda: self._host("load_index")())
@@ -517,7 +513,7 @@ class OrganizePage(QWidget):
         sv.addWidget(self.org_header)
         self.org_source = wrap_label(muted=True)
         sv.addWidget(self.org_source)
-        self.counts_row = QHBoxLayout()
+        self.counts_row = FlowLayout()
         sv.addLayout(self.counts_row)
         self.guide = Banner()
         sv.addWidget(self.guide)
@@ -835,7 +831,6 @@ class OrganizePage(QWidget):
         counts = model.group_counts([{"group_state": v.state} for v in views])
         for state, n in counts:
             self.counts_row.addWidget(Chip(t(f"count.{state}", n=n), STATE_TONES.get(state, "neutral")))
-        self.counts_row.addStretch(1)
         busy = self._busy()
         states = {v.state for v in views}
         if historical:

@@ -115,7 +115,7 @@ class QtReviewTests(unittest.TestCase):
             self.assertTrue(all(not b.isEnabled() for n, b in blocked.buttons.items() if n != "discuss"))
             # Evidence navigation highlights the exact quote in the note.
             g1 = card_by_key(page, "g1")
-            beta = next(b for b in g1.evidence_buttons if "Specimen BETA" in b.text())
+            beta = next(b for b in g1.evidence_buttons if "Specimen BETA" in b.full_text())
             beta.click()
             self.assertEqual(page.source_view.highlighted.quote, "Specimen BETA")
             self.assertEqual(len(page.source_view.extraSelections()), 1)
@@ -170,7 +170,7 @@ class QtReviewTests(unittest.TestCase):
             window.language.setCurrentIndex(0)
             self.assertIn("Added", page.message.text())
             # Evidence that cannot be located in the note is never presented as a quote from it.
-            g2_evidence = [b.text() for b in card_by_key(page, "g2").evidence_buttons]
+            g2_evidence = [b.full_text() for b in card_by_key(page, "g2").evidence_buttons]
             self.assertTrue(g2_evidence and all("not found in the note" in t for t in g2_evidence))
             # Reject g3 with a stated reason; reopen it again.
             page.reason_dialog = lambda *_a: "Synthetic duplicate"
