@@ -129,6 +129,42 @@ def _relation_distinguished_group(context, key: str = "g1") -> dict:
             "operations": [first, second, relation]}
 
 
+def _rp04_group(context, key: str = "g1", relation_order=("a", "c")) -> dict:
+    base = copy.deepcopy(measure_group(context, key)["operations"][0])
+    first = copy.deepcopy(base)
+    second = copy.deepcopy(base)
+    third = copy.deepcopy(base)
+    first["temp_id"] = "tmp_a"
+    second["temp_id"] = "tmp_b"
+    third["temp_id"] = "tmp_c"
+    third["anchor"] = anchor(SOURCE_TEXT, "noisy")
+    relation = copy.deepcopy(measure_group(context, key)["operations"][1])
+    relation_a = copy.deepcopy(relation)
+    relation_c = copy.deepcopy(relation)
+    relation_a["subject"] = {"temp_id": "tmp_a"}
+    relation_c["subject"] = {"temp_id": "tmp_c"}
+    relations = {"a": relation_a, "c": relation_c}
+    return {"group_key": key, "summary": "synthetic RP04 mapping",
+            "operations": [first, second, third,
+                           relations[relation_order[0]],
+                           relations[relation_order[1]]]}
+
+
+def _symmetric_relation_group(context, key: str = "g1") -> dict:
+    base = copy.deepcopy(measure_group(context, key)["operations"][0])
+    first = copy.deepcopy(base)
+    second = copy.deepcopy(base)
+    first["temp_id"] = "tmp_a"
+    second["temp_id"] = "tmp_b"
+    relation = copy.deepcopy(measure_group(context, key)["operations"][1])
+    relation_a = copy.deepcopy(relation)
+    relation_b = copy.deepcopy(relation)
+    relation_a["subject"] = {"temp_id": "tmp_a"}
+    relation_b["subject"] = {"temp_id": "tmp_b"}
+    return {"group_key": key, "summary": "synthetic symmetric relation pair",
+            "operations": [first, second, relation_a, relation_b]}
+
+
 def _correct(env, source_id: str, *, base_revision: int = 1,
              text: str = "Corrected synthetic library source.") -> dict:
     return env.f.correct_capture({
@@ -1104,6 +1140,109 @@ class AdmissionIntegrityTests(unittest.TestCase):
                 with self.assertRaises(PrimsError) as cm:
                     call()
                 self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+
+    def test_relation_candidate_filtering_preserves_rp04_mapping_after_reopen(self):
+        for order in (("a", "c"), ("c", "a")):
+            with self.subTest(relation_order=order):
+                with l1_env(f"rp04-map-{order[0]}{order[1]}") as env:
+                    cap, ack, result, ctx = joint.commit_response(
+                        env, lambda c: [_rp04_group(c, "g1", order)])
+                    batch = joint.open_batch(env, ack["request_id"])
+                    group = joint.group_of(batch, "g1")
+                    approval_id = joint.decide(
+                        env, result["proposal_id"], 1, group)["approval"]["approval_id"]
+                    receipt = joint.admit(
+                        env, result["proposal_id"], 1, group, approval_id)["receipt"]
+                    expected = {item["temp_id"]: item["record_id"]
+                                for item in receipt["records"]}
+                    self.assertEqual(set(expected), {"tmp_a", "tmp_b", "tmp_c"})
+                    self.assertEqual(len(set(expected.values())), 3)
+                    for item in receipt["records"]:
+                        env.f.revise_record({
+                            "operation_id": new_id("op"), "actor": env.owner,
+                            "domain_id": env.domain, "record_id": item["record_id"],
+                            "base_revision": 1, "reason": "Synthetic RP04 later revision",
+                            "label": f"RP04 later {item['temp_id']}",
+                            "attributes": {}})
+                    _correct(env, cap["source_id"])
+                    _reopen_readonly(env)
+                    before = _fingerprint(env.store)
+                    port = LibraryReadPort(env.store)
+                    global_page = port.list_admission_history(env.owner, env.domain)
+                    group_page = port.list_admission_history(
+                        env.owner, env.domain,
+                        group_id=receipt["proposal"]["group_id"])
+                    for page in (global_page, group_page):
+                        self.assertEqual([item.receipt_id for item in page.items],
+                                         [receipt["receipt_id"]])
+                        links = {link.temp_id: link.record_id
+                                 for link in page.items[0].records}
+                        self.assertEqual(links, expected)
+                    self.assertEqual(_fingerprint(env.store), before)
+
+    def test_rp04_provable_mapping_rejects_swapped_assignment(self):
+        for order in (("a", "c"), ("c", "a")):
+            with self.subTest(relation_order=order):
+                with l1_env(f"rp04-swap-{order[0]}{order[1]}") as env:
+                    cap, ack, result, ctx = joint.commit_response(
+                        env, lambda c: [_rp04_group(c, "g1", order)])
+                    batch = joint.open_batch(env, ack["request_id"])
+                    group = joint.group_of(batch, "g1")
+                    approval_id = joint.decide(
+                        env, result["proposal_id"], 1, group)["approval"]["approval_id"]
+                    receipt = joint.admit(
+                        env, result["proposal_id"], 1, group, approval_id)["receipt"]
+
+                    def swap(payload):
+                        first, second = payload["records"][0], payload["records"][1]
+                        first["temp_id"], second["temp_id"] = (
+                            second["temp_id"], first["temp_id"])
+
+                    _tamper_receipt(env, receipt["receipt_id"], swap)
+                    _reopen_readonly(env)
+                    before = _fingerprint(env.store)
+                    port = LibraryReadPort(env.store)
+                    for call in (
+                            lambda: port.list_admission_history(env.owner, env.domain),
+                            lambda: port.list_admission_history(
+                                env.owner, env.domain,
+                                group_id=receipt["proposal"]["group_id"])):
+                        with self.assertRaises(PrimsError) as cm:
+                            call()
+                        self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+                    self.assertEqual(_fingerprint(env.store), before)
+
+    def test_symmetric_relation_case_is_refused_in_both_assignments(self):
+        for assignment, label in (("valid", "rp04-symmetric-valid"),
+                                  ("exchanged", "rp04-symmetric-swap")):
+            with self.subTest(assignment=assignment):
+                with l1_env(label) as env:
+                    cap, ack, result, ctx = joint.commit_response(
+                        env, lambda c: [_symmetric_relation_group(c, "g1")])
+                    batch = joint.open_batch(env, ack["request_id"])
+                    group = joint.group_of(batch, "g1")
+                    approval_id = joint.decide(
+                        env, result["proposal_id"], 1, group)["approval"]["approval_id"]
+                    receipt = joint.admit(
+                        env, result["proposal_id"], 1, group, approval_id)["receipt"]
+                    if assignment == "exchanged":
+                        def swap(payload):
+                            first, second = payload["records"][0], payload["records"][1]
+                            first["temp_id"], second["temp_id"] = (
+                                second["temp_id"], first["temp_id"])
+                        _tamper_receipt(env, receipt["receipt_id"], swap)
+                    _reopen_readonly(env)
+                    before = _fingerprint(env.store)
+                    port = LibraryReadPort(env.store)
+                    for call in (
+                            lambda: port.list_admission_history(env.owner, env.domain),
+                            lambda: port.list_admission_history(
+                                env.owner, env.domain,
+                                group_id=receipt["proposal"]["group_id"])):
+                        with self.assertRaises(PrimsError) as cm:
+                            call()
+                        self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+                    self.assertEqual(_fingerprint(env.store), before)
 
 
 class ContinuationBindingTests(unittest.TestCase):

@@ -962,7 +962,7 @@ def _relation_creation_facts(conn, relation_id: str, approval: tuple,
 
 
 def _relation_ref_matches(ref: dict, endpoint: tuple,
-                          created_record_ids: set) -> bool:
+                          allowed_record_ids: set | None) -> bool:
     if not isinstance(ref, dict):
         raise _receipt_bad()
     keys = set(ref)
@@ -971,7 +971,8 @@ def _relation_ref_matches(ref: dict, endpoint: tuple,
         if type(temp_id) is not str or not temp_id:
             raise _receipt_bad()
         record_id, mode, revision = endpoint
-        return mode == "pinned" and revision == 1 and record_id in created_record_ids
+        return mode == "pinned" and revision == 1 \
+            and record_id in (allowed_record_ids or set())
     if keys == {"existing_id", "expected_revision"}:
         if not is_id(ref["existing_id"]) or type(ref["expected_revision"]) is not int:
             raise _receipt_bad()
@@ -1012,13 +1013,13 @@ def _verify_record_mapping(conn, records: list, record_facts: dict,
         candidates[temp_id] = {
             record_id for record_id, record_signature in record_signatures.items()
             if record_signature == signature}
+    relation_id_list = sorted(relation_ids)
     relation_facts = {
         relation_id: _relation_creation_facts(
             conn, relation_id, approval, operation_pk)
-        for relation_id in relation_ids}
-    relation_matches = {}
-    row_matches = {relation_id: 0 for relation_id in relation_ids}
-    for index, operation in enumerate(relation_operations):
+        for relation_id in relation_id_list}
+    relation_metadata = []
+    for operation in relation_operations:
         try:
             content_signature = canonical.canonical_text({
                 "rel_type": operation.get("rel_type"),
@@ -1038,54 +1039,70 @@ def _verify_record_mapping(conn, records: list, record_facts: dict,
                         or temp_id not in create_operations:
                     raise _receipt_bad()
             refs[end] = ref
-        matches = []
-        for relation_id in relation_ids:
-            fact = relation_facts[relation_id]
-            if fact["signature"] != content_signature:
-                continue
-            if not _relation_ref_matches(
-                    refs["subject"], fact["subject"], set(record_facts)) \
-                    or not _relation_ref_matches(
-                        refs["object"], fact["object"], set(record_facts)):
-                continue
-            matches.append(relation_id)
-        if not matches:
-            raise _receipt_bad()
-        relation_matches[index] = matches
-        for relation_id in matches:
-            row_matches[relation_id] += 1
-    if any(count == 0 for count in row_matches.values()):
-        raise _receipt_bad()
-    for index, operation in enumerate(relation_operations):
-        matches = relation_matches[index]
-        if len(matches) != 1 or row_matches[matches[0]] != 1:
-            continue
-        fact = relation_facts[matches[0]]
-        for end, endpoint in (("subject", fact["subject"]),
-                              ("object", fact["object"])):
-            ref = operation[end]
-            if set(ref) == {"temp_id"}:
-                temp_id = ref["temp_id"]
-                record_id = endpoint[0]
-                if record_id not in record_facts:
-                    raise _receipt_bad()
-                candidates[temp_id] &= {record_id}
-                if not candidates[temp_id]:
-                    raise _receipt_bad()
-    changed = True
-    while changed:
+        relation_metadata.append((operation, content_signature, refs))
+    max_steps = len(create_operations) * max(1, len(record_facts)) + 2
+    for _step in range(max_steps):
         changed = False
-        for temp_id, allowed in candidates.items():
+        for temp_id in sorted(candidates):
+            allowed = candidates[temp_id]
             if not allowed:
                 raise _receipt_bad()
             if len(allowed) == 1:
                 record_id = next(iter(allowed))
-                for other, other_allowed in candidates.items():
-                    if other != temp_id and record_id in other_allowed:
-                        other_allowed.discard(record_id)
+                for other in sorted(candidates):
+                    if other != temp_id and record_id in candidates[other]:
+                        candidates[other].discard(record_id)
                         changed = True
-                        if not other_allowed:
+                        if not candidates[other]:
                             raise _receipt_bad()
+        relation_matches = {}
+        row_matches = {relation_id: 0 for relation_id in relation_id_list}
+        for index, (operation, content_signature, refs) in enumerate(relation_metadata):
+            allowed_subject = (candidates[refs["subject"]["temp_id"]]
+                               if set(refs["subject"]) == {"temp_id"} else None)
+            allowed_object = (candidates[refs["object"]["temp_id"]]
+                              if set(refs["object"]) == {"temp_id"} else None)
+            matches = []
+            for relation_id in relation_id_list:
+                fact = relation_facts[relation_id]
+                if fact["signature"] != content_signature:
+                    continue
+                if not _relation_ref_matches(
+                        refs["subject"], fact["subject"], allowed_subject) \
+                        or not _relation_ref_matches(
+                            refs["object"], fact["object"], allowed_object):
+                    continue
+                matches.append(relation_id)
+            if not matches:
+                raise _receipt_bad()
+            relation_matches[index] = matches
+            for relation_id in matches:
+                row_matches[relation_id] += 1
+        if any(count == 0 for count in row_matches.values()):
+            raise _receipt_bad()
+        for index, operation in enumerate(relation_operations):
+            matches = relation_matches[index]
+            if len(matches) != 1 or row_matches[matches[0]] != 1:
+                continue
+            fact = relation_facts[matches[0]]
+            for end, endpoint in (("subject", fact["subject"]),
+                                  ("object", fact["object"])):
+                ref = operation[end]
+                if set(ref) == {"temp_id"}:
+                    temp_id = ref["temp_id"]
+                    record_id = endpoint[0]
+                    if record_id not in record_facts:
+                        raise _receipt_bad()
+                    narrowed = candidates[temp_id] & {record_id}
+                    if not narrowed:
+                        raise _receipt_bad()
+                    if narrowed != candidates[temp_id]:
+                        candidates[temp_id] = narrowed
+                        changed = True
+        if not changed:
+            break
+    else:
+        raise _receipt_bad()
     if any(len(allowed) != 1 for allowed in candidates.values()):
         raise _receipt_bad()
     mapping = {temp_id: next(iter(allowed))
