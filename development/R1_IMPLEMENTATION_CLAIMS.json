@@ -1839,7 +1839,160 @@
         "Baseline mismatch, unauthorized file, needed read-port/core/schema/authority/write change, unsafe historical handling or material regression: HOLD; no scope expansion.",
         "No real data/provider/network/model call, new dependencies, spending, Qt activation, /8, I-2, L2, integration/main advancement, automatic further repair or release."
       ],
-      "retained_obligations": "B01-SC-01 P1 open, R01 O-1–O-3, R02 O-4, all WP02/WP03 deferred findings, HR-01–08, S-UI1/O-2, I-2, provider, recovery/installed gates retained."
+      "retained_obligations": "B01-SC-01 P1 open, R01 O-1–O-3, R02 O-4, all WP02/WP03 deferred findings, HR-01–08, S-UI1/O-2, I-2, provider, recovery/installed gates retained.",
+      "checkpoint_result": {
+        "disposition": "Published technical integration candidate retained; Owner usability acceptance incomplete, not PASS.",
+        "candidate": {
+          "head": "79f580c10cf2559465de2ad25d6edec9ce3d66d5",
+          "tree": "d96afab67e93bbc9ea0979c09703d0ad78fb3692",
+          "implementation": "47269c9a7bf143ac1992c87f31855fa434233a72",
+          "implementation_tree": "4253b3d6ec7f106e7032dcef825500e99d3897b7"
+        },
+        "implementer_evidence": "1191 PASS incl. all 1180 retained +11 new, hard-link test PASS, visible Tk smoke reported. Control verified remote scope and selected adapter paths, not local execution.",
+        "owner_feedback": "Owner screenshots confirm durable sources and inbox are visible in Chinese, but review/processing remains difficult to understand; library still search-led and sparse. No full human approval/admission/restart/HR acceptance. Control source inspection identified hidden hierarchical request children: ttk.Treeview(show='headings') with child insertion and no explicit parent expansion; vertical layout crowds review controls.",
+        "write_status": "Suspended after publication; no additional A02 or Tk product writes. Preserve candidate as provisional composition baseline for UX/AI work."
+      }
+    },
+    {
+      "claim_id": "R1-A1-A01",
+      "task_id": "R1-A1",
+      "attempt": "R1-A1-A01",
+      "owner": "Codex Intelligence",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "2b3ac0a60e98fb0a7e2b6171cf1c4c04b36ff6ac",
+      "owner_approval_date_jst": "2026-12-17",
+      "baseline": "79f580c10cf2559465de2ad25d6edec9ce3d66d5",
+      "baseline_tree": "d96afab67e93bbc9ea0979c09703d0ad78fb3692",
+      "baseline_branch": "task/R1-U1-B01-A02-workspace-integration",
+      "publication_branch": "task/R1-A1-A01-transport-primitives",
+      "workspace": "Reuse existing WP02 Intelligence implementation Project and clean implementation worktree, not independent review checkout or dirty Foundation worktree. Verify actual clean state and exact refs. If no clean reusable workspace, report HOLD; never reset/stash/clean others' changes.",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "scope": "First bounded implementation slice for real AI readiness: isolated provider-neutral transport, one candidate HTTPS JSON adapter profile and manual bridge codecs with injected deterministic local test doubles; no real dispatch or route activation. Complete A1-P01 integration-gap and U1-B02 feedback/evolution dependency analysis as evidence, not new shared contract or mutations.",
+      "allowed_paths": [
+        "product/prims/ai/transport.py",
+        "product/prims/ai/https_adapter.py",
+        "product/prims/ai/manual_bridge.py",
+        "product/tests/wp02/test_transport_primitives.py",
+        "product/tests/wp02/EVIDENCE_R1-A1-A01.md"
+      ],
+      "path_limit": "New files only. No modification of request.py, facade, existing validators/context/limits, store/schema, core, review/admission, UI, fixtures, old tests, governance. No import into active runtime, route registry or credential retrieval; no provider call. Module may implement stdlib HTTPS adapter using an explicitly injected connection/credential dependency; no default live backend, test sockets or outbound requests. No OS/keychain/DPAPI access or manual file effects in this slice. Only in-memory manual package/paste parsing.",
+      "dependencies": [
+        "A02 provisional composition baseline, accepted L1 and /7",
+        "DS-09/DS-10 and DS-12 §4; existing V1 limits",
+        "A1-P01 design authorized; O-1/V-07 not granted, actual dispatch integration separate",
+        "R01 O-1 malformed TimeExpr, WP02 F1–F5 and B01-SC-01 retained"
+      ],
+      "merge_rules": "Start exact A02 baseline, merge latest authoritative main governance-only, product bytes unchanged. Publish normal non-force designated branch only. Preserve historical candidates and integration/main. No new registered Project/worktree.",
+      "requirements": [
+        "Define provider-neutral typed request/transport-result contract with caller-pinned request/attempt identity, exact context bytes, template reference, caller-supplied approved route config and explicit outcome axes. This is inert candidate code, not authority. Never invent successful delivery or permission; no authority interpretation by model.",
+        "Implement isolated HTTPS JSON adapter with injected connector/secret input (synthetic only in tests), strict HTTPS fixed configured endpoint, certificate/hostname verification requirement, no redirects or endpoint inference, bounded request/transport response/decoded proposal sizes per DS12 §4.3 and V1, deadline and explicit delivery uncertainty, no automatic retry/fallback. Use one candidate documented OpenAI-compatible non-streaming JSON envelope if appropriate, provider-neutral core; no provider selection, actual API account, endpoint activation or live test. Exact extraction of one text payload; reject malformed/multiple/truncated content, no repairing fences, no model tool calls; preserve exact received payload bytes and distinguish provider envelope from proposal bytes; hand off to existing validators in later integration. Do not claim codec authenticates provider.",
+        "Manual bridge: pure construction of exact disclosed context and versioned instructions plus response import codec; local request/attempt binding through caller, never match by content or trust model asserted authority. No real file export/import, clipboard, external submission or hidden dispatch. Label temporary/manual. No real credentials/logged secrets.",
+        "Tests use in-process fake connector/clock only; cover success, malformed/oversized/truncated, non-2xx, timeout/unknown and ambiguous delivery, invalid endpoint/redirect, refusal/no retry, strict extraction, exact bytes and size boundaries, secret redaction, manual response mismatch and no mutation. Retain all 1191 prior tests, one combined regression where practical, frozen identity and context/readiness; any environment skip truthful. No real external network or provider call.",
+        "Evidence includes exact API signatures/return shapes, mock examples, limits and lifecycle assumptions. Complete A1-P01 gap analysis: lawful route/egress provisioning, approved exact recipient and entitlement/cost/disclosure, durable dispatch-before-effect and raw-response settlement/restart/unknown, WP02 F1–F5 and R01 O-1, bounded deadlines, credentials isolation, O-1/V-07 prerequisites and exact proposed shared changes. Map feedback context/revision/persistence needs and B01-SC-01 transactional fix as U1-B02 design recommendations only. Distinguish source correction, late factual supplement, changed interpretation and record revision; no new write authority. Identify smallest next integrated implementation and conflicts; no implementation beyond allowed files."
+      ],
+      "checkpoint": "READY FOR TARGETED TRANSPORT PRIMITIVE ACCEPTANCE AND A1 INTEGRATION CONTRACT DECISION, or HOLD. No real provider/L2 or full collaborative review acceptance. Stage implementation and evidence separately before final report to preserve work if quota ends.",
+      "evidence_path": "product/tests/wp02/EVIDENCE_R1-A1-A01.md",
+      "stop_criteria": [
+        "Baseline drift, need new shared service/schema/write/activation or existing file edits, material test failure, unavailable clean workspace: HOLD with specific gap.",
+        "No real data/provider/credentials/network, costs, dependencies, automatic resend/fallback, interface freeze, /8, I-2, L2, integration/main advancement or release."
+      ],
+      "retained_obligations": "All previous L1/WP02/WP03/HR/UI/evolution/provider/recovery obligations retained. B01-SC-01 remains open.",
+      "supplemental_authorization": {
+        "id": "R1-A1-A01-S01",
+        "status": "authorized",
+        "date_jst": "2026-12-17",
+        "local_reported_tip": "f4d7c521608f2551f71b4f0cd733a2066fb927c8",
+        "additional_allowed_paths": [
+          "product/tests/wp02/test_purity.py"
+        ],
+        "scope": "Exact module-specific purity exceptions only; retain all legacy checks and IDs; investigate combined governance failures without unrelated edits; preserve all 1191 baseline and 18 transport tests; no live network, activation or shared changes. Merge current governance only before publication. Original new-files-only restriction superseded solely for named test."
+      }
+    },
+    {
+      "status": "reserved_authorized",
+      "authorization_parent_main": "096966894dce6a3574444a28f376a70e87cc8dd1",
+      "owner_approval_date_jst": "2026-12-17",
+      "baseline": "79f580c10cf2559465de2ad25d6edec9ce3d66d5",
+      "baseline_tree": "d96afab67e93bbc9ea0979c09703d0ad78fb3692",
+      "baseline_branch": "task/R1-U1-B01-A02-workspace-integration",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "merge_rules": "Exact A02 baseline; governance-only merge of current main; normal task branch publication only; preserve historical refs; no competing writers or new worktrees.",
+      "stop_criteria": [
+        "Unexpected shared contract/schema/write change, dirty workspace, failing gates: HOLD",
+        "No real data/provider, network, new dependency installation, expenditure, main/integration advancement, release or interface freeze."
+      ],
+      "retained_obligations": "All prior obligations retained; B01-SC-01 open.",
+      "claim_id": "R1-QT-01",
+      "task_id": "R1-QT",
+      "attempt": "R1-QT-01",
+      "owner": "Claude Application",
+      "publication_branch": "task/R1-QT-01-workspace",
+      "workspace": "Reuse Claude Application PySide6 spike conversation and existing clean writable Claude implementation worktree after verifying identity; no new worktree.",
+      "allowed_paths": [
+        "product/prims/ui/qt/",
+        "product/tests/wp06/qt/"
+      ],
+      "scope": "Bounded Qt Widgets synthetic development only, Q1-Q3 merged; existing isolated PySide6 Essentials/shiboken 6.12.1 runtime only. No formal activation or distribution. Adopt UX01 with eight Control corrections.",
+      "requirements": [
+        "Bilingual readable notes, inbox, review cards, evidence, discussion, library, history and responsive layout; public facade and existing common service only; Qt-specific adapters within authorized directory.",
+        "Blocked not done; unorganized visible; no source correction before B01-SC-01; discussion not evidence; no fake durable feedback or AI; dispatched not delivered; no cross-group atomicity claim; library extension pending DATA-01A.",
+        "Explicit confirmation/admission, stale and unknown handling; preserve original text; advanced technical details hidden; worker and GUI thread boundaries; existing Tk unchanged.",
+        "Retain 1191 baseline IDs, new Qt tests and visible synthetic launch; owner operation separately; report unsupported functions and exact identities."
+      ],
+      "evidence_path": "product/tests/wp06/qt/EVIDENCE_R1-QT-01.md",
+      "checkpoint": "READY FOR OWNER INTERACTIVE ACCEPTANCE or HOLD"
+    },
+    {
+      "status": "reserved_authorized",
+      "authorization_parent_main": "096966894dce6a3574444a28f376a70e87cc8dd1",
+      "owner_approval_date_jst": "2026-12-17",
+      "baseline": "79f580c10cf2559465de2ad25d6edec9ce3d66d5",
+      "baseline_tree": "d96afab67e93bbc9ea0979c09703d0ad78fb3692",
+      "baseline_branch": "task/R1-U1-B01-A02-workspace-integration",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "merge_rules": "Exact A02 baseline; governance-only merge of current main; normal task branch publication only; preserve historical refs; no competing writers or new worktrees.",
+      "stop_criteria": [
+        "Unexpected shared contract/schema/write change, dirty workspace, failing gates: HOLD",
+        "No real data/provider, network, new dependency installation, expenditure, main/integration advancement, release or interface freeze."
+      ],
+      "retained_obligations": "All prior obligations retained; B01-SC-01 open.",
+      "claim_id": "R1-DATA-01A",
+      "task_id": "R1-DATA-01",
+      "attempt": "R1-DATA-01A",
+      "owner": "DSH Engineering",
+      "publication_branch": "task/R1-DATA-01A-library-read",
+      "workspace": "Reuse E:\\Development\\PRIMS-WT\\03-engineering, verify clean and exact refs.",
+      "allowed_paths": [
+        "product/prims/service/library_query.py",
+        "product/tests/wp01/test_library_query.py",
+        "product/tests/wp01/EVIDENCE_R1-DATA-01A.md"
+      ],
+      "scope": "New read-only library query service and tests only; no schema, facade, existing workspace_query or UI edits. Public facade integration deferred pending contract adoption.",
+      "requirements": [
+        "Bounded authorized object type browsing, actual relation lookup, source reverse lookup and durable admission history using existing persisted data; no inferred relations or fake completeness.",
+        "Reuse existing authorization and transaction patterns; stable pagination, exact revision provenance, truthful coverage; no mutation, cross-domain leakage or private SQL in UI.",
+        "Document exact callable contract for later facade integration, limits and unavailable capabilities; preserve 1191 baseline tests, new tests and frozen identities."
+      ],
+      "evidence_path": "product/tests/wp01/EVIDENCE_R1-DATA-01A.md",
+      "checkpoint": "READY FOR TARGETED READ CONTRACT ACCEPTANCE or HOLD"
     }
   ],
   "ui01_continuation": {
@@ -2571,7 +2724,7 @@
     ],
     "planning": "Project Control authorized read-only MVP Gap Assessment against accepted L1, DS-12, WP01–WP06 and UI01. Assess reuse, feedback persistence and revision/context contracts, UI stack, dependencies, parallelism, actual effort/review budget and shortest safe path; suggest bounded claims. Proposed HR/U1/A1/D1/S1 identifiers are planning labels, not task claims.",
     "ui_boundary": "UI01 remains isolated evidence; no merge. PySide6 conditionally preferred, not activated; existing O-2/S-UI1/licence obligations retained. WP06 product work requires separate claim. No alternate ungoverned scientific store or direct UI database writes.",
-    "limits": "A02 bounded synthetic WP06 integration authorized. A01 read checkpoint closed; RP01 write authority suspended. Remaining U1-B01 evolution/feedback and A1-P01 design only. No interface/schema change, real AI/data, historical correction writes, dependencies, spending or release.",
+    "limits": "A02 published provisional, no further Tk/A02 writes. A1-A01 isolated offline implementation authorized; UX01 design and existing isolated UI01 verification only. Remaining U1-B01/A1-P01 contract and evolution design; no provider activation/calls, real data, cost, new dependency installation, formal Qt product activation, shared schema/interface change or release.",
     "preparation": {
       "id": "R1-U1-P01",
       "status": "accepted",
@@ -2605,7 +2758,7 @@
       "scope": "Distinguish correction of original entry (immutable revision), late factual supplement (independent source with explicit typed target link and observation/recorded times), changed interpretation (hypothesis/evidence and review), and correction of admitted record/relation (explicit revision or compensating change). Exact old sources/receipts preserved. Assess source-correction impact on current/pending proposals and admitted records; verify stale/approval rules; no automatic retroactive mutation, no ungoverned link or new mutation authority. Reuse existing capture/get_source/correct_capture/revise_record only after explicit contract and lawful workflow acceptance."
     },
     "workflow_remediation": {
-      "status": "read_checkpoint_accepted_workspace_integration_authorized",
+      "status": "a02_published_partial_owner_observation_ux_redesign_required",
       "claim_id": "R1-U1-B01-A01",
       "decision_date_jst": "2026-12-16",
       "reason": "Stream saved notes but Review empty after restart. Owner requested continued remediation. Read-only additive discovery candidate first, then WP06 integrated queue and source navigation, then feedback/evolution write contract and A1 provider readiness. No existing frozen service signature/schema changes; remaining design-only scopes and real-use gates unchanged.",
@@ -2627,6 +2780,44 @@
         "status": "deferred_required_before_correction_write_workflow_or_real_use",
         "description": "Existing write services permit approving/admitting a proposal pinned to old source revision after correction; active approval before correction can still admit. Before dispatch and before settlement stale source rejected/held correctly. Already admitted history and receipt preserved. Read port signals source_changed and refuses stale recovery; cannot prevent direct write-service calls. Not introduced or repaired by A01.",
         "disposition": "Nonblocking for read-only checkpoint and bounded synthetic UI consumption with historical-only mode. No new correction path. Must resolve in evolution/write contract before enabling correction/supplement workflow or real-data use."
+      }
+    },
+    "parallel_execution": {
+      "owner_approval_date_jst": "2026-12-17",
+      "status": "owner_approved_initial_parallel_wave",
+      "baseline": {
+        "head": "79f580c10cf2559465de2ad25d6edec9ce3d66d5",
+        "tree": "d96afab67e93bbc9ea0979c09703d0ad78fb3692"
+      },
+      "ux": {
+        "id": "R1-UX01",
+        "owner": "Claude",
+        "status": "authorized_design_only",
+        "deliverable": "One implementable product/Qt interaction specification and shared application view/action contracts; use actual A02 and UI01 evidence. Read-only repo; output report in existing conversation, no product file changes, no dependency or Qt activation. Cover notes, real inbox and proposal selection, review source/field/group/feedback/diff/clarification/explicit confirmation and admission, library and evidence, late source evolution, bilingual/accessibility/resize, empty/stale/error/unknown/pending, current limitations and API gaps. Fix Treeview discovery design, no pixel-for-pixel Tk port; define MVP and components for DSH, exact test walkthroughs."
+      },
+      "ai": {
+        "id": "R1-A1-A01",
+        "status": "bounded_offline_implementation_authorized"
+      },
+      "qt": {
+        "id": "R1-UI01-CONT",
+        "owner": "DSH Engineering + Owner",
+        "status": "authorized_existing_isolated_verification_only",
+        "deliverable": "Resume exact UI01 evidence beccfab5026963b47be5029e774d78d4895f2a5b. Inspect/reuse existing approved isolated venv/local pinned wheels only, no fresh installation/download/dependency activation under this decision. Verify available Windows IME owner procedure, actual DPI/resize/model-view, offline installation evidence and licence inventory/pruning/notices plan. No host/global changes, no clean account creation, no product writes, no merge of experiments; report NOT_RUN/blocked for unavailable conditions. Owner human IME separately; report output in existing conversation."
+      },
+      "next_gate": "After UX design and Qt evidence: explicit O-2 dependency activation and bounded Qt implementation claim. After A1 primitives and integration-gap report: Project Control adopts A1-P01, coordinates WP01/WP02/WP03 shared changes and targeted critical review; O-1/V-07 separate before real send. U1-B02 collaborative/evolution contract then bounded implementation; DSH product integration after shared contract, no competing writers.",
+      "resource_policy": "Claude design/critical UI; Codex key offline transport and contract work first while quota available; DSH routine testing and integration. No unattended dispatch, no new worktrees, no repeat broad audits.",
+      "second_wave": {
+        "date_jst": "2026-12-17",
+        "status": "owner_approved_bounded_implementation",
+        "claims": [
+          "R1-A1-A01-S01",
+          "R1-QT-01",
+          "R1-DATA-01A"
+        ],
+        "ux": "Adopt UX01 subject to eight Control corrections",
+        "qt": "Owner reported Chinese input works; isolated synthetic Qt development permitted, not O-2 full activation. Remaining DPI, clean-account, licence and accessibility gates retained.",
+        "integration": "DATA read contract must be adopted before facade integration; Qt may not invent data or bypass facade."
       }
     }
   }
