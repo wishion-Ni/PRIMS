@@ -1,7 +1,7 @@
 # R1-A1-A01 offline transport primitives
 
-The original HOLD is recorded below. See [S01 verification](#s01-verification)
-for the current review disposition.
+The original HOLD and S01 results are recorded below. See
+[RP01 verification](#rp01-verification) for the current review disposition.
 
 **Disposition: HOLD — existing WP02 purity boundary.** The implementation is
 a local candidate. The Claim's material-regression stop applies.
@@ -271,3 +271,48 @@ A1-P01 route/egress and durable settlement design, WP02 F-1–F-5,
 R01 O-1 malformed TimeExpr verification, owner gates O-1 and V-07, and
 U1-B02/B01-SC-01 remain follow-up work. Provider activation, real data,
 and RV-04/L2 are outside this checkpoint.
+
+## RP01 verification
+
+**READY FOR TARGETED INDEPENDENT R1-A1-A01-R02.** Project Control accepted
+the independent R01 HOLD for A-R01-01. These repair results are implementer
+evidence. Independent review of this revision is pending.
+
+| Item | Commit | Tree |
+| --- | --- | --- |
+| R01 reviewed starting point | `ec11551ff848efecb36b8af901f1424686d513c3` | `f8354451b89d2cdb6f5544f927fafbbd7f7a716e` |
+| Tested repair | `e330bb816035479f4fc1c75203ab97a7782f69c5` | `c39fe2b03f6570b962283b8be1c0ace9802d26bb` |
+
+The live main pin was `199bfa54158c1205d6fda5bc482cd4ff5f732da6`
+and the Claim blob was `9b650ecf8034e6d25bc488342617ad636309c206`.
+The repair descends directly from the R01 reviewed starting point.
+
+The HTTPS candidate profile now reads the reply body only after an HTTP 200
+response. Other successful HTTP statuses return `response_rejected`
+(`unsupported_success_status`) with `response_observed`, the observed
+HTTP status, and no decoded proposal.
+The status check follows deadline and HTTP error handling and precedes body
+read or extraction. The injected exchange still makes one POST.
+
+Two new injected-exchange test IDs cover complete HTTP 200 extraction and
+refusal of HTTP 205 and 206 even with structurally valid provider bodies.
+On the R01 production bytes, both negative subcases reproduced
+`response_received`. With the repair, they preserve the attempt and
+observed status, perform zero body reads, and issue one POST per exchange.
+
+All 33 focused transport and purity tests passed. Discovery reconciled 1216
+unique IDs, comprising the 1191 baseline IDs, 18 existing transport IDs,
+five S01 boundary IDs, and two RP01 IDs. All eight original purity IDs are
+included in the baseline.
+
+The combined Windows regression used the S01 runner and its explicit
+environment for each suite process. Results were 1215 passed, zero failures,
+zero errors and one skip across 1216 tests in 257.391 s.
+All 55 governance tests passed, including both committed-source checks.
+The WP01 hard-link alias test was **NOT_RUN** in this run. The R01
+hard-link NOT_RUN and the A02 result remain separate historical evidence.
+Frozen `wp01-i1/7` identity, context and readiness checks, and the
+synthetic CLI demo passed.
+
+Route authorization, durable settlement, WP02 F-1–F-5, malformed TimeExpr
+verification, O-1 and V-07 remain outside this repair.
