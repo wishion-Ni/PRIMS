@@ -1,5 +1,8 @@
 # R1-A1-A01 offline transport primitives
 
+The original HOLD is recorded below. See [S01 verification](#s01-verification)
+for the current review disposition.
+
 **Disposition: HOLD — existing WP02 purity boundary.** The implementation is
 a local candidate. The Claim's material-regression stop applies.
 
@@ -190,3 +193,81 @@ designated branch. The remote branch was left unpublished under the HOLD.
 Elapsed effort for permission recovery, implementation, verification and
 evidence was approximately 17 minutes. No real provider, credential,
 disclosure or paid provider execution was used.
+
+## S01 verification
+
+**READY FOR TARGETED TRANSPORT PRIMITIVE ACCEPTANCE.** This is an implementer
+checkpoint for independent review. Owner acceptance and integration are pending.
+
+| Item | Exact identity |
+| --- | --- |
+| Authoritative main | `199bfa54158c1205d6fda5bc482cd4ff5f732da6`, tree `b9601bba3e7531232eeacc93f67916f941d1d10a`, Claim blob `9b650ecf8034e6d25bc488342617ad636309c206` |
+| Governance-only merge | `9fa61087164ae4c95a1055583a87f93979ef4533`, tree `426533270564f712c1d418b26c4234ad939ae717` |
+| Tested reconciliation | `3e4d3cd6bdd3c3880c157b638d6ded9debbea4fe`, tree `3f6e5cb53691c0cd74e83b103d83bb8b37a1abdb` |
+| Preserved original evidence tip | `f4d7c521608f2551f71b4f0cd733a2066fb927c8`, tree `78bf5cf68f8de934782f80c1b7ec8d1d252dc40a` |
+
+The reconciliation commit changes only `test_purity.py`. The earlier
+implementation and 18 transport tests are byte-identical. All eight original
+purity test IDs and their original rules remain active for the legacy modules.
+The transport contract and manual codec also follow the original purity rules
+and have explicit outbound package dependencies.
+
+The exact `https_adapter.py` exceptions are deadline math and typing imports,
+TLS policy construction with certificate and hostname verification, and the
+HTTP incomplete-read exception without HTTP connection classes. The single
+JSON serialization site formats the provider request envelope. The HTTPS
+scheme literal belongs to the endpoint pattern. The bearer scheme and
+credential-local references support the injected credential. The tests
+constrain injected credential lookup, connection, POST and close to single
+call sites and exercise the bounded-read path through the existing fakes.
+They reject extra or looped POSTs, aliased effect calls, other network and I/O
+capabilities, and runtime imports of the candidate. The existing scientific
+serialization and digest checks still apply to the package.
+
+### Combined governance diagnosis
+
+Both context checks failed only after a Windows environment interaction.
+`test_store_lifecycle.Genesis.test_dev_root_from_environment` uses
+`patch.dict(os.environ)`, which clears and restores the process environment.
+In one process, Git resolved HEAD before that test and exited 128 afterward,
+reporting a missing `GIT_CONFIG_VALUE_0`. Both governance cases reproduced
+their prior failures in that order. Running an empty environment patch also
+reproduced the failure. The restored Python mapping still contained the
+original empty value, while a child inheriting the native environment saw it
+as absent. A child given the original identical environment explicitly
+received the empty value and Git again resolved HEAD. The failure is
+order-dependent through Windows subprocess environment state.
+
+The complete regression used one driver across all six suites in their
+original order. Each suite ran in a child process with the captured original
+environment passed explicitly and an external synthetic lab root. The
+governance suite ran after WP01 and both committed-source checks passed.
+No governance tests or helper code were changed.
+
+### Results
+
+| Suite | Discovered | Passed | Skipped |
+| --- | ---: | ---: | ---: |
+| WP01 | 569 | 568 | 1 |
+| WP02 | 510 | 510 | 0 |
+| WP03 | 20 | 20 | 0 |
+| Integration | 25 | 25 | 0 |
+| Governance | 55 | 55 | 0 |
+| WP06 | 35 | 35 | 0 |
+| **Total** | **1214** | **1213** | **1** |
+
+There were zero failures and zero errors in 258.359 s. The inventory contains
+all 1191 baseline IDs, all 18 original transport IDs, and five new purity
+boundary IDs. The 31 focused purity and transport checks passed before the
+combined run. Frozen `wp01-i1/7` schema and historical receipt identity,
+context validation and readiness checks, and the synthetic CLI demo passed.
+
+The WP01 hard-link alias test was **NOT_RUN** in this run. A separate
+synthetic link probe returned Windows `PermissionError` (WinError 5).
+The hard-link PASS recorded for the earlier A02 review remains historical
+evidence and is separate from this result.
+
+A1-P01 route/egress and durable settlement design, WP02 F-1–F-5,
+R01 O-1 malformed TimeExpr verification, owner gates O-1 and V-07, and
+U1-B02/B01-SC-01 remain follow-up work. Provider activation, real data,
+and RV-04/L2 are outside this checkpoint.
