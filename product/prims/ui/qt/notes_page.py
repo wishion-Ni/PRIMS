@@ -186,6 +186,7 @@ class NotesPage(QWidget):
         self._render_save_state()
         self._render_list()
         self._render_detail()
+        self._show_error(getattr(self, "_error", None))
 
     # -- index / list -------------------------------------------------------------
     def set_index(self, index: model.WorkspaceIndex) -> None:
@@ -334,7 +335,14 @@ class NotesPage(QWidget):
             self._render_list()
             self.technical.emit({"search": self.search_result})
         elif not result.ok:
-            self.banner.show_message(self.tr_.error_text(result.error), "danger")
+            self._show_error(result.error)
+
+    def _show_error(self, error: Any) -> None:
+        self._error = error
+        if error is None:
+            self.banner.clear_message()
+        else:
+            self.banner.show_message(self.tr_.error_text(error), "danger")
 
     # -- open note ----------------------------------------------------------------
     def select_note(self, source_id: str, revision: int | None = None) -> None:
@@ -345,7 +353,7 @@ class NotesPage(QWidget):
         def task(service, sid=source_id, rev=revision):
             snap = service.open_source(sid, revision=rev)
             return snap.get("current_source")
-        self.banner.clear_message()
+        self._show_error(None)
         self._loading_detail = True
         self.bridge.submit("note", task, label="Open note", supersede=True)
 
@@ -354,11 +362,12 @@ class NotesPage(QWidget):
         if result.stale:
             return
         if not result.ok:
-            self.banner.show_message(self.tr_.error_text(result.error), "danger")
+            self._show_error(result.error)
             return
         note = result.value if isinstance(result.value, dict) else None
         self.current_note = note
         if note:
+            self._select_key((note.get("source_id"), note.get("revision")))
             self._load_requests_for(note)
             self.technical.emit({"note": note})
         self._render_detail()

@@ -138,11 +138,14 @@ class MainWindow(QMainWindow):
         body.setSpacing(0)
         rail = QFrame()
         rail.setObjectName("navRail")
-        rail.setFixedWidth(210)
+        rail.setFixedWidth(180)
         rl = QVBoxLayout(rail)
         rl.setContentsMargins(0, 8, 0, 8)
         self.nav = QListWidget()
         self.nav.setObjectName("navList")
+        self.nav.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.nav.setWordWrap(True)
+        self.nav.setTextElideMode(Qt.TextElideMode.ElideNone)
         for key in PAGES:
             item = QListWidgetItem()
             item.setData(Qt.ItemDataRole.UserRole, key)
@@ -221,8 +224,7 @@ class MainWindow(QMainWindow):
         self._render_attention()
         for page in (self.notes, self.organize, self.library):
             page.retranslate()
-        if not self.statusBar().currentMessage():
-            self.statusBar().showMessage(t("status.ready"))
+        self.statusBar().showMessage(t("status.ready"))
 
     # -- navigation ---------------------------------------------------------------------
     def _on_nav(self, row: int) -> None:

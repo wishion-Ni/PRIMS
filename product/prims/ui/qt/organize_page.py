@@ -66,6 +66,22 @@ def _default_confirm(parent: QWidget, title: str, prompt: str, accept_text: str)
     return box.clickedButton() is ok
 
 
+class ClickLabel(QLabel):
+    """A wrapping checkbox caption: QCheckBox text itself cannot wrap."""
+
+    def __init__(self, text: str, box: QCheckBox) -> None:
+        super().__init__(text)
+        self.setWordWrap(True)
+        self.setTextFormat(Qt.TextFormat.PlainText)
+        self.setBuddy(box)
+        self._box = box
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802
+        if self._box.isEnabled():
+            self._box.toggle()
+        super().mousePressEvent(event)
+
+
 class SuggestionCard(QFrame):
     selected = Signal(object)
 
@@ -110,8 +126,11 @@ class SuggestionCard(QFrame):
         v.addLayout(head)
 
         # actions sit in the card header, never at the bottom of the window
+        # Two short rows so every action stays reachable in a narrow pane.
         bar = QHBoxLayout()
         bar.setSpacing(6)
+        bar2 = QHBoxLayout()
+        bar2.setSpacing(6)
         specs = (("confirm", "card.confirm", True), ("add", "card.add", True),
                  ("later", "card.later", False), ("reject", "card.reject", False),
                  ("reopen", "card.reopen", False), ("edit_fields", "card.edit", False),
@@ -126,13 +145,15 @@ class SuggestionCard(QFrame):
             b.setEnabled(bool(self.actions.get(name)))
             b.clicked.connect(lambda _=False, n=name: self.page.card_action(self, n))
             self.buttons[name] = b
-            bar.addWidget(b)
+            (bar2 if name in ("edit_fields", "edit_summary") else bar).addWidget(b)
         discuss = QPushButton(t("card.discuss"))
         discuss.clicked.connect(lambda: self.page.discuss_card(self))
         self.buttons["discuss"] = discuss
-        bar.addWidget(discuss)
+        bar2.addWidget(discuss)
         bar.addStretch(1)
+        bar2.addStretch(1)
         v.addLayout(bar)
+        v.addLayout(bar2)
         if "edit_fields" in relevant and card.codes:
             v.addWidget(wrap_label(t("card.edit.locked"), muted=True))
 
@@ -161,14 +182,20 @@ class SuggestionCard(QFrame):
             v.addWidget(wrap_label(t("card.checks.title"), bold=True))
             for code, path in card.codes:
                 where = t("code.path.group") if path == "group" else path
-                box = QCheckBox(f"{t.code_text(code)} ({where})")
+                text = f"{t.code_text(code)} ({where})"
+                box = QCheckBox()
+                box.setAccessibleName(text)
                 box.setProperty("ack", {"code": code, "path": path})
                 box.setChecked((code, path) in self.page.acks_for(card.group_id))
                 box.toggled.connect(lambda on, c=code, p=path: self.page.set_ack(card.group_id, c, p, on))
                 box.toggled.connect(self._update_confirm)
                 box.setEnabled(card.state in ("pending_review", "deferred") and bool(self.actions.get("confirm")))
                 self.ack_boxes.append(box)
-                v.addWidget(box)
+                row = QHBoxLayout()
+                row.addWidget(box, 0, Qt.AlignmentFlag.AlignTop)
+                label = ClickLabel(text, box)
+                row.addWidget(label, 1)
+                v.addLayout(row)
             if card.state in ("pending_review", "deferred"):
                 v.addWidget(wrap_label(t("card.checks.hint"), muted=True))
         self._update_confirm()
@@ -196,7 +223,8 @@ class SuggestionCard(QFrame):
         grid.addWidget(heading, 0, 0, 1, 3)
         row = 1
         if item.anchor and item.anchor.span:
-            grid.addWidget(self._evidence_button(item.anchor, f"{item.label}"), row, 1, 1, 2)
+            grid.addWidget(self._evidence_button(item.anchor, f"{item.label}"), row, 0, 1, 3,
+                           Qt.AlignmentFlag.AlignLeft)
             row += 1
         for field in item.fields:
             name = wrap_label(t.attr_label(field.name), muted=True)
@@ -230,7 +258,11 @@ class SuggestionCard(QFrame):
     def _evidence_button(self, evidence: model.Evidence, target_label: str) -> QPushButton:
         t = self.page.tr_
         quote = evidence.span.quote if evidence.span else ""
-        b = QPushButton(t("card.evidence.stated", quote=quote))
+        full_quote = quote
+        if len(quote) > 32:  # long quotes are elided on the button; the note shows them in full
+            quote = quote[:31] + "…"
+        key = "card.evidence.stated" if evidence.located else "card.evidence.not_found"
+        b = QPushButton(t(key, quote=quote))
         b.setProperty("evidence", True)
         b.setCursor(Qt.CursorShape.PointingHandCursor)
         tip = t("card.evidence.tip")
@@ -239,7 +271,7 @@ class SuggestionCard(QFrame):
                             basis=t.optional("basis", evidence.basis, evidence.basis or ""),
                             certainty=t.optional("certainty", evidence.certainty, evidence.certainty or ""))
         b.setToolTip(tip)
-        b.setAccessibleName(f"{t('card.evidence.tip')}: {quote}")
+        b.setAccessibleName(f"{t('card.evidence.tip')}: {full_quote}")
         b.clicked.connect(lambda _=False, e=evidence, lbl=target_label: self.page.show_evidence(e, lbl))
         self.evidence_buttons.append(b)
         return b
@@ -428,7 +460,7 @@ class OrganizePage(QWidget):
         outer.addWidget(self.splitter, 1)
 
         inbox = QWidget()
-        inbox.setMinimumWidth(240)
+        inbox.setMinimumWidth(200)
         iv = QVBoxLayout(inbox)
         iv.setContentsMargins(0, 0, 6, 0)
         head = QHBoxLayout()
@@ -454,7 +486,7 @@ class OrganizePage(QWidget):
         self.splitter.addWidget(inbox)
 
         note = QWidget()
-        note.setMinimumWidth(260)
+        note.setMinimumWidth(220)
         nv = QVBoxLayout(note)
         nv.setContentsMargins(6, 0, 6, 0)
         self.note_title = QLabel()
@@ -472,7 +504,7 @@ class OrganizePage(QWidget):
         self.splitter.addWidget(note)
 
         right = QWidget()
-        right.setMinimumWidth(340)
+        right.setMinimumWidth(320)
         rv = QVBoxLayout(right)
         rv.setContentsMargins(6, 0, 0, 0)
         self.tabs = QTabWidget()
@@ -497,6 +529,7 @@ class OrganizePage(QWidget):
         sv.addWidget(self.refresh_review_button)
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.cards_host = QWidget()
         self.cards_layout = QVBoxLayout(self.cards_host)
@@ -561,6 +594,8 @@ class OrganizePage(QWidget):
         self._render_inbox()
         self._render_review()
         self._render_discussion()
+        self._render_message()
+        self._render_evidence_label()
 
     # -- index / inbox --------------------------------------------------------------
     def set_index(self, index: model.WorkspaceIndex) -> None:
@@ -634,7 +669,7 @@ class OrganizePage(QWidget):
 
     def select_entry(self, entry: model.InboxEntry) -> None:
         self.selected_entry = entry
-        self.message.clear_message()
+        self._say(None)
         if entry.kind == "request" and entry.request_id:
             self.open_request(entry.request_id)
         else:
@@ -671,7 +706,7 @@ class OrganizePage(QWidget):
         if not result.ok:
             self.review = None
             self._render_review()
-            self.message.show_message(self.tr_.error_text(result.error), "danger")
+            self._say(error=result.error, tone="danger")
             return
         self._accept_review(result.snapshot)
         self._render_review()
@@ -679,7 +714,7 @@ class OrganizePage(QWidget):
     def on_org_note_result(self, result: Any) -> None:
         if result.stale or not result.ok:
             if not result.ok:
-                self.message.show_message(self.tr_.error_text(result.error), "danger")
+                self._say(error=result.error, tone="danger")
             return
         self.unorganized_note = result.value if isinstance(result.value, dict) else None
         self._render_review()
@@ -694,7 +729,7 @@ class OrganizePage(QWidget):
             key = _WRITE_KINDS.get(action.get("kind"))
             title = self._title_for_group(action.get("group_id"))
             if key:
-                self.message.show_message(t(key, title=title), "success")
+                self._say(key, "success", title=title)
                 self.statusMessage.emit(t(key, title=title))
         else:
             error = result.error
@@ -702,20 +737,20 @@ class OrganizePage(QWidget):
                 self._accept_review(snap)
             self._render_review()
             if t.is_unknown(error):
-                self.message.show_message(t("err.unknown"), "warning")
+                self._say("err.unknown", "warning")
                 self.refresh_review_button.show()
             elif t.is_stale(error):
-                self.message.show_message(t("err.stale"), "warning")
+                self._say("err.stale", "warning")
             elif getattr(error, "code", "") == "UI_HISTORICAL_SOURCE":
-                self.message.show_message(t("err.historical"), "warning")
+                self._say("err.historical", "warning")
             else:
-                self.message.show_message(t.error_text(error), "danger")
+                self._say(error=error, tone="danger")
         self._host("load_index")()
 
     def on_fixture_result(self, result: Any) -> None:
         t = self.tr_
         if not result.ok:
-            self.message.show_message(t.error_text(result.error), "danger")
+            self._say(error=result.error, tone="danger")
             self._host("load_index")()
             return
         snap = result.snapshot or {}
@@ -725,7 +760,7 @@ class OrganizePage(QWidget):
         self._accept_review(snap)
         self.selected_entry = None
         self._render_review()
-        self.message.show_message(t("res.organized"), "success")
+        self._say("res.organized", "success")
         self._host("load_index")()
 
     def _accept_review(self, snap: dict | None) -> None:
@@ -896,15 +931,34 @@ class OrganizePage(QWidget):
                 return group.get("group") or {}
         return {}
 
+    # -- messages are stored as keys so a language switch re-renders them -----------
+    def _say(self, key: str | None = None, tone: str = "info", *, error: Any = None, **kwargs: Any) -> None:
+        self._message_spec = None if key is None and error is None else (key, tone, error, kwargs)
+        self._render_message()
+
+    def _render_message(self) -> None:
+        spec = getattr(self, "_message_spec", None)
+        if spec is None:
+            self.message.clear_message()
+            return
+        key, tone, error, kwargs = spec
+        text = self.tr_.error_text(error) if error is not None else self.tr_(key, **kwargs)
+        self.message.show_message(text, tone)
+
+    def _render_evidence_label(self) -> None:
+        spec = getattr(self, "_evidence_spec", None)
+        self.evidence_label.setText(self.tr_(spec[0], **spec[1]) if spec else "")
+
     # -- evidence -------------------------------------------------------------------
     def show_evidence(self, evidence: model.Evidence, target_label: str) -> bool:
         t = self.tr_
         located = self.source_view.highlight(evidence.span) if evidence.located else False
         if located:
-            self.evidence_label.setText(t("org.note.selected", quote=evidence.span.quote))
+            self._evidence_spec = ("org.note.selected", {"quote": evidence.span.quote})
         else:
             self.source_view.highlight(None)
-            self.evidence_label.setText(t("org.note.not_located"))
+            self._evidence_spec = ("org.note.not_located", {})
+        self._render_evidence_label()
         self.discussion_target = ("attribute_or_field", target_label)
         self._update_discussion_target()
         return located
@@ -943,7 +997,7 @@ class OrganizePage(QWidget):
         t = self.tr_
         gid = card.card.group_id
         title = card.title()
-        self.message.clear_message()
+        self._say(None)
         if action == "confirm":
             self._call("approve_group", gid, card.acknowledged())
         elif action == "later":
@@ -953,7 +1007,7 @@ class OrganizePage(QWidget):
             if reason is None:
                 return
             if not reason.strip():
-                self.message.show_message(t("dlg.reason.required"), "warning")
+                self._say("dlg.reason.required", "warning")
                 return
             self._call("reject_group", gid, reason.strip())
         elif action == "reopen":
@@ -961,7 +1015,7 @@ class OrganizePage(QWidget):
             if reason is None:
                 return
             if not reason.strip():
-                self.message.show_message(t("dlg.reason.required"), "warning")
+                self._say("dlg.reason.required", "warning")
                 return
             self._call("reopen_group", gid, reason.strip())
         elif action == "add":
@@ -983,7 +1037,7 @@ class OrganizePage(QWidget):
             try:
                 new_group = model.build_summary_edit(self.group_payload(gid), text)
             except model.EditError as exc:
-                self.message.show_message(t(exc.key), "warning")
+                self._say(exc.key, "warning")
                 return
             self.submit_edit(gid, new_group)
         elif action == "edit_fields":
@@ -1003,7 +1057,7 @@ class OrganizePage(QWidget):
     def _call(self, method: str, *args: Any) -> bool:
         token = self.bridge.call(method, *args)
         if token is None:
-            self.message.show_message(self.tr_("status.busy_channel"), "warning")
+            self._say("status.busy_channel", "warning")
             return False
         self._render_busy()
         return True
@@ -1011,7 +1065,7 @@ class OrganizePage(QWidget):
     def _submit_write(self, fn: Callable, label: str) -> bool:
         token = self.bridge.submit("review", fn, label=label)
         if token is None:
-            self.message.show_message(self.tr_("status.busy_channel"), "warning")
+            self._say("status.busy_channel", "warning")
             return False
         self._render_busy()
         return True

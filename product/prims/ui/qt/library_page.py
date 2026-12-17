@@ -9,6 +9,7 @@ capabilities as unavailable and nothing is invented here.
 
 from __future__ import annotations
 
+import html
 from typing import Any
 
 from PySide6.QtCore import Qt, Signal
@@ -68,7 +69,7 @@ class LibraryPage(QWidget):
         outer.addWidget(splitter, 1)
 
         self.categories = QListWidget()
-        self.categories.setMinimumWidth(170)
+        self.categories.setMinimumWidth(150)
         for key in CATEGORY_ORDER:
             item = QListWidgetItem()
             item.setData(Qt.ItemDataRole.UserRole, key)
@@ -77,7 +78,7 @@ class LibraryPage(QWidget):
         splitter.addWidget(self.categories)
 
         middle = QWidget()
-        middle.setMinimumWidth(260)
+        middle.setMinimumWidth(220)
         mv = QVBoxLayout(middle)
         mv.setContentsMargins(6, 0, 6, 0)
         self.category_title = QLabel()
@@ -118,8 +119,9 @@ class LibraryPage(QWidget):
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setMinimumWidth(320)
+        scroll.setMinimumWidth(300)
         self.detail = QWidget()
         self.detail_layout = QVBoxLayout(self.detail)
         self.detail_layout.setContentsMargins(6, 0, 4, 8)
@@ -128,6 +130,7 @@ class LibraryPage(QWidget):
         splitter.setStretchFactor(0, 1)
         splitter.setStretchFactor(1, 2)
         splitter.setStretchFactor(2, 3)
+        splitter.setSizes([200, 560, 520])
         self.splitter = splitter
         self.categories.setCurrentRow(0)
 
@@ -392,10 +395,14 @@ class LibraryPage(QWidget):
                 continue
             text = t("lib.detail.relation", subject=rel.get("subject_label") or "…",
                      rel=t.rel_label(rel.get("rel_type")), object=rel.get("object_label") or "…")
-            button = QPushButton(text)
-            button.setProperty("evidence", True)
-            button.clicked.connect(lambda _=False, r=rel.get("relation_id"): self.bridge.call("open_relation", r))
-            v.addWidget(button)
+            link = wrap_label()
+            link.setTextFormat(Qt.TextFormat.RichText)
+            link.setText(f'<a href="relation">{html.escape(text)}</a>')
+            link.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse
+                                         | Qt.TextInteractionFlag.LinksAccessibleByKeyboard)
+            link.setAccessibleName(text)
+            link.linkActivated.connect(lambda _href, r=rel.get("relation_id"): self.bridge.call("open_relation", r))
+            v.addWidget(link)
         capability = self.reads.related_items()
         if not capability.available:
             v.addWidget(wrap_label(t(capability.reason_key), muted=True))

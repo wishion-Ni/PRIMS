@@ -162,6 +162,16 @@ class QtReviewTests(unittest.TestCase):
             pump(window, lambda: card_by_key(page, "g1").card.state == "admitted" and idle(window))
             self.assertEqual(len(prompts), 1)
             self.assertIn("Added", page.message.text())
+            # Messages already shown follow a language switch; content stays as written.
+            window.language.setCurrentIndex(1)
+            self.assertIn("已将", page.message.text())
+            self.assertIn("已高亮", page.evidence_label.text())
+            self.assertIn("Specimen BETA", page.evidence_label.text())
+            window.language.setCurrentIndex(0)
+            self.assertIn("Added", page.message.text())
+            # Evidence that cannot be located in the note is never presented as a quote from it.
+            g2_evidence = [b.text() for b in card_by_key(page, "g2").evidence_buttons]
+            self.assertTrue(g2_evidence and all("not found in the note" in t for t in g2_evidence))
             # Reject g3 with a stated reason; reopen it again.
             page.reason_dialog = lambda *_a: "Synthetic duplicate"
             card_by_key(page, "g3").buttons["reject"].click()
@@ -363,6 +373,9 @@ class QtLayoutTests(unittest.TestCase):
                         child = splitter.widget(i)
                         self.assertGreaterEqual(child.width(), child.minimumWidth())
                 # Card actions live in each card header inside a scroll area: reachable at any size.
+                viewport = window.organize.scroll.viewport().width()
+                for each in window.organize.cards:
+                    self.assertLessEqual(each.width(), viewport + 1)  # no clipped card content
                 card = window.organize.cards[0]
                 window.organize.scroll.ensureWidgetVisible(card.buttons["confirm"])
                 self.assertTrue(card.buttons["confirm"].isVisibleTo(window))
