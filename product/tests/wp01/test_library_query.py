@@ -94,6 +94,41 @@ def _two_create_group(context, key: str = "g1") -> dict:
     return group
 
 
+def _indistinguishable_group(context, key: str = "g1") -> dict:
+    base = copy.deepcopy(measure_group(context, key)["operations"][0])
+    first = copy.deepcopy(base)
+    second = copy.deepcopy(base)
+    first["temp_id"] = "tmp_a"
+    second["temp_id"] = "tmp_b"
+    return {"group_key": key, "summary": "synthetic indistinguishable pair",
+            "operations": [first, second]}
+
+
+def _anchor_distinct_group(context, key: str = "g1") -> dict:
+    base = copy.deepcopy(measure_group(context, key)["operations"][0])
+    first = copy.deepcopy(base)
+    second = copy.deepcopy(base)
+    first["temp_id"] = "tmp_a"
+    second["temp_id"] = "tmp_b"
+    first["anchor"] = anchor(SOURCE_TEXT, "measured")
+    second["anchor"] = anchor(SOURCE_TEXT, "noisy")
+    return {"group_key": key, "summary": "synthetic anchor-distinct pair",
+            "operations": [first, second]}
+
+
+def _relation_distinguished_group(context, key: str = "g1") -> dict:
+    base = copy.deepcopy(measure_group(context, key)["operations"][0])
+    first = copy.deepcopy(base)
+    second = copy.deepcopy(base)
+    first["temp_id"] = "tmp_a"
+    second["temp_id"] = "tmp_b"
+    relation = copy.deepcopy(measure_group(context, key)["operations"][1])
+    relation["subject"] = {"temp_id": "tmp_a"}
+    return {"group_key": key,
+            "summary": "synthetic relation-distinguished pair",
+            "operations": [first, second, relation]}
+
+
 def _correct(env, source_id: str, *, base_revision: int = 1,
              text: str = "Corrected synthetic library source.") -> dict:
     return env.f.correct_capture({
@@ -874,6 +909,201 @@ class AdmissionIntegrityTests(unittest.TestCase):
             self.assertEqual(global_page.items[0].records[0].record_id, record_id)
             self.assertEqual(global_page.items[0].records[0].revision, 1)
             self.assertEqual(_fingerprint(env.store), before)
+
+    def test_ambiguous_creates_refuse_both_assignments_global_group_and_reopen(self):
+        for assignment, label in (("valid", "rp03-ambiguous-valid"),
+                                  ("exchanged", "rp03-ambiguous-swap")):
+            with self.subTest(assignment=assignment):
+                with l1_env(label) as env:
+                    cap, ack, result, ctx = joint.commit_response(
+                        env, lambda c: [_indistinguishable_group(c, "g1")])
+                    batch = joint.open_batch(env, ack["request_id"])
+                    group = joint.group_of(batch, "g1")
+                    approval_id = joint.decide(
+                        env, result["proposal_id"], 1, group)["approval"]["approval_id"]
+                    receipt = joint.admit(
+                        env, result["proposal_id"], 1, group, approval_id)["receipt"]
+                    group_id = receipt["proposal"]["group_id"]
+                    record_ids = {item["record_id"] for item in receipt["records"]}
+                    self.assertEqual(
+                        {item["temp_id"] for item in receipt["records"]},
+                        {"tmp_a", "tmp_b"})
+                    if assignment == "exchanged":
+                        def swap(payload):
+                            first, second = payload["records"][0], payload["records"][1]
+                            first["temp_id"], second["temp_id"] = (
+                                second["temp_id"], first["temp_id"])
+                        _tamper_receipt(env, receipt["receipt_id"], swap)
+
+                    port = LibraryReadPort(env.store)
+                    for call in (
+                            lambda: port.list_admission_history(env.owner, env.domain),
+                            lambda: port.list_admission_history(
+                                env.owner, env.domain, group_id=group_id)):
+                        with self.assertRaises(PrimsError) as cm:
+                            call()
+                        self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+                        rendered = str(cm.exception) + repr(cm.exception.as_dict())
+                        self.assertNotIn(cap["source_id"], rendered)
+                        self.assertNotIn(env.domain, rendered)
+                        for record_id in record_ids:
+                            self.assertNotIn(record_id, rendered)
+
+                    for item in receipt["records"]:
+                        env.f.revise_record({
+                            "operation_id": new_id("op"), "actor": env.owner,
+                            "domain_id": env.domain, "record_id": item["record_id"],
+                            "base_revision": 1, "reason": "Synthetic later ambiguity check",
+                            "label": f"Ambiguous later {item['temp_id']}",
+                            "attributes": {}})
+                    _correct(env, cap["source_id"])
+                    durable = _durable_fingerprint(env.store)
+                    _reopen_readonly(env)
+                    self.assertEqual(_durable_fingerprint(env.store), durable)
+                    before = _fingerprint(env.store)
+                    port = LibraryReadPort(env.store)
+                    for call in (
+                            lambda: port.list_admission_history(env.owner, env.domain),
+                            lambda: port.list_admission_history(
+                                env.owner, env.domain, group_id=group_id)):
+                        with self.assertRaises(PrimsError) as cm:
+                            call()
+                        self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+                        rendered = str(cm.exception) + repr(cm.exception.as_dict())
+                        for record_id in record_ids:
+                            self.assertNotIn(record_id, rendered)
+                    self.assertEqual(_fingerprint(env.store), before)
+
+    def test_ambiguous_receipt_refuses_mixed_page_but_unaffected_page_succeeds(self):
+        with l1_env("rp03-mixed-page") as env:
+            cap, ack, result, ctx = joint.commit_response(
+                env, lambda c: [measure_group(c, "g1"),
+                                _indistinguishable_group(c, "g2")])
+            batch = joint.open_batch(env, ack["request_id"])
+            receipts = []
+            for key in ("g1", "g2"):
+                group = joint.group_of(batch, key)
+                approval_id = joint.decide(
+                    env, result["proposal_id"], 1, group)["approval"]["approval_id"]
+                receipts.append(joint.admit(
+                    env, result["proposal_id"], 1, group, approval_id)["receipt"])
+            unambiguous_group = receipts[0]["proposal"]["group_id"]
+            ambiguous_group = receipts[1]["proposal"]["group_id"]
+            port = LibraryReadPort(env.store)
+            with self.assertRaises(PrimsError) as cm:
+                port.list_admission_history(env.owner, env.domain, limit=2)
+            self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+            with self.assertRaises(PrimsError) as cm:
+                port.list_admission_history(
+                    env.owner, env.domain, group_id=ambiguous_group)
+            self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+            unaffected = port.list_admission_history(
+                env.owner, env.domain, group_id=unambiguous_group)
+            self.assertEqual([item.receipt_id for item in unaffected.items],
+                             [receipts[0]["receipt_id"]])
+            first = port.list_admission_history(env.owner, env.domain, limit=1)
+            self.assertEqual([item.receipt_id for item in first.items],
+                             [receipts[0]["receipt_id"]])
+            out = next(iter(first.items), None)
+            self.assertIsNotNone(out)
+            with self.assertRaises(PrimsError) as cm:
+                port.list_admission_history(
+                    env.owner, env.domain, after=first.next_cursor, limit=1)
+            self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+
+            durable = _durable_fingerprint(env.store)
+            _reopen_readonly(env)
+            self.assertEqual(_durable_fingerprint(env.store), durable)
+            before = _fingerprint(env.store)
+            port = LibraryReadPort(env.store)
+            with self.assertRaises(PrimsError) as cm:
+                port.list_admission_history(env.owner, env.domain, limit=2)
+            self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+            unaffected = port.list_admission_history(
+                env.owner, env.domain, group_id=unambiguous_group)
+            self.assertEqual([item.receipt_id for item in unaffected.items],
+                             [receipts[0]["receipt_id"]])
+            self.assertEqual(_fingerprint(env.store), before)
+
+    def test_distinguishable_pair_remains_provable_after_later_revisions(self):
+        with l1_env("rp03-distinct-pair") as env:
+            cap, ack, result, ctx = joint.commit_response(
+                env, lambda c: [_anchor_distinct_group(c, "g1")])
+            batch = joint.open_batch(env, ack["request_id"])
+            group = joint.group_of(batch, "g1")
+            approval_id = joint.decide(
+                env, result["proposal_id"], 1, group)["approval"]["approval_id"]
+            receipt = joint.admit(
+                env, result["proposal_id"], 1, group, approval_id)["receipt"]
+            self.assertEqual(
+                {item["temp_id"] for item in receipt["records"]},
+                {"tmp_a", "tmp_b"})
+            for item in receipt["records"]:
+                env.f.revise_record({
+                    "operation_id": new_id("op"), "actor": env.owner,
+                    "domain_id": env.domain, "record_id": item["record_id"],
+                    "base_revision": 1, "reason": "Synthetic later distinction",
+                    "label": f"Distinguishable later {item['temp_id']}",
+                    "attributes": {}})
+            _correct(env, cap["source_id"])
+            port = LibraryReadPort(env.store)
+            global_page = port.list_admission_history(env.owner, env.domain)
+            group_page = port.list_admission_history(
+                env.owner, env.domain,
+                group_id=receipt["proposal"]["group_id"])
+            self.assertEqual([item.receipt_id for item in global_page.items],
+                             [receipt["receipt_id"]])
+            self.assertEqual([item.receipt_id for item in group_page.items],
+                             [receipt["receipt_id"]])
+
+            def swap(payload):
+                first, second = payload["records"][0], payload["records"][1]
+                first["temp_id"], second["temp_id"] = (
+                    second["temp_id"], first["temp_id"])
+
+            _tamper_receipt(env, receipt["receipt_id"], swap)
+            with self.assertRaises(PrimsError) as cm:
+                port.list_admission_history(env.owner, env.domain)
+            self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+
+    def test_indistinguishable_pair_with_relation_is_provable_and_swap_refused(self):
+        with l1_env("rp03-relation-pair") as env:
+            cap, ack, result, ctx = joint.commit_response(
+                env, lambda c: [_relation_distinguished_group(c, "g1")])
+            batch = joint.open_batch(env, ack["request_id"])
+            group = joint.group_of(batch, "g1")
+            approval_id = joint.decide(
+                env, result["proposal_id"], 1, group)["approval"]["approval_id"]
+            receipt = joint.admit(
+                env, result["proposal_id"], 1, group, approval_id)["receipt"]
+            self.assertEqual(
+                {item["temp_id"] for item in receipt["records"]},
+                {"tmp_a", "tmp_b"})
+            self.assertEqual(len(receipt["relations"]), 1)
+            port = LibraryReadPort(env.store)
+            global_page = port.list_admission_history(env.owner, env.domain)
+            group_page = port.list_admission_history(
+                env.owner, env.domain,
+                group_id=receipt["proposal"]["group_id"])
+            self.assertEqual([item.receipt_id for item in global_page.items],
+                             [receipt["receipt_id"]])
+            self.assertEqual([item.receipt_id for item in group_page.items],
+                             [receipt["receipt_id"]])
+
+            def swap(payload):
+                first, second = payload["records"][0], payload["records"][1]
+                first["temp_id"], second["temp_id"] = (
+                    second["temp_id"], first["temp_id"])
+
+            _tamper_receipt(env, receipt["receipt_id"], swap)
+            for call in (
+                    lambda: port.list_admission_history(env.owner, env.domain),
+                    lambda: port.list_admission_history(
+                        env.owner, env.domain,
+                        group_id=receipt["proposal"]["group_id"])):
+                with self.assertRaises(PrimsError) as cm:
+                    call()
+                self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
 
 
 class ContinuationBindingTests(unittest.TestCase):

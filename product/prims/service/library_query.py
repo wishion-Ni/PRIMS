@@ -15,6 +15,7 @@ from prims.catalog import engine as catalog_engine
 from prims.core import canonical, pins
 from prims.core.errors import PrimsError
 from prims.core.ids import is_id, is_key
+from prims.core.text import anchor_digest
 from prims.service import review as review_service
 from prims.service import receipts as receipt_service
 from prims.service.records import _authorized_read
@@ -779,50 +780,321 @@ def _approved_group_operations(conn, *, domain_id: str, receipt: dict,
     operations = group.get("operations") if isinstance(group, dict) else None
     if not isinstance(operations, list):
         raise _receipt_bad()
-    result = {}
     for operation in operations:
         if not isinstance(operation, dict):
             raise _receipt_bad()
-        if operation.get("op") != "create_object":
-            continue
-        temp_id = operation.get("temp_id")
-        if type(temp_id) is not str or not temp_id or temp_id in result:
+        if operation.get("op") not in ("create_object", "add_relation"):
             raise _receipt_bad()
-        result[temp_id] = operation
+    return operations
+
+
+def _creation_signature(operation: dict) -> str:
+    payload = {
+        "type": operation.get("type"),
+        "label": operation.get("label"),
+        "attributes": operation.get("attributes"),
+        "unknowns": operation.get("unknowns", []),
+        "field_evidence": operation.get("field_evidence"),
+        "anchor": operation.get("anchor"),
+    }
+    try:
+        return canonical.canonical_text(payload)
+    except PrimsError:
+        raise _receipt_bad() from None
+
+
+def _persisted_creation_evidence(conn, *, domain_id: str, target_kind: str,
+                                 target_id: str, revision: int, source_id: str,
+                                 source_revision: int) -> dict:
+    if target_kind == "record":
+        where = "record_id = ? AND record_revision = ?"
+    else:
+        where = "relation_id = ? AND relation_revision = ?"
+    rows = conn.execute(
+        "SELECT path, evidence_origin, source_id, source_revision, basis, "
+        "anchor_start, anchor_end, anchor_quote, anchor_digest, context_ref, "
+        "context_value, derivation, reason, certainty, epistemic_status "
+        "FROM field_evidence WHERE domain_id = ? AND target_kind = ? AND "
+        + where, (domain_id, target_kind, target_id, revision)).fetchall()
+    result = {}
+    for (path, origin, evidence_source, evidence_revision, basis, start, end,
+         quote, digest, context_ref, context_value, derivation, reason,
+         certainty, epistemic_status) in rows:
+        if not isinstance(path, str) or path in result \
+                or origin != "proposal" \
+                or evidence_source != source_id \
+                or evidence_revision != source_revision \
+                or not isinstance(certainty, str) \
+                or not isinstance(epistemic_status, str):
+            raise _receipt_bad()
+        evidence = {"certainty": certainty, "epistemic_status": epistemic_status}
+        if basis is not None:
+            evidence["basis"] = basis
+        if start is not None:
+            if end is None or quote is None or digest is None \
+                    or digest != anchor_digest(start, end, quote):
+                raise _receipt_bad()
+            evidence["anchor"] = {"start": start, "end": end, "quote": quote}
+        elif end is not None or quote is not None or digest is not None:
+            raise _receipt_bad()
+        if context_ref is not None:
+            if context_value is None or not isinstance(context_ref, str):
+                raise _receipt_bad()
+            try:
+                context_value = canonical.strict_loads(
+                    context_value.encode("utf-8"), review_service._PAYLOAD_LIMITS)
+            except PrimsError:
+                raise _receipt_bad() from None
+            evidence["context_ref"] = {"context_ref": context_ref,
+                                       "value": context_value}
+        elif context_value is not None:
+            raise _receipt_bad()
+        if derivation is not None:
+            evidence["derivation"] = derivation
+        if reason is not None:
+            evidence["reason"] = reason
+        result[path] = evidence
     return result
 
 
-def _verify_record_mapping(conn, records: list, record_facts: dict,
-                           group_operations: dict) -> None:
-    if set(group_operations) != {item["temp_id"] for item in records}:
+def _persisted_creation_anchor(conn, *, domain_id: str, target_kind: str,
+                               target_id: str, revision: int, operation_pk: str,
+                               source_id: str, source_revision: int) -> dict:
+    if target_kind == "record":
+        where = "record_id = ? AND record_revision = ?"
+    else:
+        where = "relation_id = ? AND relation_revision = ?"
+    rows = conn.execute(
+        "SELECT source_id, source_revision, anchor_start, anchor_end, "
+        "anchor_quote, anchor_digest FROM operation_anchor "
+        "WHERE domain_id = ? AND target_kind = ? AND " + where
+        + " AND operation_pk = ?",
+        (domain_id, target_kind, target_id, revision, operation_pk)).fetchall()
+    if len(rows) != 1:
         raise _receipt_bad()
-    for item in records:
-        operation = group_operations[item["temp_id"]]
-        type_key, label, attrs_text, unknowns_text = record_facts[item["record_id"]]
-        if type_key != operation.get("type") or label != operation.get("label"):
+    evidence_source, evidence_revision, start, end, quote, digest = rows[0]
+    if evidence_source != source_id or evidence_revision != source_revision \
+            or digest != anchor_digest(start, end, quote):
+        raise _receipt_bad()
+    return {"start": start, "end": end, "quote": quote}
+
+
+def _record_creation_signature(conn, record_id: str, facts: tuple,
+                               approval: tuple, operation_pk: str) -> str:
+    type_key, label, attrs_text, unknowns_text = facts
+    try:
+        attrs = canonical.strict_loads(
+            attrs_text.encode("utf-8"), catalog_engine.CATALOG_LIMITS)
+        unknowns = canonical.strict_loads(
+            unknowns_text.encode("utf-8"), catalog_engine.CATALOG_LIMITS)
+    except PrimsError:
+        raise _receipt_bad() from None
+    if not isinstance(attrs, dict) or not isinstance(unknowns, list):
+        raise _receipt_bad()
+    attrs = dict(attrs)
+    for path, actor_id, unknown_reason in conn.execute(
+            "SELECT path, actor_id, unknown_reason FROM actor_slot "
+            "WHERE record_id = ? AND record_revision = 1", (record_id,)).fetchall():
+        if not isinstance(path, str) or not path.startswith("attributes."):
             raise _receipt_bad()
-        group_attrs = operation.get("attributes")
-        group_unknowns = operation.get("unknowns", [])
-        if not isinstance(group_attrs, dict) or not isinstance(group_unknowns, list):
+        name = path[len("attributes."):]
+        if not name or name in attrs:
             raise _receipt_bad()
+        if actor_id is not None:
+            if not is_id(actor_id) or unknown_reason is not None:
+                raise _receipt_bad()
+            attrs[name] = {"actor_id": actor_id}
+        else:
+            if not isinstance(unknown_reason, str) or not unknown_reason:
+                raise _receipt_bad()
+            attrs[name] = {"unknown": True, "reason": unknown_reason}
+    evidence = _persisted_creation_evidence(
+        conn, domain_id=approval[0], target_kind="record", target_id=record_id,
+        revision=1, source_id=approval[12], source_revision=approval[13])
+    anchor = _persisted_creation_anchor(
+        conn, domain_id=approval[0], target_kind="record", target_id=record_id,
+        revision=1, operation_pk=operation_pk, source_id=approval[12],
+        source_revision=approval[13])
+    try:
+        return canonical.canonical_text({
+            "type": type_key, "label": label, "attributes": attrs,
+            "unknowns": unknowns, "field_evidence": evidence, "anchor": anchor})
+    except PrimsError:
+        raise _receipt_bad() from None
+
+
+def _relation_creation_facts(conn, relation_id: str, approval: tuple,
+                             operation_pk: str) -> dict:
+    row = conn.execute(
+        "SELECT rel_type, subject_record_id, subject_mode, subject_revision, "
+        "object_record_id, object_mode, object_revision, qualifiers "
+        "FROM relation_revision WHERE domain_id = ? AND relation_id = ? "
+        "AND revision = 1 AND operation_pk = ?",
+        (approval[0], relation_id, operation_pk)).fetchone()
+    if row is None:
+        raise _receipt_bad()
+    rel_type, subject_id, subject_mode, subject_revision, object_id, \
+        object_mode, object_revision, qualifiers_text = row
+    try:
+        qualifiers = canonical.strict_loads(
+            qualifiers_text.encode("utf-8"), catalog_engine.CATALOG_LIMITS)
+    except PrimsError:
+        raise _receipt_bad() from None
+    if not isinstance(qualifiers, dict):
+        raise _receipt_bad()
+    evidence = _persisted_creation_evidence(
+        conn, domain_id=approval[0], target_kind="relation",
+        target_id=relation_id, revision=1, source_id=approval[12],
+        source_revision=approval[13])
+    anchor = _persisted_creation_anchor(
+        conn, domain_id=approval[0], target_kind="relation",
+        target_id=relation_id, revision=1, operation_pk=operation_pk,
+        source_id=approval[12], source_revision=approval[13])
+    try:
+        signature = canonical.canonical_text({
+            "rel_type": rel_type, "qualifiers": qualifiers,
+            "field_evidence": evidence, "anchor": anchor})
+    except PrimsError:
+        raise _receipt_bad() from None
+    return {"signature": signature,
+            "subject": (subject_id, subject_mode, subject_revision),
+            "object": (object_id, object_mode, object_revision)}
+
+
+def _relation_ref_matches(ref: dict, endpoint: tuple,
+                          created_record_ids: set) -> bool:
+    if not isinstance(ref, dict):
+        raise _receipt_bad()
+    keys = set(ref)
+    if keys == {"temp_id"}:
+        temp_id = ref["temp_id"]
+        if type(temp_id) is not str or not temp_id:
+            raise _receipt_bad()
+        record_id, mode, revision = endpoint
+        return mode == "pinned" and revision == 1 and record_id in created_record_ids
+    if keys == {"existing_id", "expected_revision"}:
+        if not is_id(ref["existing_id"]) or type(ref["expected_revision"]) is not int:
+            raise _receipt_bad()
+        record_id, mode, revision = endpoint
+        return mode == "pinned" and record_id == ref["existing_id"] \
+            and revision == ref["expected_revision"]
+    raise _receipt_bad()
+
+
+def _verify_record_mapping(conn, records: list, record_facts: dict,
+                           group_operations: list, approval: tuple,
+                           operation_pk: str, relation_ids: set) -> None:
+    create_operations = {}
+    relation_operations = []
+    for operation in group_operations:
+        kind = operation.get("op")
+        if kind == "create_object":
+            temp_id = operation.get("temp_id")
+            if type(temp_id) is not str or not temp_id \
+                    or temp_id in create_operations:
+                raise _receipt_bad()
+            create_operations[temp_id] = operation
+        elif kind == "add_relation":
+            relation_operations.append(operation)
+        else:
+            raise _receipt_bad()
+    if set(create_operations) != {item["temp_id"] for item in records}:
+        raise _receipt_bad()
+    if len(relation_operations) != len(relation_ids):
+        raise _receipt_bad()
+    record_signatures = {
+        record_id: _record_creation_signature(
+            conn, record_id, facts, approval, operation_pk)
+        for record_id, facts in record_facts.items()}
+    candidates = {}
+    for temp_id, operation in create_operations.items():
+        signature = _creation_signature(operation)
+        candidates[temp_id] = {
+            record_id for record_id, record_signature in record_signatures.items()
+            if record_signature == signature}
+    relation_facts = {
+        relation_id: _relation_creation_facts(
+            conn, relation_id, approval, operation_pk)
+        for relation_id in relation_ids}
+    relation_matches = {}
+    row_matches = {relation_id: 0 for relation_id in relation_ids}
+    for index, operation in enumerate(relation_operations):
         try:
-            record_attrs = canonical.strict_loads(
-                attrs_text.encode("utf-8"), catalog_engine.CATALOG_LIMITS)
-            record_unknowns = canonical.strict_loads(
-                unknowns_text.encode("utf-8"), catalog_engine.CATALOG_LIMITS)
+            content_signature = canonical.canonical_text({
+                "rel_type": operation.get("rel_type"),
+                "qualifiers": operation.get("qualifiers"),
+                "field_evidence": operation.get("field_evidence"),
+                "anchor": operation.get("anchor")})
         except PrimsError:
             raise _receipt_bad() from None
-        if not isinstance(record_attrs, dict) or not isinstance(record_unknowns, list):
+        refs = {}
+        for end in ("subject", "object"):
+            ref = operation.get(end)
+            if not isinstance(ref, dict):
+                raise _receipt_bad()
+            if set(ref) == {"temp_id"}:
+                temp_id = ref["temp_id"]
+                if type(temp_id) is not str or not temp_id \
+                        or temp_id not in create_operations:
+                    raise _receipt_bad()
+            refs[end] = ref
+        matches = []
+        for relation_id in relation_ids:
+            fact = relation_facts[relation_id]
+            if fact["signature"] != content_signature:
+                continue
+            if not _relation_ref_matches(
+                    refs["subject"], fact["subject"], set(record_facts)) \
+                    or not _relation_ref_matches(
+                        refs["object"], fact["object"], set(record_facts)):
+                continue
+            matches.append(relation_id)
+        if not matches:
             raise _receipt_bad()
-        actor_names = {row[0][len("attributes."):] for row in conn.execute(
-            "SELECT path FROM actor_slot WHERE record_id = ? AND record_revision = 1",
-            (item["record_id"],)).fetchall()
-            if isinstance(row[0], str) and row[0].startswith("attributes.")}
-        if {key: value for key, value in group_attrs.items()
-                if key not in actor_names} != {key: value for key, value in record_attrs.items()
-                                               if key not in actor_names}:
-            raise _receipt_bad()
-        if group_unknowns != record_unknowns:
+        relation_matches[index] = matches
+        for relation_id in matches:
+            row_matches[relation_id] += 1
+    if any(count == 0 for count in row_matches.values()):
+        raise _receipt_bad()
+    for index, operation in enumerate(relation_operations):
+        matches = relation_matches[index]
+        if len(matches) != 1 or row_matches[matches[0]] != 1:
+            continue
+        fact = relation_facts[matches[0]]
+        for end, endpoint in (("subject", fact["subject"]),
+                              ("object", fact["object"])):
+            ref = operation[end]
+            if set(ref) == {"temp_id"}:
+                temp_id = ref["temp_id"]
+                record_id = endpoint[0]
+                if record_id not in record_facts:
+                    raise _receipt_bad()
+                candidates[temp_id] &= {record_id}
+                if not candidates[temp_id]:
+                    raise _receipt_bad()
+    changed = True
+    while changed:
+        changed = False
+        for temp_id, allowed in candidates.items():
+            if not allowed:
+                raise _receipt_bad()
+            if len(allowed) == 1:
+                record_id = next(iter(allowed))
+                for other, other_allowed in candidates.items():
+                    if other != temp_id and record_id in other_allowed:
+                        other_allowed.discard(record_id)
+                        changed = True
+                        if not other_allowed:
+                            raise _receipt_bad()
+    if any(len(allowed) != 1 for allowed in candidates.values()):
+        raise _receipt_bad()
+    mapping = {temp_id: next(iter(allowed))
+               for temp_id, allowed in candidates.items()}
+    if len(set(mapping.values())) != len(mapping) \
+            or set(mapping.values()) != set(record_facts):
+        raise _receipt_bad()
+    for item in records:
+        if mapping.get(item["temp_id"]) != item["record_id"]:
             raise _receipt_bad()
 
 
@@ -888,7 +1160,9 @@ def _verify_admission_links(conn, *, domain_id: str, operation_pk: str,
         raise _receipt_bad()
     group_operations = _approved_group_operations(
         conn, domain_id=domain_id, receipt=receipt, approval=approval)
-    _verify_record_mapping(conn, records, record_facts, group_operations)
+    _verify_record_mapping(
+        conn, records, record_facts, group_operations, approval, operation_pk,
+        relation_ids)
 
     target_ids = {"record": record_ids, "relation": relation_ids}
     for item in source_links:
