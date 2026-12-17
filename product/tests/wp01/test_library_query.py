@@ -2,18 +2,23 @@
 
 from __future__ import annotations
 
+import copy
 import unittest
+from contextlib import contextmanager
 
+from prims.core import canonical
 from prims.core.errors import PrimsError
 from prims.core.ids import new_id
 from prims.service.library_query import (
     AdmissionCursor,
     LibraryReadPort,
     RecordCursor,
+    RelationCursor,
     RevisionCursor,
     SourceCursor,
     TypeCursor,
 )
+from tests.support import load_fixture
 from tests.integration import support as joint
 from tests.support.storekit import session, synthetic_store
 from tests.wp02.wp02_support.l1kit import l1_env, measure_group
@@ -45,10 +50,23 @@ def _admit_two(env):
     return cap, ack, result, ctx, receipts
 
 
-def _correct(env, source_id: str, text: str = "Corrected synthetic library source.") -> dict:
+def _admit_one(env):
+    cap, ack, result, ctx = joint.commit_response(
+        env, lambda c: [measure_group(c, "g1")])
+    batch = joint.open_batch(env, ack["request_id"])
+    group = joint.group_of(batch, "g1")
+    approval_id = joint.decide(
+        env, result["proposal_id"], 1, group)["approval"]["approval_id"]
+    receipt = joint.admit(
+        env, result["proposal_id"], 1, group, approval_id)["receipt"]
+    return cap, receipt
+
+
+def _correct(env, source_id: str, *, base_revision: int = 1,
+             text: str = "Corrected synthetic library source.") -> dict:
     return env.f.correct_capture({
         "operation_id": new_id("op"), "actor": env.owner, "domain_id": env.domain,
-        "source_id": source_id, "base_revision": 1,
+        "source_id": source_id, "base_revision": base_revision,
         "reason": "Synthetic library source correction",
         "original": {"encoding": "UTF-8", "language": "zh-Hans+en",
                      "normalization": "none", "text": text}})["receipt"]
@@ -63,6 +81,91 @@ def _actor(facade, owner: str, domain: str, caps) -> str:
             "operation_id": new_id("op"), "actor": owner, "domain_id": domain,
             "grantee": actor, "capability": cap})
     return actor
+
+
+_TEST_RECEIPT_LIMITS = canonical.Limits(
+    max_bytes=1 << 20, max_depth=32, max_object_keys=4096,
+    max_list_items=100000, max_string=20000)
+
+
+def _tamper_receipt(env, receipt_id: str, mutate, *,
+                    recompute_digest: bool = True) -> None:
+    """Synthetic-only fault injection: change a receipt body and its stored digest."""
+    conn = session(env.store).conn
+    trigger = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'trigger' AND name = 'receipt_immutable'"
+    ).fetchone()
+    if trigger is None:
+        raise AssertionError("receipt immutability trigger is missing")
+    conn.execute("DROP TRIGGER receipt_immutable")
+    try:
+        text = conn.execute(
+            "SELECT receipt_canonical FROM receipt WHERE receipt_id = ?",
+            (receipt_id,)).fetchone()[0]
+        payload = canonical.strict_loads(text.encode("utf-8"), _TEST_RECEIPT_LIMITS)
+        mutate(payload)
+        new_text = canonical.canonical_text(payload)
+        if recompute_digest:
+            new_digest = canonical.digest("prims.admission.receipt/1", payload)
+            conn.execute(
+                "UPDATE receipt SET receipt_canonical = ?, receipt_digest = ? WHERE receipt_id = ?",
+                (new_text, new_digest, receipt_id))
+        else:
+            conn.execute("UPDATE receipt SET receipt_canonical = ? WHERE receipt_id = ?",
+                         (new_text, receipt_id))
+    finally:
+        conn.execute(trigger[0])
+
+
+class _RecordingCursor:
+    def __init__(self, cursor, record):
+        self._cursor = cursor
+        self._record = record
+
+    def fetchone(self):
+        row = self._cursor.fetchone()
+        if row is not None:
+            self._record["rows"] += 1
+        return row
+
+    def fetchall(self):
+        rows = self._cursor.fetchall()
+        self._record["rows"] += len(rows)
+        return rows
+
+    def __iter__(self):
+        for row in self._cursor:
+            self._record["rows"] += 1
+            yield row
+
+    def __getattr__(self, name):
+        return getattr(self._cursor, name)
+
+
+class _RecordingConnection:
+    def __init__(self, conn, records):
+        self._conn = conn
+        self._records = records
+
+    def execute(self, sql, params=()):
+        record = {"sql": sql, "rows": 0}
+        self._records.append(record)
+        return _RecordingCursor(self._conn.execute(sql, params), record)
+
+    def __getattr__(self, name):
+        return getattr(self._conn, name)
+
+
+@contextmanager
+def _record_queries(store):
+    session_handle = session(store)
+    real = session_handle.conn
+    records: list[dict] = []
+    session_handle.conn = _RecordingConnection(real, records)
+    try:
+        yield records
+    finally:
+        session_handle.conn = real
 
 
 class ObjectBrowsingTests(unittest.TestCase):
@@ -504,6 +607,312 @@ class BoundaryAndAuthorityTests(unittest.TestCase):
             self.assertEqual(_fingerprint(env.store), before)
             self.assertEqual(port.list_admission_history(env.owner, env.domain).items[0].receipt_id,
                              receipt["receipt_id"])
+
+
+class AdmissionIntegrityTests(unittest.TestCase):
+    def test_receipt_digest_and_required_evidence_collections_fail_closed(self):
+        cases = (
+            ("digest", "library-receipt-digest",
+             lambda payload: payload["records"][0].__setitem__("revision", "1"), False),
+            ("empty_links", "library-receipt-empty",
+             lambda payload: payload.__setitem__("source_links", []), True),
+            ("missing", "library-receipt-missing",
+             lambda payload: payload.pop("unanchored_evidence"), True),
+        )
+        for name, label, mutate, recompute in cases:
+            with self.subTest(case=name):
+                with l1_env(label) as env:
+                    cap, receipt = _admit_one(env)
+                    _tamper_receipt(env, receipt["receipt_id"], mutate,
+                                    recompute_digest=recompute)
+                    with self.assertRaises(PrimsError) as cm:
+                        LibraryReadPort(env.store).list_admission_history(
+                            env.owner, env.domain)
+                    self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+
+    def test_receipt_nested_field_typing_is_strict(self):
+        with l1_env("library-receipt-typing") as env:
+            cap, receipt = _admit_one(env)
+            _tamper_receipt(
+                env, receipt["receipt_id"],
+                lambda payload: payload["records"][0].__setitem__("revision", "1"))
+            with self.assertRaises(PrimsError) as cm:
+                LibraryReadPort(env.store).list_admission_history(env.owner, env.domain)
+            self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+
+    def test_receipt_admission_binding_is_checked_beyond_digest(self):
+        with l1_env("library-receipt-binding") as env:
+            cap, receipt = _admit_one(env)
+            replacement = new_id("appr")
+            _tamper_receipt(
+                env, receipt["receipt_id"],
+                lambda payload: payload["proposal"].__setitem__(
+                    "approval_id", replacement))
+            with self.assertRaises(PrimsError) as cm:
+                LibraryReadPort(env.store).list_admission_history(env.owner, env.domain)
+            self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+
+    def test_receipt_nested_target_authorization_is_enforced_without_disclosure(self):
+        with l1_env("library-receipt-nested-record") as env:
+            cap, receipt = _admit_one(env)
+            d2 = env.f.create_domain({
+                "operation_id": new_id("op"), "actor": env.owner,
+                "domain_id": env.domain, "label": "Synthetic Receipt Domain Two"
+            })["receipt"]["created_domain_id"]
+            protected = env.f.create_record({
+                "operation_id": new_id("op"), "actor": env.owner, "domain_id": d2,
+                "catalog_version": env.catalog_version(), "type": "specimen",
+                "label": "Protected other-domain record", "attributes": {"material": "Si"}
+            })["receipt"]["record_id"]
+            _tamper_receipt(
+                env, receipt["receipt_id"],
+                lambda payload: payload["records"][0].__setitem__("record_id", protected))
+            with self.assertRaises(PrimsError) as cm:
+                LibraryReadPort(env.store).list_admission_history(env.owner, env.domain)
+            self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+            rendered = str(cm.exception) + repr(cm.exception.as_dict())
+            self.assertNotIn(protected, rendered)
+            self.assertNotIn(d2, rendered)
+
+        with l1_env("library-receipt-nested-source-link") as env:
+            cap, receipt = _admit_one(env)
+            d2 = env.f.create_domain({
+                "operation_id": new_id("op"), "actor": env.owner,
+                "domain_id": env.domain, "label": "Synthetic Receipt Link Domain Two"
+            })["receipt"]["created_domain_id"]
+            protected = env.f.create_record({
+                "operation_id": new_id("op"), "actor": env.owner, "domain_id": d2,
+                "catalog_version": env.catalog_version(), "type": "specimen",
+                "label": "Protected other-domain link target", "attributes": {"material": "Si"}
+            })["receipt"]["record_id"]
+
+            def mutate(payload):
+                for link in payload["source_links"]:
+                    if link["target_kind"] == "record":
+                        link["target_id"] = protected
+                        break
+
+            _tamper_receipt(env, receipt["receipt_id"], mutate)
+            with self.assertRaises(PrimsError) as cm:
+                LibraryReadPort(env.store).list_admission_history(env.owner, env.domain)
+            self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+            rendered = str(cm.exception) + repr(cm.exception.as_dict())
+            self.assertNotIn(protected, rendered)
+            self.assertNotIn(d2, rendered)
+
+    def test_historical_receipt_remains_readable_after_later_changes(self):
+        with l1_env("library-receipt-history") as env:
+            cap, receipt = _admit_one(env)
+            record_id = receipt["records"][0]["record_id"]
+            env.f.revise_record({
+                "operation_id": new_id("op"), "actor": env.owner,
+                "domain_id": env.domain, "record_id": record_id,
+                "base_revision": 1, "reason": "Synthetic later revision",
+                "label": "Revised admitted measurement", "attributes": {}})
+            _correct(env, cap["source_id"])
+            history = LibraryReadPort(env.store).list_admission_history(
+                env.owner, env.domain)
+            self.assertEqual(len(history.items), 1)
+            item = history.items[0]
+            self.assertEqual(item.receipt_id, receipt["receipt_id"])
+            self.assertEqual(item.records[0].record_id, record_id)
+            self.assertEqual(item.records[0].revision, 1)
+            self.assertEqual(item.source_links[0].target_id, record_id)
+
+
+class ContinuationBindingTests(unittest.TestCase):
+    def test_continuation_cursors_are_bound_to_method_scope_and_filters(self):
+        with l1_env("library-cursor-binding") as env:
+            cap, ack, result, ctx, receipts = _admit_two(env)
+            source_id = cap["source_id"]
+            measurement = receipts[0]["records"][0]["record_id"]
+            r1 = env.create_record("Cursor specimen one", "specimen")["record_id"]
+            r2 = env.create_record("Cursor specimen two", "specimen")["record_id"]
+            env.create_record("Cursor specimen three", "specimen")
+            env.f.revise_record({
+                "operation_id": new_id("op"), "actor": env.owner,
+                "domain_id": env.domain, "record_id": r1,
+                "base_revision": 1, "reason": "Synthetic cursor revision",
+                "label": "Cursor specimen one v2", "attributes": {}})
+            _correct(env, source_id)
+            other_source = env.capture(
+                new_id("op"), "Cursor binding other synthetic source.")["source_id"]
+            actor = _actor(env.f, env.owner, env.domain, ("read",))
+            d2 = env.f.create_domain({
+                "operation_id": new_id("op"), "actor": env.owner,
+                "domain_id": env.domain, "label": "Synthetic Cursor Domain Two"
+            })["receipt"]["created_domain_id"]
+            env.f.issue_grant({
+                "operation_id": new_id("op"), "actor": env.owner,
+                "domain_id": d2, "grantee": actor, "capability": "read"})
+            port = LibraryReadPort(env.store)
+
+            def bad(call):
+                with self.assertRaises(PrimsError) as cm:
+                    call()
+                self.assertEqual(cm.exception.code, "QRY_INVALID")
+
+            type_page = port.list_record_types(env.owner, env.domain, limit=2)
+            self.assertIsInstance(type_page.next_cursor, TypeCursor)
+            port.list_record_types(env.owner, env.domain, after=type_page.next_cursor, limit=2)
+            bad(lambda: port.list_record_types(
+                actor, env.domain, after=type_page.next_cursor, limit=2))
+            bad(lambda: port.list_record_types(
+                actor, d2, after=type_page.next_cursor, limit=2))
+
+            record_page = port.browse_records(
+                env.owner, env.domain, type_key="specimen", limit=1)
+            self.assertIsInstance(record_page.next_cursor, RecordCursor)
+            port.browse_records(env.owner, env.domain, type_key="specimen",
+                                after=record_page.next_cursor, limit=1)
+            bad(lambda: port.browse_records(
+                env.owner, env.domain, type_key="instrument",
+                after=record_page.next_cursor, limit=1))
+            bad(lambda: port.browse_records(
+                env.owner, env.domain, type_key=None,
+                after=record_page.next_cursor, limit=1))
+            bad(lambda: port.browse_records(
+                actor, env.domain, type_key="specimen",
+                after=record_page.next_cursor, limit=1))
+            bad(lambda: port.browse_records(
+                actor, d2, type_key="specimen",
+                after=record_page.next_cursor, limit=1))
+            unbound = RecordCursor(record_page.next_cursor.created_seq,
+                                   record_page.next_cursor.record_id)
+            bad(lambda: port.browse_records(
+                env.owner, env.domain, type_key="specimen",
+                after=unbound, limit=1))
+
+            relations = port.list_record_relations(
+                env.owner, env.domain, measurement, direction="outgoing", limit=1)
+            self.assertIsInstance(relations.next_cursor, RelationCursor)
+            specimen_id = next(
+                view["object"]["record_id"] for view in [
+                    env.f.get_relation(
+                        actor=env.owner, domain_id=env.domain,
+                        relation_id=item["relation_id"])
+                    for item in receipts[0]["relations"]]
+                if view["rel_type"] == "measured_specimen")
+            port.list_record_relations(env.owner, env.domain, measurement,
+                                       direction="outgoing",
+                                       after=relations.next_cursor, limit=1)
+            bad(lambda: port.list_record_relations(
+                env.owner, env.domain, measurement, direction="incoming",
+                after=relations.next_cursor, limit=1))
+            bad(lambda: port.list_record_relations(
+                env.owner, env.domain, specimen_id, direction="outgoing",
+                after=relations.next_cursor, limit=1))
+            bad(lambda: port.list_record_relations(
+                actor, env.domain, measurement, direction="outgoing",
+                after=relations.next_cursor, limit=1))
+
+            revisions = port.list_record_revisions(
+                env.owner, env.domain, r1, limit=1)
+            self.assertIsInstance(revisions.next_cursor, RevisionCursor)
+            port.list_record_revisions(env.owner, env.domain, r1,
+                                       after=revisions.next_cursor, limit=1)
+            bad(lambda: port.list_record_revisions(
+                env.owner, env.domain, r2, after=revisions.next_cursor, limit=1))
+            bad(lambda: port.list_record_revisions(
+                actor, env.domain, r1, after=revisions.next_cursor, limit=1))
+
+            source_records = port.list_source_records(
+                env.owner, env.domain, source_id, 1, limit=1)
+            self.assertIsInstance(source_records.next_cursor, SourceCursor)
+            port.list_source_records(env.owner, env.domain, source_id, 1,
+                                     after=source_records.next_cursor, limit=1)
+            bad(lambda: port.list_source_records(
+                env.owner, env.domain, source_id, 2,
+                after=source_records.next_cursor, limit=1))
+            bad(lambda: port.list_source_records(
+                env.owner, env.domain, other_source, 1,
+                after=source_records.next_cursor, limit=1))
+            bad(lambda: port.list_source_relations(
+                env.owner, env.domain, source_id, 1,
+                after=source_records.next_cursor, limit=1))
+            bad(lambda: port.list_source_records(
+                actor, env.domain, source_id, 1,
+                after=source_records.next_cursor, limit=1))
+
+            source_relations = port.list_source_relations(
+                env.owner, env.domain, source_id, 1, limit=1)
+            self.assertIsInstance(source_relations.next_cursor, SourceCursor)
+            port.list_source_relations(env.owner, env.domain, source_id, 1,
+                                       after=source_relations.next_cursor, limit=1)
+            bad(lambda: port.list_source_relations(
+                env.owner, env.domain, source_id, 2,
+                after=source_relations.next_cursor, limit=1))
+            bad(lambda: port.list_source_relations(
+                env.owner, env.domain, other_source, 1,
+                after=source_relations.next_cursor, limit=1))
+            bad(lambda: port.list_source_records(
+                env.owner, env.domain, source_id, 1,
+                after=source_relations.next_cursor, limit=1))
+            bad(lambda: port.list_source_relations(
+                actor, env.domain, source_id, 1,
+                after=source_relations.next_cursor, limit=1))
+
+            admissions = port.list_admission_history(
+                env.owner, env.domain, limit=1)
+            self.assertIsInstance(admissions.next_cursor, AdmissionCursor)
+            port.list_admission_history(env.owner, env.domain,
+                                        after=admissions.next_cursor, limit=1)
+            group_id = receipts[0]["proposal"]["group_id"]
+            bad(lambda: port.list_admission_history(
+                env.owner, env.domain, group_id=group_id,
+                after=admissions.next_cursor, limit=1))
+            bad(lambda: port.list_admission_history(
+                env.owner, d2, after=admissions.next_cursor, limit=1))
+            bad(lambda: port.list_admission_history(
+                actor, env.domain, after=admissions.next_cursor, limit=1))
+
+
+class BoundedMaterializationTests(unittest.TestCase):
+    def test_type_page_does_not_load_the_entire_active_catalog(self):
+        with synthetic_store("library-bounded-types", catalog=False) as kit:
+            catalog = copy.deepcopy(load_fixture("ds10/catalog.json"))
+            catalog["version"] = "prims.catalog/library-bounded-1"
+            for index in range(30):
+                catalog["object_types"][f"bounded_type_{index:02d}"] = {
+                    "kind": "specimen", "type_version": 1, "attributes": {}}
+            kit.facade.install_catalog({
+                "operation_id": "library-bounded-catalog", "actor": kit.actor,
+                "domain_id": kit.domain, "catalog": catalog})
+            port = LibraryReadPort(kit.facade.store)
+            with _record_queries(kit.facade.store) as queries:
+                page = port.list_record_types(kit.actor, kit.domain, limit=5)
+            type_queries = [query for query in queries
+                            if "catalog_object_type" in query["sql"]]
+            self.assertTrue(type_queries)
+            self.assertLessEqual(max(query["rows"] for query in type_queries), 6)
+            self.assertEqual(len(page.items), 5)
+            self.assertTrue(page.coverage.has_more)
+            self.assertEqual([item.type_key for item in page.items],
+                             sorted(item.type_key for item in page.items))
+
+    def test_source_revision_metadata_does_not_load_the_full_history(self):
+        with l1_env("library-bounded-source") as env:
+            cap, receipt = _admit_one(env)
+            source_id = cap["source_id"]
+            current = 1
+            for _ in range(20):
+                _correct(env, source_id, base_revision=current,
+                         text=f"Bounded source correction {current + 1}")
+                current += 1
+            port = LibraryReadPort(env.store)
+            with _record_queries(env.store) as queries:
+                records = port.list_source_records(
+                    env.owner, env.domain, source_id, 1, limit=50)
+                relations = port.list_source_relations(
+                    env.owner, env.domain, source_id, 1, limit=50)
+            source_queries = [query for query in queries
+                              if "source_capture" in query["sql"]]
+            self.assertTrue(source_queries)
+            self.assertLessEqual(max(query["rows"] for query in source_queries), 1)
+            self.assertEqual(records.source_latest_revision, 21)
+            self.assertEqual(relations.source_latest_revision, 21)
+            self.assertEqual(len(records.items), 1)
+            self.assertEqual(len(relations.items), 2)
 
 
 if __name__ == "__main__":

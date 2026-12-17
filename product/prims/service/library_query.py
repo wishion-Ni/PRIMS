@@ -14,16 +14,15 @@ from typing import Any
 from prims.catalog import engine as catalog_engine
 from prims.core import canonical
 from prims.core.errors import PrimsError
-from prims.core.ids import is_id
+from prims.core.ids import is_id, is_key
+from prims.service import receipts as receipt_service
 from prims.service.records import _authorized_read
 from prims.store import authority as auth
+from prims.store import operations as store_operations
 from prims.store.lifecycle import Store
 
 DEFAULT_LIMIT = 50
 MAX_LIMIT = 200
-_RECEIPT_LIMITS = canonical.Limits(
-    max_bytes=1 << 20, max_depth=32, max_object_keys=2048,
-    max_list_items=4096, max_string=100000)
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,34 +37,59 @@ class LibraryCoverage:
 class RecordCursor:
     created_seq: int
     record_id: str
+    method: str | None = None
+    actor: str | None = None
+    domain_id: str | None = None
+    type_key: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class RelationCursor:
     created_seq: int
     relation_id: str
+    method: str | None = None
+    actor: str | None = None
+    domain_id: str | None = None
+    record_id: str | None = None
+    direction: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class SourceCursor:
     target_id: str
     target_revision: int
+    method: str | None = None
+    actor: str | None = None
+    domain_id: str | None = None
+    source_id: str | None = None
+    source_revision: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class AdmissionCursor:
     created_seq: int
     receipt_id: str
+    method: str | None = None
+    actor: str | None = None
+    domain_id: str | None = None
+    group_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class RevisionCursor:
     revision: int
+    method: str | None = None
+    actor: str | None = None
+    domain_id: str | None = None
+    record_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class TypeCursor:
     type_key: str
+    method: str | None = None
+    actor: str | None = None
+    domain_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -351,6 +375,21 @@ def _require_cursor(cursor: Any, cls: type, fields: tuple[str, ...]) -> None:
         raise PrimsError("QRY_INVALID", "invalid continuation cursor", field="after")
 
 
+def _bind_cursor(cursor: Any, *, method: str, actor: str, domain_id: str,
+                 **filters: Any) -> None:
+    """Reject a cursor that was not produced for this query and authorized scope."""
+    if cursor is None:
+        return
+    expected = {"method": method, "actor": actor, "domain_id": domain_id, **filters}
+    for field, expected_value in expected.items():
+        actual = getattr(cursor, field, None)
+        if type(actual) is not type(expected_value) or actual != expected_value:
+            raise PrimsError(
+                "QRY_INVALID",
+                "continuation cursor is not bound to this query and authorized scope",
+                field="after")
+
+
 def _coverage(has_more: bool, *, complete: bool | None = None,
               reason: str | None = None) -> LibraryCoverage:
     if complete is None:
@@ -584,13 +623,15 @@ def _record_summary(conn, domain_id: str, row: tuple, slots: dict) -> LibraryRec
 
 def _source_revision_info(conn, domain_id: str, source_id: str,
                           source_revision: int) -> tuple[int, bool]:
-    rows = conn.execute(
-        "SELECT revision FROM source_capture WHERE domain_id = ? AND source_id = ? "
-        "ORDER BY revision", (domain_id, source_id)).fetchall()
-    revisions = [row[0] for row in rows]
-    if not revisions or source_revision not in revisions:
+    latest_row = conn.execute(
+        "SELECT max(revision) FROM source_capture WHERE domain_id = ? AND source_id = ?",
+        (domain_id, source_id)).fetchone()
+    exact = conn.execute(
+        "SELECT 1 FROM source_capture WHERE domain_id = ? AND source_id = ? AND revision = ?",
+        (domain_id, source_id, source_revision)).fetchone()
+    if latest_row is None or latest_row[0] is None or exact is None:
         raise auth.deny()
-    latest = max(revisions)
+    latest = latest_row[0]
     return latest, source_revision == latest
 
 
@@ -628,51 +669,165 @@ def _source_evidence_refs(conn, domain_id: str,
     return result
 
 
-def _admission_from_row(row: tuple) -> LibraryAdmission:
-    (receipt_id, receipt_kind, receipt_schema, receipt_text, receipt_digest,
-     commit_seq, created_seq, operation_id, actor_id, domain_id) = row
+def _receipt_bad() -> PrimsError:
+    return PrimsError("ADM_RECEIPT_INTEGRITY",
+                      "the stored admission receipt cannot be verified")
+
+
+def _verify_admission_binding(conn, *, domain_id: str, operation_pk: str,
+                              receipt: dict) -> None:
+    proposal = receipt["proposal"]
+    admission = conn.execute(
+        "SELECT domain_id, group_id, approval_id, operation_pk, proposal_revision, "
+        "review_generation, commit_seq FROM group_admission WHERE operation_pk = ?",
+        (operation_pk,)).fetchone()
+    expected_admission = (domain_id, proposal["group_id"], proposal["approval_id"],
+                          operation_pk, proposal["revision"],
+                          proposal["review_generation"], receipt["commit_seq"])
+    if admission != expected_admission:
+        raise _receipt_bad()
+    approval = conn.execute(
+        "SELECT domain_id, proposal_id, proposal_revision, review_generation, "
+        "group_id, group_key, group_digest, context_digest, authority_binding_digest, "
+        "approval_status, consumed_by_operation_pk FROM approval WHERE approval_id = ?",
+        (proposal["approval_id"],)).fetchone()
+    expected_approval = (
+        domain_id, proposal["proposal_id"], proposal["revision"],
+        proposal["review_generation"], proposal["group_id"], proposal["group_key"],
+        receipt["group_digest"], receipt["context_digest"],
+        receipt["authority_binding_digest"], "consumed", operation_pk)
+    if approval != expected_approval:
+        raise _receipt_bad()
+
+
+def _verify_admission_links(conn, *, domain_id: str, operation_pk: str,
+                            receipt: dict) -> None:
+    records = receipt.get("records")
+    relations = receipt.get("relations")
+    source_links = receipt.get("source_links")
+    unanchored = receipt.get("unanchored_evidence")
+    if not all(isinstance(value, list)
+               for value in (records, relations, source_links, unanchored)):
+        raise _receipt_bad()
+
+    record_ids: set[str] = set()
+    temp_ids: set[str] = set()
+    for item in records:
+        if type(item) is not dict or set(item) != {"temp_id", "record_id", "revision"}:
+            raise _receipt_bad()
+        temp_id, record_id, revision = item["temp_id"], item["record_id"], item["revision"]
+        if type(temp_id) is not str or not temp_id \
+                or type(revision) is not int or revision != 1 \
+                or not is_id(record_id) or not record_id.startswith("rec_"):
+            raise _receipt_bad()
+        if record_id in record_ids or temp_id in temp_ids:
+            raise _receipt_bad()
+        record_ids.add(record_id)
+        temp_ids.add(temp_id)
+        row = conn.execute(
+            "SELECT r.domain_id, rr.domain_id, rr.operation_pk FROM record r "
+            "JOIN record_revision rr ON rr.record_id = r.record_id AND rr.revision = ? "
+            "WHERE r.record_id = ?", (revision, record_id)).fetchone()
+        if row != (domain_id, domain_id, operation_pk):
+            raise _receipt_bad()
+
+    relation_ids: set[str] = set()
+    for item in relations:
+        if type(item) is not dict or set(item) != {"relation_id", "rel_type"}:
+            raise _receipt_bad()
+        relation_id, rel_type = item["relation_id"], item["rel_type"]
+        if not is_id(relation_id) or not relation_id.startswith("rel_") \
+                or not is_key(rel_type):
+            raise _receipt_bad()
+        if relation_id in relation_ids:
+            raise _receipt_bad()
+        relation_ids.add(relation_id)
+        row = conn.execute(
+            "SELECT r.domain_id, rr.domain_id, rr.operation_pk, rr.rel_type "
+            "FROM relation r JOIN relation_revision rr ON rr.relation_id = r.relation_id "
+            "AND rr.revision = 1 WHERE r.relation_id = ?", (relation_id,)).fetchone()
+        if row != (domain_id, domain_id, operation_pk, rel_type):
+            raise _receipt_bad()
+
+    created_records = {row[0] for row in conn.execute(
+        "SELECT record_id FROM record_revision WHERE domain_id = ? AND operation_pk = ?",
+        (domain_id, operation_pk)).fetchall()}
+    created_relations = {row[0] for row in conn.execute(
+        "SELECT relation_id FROM relation_revision WHERE domain_id = ? AND operation_pk = ?",
+        (domain_id, operation_pk)).fetchall()}
+    if created_records != record_ids or created_relations != relation_ids:
+        raise _receipt_bad()
+
+    target_ids = {"record": record_ids, "relation": relation_ids}
+    for item in source_links:
+        if type(item) is not dict \
+                or set(item) != {"target_kind", "target_id", "path", "anchor_digest"}:
+            raise _receipt_bad()
+        kind, target_id = item["target_kind"], item["target_id"]
+        path, digest = item["path"], item["anchor_digest"]
+        if kind not in target_ids or target_id not in target_ids[kind] \
+                or not is_id(target_id) or type(path) is not str or not path \
+                or not store_operations._is_digest(digest):
+            raise _receipt_bad()
+    for item in unanchored:
+        if type(item) is not dict \
+                or set(item) != {"target_kind", "target_id", "path", "basis", "reason"}:
+            raise _receipt_bad()
+        kind, target_id = item["target_kind"], item["target_id"]
+        path, basis, reason = item["path"], item["basis"], item["reason"]
+        if kind not in target_ids or target_id not in target_ids[kind] \
+                or not is_id(target_id) or type(path) is not str or not path \
+                or basis not in ("unknown", "derived") or type(reason) is not str:
+            raise _receipt_bad()
+
     try:
-        payload = canonical.strict_loads(receipt_text.encode("utf-8"), _RECEIPT_LIMITS)
+        expected_links, expected_unanchored = receipt_service.receipt_evidence_lists(
+            conn, operation_pk=operation_pk,
+            records=[(item["record_id"], item["revision"]) for item in records],
+            relations=[(item["relation_id"], 1) for item in relations])
     except PrimsError:
-        raise PrimsError("ADM_RECEIPT_INTEGRITY",
-                         "the admission receipt is not readable") from None
-    if not isinstance(payload, dict) or payload.get("schema") != "prims.admission.receipt/1":
-        raise PrimsError("ADM_RECEIPT_INTEGRITY",
-                         "the admission receipt schema is not supported")
-    if payload.get("receipt_id") != receipt_id:
-        raise PrimsError("ADM_RECEIPT_INTEGRITY",
-                         "the admission receipt identity is inconsistent")
-    proposal = payload.get("proposal")
-    if not isinstance(proposal, dict):
-        raise PrimsError("ADM_RECEIPT_INTEGRITY",
-                         "the admission receipt has no proposal binding")
+        raise _receipt_bad() from None
+    if source_links != expected_links or unanchored != expected_unanchored:
+        raise _receipt_bad()
+
+
+def _admission_from_row(conn, row: tuple) -> LibraryAdmission:
+    (receipt_id, receipt_kind, receipt_schema, _receipt_text, receipt_digest,
+     commit_seq, created_seq, operation_id, actor_id, domain_id, operation_pk) = row
+    if receipt_kind != "admission":
+        raise _receipt_bad()
+    receipt = store_operations._stored(conn, operation_pk)
+    if receipt.get("receipt_id") != receipt_id \
+            or receipt.get("schema") != receipt_schema \
+            or receipt.get("operation_id") != operation_id \
+            or receipt.get("commit_seq") != commit_seq \
+            or receipt.get("scope", {}).get("domain_id") != domain_id:
+        raise _receipt_bad()
+    _verify_admission_binding(conn, domain_id=domain_id, operation_pk=operation_pk,
+                              receipt=receipt)
+    _verify_admission_links(conn, domain_id=domain_id, operation_pk=operation_pk,
+                            receipt=receipt)
+    proposal = receipt["proposal"]
     try:
-        for name in ("records", "relations", "source_links", "unanchored_evidence"):
-            value = payload.get(name, [])
-            if not isinstance(value, list) or any(not isinstance(item, dict)
-                                                  for item in value):
-                raise PrimsError("ADM_RECEIPT_INTEGRITY",
-                                 "the admission receipt evidence list is malformed")
         records = tuple(LibraryAdmissionRecordLink(
             record_id=item["record_id"], revision=item["revision"],
-            temp_id=item.get("temp_id"))
-            for item in payload.get("records", []) if isinstance(item, dict))
+            temp_id=item["temp_id"]) for item in receipt["records"])
         relations = tuple(LibraryAdmissionRelationLink(
             relation_id=item["relation_id"], rel_type=item["rel_type"])
-            for item in payload.get("relations", []) if isinstance(item, dict))
+            for item in receipt["relations"])
         source_links = tuple(LibraryAdmissionSourceLink(
             target_kind=item["target_kind"], target_id=item["target_id"],
             path=item["path"], anchor_digest=item["anchor_digest"])
-            for item in payload.get("source_links", []) if isinstance(item, dict))
+            for item in receipt["source_links"])
         unanchored = tuple(LibraryAdmissionUnanchored(
             target_kind=item["target_kind"], target_id=item["target_id"],
-            path=item["path"], basis=item["basis"], reason=item.get("reason", ""))
-            for item in payload.get("unanchored_evidence", []) if isinstance(item, dict))
+            path=item["path"], basis=item["basis"], reason=item["reason"])
+            for item in receipt["unanchored_evidence"])
         return LibraryAdmission(
             receipt_id=receipt_id, receipt_kind=receipt_kind,
             receipt_schema=receipt_schema, receipt_digest=receipt_digest,
             operation_id=operation_id, commit_seq=commit_seq,
-            created_seq=created_seq, committed_at=payload.get("committed_at"),
+            created_seq=created_seq, committed_at=receipt.get("committed_at"),
             actor_id=actor_id, domain_id=domain_id,
             proposal_id=proposal["proposal_id"], proposal_revision=proposal["revision"],
             group_id=proposal["group_id"], group_key=proposal["group_key"],
@@ -681,8 +836,7 @@ def _admission_from_row(row: tuple) -> LibraryAdmission:
             relations=relations, source_links=source_links,
             unanchored_evidence=unanchored)
     except (KeyError, TypeError):
-        raise PrimsError("ADM_RECEIPT_INTEGRITY",
-                         "the admission receipt is malformed") from None
+        raise _receipt_bad() from None
 
 
 class LibraryReadPort:
@@ -697,44 +851,48 @@ class LibraryReadPort:
         if after is not None and not isinstance(after.type_key, str):
             raise PrimsError("QRY_INVALID", "invalid continuation cursor", field="after")
         with _authorized_read(self._store, actor, domain_id) as conn:
+            _bind_cursor(after, method="list_record_types", actor=actor,
+                         domain_id=domain_id)
             active = conn.execute(
                 "SELECT catalog_version FROM catalog_version WHERE status = 'active' "
                 "ORDER BY created_seq DESC, catalog_version DESC LIMIT 1").fetchone()
             active_version = active[0] if active else None
-            observed = {row[0] for row in conn.execute(
-                "SELECT DISTINCT type_key FROM record WHERE domain_id = ?",
-                (domain_id,)).fetchall()}
-            if active_version is not None:
-                active_rows = {row[0]: row[1:] for row in conn.execute(
-                    "SELECT cot.type_key, td.kind, td.type_version "
-                    "FROM catalog_object_type cot JOIN type_def td ON td.type_key = cot.type_key "
-                    "AND td.type_version = cot.type_version WHERE cot.catalog_version = ?",
-                    (active_version,)).fetchall()}
-            else:
-                active_rows = {}
-            extras = [row for row in conn.execute(
-                "SELECT DISTINCT r.type_key, r.kind, "
-                "(SELECT max(td.type_version) FROM type_def td WHERE td.type_key = r.type_key) "
-                "FROM record r WHERE r.domain_id = ? ORDER BY r.type_key",
-                (domain_id,)).fetchall() if row[0] not in active_rows]
-            types = []
-            for type_key, (kind, version) in active_rows.items():
-                types.append(LibraryRecordType(
-                    type_key=type_key, kind=kind, type_version=version,
-                    catalog_defined=True, active_catalog_type=True,
-                    observed_current_records=type_key in observed))
-            for type_key, kind, version in extras:
-                types.append(LibraryRecordType(
-                    type_key=type_key, kind=kind, type_version=version,
-                    catalog_defined=version is not None, active_catalog_type=False,
-                    observed_current_records=type_key in observed))
-            types.sort(key=lambda item: item.type_key)
-            if after is not None:
-                types = [item for item in types if item.type_key > after.type_key]
-            page_items = types[:limit]
-            has_more = len(types) > limit
-            next_cursor = (TypeCursor(page_items[-1].type_key)
-                           if has_more and page_items else None)
+            rows = conn.execute(
+                "SELECT type_key, kind, type_version, active_catalog_type, "
+                "catalog_defined, observed_current_records FROM ("
+                "SELECT cot.type_key AS type_key, td.kind AS kind, "
+                "td.type_version AS type_version, 1 AS active_catalog_type, "
+                "1 AS catalog_defined, "
+                "EXISTS (SELECT 1 FROM record r WHERE r.domain_id = ? "
+                "AND r.type_key = cot.type_key) AS observed_current_records "
+                "FROM catalog_object_type cot JOIN type_def td "
+                "ON td.type_key = cot.type_key AND td.type_version = cot.type_version "
+                "WHERE cot.catalog_version = ? "
+                "UNION ALL "
+                "SELECT r.type_key AS type_key, MIN(r.kind) AS kind, "
+                "(SELECT max(td.type_version) FROM type_def td "
+                "WHERE td.type_key = r.type_key) AS type_version, "
+                "0 AS active_catalog_type, "
+                "CASE WHEN EXISTS (SELECT 1 FROM type_def td "
+                "WHERE td.type_key = r.type_key) THEN 1 ELSE 0 END AS catalog_defined, "
+                "1 AS observed_current_records "
+                "FROM record r WHERE r.domain_id = ? AND NOT EXISTS ("
+                "SELECT 1 FROM catalog_object_type cot "
+                "WHERE cot.catalog_version = ? AND cot.type_key = r.type_key) "
+                "GROUP BY r.type_key"
+                ") WHERE (? IS NULL OR type_key > ?) ORDER BY type_key LIMIT ?",
+                [domain_id, active_version, domain_id, active_version,
+                 after.type_key if after is not None else None,
+                 after.type_key if after is not None else None, limit + 1]).fetchall()
+            page_rows = rows[:limit]
+            has_more = len(rows) > limit
+            page_items = tuple(LibraryRecordType(
+                type_key=row[0], kind=row[1], type_version=row[2],
+                catalog_defined=bool(row[4]), active_catalog_type=bool(row[3]),
+                observed_current_records=bool(row[5])) for row in page_rows)
+            next_cursor = (TypeCursor(page_rows[-1][0], "list_record_types",
+                                      actor, domain_id)
+                           if has_more and page_rows else None)
             return TypePage(catalog_version=active_version, items=tuple(page_items),
                             next_cursor=next_cursor,
                             coverage=_coverage(has_more))
@@ -752,6 +910,8 @@ class LibraryReadPort:
         if type_key is not None and (not isinstance(type_key, str) or not type_key):
             raise PrimsError("QRY_INVALID", "invalid type_key", field="type_key")
         with _authorized_read(self._store, actor, domain_id) as conn:
+            _bind_cursor(after, method="browse_records", actor=actor,
+                         domain_id=domain_id, type_key=type_key)
             if type_key is not None:
                 if conn.execute("SELECT 1 FROM type_def WHERE type_key = ? LIMIT 1",
                                 (type_key,)).fetchone() is None:
@@ -778,7 +938,8 @@ class LibraryReadPort:
             has_more = len(rows) > limit
             slots = _actor_slots(conn, [(row[0], row[3]) for row in page_rows])
             items = tuple(_record_summary(conn, domain_id, row, slots) for row in page_rows)
-            next_cursor = (RecordCursor(page_rows[-1][4], page_rows[-1][0])
+            next_cursor = (RecordCursor(page_rows[-1][4], page_rows[-1][0],
+                                        "browse_records", actor, domain_id, type_key)
                            if has_more and page_rows else None)
             return RecordPage(items=items, next_cursor=next_cursor,
                               coverage=_coverage(has_more))
@@ -802,6 +963,9 @@ class LibraryReadPort:
             if conn.execute("SELECT 1 FROM record WHERE domain_id = ? AND record_id = ?",
                             (domain_id, record_id)).fetchone() is None:
                 raise auth.deny()
+            _bind_cursor(after, method="list_record_relations", actor=actor,
+                         domain_id=domain_id, record_id=record_id,
+                         direction=direction)
             where = ["r.domain_id = ?", "rv.revision = r.current_revision"]
             params: list = [domain_id]
             if direction == "outgoing":
@@ -835,7 +999,9 @@ class LibraryReadPort:
             complete = not has_more and not unavailable and not missing
             reason = ("page_limited" if has_more else
                       ("related_object_unavailable" if (unavailable or missing) else None))
-            next_cursor = (RelationCursor(page_rows[-1][2], page_rows[-1][0])
+            next_cursor = (RelationCursor(page_rows[-1][2], page_rows[-1][0],
+                                          "list_record_relations", actor, domain_id,
+                                          record_id, direction)
                            if has_more and page_rows else None)
             return RelationPage(record_id=record_id, items=items,
                                 next_cursor=next_cursor,
@@ -856,6 +1022,8 @@ class LibraryReadPort:
                 (domain_id, record_id)).fetchone()
             if head is None:
                 raise auth.deny()
+            _bind_cursor(after, method="list_record_revisions", actor=actor,
+                         domain_id=domain_id, record_id=record_id)
             kind, current_revision = head
             rows = conn.execute(
                 "SELECT record_id, revision_id, revision, type_key, type_version, "
@@ -885,7 +1053,8 @@ class LibraryReadPort:
                     revision_kind=revision_kind, record_status=record_status,
                     base_revision=base, reason=reason, origin=origin,
                     recorded_utc=recorded, source_references=refs.get((rid, revision), ())))
-            next_cursor = (RevisionCursor(page_rows[-1][2])
+            next_cursor = (RevisionCursor(page_rows[-1][2], "list_record_revisions",
+                                          actor, domain_id, record_id)
                            if has_more and page_rows else None)
             return RecordRevisionPage(record_id=record_id, current_revision=current_revision,
                                       items=tuple(items), next_cursor=next_cursor,
@@ -906,6 +1075,9 @@ class LibraryReadPort:
         with _authorized_read(self._store, actor, domain_id) as conn:
             latest, is_current = _source_revision_info(
                 conn, domain_id, source_id, source_revision)
+            _bind_cursor(after, method="list_source_records", actor=actor,
+                         domain_id=domain_id, source_id=source_id,
+                         source_revision=source_revision)
             cursor_clause = ""
             cursor_params: list = []
             if after is not None:
@@ -982,7 +1154,9 @@ class LibraryReadPort:
             complete = not has_more and not unavailable
             reason = ("page_limited" if has_more else
                       ("target_unavailable" if unavailable else None))
-            next_cursor = (SourceCursor(page_targets[-1][0], page_targets[-1][1])
+            next_cursor = (SourceCursor(page_targets[-1][0], page_targets[-1][1],
+                                        "list_source_records", actor, domain_id,
+                                        source_id, source_revision)
                            if has_more and page_targets else None)
             return SourceRecordPage(
                 source_id=source_id, source_revision=source_revision,
@@ -1005,6 +1179,9 @@ class LibraryReadPort:
         with _authorized_read(self._store, actor, domain_id) as conn:
             latest, is_current = _source_revision_info(
                 conn, domain_id, source_id, source_revision)
+            _bind_cursor(after, method="list_source_relations", actor=actor,
+                         domain_id=domain_id, source_id=source_id,
+                         source_revision=source_revision)
             cursor_clause = ""
             cursor_params: list = []
             if after is not None:
@@ -1039,7 +1216,9 @@ class LibraryReadPort:
             complete = not has_more and not unavailable
             reason = ("page_limited" if has_more else
                       ("related_object_unavailable" if unavailable else None))
-            next_cursor = (SourceCursor(page_targets[-1][0], page_targets[-1][1])
+            next_cursor = (SourceCursor(page_targets[-1][0], page_targets[-1][1],
+                                        "list_source_relations", actor, domain_id,
+                                        source_id, source_revision)
                            if has_more and page_targets else None)
             return SourceRelationPage(
                 source_id=source_id, source_revision=source_revision,
@@ -1060,6 +1239,8 @@ class LibraryReadPort:
         if group_id is not None and not is_id(group_id):
             raise PrimsError("QRY_INVALID", "invalid group_id", field="group_id")
         with _authorized_read(self._store, actor, domain_id) as conn:
+            _bind_cursor(after, method="list_admission_history", actor=actor,
+                         domain_id=domain_id, group_id=group_id)
             where = ["o.domain_id = ?", "rc.receipt_kind = 'admission'",
                      "o.operation_kind = 'admission'"]
             params: list = [domain_id]
@@ -1073,15 +1254,17 @@ class LibraryReadPort:
             rows = conn.execute(
                 "SELECT rc.receipt_id, rc.receipt_kind, rc.receipt_schema, rc.receipt_canonical, "
                 "rc.receipt_digest, rc.commit_seq, rc.created_seq, o.operation_id, "
-                "o.actor_id, o.domain_id "
+                "o.actor_id, o.domain_id, o.operation_pk "
                 "FROM receipt rc JOIN operation o ON o.operation_pk = rc.operation_pk "
                 "WHERE " + " AND ".join(where) +
                 " ORDER BY rc.created_seq, rc.receipt_id LIMIT ?",
                 [*params, limit + 1]).fetchall()
             page_rows = rows[:limit]
             has_more = len(rows) > limit
-            items = tuple(_admission_from_row(row) for row in page_rows)
-            next_cursor = (AdmissionCursor(page_rows[-1][6], page_rows[-1][0])
+            items = tuple(_admission_from_row(conn, row) for row in page_rows)
+            next_cursor = (AdmissionCursor(page_rows[-1][6], page_rows[-1][0],
+                                           "list_admission_history", actor, domain_id,
+                                           group_id)
                            if has_more and page_rows else None)
             return AdmissionPage(items=items, next_cursor=next_cursor,
                                  coverage=_coverage(has_more))
