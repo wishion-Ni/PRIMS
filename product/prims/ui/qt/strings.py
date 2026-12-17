@@ -245,6 +245,7 @@ EN: dict[str, str] = {
     "edit.intro": ("Change what PRIMS understood from this note. New values must be quoted from the note: "
                    "select the words in the note on the left, then press “Use selected words”."),
     "edit.name": "Name",
+    "edit.field.target": "What to change",
     "edit.field.value": "Value",
     "edit.field.quote": "Quoted from note",
     "edit.field.use_selection": "Use selected words",
@@ -559,6 +560,7 @@ ZH: dict[str, str] = {
     "edit.title": "编辑“{label}”",
     "edit.intro": "修改 PRIMS 从此笔记中理解的内容。新值必须引自笔记：在左侧笔记中选中相应文字，然后点击“使用选中的文字”。",
     "edit.name": "名称",
+    "edit.field.target": "修改项",
     "edit.field.value": "值",
     "edit.field.quote": "笔记原文",
     "edit.field.use_selection": "使用选中的文字",

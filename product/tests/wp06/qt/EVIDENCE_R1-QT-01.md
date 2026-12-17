@@ -17,6 +17,11 @@ release or real-data use is claimed or authorized.
 | Regression tree | `f68af9803aa3a3283c42f7804d00b735acd697ae`, tree `cd2c31dc06dd423cdd24cc797b151ba68adda322` |
 | Branch | `task/R1-QT-01-workspace` |
 
+After the regression, a final label-only commit changed the edit dialog's
+field-selector caption (two Qt files). The WP06 suite, which includes all
+Qt tests, was re-run on it: **66 PASS**. No other suite can be affected,
+because only `product/prims/ui/qt/` changed.
+
 Note: intermediate commit `8a8d1e3` was committed while one new layout test
 failed under the offscreen platform. `f68af98` fixes it. Only `f68af98` is
 claimed as passing.

@@ -318,7 +318,7 @@ class EditDialog(QDialog):
             for field in item.fields:
                 self.targets.append(("field", item, field))
                 self.target.addItem(f"{item.label} · {t.attr_label(field.name)}")
-        form.addRow(t("edit.field.value") + " —", self.target)
+        form.addRow(t("edit.field.target"), self.target)
         self.value = QLineEdit()
         form.addRow(t("edit.field.value"), self.value)
         qrow = QHBoxLayout()
