@@ -12,9 +12,10 @@ from dataclasses import dataclass
 from typing import Any
 
 from prims.catalog import engine as catalog_engine
-from prims.core import canonical
+from prims.core import canonical, pins
 from prims.core.errors import PrimsError
 from prims.core.ids import is_id, is_key
+from prims.service import review as review_service
 from prims.service import receipts as receipt_service
 from prims.service.records import _authorized_read
 from prims.store import authority as auth
@@ -675,7 +676,7 @@ def _receipt_bad() -> PrimsError:
 
 
 def _verify_admission_binding(conn, *, domain_id: str, operation_pk: str,
-                              receipt: dict) -> None:
+                              receipt: dict) -> tuple:
     proposal = receipt["proposal"]
     admission = conn.execute(
         "SELECT domain_id, group_id, approval_id, operation_pk, proposal_revision, "
@@ -689,19 +690,144 @@ def _verify_admission_binding(conn, *, domain_id: str, operation_pk: str,
     approval = conn.execute(
         "SELECT domain_id, proposal_id, proposal_revision, review_generation, "
         "group_id, group_key, group_digest, context_digest, authority_binding_digest, "
-        "approval_status, consumed_by_operation_pk FROM approval WHERE approval_id = ?",
+        "approval_status, consumed_by_operation_pk, request_id, source_id, source_revision, "
+        "text_sha256, catalog_version, catalog_digest, base_canonical "
+        "FROM approval WHERE approval_id = ?",
         (proposal["approval_id"],)).fetchone()
     expected_approval = (
         domain_id, proposal["proposal_id"], proposal["revision"],
         proposal["review_generation"], proposal["group_id"], proposal["group_key"],
         receipt["group_digest"], receipt["context_digest"],
         receipt["authority_binding_digest"], "consumed", operation_pk)
-    if approval != expected_approval:
+    if approval is None or approval[:11] != expected_approval:
         raise _receipt_bad()
+    return approval
+
+
+def _approved_group_operations(conn, *, domain_id: str, receipt: dict,
+                               approval: tuple) -> dict:
+    (_, proposal_id, revision, _, group_id, group_key, group_digest,
+     context_digest, _authority_digest, _status, _consumed, request_id,
+     source_id, source_revision, text_sha256, catalog_version,
+     _catalog_digest, base_text) = approval
+    group_row = conn.execute(
+        "SELECT domain_id, proposal_id, request_id, group_key FROM proposal_group "
+        "WHERE group_id = ?", (group_id,)).fetchone()
+    if group_row != (domain_id, proposal_id, request_id, group_key):
+        raise _receipt_bad()
+    revision_row = conn.execute(
+        "SELECT payload_canonical, payload_digest FROM proposal_revision "
+        "WHERE proposal_id = ? AND revision = ?",
+        (proposal_id, revision)).fetchone()
+    if revision_row is None:
+        raise _receipt_bad()
+    try:
+        payload = review_service._parse_payload(revision_row[0])
+    except PrimsError:
+        raise _receipt_bad() from None
+    if canonical.digest("prims.proposal.payload/1", payload) != revision_row[1]:
+        raise _receipt_bad()
+    if payload.get("request_id") != request_id \
+            or payload.get("domain_id") != domain_id \
+            or payload.get("catalog_version") != catalog_version \
+            or payload.get("source") != {"source_id": source_id,
+                                         "revision": source_revision,
+                                         "text_sha256": text_sha256}:
+        raise _receipt_bad()
+    try:
+        group = review_service._payload_group(payload, group_key)
+        base = canonical.loads_canonical(
+            base_text.encode("utf-8"), review_service._PAYLOAD_LIMITS)
+    except PrimsError:
+        raise _receipt_bad() from None
+    if not isinstance(base, dict):
+        raise _receipt_bad()
+    group_pins = [(row[0], row[1]) for row in conn.execute(
+        "SELECT object_id, object_revision FROM group_pin WHERE group_id = ? "
+        "AND proposal_revision = ? ORDER BY object_id, object_revision",
+        (group_id, revision)).fetchall()]
+    approval_pins = [(row[0], row[1]) for row in conn.execute(
+        "SELECT object_id, object_revision FROM approval_pin WHERE approval_id = ? "
+        "ORDER BY object_id, object_revision",
+        (receipt["proposal"]["approval_id"],)).fetchall()]
+    if group_pins != approval_pins \
+            or not pins.base_matches_pins(base, group_pins):
+        raise _receipt_bad()
+    state = conn.execute(
+        "SELECT group_digest, base_canonical, validation_status FROM group_state "
+        "WHERE group_id = ? AND proposal_revision = ?",
+        (group_id, revision)).fetchone()
+    if state is None or state[0] != group_digest or state[2] != "valid":
+        raise _receipt_bad()
+    try:
+        state_base = canonical.loads_canonical(
+            state[1].encode("utf-8"), review_service._PAYLOAD_LIMITS)
+    except PrimsError:
+        raise _receipt_bad() from None
+    if canonical.canonical_text(state_base) != canonical.canonical_text(base):
+        raise _receipt_bad()
+    try:
+        computed = review_service.compute_group_digest(
+            group_id=group_id, group_key=group_key, proposal_id=proposal_id,
+            proposal_revision=revision, context_digest=context_digest,
+            source=payload["source"], catalog_version=catalog_version,
+            domain_id=domain_id, base=base, group=group)
+    except (KeyError, TypeError):
+        raise _receipt_bad() from None
+    if computed != group_digest:
+        raise _receipt_bad()
+    operations = group.get("operations") if isinstance(group, dict) else None
+    if not isinstance(operations, list):
+        raise _receipt_bad()
+    result = {}
+    for operation in operations:
+        if not isinstance(operation, dict):
+            raise _receipt_bad()
+        if operation.get("op") != "create_object":
+            continue
+        temp_id = operation.get("temp_id")
+        if type(temp_id) is not str or not temp_id or temp_id in result:
+            raise _receipt_bad()
+        result[temp_id] = operation
+    return result
+
+
+def _verify_record_mapping(conn, records: list, record_facts: dict,
+                           group_operations: dict) -> None:
+    if set(group_operations) != {item["temp_id"] for item in records}:
+        raise _receipt_bad()
+    for item in records:
+        operation = group_operations[item["temp_id"]]
+        type_key, label, attrs_text, unknowns_text = record_facts[item["record_id"]]
+        if type_key != operation.get("type") or label != operation.get("label"):
+            raise _receipt_bad()
+        group_attrs = operation.get("attributes")
+        group_unknowns = operation.get("unknowns", [])
+        if not isinstance(group_attrs, dict) or not isinstance(group_unknowns, list):
+            raise _receipt_bad()
+        try:
+            record_attrs = canonical.strict_loads(
+                attrs_text.encode("utf-8"), catalog_engine.CATALOG_LIMITS)
+            record_unknowns = canonical.strict_loads(
+                unknowns_text.encode("utf-8"), catalog_engine.CATALOG_LIMITS)
+        except PrimsError:
+            raise _receipt_bad() from None
+        if not isinstance(record_attrs, dict) or not isinstance(record_unknowns, list):
+            raise _receipt_bad()
+        actor_names = {row[0][len("attributes."):] for row in conn.execute(
+            "SELECT path FROM actor_slot WHERE record_id = ? AND record_revision = 1",
+            (item["record_id"],)).fetchall()
+            if isinstance(row[0], str) and row[0].startswith("attributes.")}
+        if {key: value for key, value in group_attrs.items()
+                if key not in actor_names} != {key: value for key, value in record_attrs.items()
+                                               if key not in actor_names}:
+            raise _receipt_bad()
+        if group_unknowns != record_unknowns:
+            raise _receipt_bad()
 
 
 def _verify_admission_links(conn, *, domain_id: str, operation_pk: str,
-                            receipt: dict) -> None:
+                            receipt: dict, approval: tuple) -> None:
     records = receipt.get("records")
     relations = receipt.get("relations")
     source_links = receipt.get("source_links")
@@ -712,6 +838,7 @@ def _verify_admission_links(conn, *, domain_id: str, operation_pk: str,
 
     record_ids: set[str] = set()
     temp_ids: set[str] = set()
+    record_facts: dict = {}
     for item in records:
         if type(item) is not dict or set(item) != {"temp_id", "record_id", "revision"}:
             raise _receipt_bad()
@@ -725,11 +852,13 @@ def _verify_admission_links(conn, *, domain_id: str, operation_pk: str,
         record_ids.add(record_id)
         temp_ids.add(temp_id)
         row = conn.execute(
-            "SELECT r.domain_id, rr.domain_id, rr.operation_pk FROM record r "
+            "SELECT r.domain_id, rr.domain_id, rr.operation_pk, rr.type_key, rr.label, "
+            "rr.attributes, rr.unknowns FROM record r "
             "JOIN record_revision rr ON rr.record_id = r.record_id AND rr.revision = ? "
             "WHERE r.record_id = ?", (revision, record_id)).fetchone()
-        if row != (domain_id, domain_id, operation_pk):
+        if row is None or row[:3] != (domain_id, domain_id, operation_pk):
             raise _receipt_bad()
+        record_facts[record_id] = row[3:]
 
     relation_ids: set[str] = set()
     for item in relations:
@@ -757,6 +886,9 @@ def _verify_admission_links(conn, *, domain_id: str, operation_pk: str,
         (domain_id, operation_pk)).fetchall()}
     if created_records != record_ids or created_relations != relation_ids:
         raise _receipt_bad()
+    group_operations = _approved_group_operations(
+        conn, domain_id=domain_id, receipt=receipt, approval=approval)
+    _verify_record_mapping(conn, records, record_facts, group_operations)
 
     target_ids = {"record": record_ids, "relation": relation_ids}
     for item in source_links:
@@ -765,8 +897,11 @@ def _verify_admission_links(conn, *, domain_id: str, operation_pk: str,
             raise _receipt_bad()
         kind, target_id = item["target_kind"], item["target_id"]
         path, digest = item["path"], item["anchor_digest"]
-        if kind not in target_ids or target_id not in target_ids[kind] \
-                or not is_id(target_id) or type(path) is not str or not path \
+        if type(kind) is not str or type(target_id) is not str \
+                or type(path) is not str or type(digest) is not str:
+            raise _receipt_bad()
+        if kind not in target_ids or not is_id(target_id) \
+                or target_id not in target_ids[kind] or not path \
                 or not store_operations._is_digest(digest):
             raise _receipt_bad()
     for item in unanchored:
@@ -775,9 +910,13 @@ def _verify_admission_links(conn, *, domain_id: str, operation_pk: str,
             raise _receipt_bad()
         kind, target_id = item["target_kind"], item["target_id"]
         path, basis, reason = item["path"], item["basis"], item["reason"]
-        if kind not in target_ids or target_id not in target_ids[kind] \
-                or not is_id(target_id) or type(path) is not str or not path \
-                or basis not in ("unknown", "derived") or type(reason) is not str:
+        if type(kind) is not str or type(target_id) is not str \
+                or type(path) is not str or type(basis) is not str \
+                or type(reason) is not str:
+            raise _receipt_bad()
+        if kind not in target_ids or not is_id(target_id) \
+                or target_id not in target_ids[kind] or not path \
+                or basis not in ("unknown", "derived"):
             raise _receipt_bad()
 
     try:
@@ -803,10 +942,11 @@ def _admission_from_row(conn, row: tuple) -> LibraryAdmission:
             or receipt.get("commit_seq") != commit_seq \
             or receipt.get("scope", {}).get("domain_id") != domain_id:
         raise _receipt_bad()
-    _verify_admission_binding(conn, domain_id=domain_id, operation_pk=operation_pk,
-                              receipt=receipt)
-    _verify_admission_links(conn, domain_id=domain_id, operation_pk=operation_pk,
-                            receipt=receipt)
+    approval = _verify_admission_binding(
+        conn, domain_id=domain_id, operation_pk=operation_pk, receipt=receipt)
+    _verify_admission_links(
+        conn, domain_id=domain_id, operation_pk=operation_pk, receipt=receipt,
+        approval=approval)
     proposal = receipt["proposal"]
     try:
         records = tuple(LibraryAdmissionRecordLink(
@@ -869,17 +1009,16 @@ class LibraryReadPort:
                 "ON td.type_key = cot.type_key AND td.type_version = cot.type_version "
                 "WHERE cot.catalog_version = ? "
                 "UNION ALL "
-                "SELECT r.type_key AS type_key, MIN(r.kind) AS kind, "
-                "(SELECT max(td.type_version) FROM type_def td "
-                "WHERE td.type_key = r.type_key) AS type_version, "
-                "0 AS active_catalog_type, "
-                "CASE WHEN EXISTS (SELECT 1 FROM type_def td "
-                "WHERE td.type_key = r.type_key) THEN 1 ELSE 0 END AS catalog_defined, "
+                "SELECT r.type_key AS type_key, td.kind AS kind, "
+                "td.type_version AS type_version, 0 AS active_catalog_type, 1 AS catalog_defined, "
                 "1 AS observed_current_records "
-                "FROM record r WHERE r.domain_id = ? AND NOT EXISTS ("
+                "FROM record r JOIN type_def td ON td.type_key = r.type_key "
+                "AND td.type_version = (SELECT max(td2.type_version) FROM type_def td2 "
+                "WHERE td2.type_key = r.type_key) "
+                "WHERE r.domain_id = ? AND NOT EXISTS ("
                 "SELECT 1 FROM catalog_object_type cot "
                 "WHERE cot.catalog_version = ? AND cot.type_key = r.type_key) "
-                "GROUP BY r.type_key"
+                "GROUP BY r.type_key, td.kind, td.type_version"
                 ") WHERE (? IS NULL OR type_key > ?) ORDER BY type_key LIMIT ?",
                 [domain_id, active_version, domain_id, active_version,
                  after.type_key if after is not None else None,

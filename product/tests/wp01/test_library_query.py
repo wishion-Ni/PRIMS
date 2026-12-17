@@ -21,7 +21,14 @@ from prims.service.library_query import (
 from tests.support import load_fixture
 from tests.integration import support as joint
 from tests.support.storekit import session, synthetic_store
-from tests.wp02.wp02_support.l1kit import l1_env, measure_group
+from tests.wp02.wp02_support.l1kit import (
+    SOURCE_TEXT,
+    anchor,
+    l1_env,
+    measure_group,
+    unknown_attr,
+    unknown_evidence,
+)
 
 TABLES = (
     "record", "record_revision", "relation", "relation_revision", "field_evidence",
@@ -36,6 +43,19 @@ def _fingerprint(store) -> tuple:
               for table in TABLES}
     return (counts, conn.execute("SELECT total_changes()").fetchone()[0],
             conn.execute("PRAGMA schema_version").fetchone()[0])
+
+
+def _durable_fingerprint(store) -> tuple:
+    conn = session(store).conn
+    counts = {table: conn.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+              for table in TABLES}
+    return (counts, conn.execute("PRAGMA schema_version").fetchone()[0])
+
+
+def _reopen_readonly(env):
+    env.f = env.kit.reopen(read_only=True)
+    env.store = env.f.store
+    return env
 
 
 def _admit_two(env):
@@ -60,6 +80,18 @@ def _admit_one(env):
     receipt = joint.admit(
         env, result["proposal_id"], 1, group, approval_id)["receipt"]
     return cap, receipt
+
+
+def _two_create_group(context, key: str = "g1") -> dict:
+    group = measure_group(context, key)
+    group["operations"].append({
+        "op": "create_object", "temp_id": "tmp_c",
+        "type": "configuration_change", "label": "synthetic change",
+        "attributes": {name: unknown_attr()
+                       for name in ("occurred", "component", "note")},
+        "field_evidence": unknown_evidence(["occurred", "component", "note"]),
+        "anchor": anchor(SOURCE_TEXT, "noisy")})
+    return group
 
 
 def _correct(env, source_id: str, *, base_revision: int = 1,
@@ -719,6 +751,130 @@ class AdmissionIntegrityTests(unittest.TestCase):
             self.assertEqual(item.records[0].revision, 1)
             self.assertEqual(item.source_links[0].target_id, record_id)
 
+    def test_receipt_temp_id_mapping_uses_approved_group_and_fails_on_reopen(self):
+        with l1_env("library-temp-map") as env:
+            cap, receipt = _admit_one(env)
+            d2 = env.f.create_domain({
+                "operation_id": new_id("op"), "actor": env.owner,
+                "domain_id": env.domain, "label": "Synthetic Temp Map Domain Two"
+            })["receipt"]["created_domain_id"]
+            protected = env.f.create_record({
+                "operation_id": new_id("op"), "actor": env.owner, "domain_id": d2,
+                "catalog_version": env.catalog_version(), "type": "specimen",
+                "label": "Protected temp-map record", "attributes": {"material": "Si"}
+            })["receipt"]["record_id"]
+            group_id = receipt["proposal"]["group_id"]
+            _tamper_receipt(
+                env, receipt["receipt_id"],
+                lambda payload: payload["records"][0].__setitem__("temp_id", protected))
+            port = LibraryReadPort(env.store)
+            for call in (
+                    lambda: port.list_admission_history(env.owner, env.domain),
+                    lambda: port.list_admission_history(
+                        env.owner, env.domain, group_id=group_id)):
+                with self.assertRaises(PrimsError) as cm:
+                    call()
+                self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+                rendered = str(cm.exception) + repr(cm.exception.as_dict())
+                self.assertNotIn(protected, rendered)
+                self.assertNotIn(d2, rendered)
+
+            durable = _durable_fingerprint(env.store)
+            _reopen_readonly(env)
+            self.assertEqual(_durable_fingerprint(env.store), durable)
+            port = LibraryReadPort(env.store)
+            before = _fingerprint(env.store)
+            for call in (
+                    lambda: port.list_admission_history(env.owner, env.domain),
+                    lambda: port.list_admission_history(
+                        env.owner, env.domain, group_id=group_id)):
+                with self.assertRaises(PrimsError) as cm:
+                    call()
+                self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+                rendered = str(cm.exception) + repr(cm.exception.as_dict())
+                self.assertNotIn(protected, rendered)
+                self.assertNotIn(d2, rendered)
+            self.assertEqual(_fingerprint(env.store), before)
+
+    def test_receipt_target_field_types_are_checked_before_membership(self):
+        cases = (
+            ("source-kind", "rp02-sk",
+             lambda payload: payload["source_links"][0].__setitem__(
+                 "target_kind", ["record"])),
+            ("source-id", "rp02-si",
+             lambda payload: payload["source_links"][0].__setitem__(
+                 "target_id", {"placeholder": "record"})),
+            ("unanchored-kind", "rp02-uk",
+             lambda payload: payload["unanchored_evidence"][0].__setitem__(
+                 "target_kind", ["record"])),
+            ("unanchored-id", "rp02-ui",
+             lambda payload: payload["unanchored_evidence"][0].__setitem__(
+                 "target_id", {"placeholder": "record"})),
+        )
+        for name, label, mutate in cases:
+            with self.subTest(case=name):
+                with l1_env(label) as env:
+                    cap, receipt = _admit_one(env)
+                    _tamper_receipt(env, receipt["receipt_id"], mutate)
+                    with self.assertRaises(PrimsError) as cm:
+                        LibraryReadPort(env.store).list_admission_history(
+                            env.owner, env.domain)
+                    self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+                    rendered = str(cm.exception) + repr(cm.exception.as_dict())
+                    self.assertNotIn("unhashable", rendered)
+
+    def test_receipt_temp_id_mapping_rejects_swap_between_created_records(self):
+        with l1_env("library-temp-swap") as env:
+            cap, ack, result, ctx = joint.commit_response(
+                env, lambda c: [_two_create_group(c, "g1")])
+            batch = joint.open_batch(env, ack["request_id"])
+            group = joint.group_of(batch, "g1")
+            approval_id = joint.decide(
+                env, result["proposal_id"], 1, group)["approval"]["approval_id"]
+            receipt = joint.admit(
+                env, result["proposal_id"], 1, group, approval_id)["receipt"]
+            self.assertEqual(
+                {item["temp_id"] for item in receipt["records"]},
+                {"tmp_m", "tmp_c"})
+
+            def swap(payload):
+                first, second = payload["records"][0], payload["records"][1]
+                first["temp_id"], second["temp_id"] = (
+                    second["temp_id"], first["temp_id"])
+
+            _tamper_receipt(env, receipt["receipt_id"], swap)
+            with self.assertRaises(PrimsError) as cm:
+                LibraryReadPort(env.store).list_admission_history(
+                    env.owner, env.domain)
+            self.assertEqual(cm.exception.code, "ADM_RECEIPT_INTEGRITY")
+
+    def test_readonly_reopen_preserves_global_group_history_and_fingerprint(self):
+        with l1_env("library-rp02-positive") as env:
+            cap, receipt = _admit_one(env)
+            record_id = receipt["records"][0]["record_id"]
+            env.f.revise_record({
+                "operation_id": new_id("op"), "actor": env.owner,
+                "domain_id": env.domain, "record_id": record_id,
+                "base_revision": 1, "reason": "Synthetic later revision",
+                "label": "Revised admission positive control", "attributes": {}})
+            _correct(env, cap["source_id"])
+            durable = _durable_fingerprint(env.store)
+            _reopen_readonly(env)
+            self.assertEqual(_durable_fingerprint(env.store), durable)
+            before = _fingerprint(env.store)
+            port = LibraryReadPort(env.store)
+            global_page = port.list_admission_history(env.owner, env.domain)
+            group_page = port.list_admission_history(
+                env.owner, env.domain,
+                group_id=receipt["proposal"]["group_id"])
+            self.assertEqual([item.receipt_id for item in global_page.items],
+                             [receipt["receipt_id"]])
+            self.assertEqual([item.receipt_id for item in group_page.items],
+                             [receipt["receipt_id"]])
+            self.assertEqual(global_page.items[0].records[0].record_id, record_id)
+            self.assertEqual(global_page.items[0].records[0].revision, 1)
+            self.assertEqual(_fingerprint(env.store), before)
+
 
 class ContinuationBindingTests(unittest.TestCase):
     def test_continuation_cursors_are_bound_to_method_scope_and_filters(self):
@@ -913,6 +1069,68 @@ class BoundedMaterializationTests(unittest.TestCase):
             self.assertEqual(relations.source_latest_revision, 21)
             self.assertEqual(len(records.items), 1)
             self.assertEqual(len(relations.items), 2)
+
+    def test_observed_type_uses_one_definition_and_active_catalog_wins(self):
+        with synthetic_store("library-type-map", catalog=False) as kit:
+            def install(version, types):
+                kit.facade.install_catalog({
+                    "operation_id": f"rp02-catalog-{version.rsplit('-', 1)[-1]}",
+                    "actor": kit.actor, "domain_id": kit.domain,
+                    "catalog": {
+                        "version": version,
+                        "object_types": {
+                            key: {"kind": kind, "type_version": number,
+                                  "attributes": {}}
+                            for key, (kind, number) in types.items()},
+                        "relation_types": {}}})
+
+            install("prims.catalog/rp02-v1", {
+                "ambiguous_type": ("instrument", 1),
+                "control_type": ("instrument", 1)})
+            for operation_id, type_key, label in (
+                    ("rp02-record-ambiguous", "ambiguous_type",
+                     "Synthetic ambiguous observed record"),
+                    ("rp02-record-control", "control_type",
+                     "Synthetic active-control record")):
+                kit.facade.create_record({
+                    "operation_id": operation_id, "actor": kit.actor,
+                    "domain_id": kit.domain, "catalog_version": "prims.catalog/rp02-v1",
+                    "type": type_key, "label": label, "attributes": {}})
+            install("prims.catalog/rp02-v2", {
+                "ambiguous_type": ("specimen", 2),
+                "control_type": ("specimen", 2)})
+            install("prims.catalog/rp02-v3", {
+                "control_type": ("instrument", 1)})
+            port = LibraryReadPort(kit.facade.store)
+            with _record_queries(kit.facade.store) as queries:
+                first = port.list_record_types(kit.actor, kit.domain, limit=1)
+                second = port.list_record_types(
+                    kit.actor, kit.domain, after=first.next_cursor, limit=1)
+            type_queries = [query for query in queries
+                            if "catalog_object_type" in query["sql"]]
+            self.assertTrue(type_queries)
+            self.assertLessEqual(max(query["rows"] for query in type_queries), 2)
+            self.assertEqual(first.catalog_version, "prims.catalog/rp02-v3")
+            self.assertTrue(first.coverage.has_more)
+            self.assertTrue(first.coverage.truncated)
+            self.assertFalse(first.coverage.complete)
+            self.assertIsInstance(first.next_cursor, TypeCursor)
+            self.assertFalse(second.coverage.has_more)
+            self.assertTrue(second.coverage.complete)
+            items = first.items + second.items
+            self.assertEqual([item.type_key for item in items],
+                             ["ambiguous_type", "control_type"])
+            self.assertEqual(len({item.type_key for item in items}), 2)
+            ambiguous = items[0]
+            self.assertEqual((ambiguous.kind, ambiguous.type_version), ("specimen", 2))
+            self.assertFalse(ambiguous.active_catalog_type)
+            self.assertTrue(ambiguous.catalog_defined)
+            self.assertTrue(ambiguous.observed_current_records)
+            control = items[1]
+            self.assertEqual((control.kind, control.type_version), ("instrument", 1))
+            self.assertTrue(control.active_catalog_type)
+            self.assertTrue(control.catalog_defined)
+            self.assertTrue(control.observed_current_records)
 
 
 if __name__ == "__main__":
