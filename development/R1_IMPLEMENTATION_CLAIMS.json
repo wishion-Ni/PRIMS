@@ -1993,6 +1993,58 @@
       ],
       "evidence_path": "product/tests/wp01/EVIDENCE_R1-DATA-01A.md",
       "checkpoint": "READY FOR TARGETED READ CONTRACT ACCEPTANCE or HOLD"
+    },
+    {
+      "claim_id": "R1-A1-D2-01",
+      "task_id": "R1-A1",
+      "attempt": "R1-A1-D2-01",
+      "owner": "Codex Intelligence",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "199bfa54158c1205d6fda5bc482cd4ff5f732da6",
+      "owner_approval_date_jst": "2026-12-18",
+      "baseline": "c4894b3ef49935d00042e3bff66d61a7f5045176",
+      "baseline_tree": "a6d0569ced1ef8d80558d220bbe26f168ea3bca8",
+      "baseline_branch": "task/R1-A1-A01-transport-primitives",
+      "workspace": "Reuse the clean WP02 Intelligence implementation worktree. Verify the coordinator's registration on main and the exact A01 product baseline separately. The baseline predates this registration.",
+      "local_branch": "task/R1-A1-D2-01-dev-request",
+      "dispatch": "Registration only. The owner must submit the execution prompt and authorize creation of the local working branch from the pinned baseline before implementation. No unattended dispatch.",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "scope": "D2 offline DEV request corrections for F-4 and F-2 only. Preserve the accepted A01 transport candidate. This does not start full A1-A02 or activate a provider.",
+      "allowed_paths": [
+        "product/prims/service/request.py",
+        "product/tests/wp02/test_l1_dev_route.py",
+        "product/tests/wp02/test_l1_dispatch.py"
+      ],
+      "baseline_blobs": {
+        "product/prims/service/request.py": "9793959e957eb144219ac44d767a1b656c4da919",
+        "product/tests/wp02/test_l1_dev_route.py": "bfcdac1b3c5d9f09994ffe914f52c37be3124584",
+        "product/tests/wp02/test_l1_dispatch.py": "aa8adc36fd242ce3d4c2cd97337b82217acbb98a"
+      },
+      "path_limit": "Modify only the three listed files. Preserve existing tests, interfaces, storage, schema, transport, scan limits, late-response policy, UI, governance and historical evidence.",
+      "dependencies": [
+        "Accepted L1 checkpoint and frozen wp01-i1/7",
+        "Accepted offline A01 transport components",
+        "D1 synthetic reproductions of F-4 and F-2"
+      ],
+      "requirements": [
+        "F-4: distinguish an absent route status from an explicit proposed DEV fixture. Refuse missing status during preparation and pre-dispatch checks with zero fixture calls. Preserve explicit DEV eligibility, revocation checks and other existing restrictions.",
+        "F-2: resolve settlement contention against the committed outcome of the same request and attempt under current authority. If response receipt commits first, return response_received. If timeout commits first, retain timeout and refuse late data. No duplicate call or overwrite.",
+        "Use isolated synthetic DEV stores and deterministic ordering. Verify both outcomes after reopen, raw response counts of one and zero respectively, and a single callback per dispatched attempt. Keep simulated inputs distinct from persisted cases."
+      ],
+      "merge_rules": "Local unstaged candidate only. Do not move the baseline branch, stage, commit, publish, push, merge, create a remote task branch or advance main or integration.",
+      "evidence": "Return the exact baseline, claim identity, changed-file digests, before and after results, persisted and reopened outcomes, callback counts, regression results, omissions and residual risks in the implementation report.",
+      "checkpoint": "Ready for targeted independent review of the two corrections, or HOLD. No owner acceptance or release implied.",
+      "stop_criteria": [
+        "Stop on identity or authority mismatch, competing work, unexpected changes, scope expansion, shared contract changes or unexplained regression. Preserve existing work.",
+        "No real data, provider calls, credentials, external delivery, new dependencies, spending, host or production changes."
+      ],
+      "retained_obligations": "B01-SC-01 stays open. Route activation, O-1, V-07, other WP02 findings and recovery policy remain separate."
     }
   ],
   "ui01_continuation": {
