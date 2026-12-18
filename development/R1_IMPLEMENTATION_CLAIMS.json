@@ -2045,6 +2045,127 @@
         "No real data, provider calls, credentials, external delivery, new dependencies, spending, host or production changes."
       ],
       "retained_obligations": "B01-SC-01 stays open. Route activation, O-1, V-07, other WP02 findings and recovery policy remain separate."
+    },
+    {
+      "claim_id": "R1-A1-D4-01",
+      "task_id": "R1-A1",
+      "attempt": "R1-A1-D4-01",
+      "owner": "Codex Intelligence",
+      "continuation_of": "R1-A1-D2-01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "fb6ef7cd20b392ebc9f3a1fd056efa3713129fc4",
+      "owner_approval_date_jst": "2026-12-19",
+      "baseline": "c4894b3ef49935d00042e3bff66d61a7f5045176",
+      "baseline_tree": "a6d0569ced1ef8d80558d220bbe26f168ea3bca8",
+      "local_branch": "task/R1-A1-D2-01-dev-request",
+      "workspace": "Reuse the existing implementation worktree and branch only. No new worktree, branch, checkout, reset or reference movement.",
+      "starting_overlay": {
+        "format": "Unstaged tracked files. Sort relative paths ascending. Lowercase SHA-256 of raw bytes, two spaces, path, LF for every line including the last, UTF-8 without BOM.",
+        "manifest_sha256": "2d8bd1f6d73fd52ae0ae4c9007983ff32822b1517b0645e6ac5877ef15cfd158",
+        "files_sha256": {
+          "product/prims/service/request.py": "71b22f3c5d57edc131da9d128f8332ec8eb34c2f26aa0ef11d246c6161f45723",
+          "product/tests/wp02/test_l1_dev_route.py": "31abf76d60875d7556441755c25d0a16b6dda119935bf0ff50cba987635acb50",
+          "product/tests/wp02/test_l1_dispatch.py": "cdb75ee61ce3c682a1af4fd01d97188636c3abce44fca9eb87244fdc1935b739"
+        }
+      },
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Only after registration on main, verified receipt and explicit Owner submission to the original implementation session. No unattended dispatch.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "stop_criteria": [
+        "No grant or uncertain authority, different base or starting bytes, any pre-existing staged or unrelated changes, concurrent writer, or missing ownership confirmation: HOLD and preserve the worktree.",
+        "Only the exact listed starting overlay is permitted at entry. Preserve it as the comparison baseline. Stop on out-of-scope dependencies, unexplained failure or requirement for shared changes.",
+        "No shared signatures, schema, migration, governance, real data, credentials, provider, network transport, expenditure, installation or host changes."
+      ],
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "scope": "Add a single-attempt, offline-only synthetic DEV callback module using the existing fixture hook, and a focused integration test. No default backend, live route or change to request dispatch.",
+      "allowed_paths": [
+        "product/prims/service/dev_transport.py",
+        "product/tests/wp02/test_l1_transport_integration.py"
+      ],
+      "path_limit": "New files only. Both must be absent on entry. All existing bytes, including the three-file accepted D2 overlay, are read-only. Do not edit the D2 request service or tests. Preserve existing outbox, storage, scan and validation rules.",
+      "dependencies": [
+        "Accepted A01 offline transport and D2 exact unstaged candidate",
+        "D3 C1-C5 synthetic observations",
+        "Existing registered DEV fixture callback and injected in-memory test connector"
+      ],
+      "requirements": [
+        "Use existing typed transport bindings. Validate expected IDs, domain, context and returned binding. Preserve caller-scoped structured transport observations without another durable store, global result cache or cross-attempt reads.",
+        "Test the existing Facade lifecycle through a synthetic fixture with explicit injection only. Distinguish refused replies, pre-send refusal, uncertainty and success. Never bypass existing request, authorization or validation checks. No automatic send, resend or admission.",
+        "Retain D2 tests and original assertions. Cover the ten D3 cases, binding, replay, disconnection, revocation and isolation controls. Report immediate evidence separately from actual reopen behavior under frozen /7."
+      ],
+      "evidence": "Report exact source identities, starting and final manifests, new files and raw hashes, tests and omissions, per-attempt evidence, callback and simulated POST counts, and the remaining WP01 persistence gaps in the original session.",
+      "checkpoint": "Ready for targeted offline review or HOLD. No WP01 persistence change or real activation."
+    },
+    {
+      "claim_id": "R1-QT-D4-01",
+      "task_id": "R1-QT",
+      "attempt": "R1-QT-D4-01",
+      "owner": "Claude Application",
+      "continuation_of": "R1-QT-01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "fb6ef7cd20b392ebc9f3a1fd056efa3713129fc4",
+      "owner_approval_date_jst": "2026-12-19",
+      "baseline": "642a0021785e040b036eddea85c35ffbf04795a6",
+      "baseline_tree": "23d61bee5d2553d94a2319d89f1c788246e0c456",
+      "local_branch": "task/R1-QT-01-workspace",
+      "workspace": "Reuse the existing implementation worktree and branch only. No new worktree, branch, checkout, reset or reference movement.",
+      "starting_overlay": {
+        "format": "Unstaged tracked files. Sort relative paths ascending. Lowercase SHA-256 of raw bytes, two spaces, path, LF for every line including the last, UTF-8 without BOM.",
+        "manifest_sha256": "5af3b4745d429d9f6cc6e13ad64e1f68151cad73ce454e7561204d382433cfaa",
+        "files_sha256": {
+          "product/prims/ui/qt/model.py": "7af84c510b4265e16f77655444a517c3432cc99a11090ceec0c21bea6bcae092",
+          "product/prims/ui/qt/notes_page.py": "2eb88d4ba7cf980d15b113a3add50e24946ad9c739921ff0475453fd14be1fd5",
+          "product/prims/ui/qt/organize_page.py": "a56c13f58bd5da5ff1e170c9bda2476ddb175a642ca393401e463e66d438897b",
+          "product/prims/ui/qt/strings.py": "d39f05a7abde14099946880faf21ccbcbc8f6450852dfdb7094314a77af1200e",
+          "product/prims/ui/qt/window.py": "2dcef549dd01196ca126ec41b36084dd4c6535a45e879521554fa72c35a3cc97",
+          "product/tests/wp06/qt/test_qt_model.py": "1022cbb802ce200a7c5be0bf02723bf93b96c02a1b1a72c42655c54bd2ed1607",
+          "product/tests/wp06/qt/test_qt_workspace.py": "271fc2a0d31f97eb2bfe19f4635359964f219605e40febf4cfdff11948709769"
+        }
+      },
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Only after registration on main, verified receipt and explicit Owner submission to the original implementation session. No unattended dispatch.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "stop_criteria": [
+        "No grant or uncertain authority, different base or starting bytes, any pre-existing staged or unrelated changes, concurrent writer, or missing ownership confirmation: HOLD and preserve the worktree.",
+        "Only the exact listed starting overlay is permitted at entry. Preserve it as the comparison baseline. Stop on out-of-scope dependencies, unexplained failure or requirement for shared changes.",
+        "No shared signatures, schema, migration, governance, real data, credentials, provider, network transport, expenditure, installation or host changes."
+      ],
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "scope": "Continue only the verified seven-file local R1-QT-01 candidate to address misleading no-proposal request views and unsupported organizer attribution. This continuation permits only the listed known starting overlay as an exception to the original clean-entry rule.",
+      "allowed_paths": [
+        "product/prims/ui/qt/model.py",
+        "product/prims/ui/qt/notes_page.py",
+        "product/prims/ui/qt/organize_page.py",
+        "product/prims/ui/qt/strings.py",
+        "product/prims/ui/qt/window.py",
+        "product/tests/wp06/qt/test_qt_model.py",
+        "product/tests/wp06/qt/test_qt_workspace.py"
+      ],
+      "path_limit": "Modify only the necessary lines in these seven existing Qt implementation and test files. No new files, common code, Tk, Facade, private Store/SQL, disclosure preview, send controls or correction workflow.",
+      "dependencies": [
+        "R1-QT-01 synthetic candidate and exact D1 RP01 overlay reviewed at R02",
+        "D3 U4 measurements",
+        "Existing public workspace request reads and isolated PySide6 6.12.1 environment"
+      ],
+      "requirements": [
+        "Use exact public request and proposal availability, retain note revision and honest status, do not open a missing proposal or hide legitimate reference errors. Preserve late-selection and historical protections.",
+        "Report only proven provenance and retain the synthetic badge. Use neutral wording where unavailable. No AI or route attribution from content or untrusted data.",
+        "Exercise nine states in two locales at two sizes, stale reads, partial pages, real errors, reopening and prior Qt repair controls. Retain existing tests and assertion coverage."
+      ],
+      "evidence": "Report exact identities, before/after seven-file manifests and changes relative to the overlay, defect reproductions, 24 no-proposal and 12 proposal observations, tests, risks and omissions in the original session.",
+      "checkpoint": "Ready for targeted independent Qt review or HOLD. No dependency activation, production use or release."
     }
   ],
   "ui01_continuation": {
