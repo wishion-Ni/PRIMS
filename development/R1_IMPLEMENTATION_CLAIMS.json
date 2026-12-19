@@ -2719,6 +2719,73 @@
       ],
       "evidence": "Return entry and exit identities, single-file diff, per-writer outcomes, time values, independent readback and effect counts, regression IDs, exclusions and evidence hashes. Temporary shared-memory visibility does not establish product durability.",
       "checkpoint": "Targeted independent R1-A1-D9-01-R02 for part B only or HOLD. No product persistence, live provider, integration, publication, merge or release authorization."
+    },
+    {
+      "claim_id": "R1-A1-D9-01-B-RP02",
+      "task_id": "R1-A1",
+      "attempt": "R1-A1-D9-01-B-RP02",
+      "owner": "Codex Intelligence",
+      "continuation_of": "R1-A1-D9-01-B-RP01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "c82c39dc8853f88ee87e844720ce36bc425ab34c",
+      "owner_approval_date_jst": "2026-12-20",
+      "baseline": "c4894b3ef49935d00042e3bff66d61a7f5045176",
+      "baseline_tree": "a6d0569ced1ef8d80558d220bbe26f168ea3bca8",
+      "local_branch": "task/R1-A1-D2-01-dev-request",
+      "workspace": "Reuse the existing implementation worktree and branch only. No new worktree, branch, checkout, reset or reference movement.",
+      "starting_overlay": {
+        "format": "Existing local changes relative to HEAD. Sort relative paths ascending. For each file append the lowercase SHA-256 of raw bytes, two spaces, its path and LF. UTF-8 without BOM.",
+        "manifest_sha256": "83e1157a298cb79b3ccbb8b46f4336708e070a5a8dcab6b29fd7a29f50f7c802",
+        "files_sha256": {
+          "product/prims/service/dev_confirmation.py": "f4ce3874e21c89b3eb6081b552ae71d8baa798e07a1225384b52370a8b93f874",
+          "product/prims/service/dev_disclosure.py": "a8ab99ecbf793e1175be8438cdd06502fd0a618c874114b139399dc6a6290c42",
+          "product/prims/service/dev_transport.py": "01b36bd48bf8dd47ffa547e1d52992ed3566c6e900688a775c0a4e66b48f7d1d",
+          "product/prims/service/request.py": "f205d88840fb3e7cf8037a5f0fda5cfb29ff24bd86e1f5f6cf595dd09fce5eac",
+          "product/tests/wp02/test_l1_dev_confirmation.py": "28978d6ed80e42102d23eca8cffa4aef8c06e9b976f0ca8a61d3e928cf6ea37e",
+          "product/tests/wp02/test_l1_dev_disclosure.py": "9843abcc2c219a4084653343d0e4de303c5b4e85c1a0bc357876757fcb314620",
+          "product/tests/wp02/test_l1_dev_route.py": "31abf76d60875d7556441755c25d0a16b6dda119935bf0ff50cba987635acb50",
+          "product/tests/wp02/test_l1_dispatch.py": "88195cbe0e8efd9d22be8caf96ea105aea6ef155297a2adba7c709801a69d077",
+          "product/tests/wp02/test_l1_transport_integration.py": "1a270cb162254832e9091397a1c5cc401e0dc474282f4cc528e31d68c87f84d2"
+        },
+        "untracked": [
+          "product/prims/service/dev_confirmation.py",
+          "product/prims/service/dev_disclosure.py",
+          "product/prims/service/dev_transport.py",
+          "product/tests/wp02/test_l1_dev_confirmation.py",
+          "product/tests/wp02/test_l1_dev_disclosure.py",
+          "product/tests/wp02/test_l1_transport_integration.py"
+        ]
+      },
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. The Owner submits one repair prompt to the original Codex Intelligence session. No unattended dispatch or duplicate execution.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "stop_criteria": [
+        "Stop on any identity, ownership, scope or input mismatch, staged changes, concurrent writer or unapproved dependency. Preserve all current work.",
+        "No schema, migration, shared signature, Facade extension, production configuration, live provider, external transmission, real data, credentials, payments, host changes or activation."
+      ],
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "scope": "Repair only the remaining P1 in part B of R1-A1-D9-01-R02. Prevent expiry from resetting when a Trial is reconstructed for the same confirmation, attempt and shared state. Preserve the passing concurrent consumption and cancellation behavior and the Owner-accepted part A DEV service.",
+      "allowed_paths": [
+        "product/tests/wp02/test_l1_dev_confirmation.py"
+      ],
+      "path_limit": "Only the existing untracked test file, limited to the isolated Trial clock binding, necessary test helpers and focused regressions. Keep it untracked. Preserve all 34 existing tests and their assertions and the exact bytes of the other eight overlay files. No new repository files, runtime changes, product storage, persistent clock service, WP01, schema, shared API, UI or provider changes.",
+      "dependencies": [
+        "Start from the exact R1-A1-D9-01-B-RP01 local overlay reviewed in R1-A1-D9-01-R02. Retain the frozen interface and the existing service decision semantics.",
+        "R02 passed shared-state exclusion. Only time continuity on reopen remains on hold. The four synthetic counterexamples are one finding."
+      ],
+      "requirements": [
+        "Keep the original time basis across aliases, reconstructed objects and processes for one live shared confirmation. If continuity cannot be established, refuse consumption without publishing either state or producing an effect. Preserve valid same-process and cross-process success. Do not depend on voluntary clock injection alone.",
+        "Cover 7-second and 45-second grants with default reconstruction in the same and another process. Include an untraced 45-second control and expiry before the first consumption attempt. Compare with a continuous timeline, independent readback and mock effect counts.",
+        "Preserve exclusive 28, 45 and 120 second bounds, both clock checks, delayed acquisition and pre-publication rechecks. Retain single consumption, paired cancellation, interruption handling and no automatic retry on unresolved outcomes. Use isolated synthetic tests only."
+      ],
+      "evidence": "Return entry and exit identities, a single-file patch, before and after timelines, binding identity, writer and reader process IDs, state readback, effect counts, regression IDs, omissions and evidence hashes. Shared memory does not establish product durability.",
+      "checkpoint": "Targeted independent R1-A1-D9-01-R03 for the remaining part B time-continuity finding only, or HOLD. No product persistence, live provider, integration, publication, merge or release authorization."
     }
   ],
   "ui01_continuation": {
