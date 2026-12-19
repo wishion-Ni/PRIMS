@@ -2521,6 +2521,137 @@
       ],
       "evidence": "Return entry and exit manifests, exact changes, before and after reproductions, both locale screenshots, effect counts and regression IDs including the 60 Qt and 35 WP06 prior cases.",
       "checkpoint": "Targeted independent D8 Qt review or HOLD. No human acceptance, integration, publication or release."
+    },
+    {
+      "claim_id": "R1-A1-D9-01",
+      "task_id": "R1-A1",
+      "attempt": "R1-A1-D9-01",
+      "owner": "Codex Intelligence",
+      "continuation_of": "R1-A1-D8-01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "fc47e4d87ba6b6ae0bd1e9e014872eeddc88d961",
+      "owner_approval_date_jst": "2026-12-19",
+      "baseline": "c4894b3ef49935d00042e3bff66d61a7f5045176",
+      "baseline_tree": "a6d0569ced1ef8d80558d220bbe26f168ea3bca8",
+      "local_branch": "task/R1-A1-D2-01-dev-request",
+      "workspace": "Reuse the existing implementation worktree and branch only. No new worktree, branch, checkout, reset or reference movement.",
+      "starting_overlay": {
+        "format": "Existing local changes relative to HEAD. Sort relative paths ascending. For each file append the lowercase SHA-256 of raw bytes, two spaces, its path and LF. UTF-8 without BOM.",
+        "manifest_sha256": "32d07b911f4253092d2e0de36cb93bf3101a53ee2a1850f2255164029c89716b",
+        "files_sha256": {
+          "product/prims/service/dev_disclosure.py": "a8ab99ecbf793e1175be8438cdd06502fd0a618c874114b139399dc6a6290c42",
+          "product/prims/service/dev_transport.py": "c3711d1d40f7871db4af1a782523139fc83e305e61f5f161a843c2467b87fe1e",
+          "product/prims/service/request.py": "c3c8eb19df93db6c9b6b26d06ad044c4ffdd57a5b80ed5fcb269671a0127457d",
+          "product/tests/wp02/test_l1_dev_disclosure.py": "9843abcc2c219a4084653343d0e4de303c5b4e85c1a0bc357876757fcb314620",
+          "product/tests/wp02/test_l1_dev_route.py": "31abf76d60875d7556441755c25d0a16b6dda119935bf0ff50cba987635acb50",
+          "product/tests/wp02/test_l1_dispatch.py": "88195cbe0e8efd9d22be8caf96ea105aea6ef155297a2adba7c709801a69d077",
+          "product/tests/wp02/test_l1_transport_integration.py": "1a270cb162254832e9091397a1c5cc401e0dc474282f4cc528e31d68c87f84d2"
+        },
+        "untracked": [
+          "product/prims/service/dev_disclosure.py",
+          "product/prims/service/dev_transport.py",
+          "product/tests/wp02/test_l1_dev_disclosure.py",
+          "product/tests/wp02/test_l1_transport_integration.py"
+        ]
+      },
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. The Owner submits one D9 prompt to the original implementation session. No unattended dispatch. Independent of the other D9 lane.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "stop_criteria": [
+        "Stop on any identity, ownership, scope or input mismatch, staged changes, concurrent writer or unapproved dependency. Preserve all current work.",
+        "No schema, migration, shared signature, Facade extension, production configuration, live provider, external transmission, real data, credentials, payments, host changes or activation."
+      ],
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "scope": "Implement explicit one-shot confirmation for a single synthetic DEV attempt through the existing in-process fixture. Bind the actual disclosure and revalidate at the dispatch decision. Exercise the proposed durable consumption and dispatch contract separately under test. Only Codex Intelligence may write these candidate paths.",
+      "allowed_paths": [
+        "product/prims/service/request.py",
+        "product/prims/service/dev_disclosure.py",
+        "product/prims/service/dev_transport.py",
+        "product/prims/service/dev_confirmation.py",
+        "product/tests/wp02/test_l1_dev_confirmation.py"
+      ],
+      "path_limit": "Only the first three existing files may be edited. Only the last two files may be added, both untracked. Preserve the four existing overlay test files exactly. Keep public contracts, old fixture semantics and all existing tests. No WP01 changes, DDL, private storage bypass, secondary ledger, repurposed fields, new route, default sender, automatic retry or UI work.",
+      "dependencies": [
+        "Owner-accepted D8 S2 and preview_disclosure_once on the exact seven-file overlay. Preserve authorization, freshness and unresolved-attempt protections.",
+        "Use existing trusted transactions only. WP01 alone owns persistent schema and shared interfaces. A production-grade persisted confirmation requires separate WP01 authority."
+      ],
+      "requirements": [
+        "Offer a callable, offline DEV path from a consistent preview through explicit approval or cancellation to a single in-memory fixture dispatch and controlled response handling. Show the full synthetic outgoing content, destination, model, template, route, budget, retention and any unknowns. Bind immutable facts and fail closed on missing or changed prerequisites.",
+        "At the existing write decision revalidate the choice, attempt, current permissions and bindings. Preserve the prepared-state guard, commit before callback and never retry uncertain outcomes. Exercise duplicate decisions, cancellation, changes, races, lost results and fresh-process recovery. A dispatched attempt is not durable proof of user consent or external delivery.",
+        "Implement and exercise the atomic consume-and-record decision against an isolated test-only transaction double with restart and rollback evidence. No test double may authorize service dispatch. Specify the minimal missing WP01 contract. Keep durable product consent and real egress on HOLD."
+      ],
+      "evidence": "Return entry and exit manifests, a runnable one-note synthetic example, exact disclosed versus mock bytes, decision and effect counts, recovery traces, the 593 prior test IDs and focused additions. Separate service evidence from contract tests and limitations.",
+      "checkpoint": "Independent targeted D9 review of offline implementation and separate contract evidence or HOLD. No WP01 acceptance, live pilot, integration, publication or release."
+    },
+    {
+      "claim_id": "R1-QT-D8-01-RP01",
+      "task_id": "R1-QT",
+      "attempt": "R1-QT-D8-01-RP01",
+      "owner": "Claude Application",
+      "continuation_of": "R1-QT-D8-01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "fc47e4d87ba6b6ae0bd1e9e014872eeddc88d961",
+      "owner_approval_date_jst": "2026-12-19",
+      "baseline": "642a0021785e040b036eddea85c35ffbf04795a6",
+      "baseline_tree": "23d61bee5d2553d94a2319d89f1c788246e0c456",
+      "local_branch": "task/R1-QT-01-workspace",
+      "workspace": "Reuse the existing implementation worktree and branch only. No new worktree, branch, checkout, reset or reference movement.",
+      "starting_overlay": {
+        "format": "Existing local changes relative to HEAD. Sort relative paths ascending. For each file append the lowercase SHA-256 of raw bytes, two spaces, its path and LF. UTF-8 without BOM.",
+        "manifest_sha256": "6555a756668b97ee3dccf8801d810a3ac3ab34d3ac67807ea5b6437509791484",
+        "files_sha256": {
+          "product/prims/ui/qt/bridge.py": "658075ce63a4b88600e512fd7a47352f747cd8a0d1812f234a3edf4aeadd9940",
+          "product/prims/ui/qt/library_page.py": "080743ae098d33831fbc06e0c2ddc458905c871764c94e2eb7c8f5bfa2b64041",
+          "product/prims/ui/qt/model.py": "aaf4f49dffe87c74ef383d3ac1c2c2c2b88056a37c9c2a174f6f5e0c65304127",
+          "product/prims/ui/qt/notes_page.py": "0f2a4b2c1102d8d2029bd2450905111b25363db692fc53182cbed7271894505e",
+          "product/prims/ui/qt/organize_page.py": "a28d6b2ab9a3a4e3b0d6e300abd6d45bc95b1cb35078ef86d34b6871706c6b1d",
+          "product/prims/ui/qt/strings.py": "cc6befb60c8431d2b1393e1f16678adae2546571429ea28511619020a672a0c5",
+          "product/prims/ui/qt/widgets.py": "bdadce713f117a9137417e6a32b3938750310ed8223f81fe7f9ee629ec225600",
+          "product/prims/ui/qt/window.py": "81b1ced1ee5f974b3516bfc62d0bdbfafd88df2ce6e9127ae4c882f920c16e62",
+          "product/tests/wp06/qt/test_qt_model.py": "895f4954327eebc5cbe33b09b8cb68cd3dbe011fd980767f914d63f701a1aa7c",
+          "product/tests/wp06/qt/test_qt_workspace.py": "dbe1fdcb83870bba88f09012d7ac60d69494fb40caae3c99239a71c92c68a0a3"
+        },
+        "untracked": []
+      },
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. The Owner submits one D9 prompt to the original implementation session. No unattended dispatch. Independent of the other D9 lane.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "stop_criteria": [
+        "Stop on any identity, ownership, scope or input mismatch, staged changes, concurrent writer or unapproved dependency. Preserve all current work.",
+        "No schema, migration, shared signature, Facade extension, production configuration, live provider, external transmission, real data, credentials, payments, host changes or activation."
+      ],
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "scope": "D9 targeted repair of the three D8 R01 Qt findings only. Preserve the reviewed ten-file candidate and the F7 cancellation behavior. Claude Application is the only writer for this lane.",
+      "allowed_paths": [
+        "product/prims/ui/qt/notes_page.py",
+        "product/prims/ui/qt/window.py",
+        "product/prims/ui/qt/strings.py",
+        "product/tests/wp06/qt/test_qt_workspace.py"
+      ],
+      "path_limit": "Only these four existing files may change. Keep the other six overlay files byte-identical. No bridge, model, shared service, storage, persistent draft journal, autosave, unrelated UX, AI wiring or admission change.",
+      "dependencies": [
+        "D8 R01 HOLD on the registered ten-file overlay. F2 has one P0 and one P1. F1 has one P1. Preserve F7 and the prior accepted D6 behavior.",
+        "Use the existing note capture, search and controller contracts. Test both locales with independent synthetic stores."
+      ],
+      "requirements": [
+        "F2 P0. Distinguish the submitted text from a newer draft throughout a pending save, modal close decision and delayed reply. Never lose newer edits without explicit informed discard or mark them saved based on an older result. Preserve safe defaults and subsequent explicit save.",
+        "F2 P1. A subsequent keep-editing decision, cancellation or dismissal revokes obsolete save-then-close intent. Cover repeated close, completion during a prompt, stale replies and the normal positive path. No duplicate capture.",
+        "F1 P1. After an uncertain save, invalidate obsolete completeness or refresh with ordered results. Preserve the draft, original retry identity and newer searches. Verify both commit outcomes and reopen without inferring confirmation from search."
+      ],
+      "evidence": "Return exact manifests and changes, before and after traces, bilingual screenshots, operation identities and fresh-process readback. Preserve all prior 72 Qt and 35 WP06 cases and assertions. Add focused regressions and retain the F7 controls.",
+      "checkpoint": "Targeted independent R1-QT-D8-01-R02 after RP01 or HOLD. No human acceptance, integration, publication or release."
     }
   ],
   "ui01_continuation": {
