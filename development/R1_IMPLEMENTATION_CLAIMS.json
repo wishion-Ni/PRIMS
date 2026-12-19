@@ -2166,6 +2166,151 @@
       ],
       "evidence": "Report exact identities, before/after seven-file manifests and changes relative to the overlay, defect reproductions, 24 no-proposal and 12 proposal observations, tests, risks and omissions in the original session.",
       "checkpoint": "Ready for targeted independent Qt review or HOLD. No dependency activation, production use or release."
+    },
+    {
+      "claim_id": "R1-A1-D5-01",
+      "task_id": "R1-A1",
+      "attempt": "R1-A1-D5-01",
+      "owner": "Codex Intelligence",
+      "continuation_of": "R1-A1-D4-01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "f65c7763c9b55bc656c3f5110e75117075a540e7",
+      "owner_approval_date_jst": "2026-12-19",
+      "baseline": "c4894b3ef49935d00042e3bff66d61a7f5045176",
+      "baseline_tree": "a6d0569ced1ef8d80558d220bbe26f168ea3bca8",
+      "local_branch": "task/R1-A1-D2-01-dev-request",
+      "workspace": "Reuse the existing implementation worktree and branch only. No new worktree, branch, checkout, reset or reference movement.",
+      "starting_overlay": {
+        "format": "Unstaged tracked changes and two untracked source/test files. Sort relative paths ascending. Lowercase SHA-256 of raw bytes, two spaces, path, LF for every line including the last, UTF-8 without BOM.",
+        "manifest_sha256": "9e0f0f6d4d2798adabc0af736073624feea99dbafee5da896ff5f0d475e98353",
+        "files_sha256": {
+          "product/prims/service/dev_transport.py": "c3711d1d40f7871db4af1a782523139fc83e305e61f5f161a843c2467b87fe1e",
+          "product/prims/service/request.py": "71b22f3c5d57edc131da9d128f8332ec8eb34c2f26aa0ef11d246c6161f45723",
+          "product/tests/wp02/test_l1_dev_route.py": "31abf76d60875d7556441755c25d0a16b6dda119935bf0ff50cba987635acb50",
+          "product/tests/wp02/test_l1_dispatch.py": "cdb75ee61ce3c682a1af4fd01d97188636c3abce44fca9eb87244fdc1935b739",
+          "product/tests/wp02/test_l1_transport_integration.py": "1a270cb162254832e9091397a1c5cc401e0dc474282f4cc528e31d68c87f84d2"
+        },
+        "untracked": [
+          "product/prims/service/dev_transport.py",
+          "product/tests/wp02/test_l1_transport_integration.py"
+        ]
+      },
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Only after registration on main, verified receipt and explicit Owner submission to the original implementation session. No unattended dispatch.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "stop_criteria": [
+        "No grant or uncertain authority, different base or starting bytes, any pre-existing staged or unrelated changes, concurrent writer, or missing ownership confirmation: HOLD and preserve the worktree.",
+        "Only the exact listed starting overlay is permitted at entry. Preserve it as the comparison baseline. Stop on out-of-scope dependencies, unexplained failure or requirement for shared changes.",
+        "No shared signatures, schema, migration, governance, real data, credentials, provider, network transport, expenditure, installation or host changes."
+      ],
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "scope": "Add a read-only, offline DEV preview of the exact persisted disclosure context for a prepared attempt and targeted offline integration tests. This grants no transport, route or approval authority. Preserve the five existing candidate files byte-for-byte.",
+      "allowed_paths": [
+        "product/prims/service/dev_disclosure.py",
+        "product/tests/wp02/test_l1_dev_disclosure.py"
+      ],
+      "path_limit": "Two new files only, both absent on entry. No edits to existing files. No shared signatures, new Facade endpoint, direct Store or SQL reads, UI, persistent approval, dispatch hook or transport changes.",
+      "dependencies": [
+        "Exact local R1-A1-D4-01 overlay on the registered A01 base",
+        "Existing public get_attempt and build_context reads and canonical context contract",
+        "N3 F3 search versus prepared disclosure evidence, synthetic DEV fixtures only"
+      ],
+      "requirements": [
+        "Use the authorized persisted snapshot and current attempt binding. Include exact ordered candidate identities, revisions, labels and aliases, source revision, catalog, trusted metadata, scope and digest. Do not reconstruct from search.",
+        "Keep caller assertions distinct from proven facts. Refuse mismatched, unavailable, unprepared, stale or denied observations without exposing prior content. A preview is not consent, a live route, or a guarantee about a future send.",
+        "Demonstrate exact equality with the canonical context delivered to a separate explicit in-memory synthetic fixture, including F3 boundary, refusal, change and reopen cases. Preview must cause zero writes, dispatches or callbacks. Preserve existing checks."
+      ],
+      "evidence": "Return exact inputs and seven-file final manifest, per-case comparison of prepared and previewed facts, separate simulated exchange observations, rejection and no-side-effect evidence, regressions and limits.",
+      "checkpoint": "Ready for targeted independent disclosure review, or HOLD. No live activation, integration, acceptance or release."
+    },
+    {
+      "claim_id": "R1-QT-D5-01",
+      "task_id": "R1-QT",
+      "attempt": "R1-QT-D5-01",
+      "owner": "Claude Application",
+      "continuation_of": "R1-QT-D4-01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "f65c7763c9b55bc656c3f5110e75117075a540e7",
+      "owner_approval_date_jst": "2026-12-19",
+      "baseline": "642a0021785e040b036eddea85c35ffbf04795a6",
+      "baseline_tree": "23d61bee5d2553d94a2319d89f1c788246e0c456",
+      "local_branch": "task/R1-QT-01-workspace",
+      "workspace": "Reuse the existing implementation worktree and branch only. No new worktree, branch, checkout, reset or reference movement.",
+      "starting_overlay": {
+        "format": "Unstaged tracked changes. Sort relative paths ascending. Lowercase SHA-256 of raw bytes, two spaces, path, LF for every line including the last, UTF-8 without BOM.",
+        "manifest_sha256": "9b2787c608bb678156144faf9dc13dd9739d87ad7a732836e681982ff5c21a77",
+        "files_sha256": {
+          "product/prims/ui/qt/model.py": "15ba85ec4f58e078c44f2191d879913eb0fad9611e78b8b9e9e33bfe12358788",
+          "product/prims/ui/qt/notes_page.py": "f2cff6e837915deb89b0632212b53db3281fb862692eddb21c4f7d321614b8ab",
+          "product/prims/ui/qt/organize_page.py": "402042108331bab70bc6edb11b2d0897d1b2a63638c8cb9eea3a3e2f7a64f996",
+          "product/prims/ui/qt/strings.py": "32b17bab28afb4a44740baebc63bc3f4a7276baed200e4814b6777407e99843e",
+          "product/prims/ui/qt/window.py": "aef582c35c0f28dc2f588bf5333350879d5d1cdbcc1caf51a627e368f21b837e",
+          "product/tests/wp06/qt/test_qt_model.py": "895f4954327eebc5cbe33b09b8cb68cd3dbe011fd980767f914d63f701a1aa7c",
+          "product/tests/wp06/qt/test_qt_workspace.py": "86cf04feb6d65780a5dab3a38823e125285a3eeeab4356e8d5e8ca7bbdad5b44"
+        },
+        "additional_clean_files": {
+          "product/prims/ui/qt/bridge.py": {
+            "git_blob": "e61924cdb0a04d5a16ba4c8c75e9e342aa3f003f",
+            "sha256": "bd8f156b722faaee8d0715b45cdae9672372e68956ab10c479dcfd58381720cb"
+          },
+          "product/prims/ui/qt/library_page.py": {
+            "git_blob": "8fc118f4c51e0f745e90d40ad4168b100591feb0",
+            "sha256": "8aad2f76bc89c7a91e5622a7fa3af4dbe09455cf1ceb9df362a7b826dc0581a0"
+          },
+          "product/prims/ui/qt/widgets.py": {
+            "git_blob": "db316e8a47de571380f9aaf0e7480bee1c1476e9",
+            "sha256": "3c1602ca7a6ed680e3e66661dd4be63b97fbf37335e18cd3127185721901ee9c"
+          }
+        }
+      },
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Only after registration on main, verified receipt and explicit Owner submission to the original implementation session. No unattended dispatch.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "stop_criteria": [
+        "No grant or uncertain authority, different base or starting bytes, any pre-existing staged or unrelated changes, concurrent writer, or missing ownership confirmation: HOLD and preserve the worktree.",
+        "Only the exact listed starting overlay is permitted at entry. Preserve it as the comparison baseline. Stop on out-of-scope dependencies, unexplained failure or requirement for shared changes.",
+        "No shared signatures, schema, migration, governance, real data, credentials, provider, network transport, expenditure, installation or host changes."
+      ],
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "scope": "Repair the existing synthetic Qt candidate for denied or stale reads, selection and revision consistency, visible scientific values and evidence, and source and request paging. The verified seven-file overlay is the only permitted pre-existing difference.",
+      "allowed_paths": [
+        "product/prims/ui/qt/bridge.py",
+        "product/prims/ui/qt/library_page.py",
+        "product/prims/ui/qt/model.py",
+        "product/prims/ui/qt/notes_page.py",
+        "product/prims/ui/qt/organize_page.py",
+        "product/prims/ui/qt/strings.py",
+        "product/prims/ui/qt/widgets.py",
+        "product/prims/ui/qt/window.py",
+        "product/tests/wp06/qt/test_qt_model.py",
+        "product/tests/wp06/qt/test_qt_workspace.py"
+      ],
+      "path_limit": "Only necessary edits within the listed existing Qt files. Restrict bridge.py to read-result ownership, library_page.py to invalidating related cached state and actions, and widgets.py to legibility and font behavior. No new files, shared UI or service changes, SQL, Tk, send controls or source correction.",
+      "dependencies": [
+        "Exact local R1-QT-D4-01 overlay on the registered Qt base, still on HOLD",
+        "N2 independent Q1-01 through Q1-04 and N3 measured Qt results",
+        "Existing authorized workspace reads, synthetic fixtures and isolated PySide6 6.12.1"
+      ],
+      "requirements": [
+        "Invalidate denied content and actions including hidden details. Ignore out-of-date completions across pages. Make historical or uncertain review actions unavailable immediately and keep unavailable distinct from unorganized. Do not open an unverified off-page request.",
+        "Keep provenance, unit, sign, uncertainty, unknown reason and evidence legible in both locales with keyboard access. Preserve the earlier Q2 provenance behavior. Measure actual font and viewport.",
+        "Use bounded existing public paging for both sources and per-revision requests. Show accurate coverage and a reachable continuation, with stable deduplication and no implicit writes. Preserve all earlier tests.",
+        "Demonstrate before and after behavior, scoped regressions and read-only counters on isolated synthetic data. Record blocked cases separately."
+      ],
+      "evidence": "Return a path-level before/after manifest, minimal Q1 and N3 repros, both-locale screenshots or measurements, coverage, write counters, test totals, risks and omissions.",
+      "checkpoint": "Ready for targeted independent Qt repair review, or HOLD. D4 Q1 and real use stay on HOLD pending separate decisions."
     }
   ],
   "ui01_continuation": {
