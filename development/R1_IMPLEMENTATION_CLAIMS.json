@@ -2311,6 +2311,84 @@
       ],
       "evidence": "Return a path-level before/after manifest, minimal Q1 and N3 repros, both-locale screenshots or measurements, coverage, write counters, test totals, risks and omissions.",
       "checkpoint": "Ready for targeted independent Qt repair review, or HOLD. D4 Q1 and real use stay on HOLD pending separate decisions."
+    },
+    {
+      "claim_id": "R1-QT-D5-01-RP01",
+      "task_id": "R1-QT",
+      "attempt": "R1-QT-D5-01-RP01",
+      "owner": "Claude Application",
+      "continuation_of": "R1-QT-D5-01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "504984830bf9733858b2368cce67c469f3baf4b9",
+      "owner_approval_date_jst": "2026-12-19",
+      "baseline": "642a0021785e040b036eddea85c35ffbf04795a6",
+      "baseline_tree": "23d61bee5d2553d94a2319d89f1c788246e0c456",
+      "local_branch": "task/R1-QT-01-workspace",
+      "workspace": "Reuse the existing implementation worktree and branch only. No new worktree, branch, checkout, reset or reference movement.",
+      "starting_overlay": {
+        "format": "Unstaged tracked changes. Sort relative paths ascending. Lowercase SHA-256 of raw bytes, two spaces, path, LF for every line including the last, UTF-8 without BOM.",
+        "manifest_sha256": "3e3da4ecec2f0e61a261d387755ae4bfe92dca61b1a81cbb36c970c4e2314ebb",
+        "files_sha256": {
+          "product/prims/ui/qt/library_page.py": "d16d746b6b0edd5fcd11224e71cab6aec71831ec011e19fddf743499abeafb91",
+          "product/prims/ui/qt/model.py": "aaf4f49dffe87c74ef383d3ac1c2c2c2b88056a37c9c2a174f6f5e0c65304127",
+          "product/prims/ui/qt/notes_page.py": "f38c731701612e69a8cfdc639469a099557bfcb3e38e16a793c3f4a9998d87c3",
+          "product/prims/ui/qt/organize_page.py": "24e34a80efe7f42a95e703d0050bb013e2701b2b5e8350805acbaf8abae4e76b",
+          "product/prims/ui/qt/strings.py": "28cf0b6574a15f71686359a8ca5b69c9f508c2d16c3703b4dfeaef347674c86f",
+          "product/prims/ui/qt/widgets.py": "bdadce713f117a9137417e6a32b3938750310ed8223f81fe7f9ee629ec225600",
+          "product/prims/ui/qt/window.py": "fe05dd9e5e453b4a8f109292d63a0ae19907a8ef743e08544c3ce0aef26209d8",
+          "product/tests/wp06/qt/test_qt_model.py": "895f4954327eebc5cbe33b09b8cb68cd3dbe011fd980767f914d63f701a1aa7c",
+          "product/tests/wp06/qt/test_qt_workspace.py": "f6e5afa735241313647637c65ac3b710710a538e6ced04c5db565e47a49bb146"
+        },
+        "additional_clean_files": {
+          "product/prims/ui/qt/bridge.py": {
+            "git_blob": "e61924cdb0a04d5a16ba4c8c75e9e342aa3f003f",
+            "sha256": "bd8f156b722faaee8d0715b45cdae9672372e68956ab10c479dcfd58381720cb"
+          }
+        },
+        "full_inventory_sha256": "65c32b10c252b2155060830babd5cb8213453f7b7aa43c1631fff2d6caabf706"
+      },
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Only after registration on main, verified receipt and explicit Owner submission to the original implementation session. No unattended dispatch.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "stop_criteria": [
+        "No grant or uncertain authority, different base or starting bytes, any pre-existing staged or unrelated changes, concurrent writer, or missing ownership confirmation: HOLD and preserve the worktree.",
+        "Only the exact listed starting overlay is permitted at entry. Preserve it as the comparison baseline. Stop on out-of-scope dependencies, unexplained failure or requirement for shared changes.",
+        "No shared signatures, schema, migration, governance, real data, credentials, provider, network transport, expenditure, installation or host changes."
+      ],
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "scope": "Targeted offline repair of exactly three R1-QT-D5-01-R01 findings on the reviewed synthetic Qt candidate. The nine-file overlay plus the listed clean file is the only starting state. The prior implementation round is complete and held for repair. This continuation is the sole writer for this scope.",
+      "allowed_paths": [
+        "product/prims/ui/qt/bridge.py",
+        "product/prims/ui/qt/library_page.py",
+        "product/prims/ui/qt/model.py",
+        "product/prims/ui/qt/notes_page.py",
+        "product/prims/ui/qt/organize_page.py",
+        "product/prims/ui/qt/strings.py",
+        "product/prims/ui/qt/widgets.py",
+        "product/prims/ui/qt/window.py",
+        "product/tests/wp06/qt/test_qt_model.py",
+        "product/tests/wp06/qt/test_qt_workspace.py"
+      ],
+      "path_limit": "Only necessary edits within the listed existing Qt files. Restrict bridge.py to read-result ownership, library_page.py to invalidating related cached state and actions, and widgets.py to legibility and font behavior. No new files, shared UI or service changes, SQL, Tk, send controls or source correction.",
+      "dependencies": [
+        "Reviewed local R1-QT-D5-01 candidate with exact starting bytes on the unchanged Qt base",
+        "R1-QT-D5-01-R01 HOLD on Q1-01, Q1-03 and scientific field visibility",
+        "Existing public reads and synthetic fixtures with the existing isolated PySide6 6.12.1 runtime"
+      ],
+      "requirements": [
+        "Q1-01 P0: on explicit read denial invalidate affected note lists, labels, inbox, library results, details, hidden buffers and actions. Prevent stale completions from restoring denied content. Require fresh authorized reads after restoration. Distinguish temporary store contention.",
+        "Q1-03 P1: keep historical or unverified review actions and shortcuts unavailable throughout refresh, including an older review completion after a newer revision. Restore actions only for a verified current revision.",
+        "Scientific display P1: make the entire unknown reason and its evidence accessible in the single-measurement case at 960 x 600 logical pixels, 12.5 pt, both locales and actual DPR 1, 1.25 and 1.5. Preserve values and units.",
+        "Prove before and after behavior with synthetic fixtures, scoped regressions and separate read-only counters. Retain Q1-02, Q1-04, Q2, both paging behaviors and existing assertions. No broader redesign."
+      ],
+      "evidence": "Return exact initial and final file inventories, changes from reviewed bytes, evidence for each failure and repair, measured geometry, screenshots, side-effect counts, regression IDs and results, exclusions and residual risks.",
+      "checkpoint": "Ready for targeted independent R1-QT-D5-01-R02 only with evidence for all three closures, otherwise HOLD. No other implementation or activation authority."
     }
   ],
   "ui01_continuation": {
