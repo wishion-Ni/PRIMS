@@ -3073,6 +3073,149 @@
       ],
       "evidence": "Local hashes, patch, test IDs, bilingual traces and screenshots, independent synthetic readback, limitations and manifest outside Git.",
       "checkpoint": "Targeted independent R1-QT-D11-01-R01 or HOLD. No acceptance, integration or release."
+    },
+    {
+      "claim_id": "R1-A1-D12-01",
+      "task_id": "R1-A1",
+      "attempt": "R1-A1-D12-01",
+      "owner": "Codex Intelligence",
+      "continuation_of": "R1-A1-D9-01-B-RP02",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "d71a072aab5bd0a8152fbd7d2f8f2554ee0e6978",
+      "owner_approval_date_jst": "2026-12-21",
+      "baseline": "c4894b3ef49935d00042e3bff66d61a7f5045176",
+      "baseline_tree": "a6d0569ced1ef8d80558d220bbe26f168ea3bca8",
+      "local_branch": "task/R1-A1-D2-01-dev-request",
+      "workspace": "Reuse the existing implementation worktree and branch only. No new worktree, branch, checkout, reset or reference movement.",
+      "starting_overlay": {
+        "format": "Existing local changes relative to HEAD. Sort relative paths ascending. For each file append the lowercase SHA-256 of raw bytes, two spaces, its path and LF. UTF-8 without BOM.",
+        "manifest_sha256": "c96de9efe50d3048a161716f80a839dbeb3127fcb5ccd13f7b6f47833204e8d6",
+        "files_sha256": {
+          "product/prims/service/dev_confirmation.py": "f4ce3874e21c89b3eb6081b552ae71d8baa798e07a1225384b52370a8b93f874",
+          "product/prims/service/dev_disclosure.py": "a8ab99ecbf793e1175be8438cdd06502fd0a618c874114b139399dc6a6290c42",
+          "product/prims/service/dev_transport.py": "01b36bd48bf8dd47ffa547e1d52992ed3566c6e900688a775c0a4e66b48f7d1d",
+          "product/prims/service/request.py": "f205d88840fb3e7cf8037a5f0fda5cfb29ff24bd86e1f5f6cf595dd09fce5eac",
+          "product/tests/wp02/test_l1_dev_confirmation.py": "8ce7939349b962e9ee1c1a5bc59a00d68721256295b2d7947ebf85ae803e0208",
+          "product/tests/wp02/test_l1_dev_disclosure.py": "9843abcc2c219a4084653343d0e4de303c5b4e85c1a0bc357876757fcb314620",
+          "product/tests/wp02/test_l1_dev_route.py": "31abf76d60875d7556441755c25d0a16b6dda119935bf0ff50cba987635acb50",
+          "product/tests/wp02/test_l1_dispatch.py": "88195cbe0e8efd9d22be8caf96ea105aea6ef155297a2adba7c709801a69d077",
+          "product/tests/wp02/test_l1_transport_integration.py": "1a270cb162254832e9091397a1c5cc401e0dc474282f4cc528e31d68c87f84d2"
+        },
+        "untracked": [
+          "product/prims/service/dev_confirmation.py",
+          "product/prims/service/dev_disclosure.py",
+          "product/prims/service/dev_transport.py",
+          "product/tests/wp02/test_l1_dev_confirmation.py",
+          "product/tests/wp02/test_l1_dev_disclosure.py",
+          "product/tests/wp02/test_l1_transport_integration.py"
+        ]
+      },
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. Owner submits one prompt to the original implementation session. No unattended or duplicate dispatch. Independent of other lanes.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "stop_criteria": [
+        "Stop on any identity, ownership, scope or input mismatch, staged changes, concurrent writer or unapproved dependency. Preserve all current work.",
+        "No schema, migration, shared signature, Facade extension, production configuration, live provider, external transmission, real data, credentials, payments, host changes or activation."
+      ],
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "scope": "Connect the WP02 single-note offline route to the owner-accepted D10 RP02 opt-in DEV 10010 disk confirmation API. Synthetic local exchange only. Codex Intelligence is the sole WP02 writer.",
+      "allowed_paths": [
+        "product/prims/service/dev_confirmation.py",
+        "product/prims/service/dev_disclosure.py",
+        "product/prims/service/dev_transport.py",
+        "product/prims/service/request.py",
+        "product/tests/wp02/test_l1_dev_confirmation.py",
+        "product/tests/wp02/test_l1_transport_integration.py"
+      ],
+      "path_limit": "Only the listed existing WP02 files as needed. Exercise the composed candidate in a fresh external lab copy only. No WP01 edits, store writes outside the disposable lab, direct SQL writes, public interface or production route changes. No provider, secrets, network, new dependencies, activation, spend or publication.",
+      "dependencies": [
+        "D9 A and B offline scope, exact nine-file overlay. D10 RP02 R03 accepted only for trusted Windows participants sharing a namespace, exclusive store protocol and continuous timing evidence.",
+        "Read-only WP01 base c50c83a10459daac429dce0c1f5d540fd2d1e315, overlay 8d83eb64a43a50e5e2d54e756caa0918c734ae6fdd810dc1b40e81eaf53ea033. Compose only in the offline lab. Preserve frozen wp01-i1/7 default and opt-in 10010 separation."
+      ],
+      "requirements": [
+        "Deliver a runnable synthetic note to disclosure, explicit confirmation, single atomic consumption, injected offline response, existing validation and pending human review. No automatic approval or admission.",
+        "Only a fresh successful Handoff may reach the test receiver. Recheck actual bytes, authority, deadlines and terms. Require fresh consent on continuity loss. No second dispatch transaction, replay or automatic retry after uncertainty.",
+        "Test disk reopen, cancellation, contention, expiration, revocation, lost replies, invalid responses and isolation from the frozen default. Preserve D9 test IDs and assertions. Report post-sample supervision assumptions separately."
+      ],
+      "evidence": "Return incremental patch, exact local and composed manifests, runnable offline demo, test IDs, process traces, independent disk readbacks and receiver counts outside Git.",
+      "checkpoint": "Targeted independent R1-A1-D12-01-R01 or HOLD. No live use, integration branch update, release or acceptance."
+    },
+    {
+      "claim_id": "R1-QT-D11-01-RP01",
+      "task_id": "R1-QT",
+      "attempt": "R1-QT-D11-01-RP01",
+      "owner": "Claude Application",
+      "continuation_of": "R1-QT-D11-01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "d71a072aab5bd0a8152fbd7d2f8f2554ee0e6978",
+      "owner_approval_date_jst": "2026-12-21",
+      "baseline": "642a0021785e040b036eddea85c35ffbf04795a6",
+      "baseline_tree": "23d61bee5d2553d94a2319d89f1c788246e0c456",
+      "local_branch": "task/R1-QT-01-workspace",
+      "workspace": "Reuse the existing implementation worktree and branch only. No new worktree, branch, checkout, reset or reference movement.",
+      "starting_overlay": {
+        "format": "Existing local changes relative to HEAD. Sort relative paths ascending. For each file append the lowercase SHA-256 of raw bytes, two spaces, its path and LF. UTF-8 without BOM.",
+        "manifest_sha256": "a14b263cf7368e9efdaf2002b300dcad9c50d415eeb0080e0b9191329e40b676",
+        "files_sha256": {
+          "product/prims/ui/common/controller.py": "50043a731ea332faad415640be36e2b9a91bfa6540cd2c94a8cc2e709df3bfb5",
+          "product/prims/ui/common/service.py": "ff2bd3f83271ea244d3da62b87e529893390a3a7e23d30470820abc12347818f",
+          "product/prims/ui/qt/bridge.py": "658075ce63a4b88600e512fd7a47352f747cd8a0d1812f234a3edf4aeadd9940",
+          "product/prims/ui/qt/library_page.py": "080743ae098d33831fbc06e0c2ddc458905c871764c94e2eb7c8f5bfa2b64041",
+          "product/prims/ui/qt/model.py": "aaf4f49dffe87c74ef383d3ac1c2c2c2b88056a37c9c2a174f6f5e0c65304127",
+          "product/prims/ui/qt/notes_page.py": "261dfeb11c1c70d82a0e476697a5f9d84c254a206efb4ea516d45922c7c92f49",
+          "product/prims/ui/qt/organize_page.py": "a28d6b2ab9a3a4e3b0d6e300abd6d45bc95b1cb35078ef86d34b6871706c6b1d",
+          "product/prims/ui/qt/strings.py": "1a38a1af9ba5c54dffd53980cd38f3be7c7901015221bd5db19b0a8b70452da3",
+          "product/prims/ui/qt/widgets.py": "bdadce713f117a9137417e6a32b3938750310ed8223f81fe7f9ee629ec225600",
+          "product/prims/ui/qt/window.py": "1fad7884f49831b6524b7883237b09f5cdaeeeb5adf4a4b68588eca823c21f53",
+          "product/tests/wp06/qt/test_qt_model.py": "41385358194f168ebba7e2befc45572bf079abb0158d12ef46685eb3362ca7c8",
+          "product/tests/wp06/qt/test_qt_workspace.py": "12b8e48e9439a580d916147077c5eb819cbec7be0d52213c61a27ded8abf0102",
+          "product/tests/wp06/test_workspace_controller.py": "c0d966244ec33b862d1f169b9ce27af184597e141482b1cfafb459328bb089f1"
+        },
+        "untracked": []
+      },
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. Owner submits one prompt to the original implementation session. No unattended or duplicate dispatch. Independent of other lanes.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "stop_criteria": [
+        "Stop on any identity, ownership, scope or input mismatch, staged changes, concurrent writer or unapproved dependency. Preserve all current work.",
+        "No schema, migration, shared signature, Facade extension, production configuration, live provider, external transmission, real data, credentials, payments, host changes or activation."
+      ],
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "scope": "Target only Q01, Q02 and Q03 from R1-QT-D11-01-R01 within option A. Claude Application is the sole writer.",
+      "allowed_paths": [
+        "product/prims/ui/qt/notes_page.py",
+        "product/prims/ui/qt/window.py",
+        "product/prims/ui/qt/strings.py",
+        "product/tests/wp06/qt/test_qt_workspace.py",
+        "product/prims/ui/common/controller.py",
+        "product/prims/ui/common/service.py",
+        "product/tests/wp06/qt/test_qt_model.py",
+        "product/tests/wp06/test_workspace_controller.py"
+      ],
+      "path_limit": "Only the listed existing files as needed. WP06-internal helpers only. Preserve existing contracts, other clients and all unrelated overlay bytes. No durable recovery reference, autosave, persistent draft, database, Facade, bridge, admission, AI or configuration changes.",
+      "dependencies": [
+        "Exact thirteen-file D11 overlay and independent R01 evidence. Preserve M03-M08 fixes, older D9 fixes and intentional separate saves.",
+        "Session only, no durable reference. Use existing authorized operation lookup and bounded search."
+      ],
+      "requirements": [
+        "Q01. Failed verification of an uncertain request must preserve uncertainty, payload, identity and close protection. Saving a different note must not silently discard it. Cover both original commit outcomes.",
+        "Q02. Finishing a card must not clear a detached draft even when text matches. Preserve its revision identity, editor position and close protection.",
+        "Q03. Invalidate complete or empty coverage during a card write including an absent request. Restore only after fresh ordered readback. Preserve drafts and existing tests."
+      ],
+      "evidence": "Return original and repaired scenario pairs, bilingual traces, independent synthetic disk readback, test IDs, screenshots, incremental patch and hashes outside Git.",
+      "checkpoint": "Targeted independent R1-QT-D11-01-R02 or HOLD. No acceptance, integration or release."
     }
   ],
   "ui01_continuation": {
