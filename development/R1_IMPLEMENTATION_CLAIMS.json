@@ -3434,6 +3434,163 @@
           "product/tests/wp01/test_d10_recovery.py"
         ]
       }
+    },
+    {
+      "claim_id": "R1-I01-D14-01-RP01",
+      "task_id": "R1-I01",
+      "attempt": "R1-I01-D14-01-RP01",
+      "owner": "Codex Foundation",
+      "continuation_of": "R1-I01-D14-01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "4bd14aa058f6a0c9ec581009ec1a8302b7736292",
+      "owner_approval_date_jst": "2026-12-21",
+      "baseline": "c50c83a10459daac429dce0c1f5d540fd2d1e315",
+      "baseline_tree": "a916594b5bbffaa3508bea62285dce72dc7fed3f",
+      "local_branch": "task/R1-I01-D10-01-confirmation",
+      "workspace": "Reuse only the existing independent local checkout and branch. Preserve its reviewed unstaged changes. No checkout, reset, new branch, remote or ref change.",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. Owner submits one prompt to the original implementation session. No unattended or duplicate dispatch. Independent of other lanes.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "risk": "critical",
+      "scope": "Register opt-in synthetic DEV 10014 in the actual WP01 store lifecycle and integrity checks. Preserve the D14 R01 isolated kernel and complete the previously blocked native path.",
+      "allowed_paths": [
+        "product/prims/store/confirmation.py",
+        "product/prims/store/confirmation_schema.py",
+        "product/prims/store/confirmation_tx.py",
+        "product/tests/wp01/test_d10_confirmation.py",
+        "product/tests/wp01/d10_worker.py",
+        "product/prims/store/lifecycle.py",
+        "product/prims/store/integrity.py"
+      ],
+      "path_limit": "Only seven listed existing overlay files as needed. Other seven remain byte-identical. No changes to frozen or legacy schema, migrations, public Facade, WP02, Qt, configuration or governance.",
+      "dependencies": [
+        "D14 R01 isolated transaction kernel limited acceptance. Use exact five-file D14 delta already in the fourteen-file local overlay.",
+        "Keep the original two protected tables and transaction model. No legacy choice upgrade, side ledger or silent fallback."
+      ],
+      "requirements": [
+        "Add explicit 10014 DEV creation, genesis, interruption recovery, descriptor publishing, idempotent setup and checked opening. Match exact version, identity and HttpsProfile session marker. No duplicate genesis.",
+        "Verify exact objects and migration digest, complete choice and resolution history and existing integrity invariants. Reject unknown or mixed versions.",
+        "Use supported native entries in isolated synthetic stores. Cross-test base, DEV 10010 and 10014, read-only and writable, restart, races, cancellation, rollback and no resend after unknown. Preserve old signatures, tests and frozen behavior."
+      ],
+      "evidence": "Preserve entry and exit identities, original assertions, bounded patch, isolated synthetic cases, commands, raw traces, independent reads or counters, limitations and file hashes outside Git.",
+      "checkpoint": "READY FOR TARGETED INDEPENDENT R1-I01-D14-01-R02 or HOLD. No release, integration or live authorization.",
+      "stop_criteria": [
+        "Stop on identity or ownership mismatch, staged or foreign changes, unapproved scope or dependency, or a need to weaken a frozen guarantee. Preserve work and report the exact blocker.",
+        "No existing store migration or access to user stores. No live provider, real data, secrets, external transmission, new spending, host changes, production configuration, activation or publication."
+      ],
+      "starting_overlay": {
+        "format": "Raw file SHA-256, two spaces, relative path and LF in ascending path order, UTF-8 without BOM.",
+        "manifest_sha256": "c3d3b6755a040f459fb77653152a964aa7c3582c57822356a994f26d6abf4d0d",
+        "files_sha256": {
+          "product/prims/store/confirmation.py": "067e43767128fe29157287b7b86ed75769fb62d853a49b5850bfe94466d409df",
+          "product/prims/store/confirmation_schema.py": "8451bb4688ec21378cf243683aa46bc77482781a5b584f875a8c459961b35081",
+          "product/prims/store/confirmation_tx.py": "ab5c85af21a927cdc4ee11fb7a256ec9ea9c5d444e74d534b5c4218ca537906d",
+          "product/prims/store/coordinator.py": "242e1a9fdb4643de8a4c7dc5661c3621d1ae26632b8c30b000719494df2c6964",
+          "product/prims/store/integrity.py": "0071afbe4e7dbf1e1bafa937f6505b3123aa7a1702fc9060c83ba5d9627860fa",
+          "product/prims/store/kernel_guard.py": "32302043ac0ff3efcdb2ce20501cb745bf9732ed013a1f49db69179cb2825126",
+          "product/prims/store/lifecycle.py": "739133e638022e2a8505503eee7184b176696f1136692696bd86ced29a743112",
+          "product/prims/store/operations.py": "668215e99005c0a74fcd519752d50fcf195ebacc91d48fb2f54d4c8c769c474b",
+          "product/tests/wp01/d10_worker.py": "dcbf1b75ae6ff410f3e98afc0ade8853e06c9241d3a540b2164982ae5e0fc2b9",
+          "product/tests/wp01/test_d10_compatibility.py": "72218082d278019228b3260335a30fdea187b1820e641ac38719f87334b844bc",
+          "product/tests/wp01/test_d10_concurrency.py": "b31646d7db137f17bfab63507040dc17ba7110e7462befa21c101b266047e356",
+          "product/tests/wp01/test_d10_confirmation.py": "b4501177fd21f8faf94e5610fbea8baf3b8f3ad481e7ac04a7c13abe7331d23e",
+          "product/tests/wp01/test_d10_model.py": "7cd231250069ba0b75186b5a2921d0801e7d55423fc5cb0f507b4de6553e0a15",
+          "product/tests/wp01/test_d10_recovery.py": "a6c99adc0a74344dfff77bd734c02c4fd1c9492e5df7ce989c7dc8cba1e7897b"
+        },
+        "untracked": [
+          "product/prims/store/confirmation.py",
+          "product/prims/store/confirmation_schema.py",
+          "product/prims/store/confirmation_tx.py",
+          "product/tests/wp01/d10_worker.py",
+          "product/tests/wp01/test_d10_compatibility.py",
+          "product/tests/wp01/test_d10_concurrency.py",
+          "product/tests/wp01/test_d10_confirmation.py",
+          "product/tests/wp01/test_d10_model.py",
+          "product/tests/wp01/test_d10_recovery.py"
+        ]
+      }
+    },
+    {
+      "claim_id": "R1-A1-D15-01",
+      "task_id": "R1-A1",
+      "attempt": "R1-A1-D15-01",
+      "owner": "Codex Intelligence",
+      "continuation_of": "R1-A1-D13-01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "4bd14aa058f6a0c9ec581009ec1a8302b7736292",
+      "owner_approval_date_jst": "2026-12-21",
+      "baseline": "c4894b3ef49935d00042e3bff66d61a7f5045176",
+      "baseline_tree": "a6d0569ced1ef8d80558d220bbe26f168ea3bca8",
+      "local_branch": "task/R1-A1-D2-01-dev-request",
+      "workspace": "Reuse the existing implementation worktree and branch only. No new worktree, branch, checkout, reset or reference movement.",
+      "starting_overlay": {
+        "format": "Existing local changes relative to HEAD. Sort relative paths ascending. For each file append the lowercase SHA-256 of raw bytes, two spaces, its path and LF. UTF-8 without BOM.",
+        "manifest_sha256": "efbb76a1b84239f0bf8d321fb1c76d4b81a0f4463ec9cb809c4ca278c38666ae",
+        "files_sha256": {
+          "product/prims/ai/https_adapter.py": "b8b124577a6653db157e88eeebd77c1c602b78fa51f4b5ed16dbda311163d90d",
+          "product/prims/service/request.py": "f205d88840fb3e7cf8037a5f0fda5cfb29ff24bd86e1f5f6cf595dd09fce5eac",
+          "product/tests/wp02/test_l1_dev_route.py": "31abf76d60875d7556441755c25d0a16b6dda119935bf0ff50cba987635acb50",
+          "product/tests/wp02/test_l1_dispatch.py": "88195cbe0e8efd9d22be8caf96ea105aea6ef155297a2adba7c709801a69d077",
+          "product/tests/wp02/test_transport_primitives.py": "3d1a267e538b7d7ba52a83802be4f78f03615138d2b8678aa5518ce4e3593b05",
+          "product/prims/service/dev_confirmation.py": "7445e5a408e6ec3351219e43a5db15cbc28571f189cc3636dd442c1e8d34d590",
+          "product/prims/service/dev_disclosure.py": "a8ab99ecbf793e1175be8438cdd06502fd0a618c874114b139399dc6a6290c42",
+          "product/prims/service/dev_transport.py": "c55e107effd79edd4c285364799956e2f465556b1b24f2c9afec00d88bfa0316",
+          "product/tests/wp02/test_l1_dev_confirmation.py": "d89811027e9729fc0de7abd72008c706fab2ee42a589033ef45824d928f4eea5",
+          "product/tests/wp02/test_l1_dev_disclosure.py": "9843abcc2c219a4084653343d0e4de303c5b4e85c1a0bc357876757fcb314620",
+          "product/tests/wp02/test_l1_transport_integration.py": "1a270cb162254832e9091397a1c5cc401e0dc474282f4cc528e31d68c87f84d2"
+        },
+        "untracked": [
+          "product/prims/service/dev_confirmation.py",
+          "product/prims/service/dev_disclosure.py",
+          "product/prims/service/dev_transport.py",
+          "product/tests/wp02/test_l1_dev_confirmation.py",
+          "product/tests/wp02/test_l1_dev_disclosure.py",
+          "product/tests/wp02/test_l1_transport_integration.py"
+        ]
+      },
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. Owner submits one prompt to the original implementation session. No unattended or duplicate dispatch. Independent of other lanes.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "stop_criteria": [
+        "Stop on any identity, ownership, scope or input mismatch, staged changes, concurrent writer or unapproved dependency. Preserve all current work.",
+        "No schema, migration, shared signature, Facade extension, production configuration, live provider, external transmission, real data, credentials, payments, host changes or activation."
+      ],
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "scope": "WP02 offline HTTPS connector and final pre-send verification of one fresh WP01 10014 handoff. Implement the reusable connector path through injected transport only. No network-capable activation.",
+      "allowed_paths": [
+        "product/prims/ai/https_adapter.py",
+        "product/prims/service/dev_confirmation.py",
+        "product/prims/service/dev_disclosure.py",
+        "product/prims/service/dev_transport.py",
+        "product/tests/wp02/test_transport_primitives.py",
+        "product/tests/wp02/test_l1_dev_confirmation.py",
+        "product/tests/wp02/test_l1_transport_integration.py"
+      ],
+      "path_limit": "Only the seven listed existing WP02 implementation and test files as needed. No purity exceptions, WP01 edits, new paths, network, credential access, Facade, UI, settings or shared interface changes.",
+      "dependencies": [
+        "D13 WP02 R01 accepted offline snapshot and D14 R01 fixed isolated synthetic kernel. Do not depend on parallel Foundation edits. Use separate external copies only.",
+        "Native 10014 opening remains on HOLD until independently verified. Offline injection does not authorize real TLS, account use, authentication or dispatch."
+      ],
+      "requirements": [
+        "Match exact disclosed bytes, intent, endpoint, policy, timing and supervision at handoff and again at last use. Reject legacy, stale, substituted, recovered and reused results. No second serialization.",
+        "Require one-shot concurrency-safe ownership, no automatic retries, redirects, proxy fallback or streaming. Use synthetic injected connection and placeholder only. Preserve existing strict validation and outcome distinctions.",
+        "Measure zero or one local effect for concurrent, stale, expired, cancelled, partial, timeout, lost acknowledgement and exception cases. Never resend uncertainty. No invented persistent state or direct SQL."
+      ],
+      "evidence": "Preserve entry and exit identities, original assertions, bounded patch, isolated synthetic cases, commands, raw traces, independent reads or counters, limitations and file hashes outside Git.",
+      "checkpoint": "READY FOR TARGETED INDEPENDENT R1-A1-D15-01-R01 or HOLD. No release, integration or live authorization."
     }
   ],
   "ui01_continuation": {
