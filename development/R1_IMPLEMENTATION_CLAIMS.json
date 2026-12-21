@@ -3216,6 +3216,144 @@
       ],
       "evidence": "Return original and repaired scenario pairs, bilingual traces, independent synthetic disk readback, test IDs, screenshots, incremental patch and hashes outside Git.",
       "checkpoint": "Targeted independent R1-QT-D11-01-R02 or HOLD. No acceptance, integration or release."
+    },
+    {
+      "claim_id": "R1-A1-D13-01",
+      "task_id": "R1-A1",
+      "attempt": "R1-A1-D13-01",
+      "owner": "Codex Intelligence",
+      "continuation_of": "R1-A1-D12-01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "49e8d00c75e608af730df6ee52194a1c302b540c",
+      "owner_approval_date_jst": "2026-12-21",
+      "baseline": "c4894b3ef49935d00042e3bff66d61a7f5045176",
+      "baseline_tree": "a6d0569ced1ef8d80558d220bbe26f168ea3bca8",
+      "local_branch": "task/R1-A1-D2-01-dev-request",
+      "workspace": "Reuse the existing implementation worktree and branch only. No new worktree, branch, checkout, reset or reference movement.",
+      "starting_overlay": {
+        "format": "Existing local changes relative to HEAD. Sort relative paths ascending. For each file append the lowercase SHA-256 of raw bytes, two spaces, its path and LF. UTF-8 without BOM.",
+        "manifest_sha256": "9000923632017fe3839c6c663989d317200e576e31b4d25d1b72b95de73d0808",
+        "files_sha256": {
+          "product/prims/service/request.py": "f205d88840fb3e7cf8037a5f0fda5cfb29ff24bd86e1f5f6cf595dd09fce5eac",
+          "product/tests/wp02/test_l1_dev_route.py": "31abf76d60875d7556441755c25d0a16b6dda119935bf0ff50cba987635acb50",
+          "product/tests/wp02/test_l1_dispatch.py": "88195cbe0e8efd9d22be8caf96ea105aea6ef155297a2adba7c709801a69d077",
+          "product/prims/service/dev_confirmation.py": "ccb8752ce98faf90be070eab02a5c61ac2b3d58e1a7dd0d3d9794abaeee9bb8e",
+          "product/prims/service/dev_disclosure.py": "a8ab99ecbf793e1175be8438cdd06502fd0a618c874114b139399dc6a6290c42",
+          "product/prims/service/dev_transport.py": "01b36bd48bf8dd47ffa547e1d52992ed3566c6e900688a775c0a4e66b48f7d1d",
+          "product/tests/wp02/test_l1_dev_confirmation.py": "a9230722e4ec75625315d5d1c200f5e453ef2328042c5a86f2e6b8f04b7767bc",
+          "product/tests/wp02/test_l1_dev_disclosure.py": "9843abcc2c219a4084653343d0e4de303c5b4e85c1a0bc357876757fcb314620",
+          "product/tests/wp02/test_l1_transport_integration.py": "1a270cb162254832e9091397a1c5cc401e0dc474282f4cc528e31d68c87f84d2"
+        },
+        "untracked": [
+          "product/prims/service/dev_confirmation.py",
+          "product/prims/service/dev_disclosure.py",
+          "product/prims/service/dev_transport.py",
+          "product/tests/wp02/test_l1_dev_confirmation.py",
+          "product/tests/wp02/test_l1_dev_disclosure.py",
+          "product/tests/wp02/test_l1_transport_integration.py"
+        ]
+      },
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. Owner submits one prompt to the original implementation session. No unattended or duplicate dispatch. Independent of other lanes.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "stop_criteria": [
+        "Stop on any identity, ownership, scope or input mismatch, staged changes, concurrent writer or unapproved dependency. Preserve all current work.",
+        "No schema, migration, shared signature, Facade extension, production configuration, live provider, external transmission, real data, credentials, payments, host changes or activation."
+      ],
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "scope": "Prepare the integrated HTTPS API route in WP02. Bind exact final request serialization to disclosure and pre-send checks in the existing adapter and service. Offline only, no route activation or external effects.",
+      "allowed_paths": [
+        "product/prims/ai/https_adapter.py",
+        "product/prims/service/dev_confirmation.py",
+        "product/prims/service/dev_disclosure.py",
+        "product/prims/service/dev_transport.py",
+        "product/tests/wp02/test_transport_primitives.py",
+        "product/tests/wp02/test_l1_dev_confirmation.py",
+        "product/tests/wp02/test_l1_transport_integration.py"
+      ],
+      "path_limit": "Only the listed existing files as needed. No purity test edits, new dependencies, real connector or credential access, host or configuration changes, shared signatures, DDL, WP01, Qt, release or publication. Use only isolated fresh synthetic lab copies for execution.",
+      "dependencies": [
+        "D12 offline R01 accepted within its Windows DEV 10010 scope. Preserve D9 and D12 flows, frozen wp01-i1/7 and the exact 14-file WP01 overlay. Do not reinterpret a context-only Handoff as approval for the HTTPS body.",
+        "Use the existing versioned non-streaming adapter profile. O-1 and V-07 remain open. Only injected in-process recording ports and synthetic data are authorized."
+      ],
+      "requirements": [
+        "Prepare the exact non-secret HTTPS body once with full instruction template, context, model and output bounds. Bind recipient, endpoint, route revision, disclosure scope, retention, budget, request and attempt. Show what is being confirmed. No secrets in preview or evidence.",
+        "Revalidate current authority, identity, policy, expiry, supervision and final bytes before any exchange. Refuse changed or unproven bindings. Keep the single-use disk boundary, no alternate path or automatic replay. If durable envelope binding cannot be established within the existing contract, fail closed and report the smallest missing contract.",
+        "Exercise real serializer, injected adapter boundary and response validation offline. Prove exact bytes at the recording boundary and no exchange on stale or uncertain paths. Preserve earlier tests and assertions, compatibility, cancellation, review-only results and no resend. No approved route, provider, live send or paid fallback."
+      ],
+      "evidence": "Exact entry and exit inventories, incremental patch, test IDs, redacted binding and byte comparison evidence, no-network counts, failures and precise activation prerequisites outside Git.",
+      "checkpoint": "Independent R1-A1-D13-01-R01 for offline request preparation only or HOLD. No RV-04, provider activation, acceptance or release."
+    },
+    {
+      "claim_id": "R1-QT-D11-01-RP02",
+      "task_id": "R1-QT",
+      "attempt": "R1-QT-D11-01-RP02",
+      "owner": "Claude Application",
+      "continuation_of": "R1-QT-D11-01-RP01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "49e8d00c75e608af730df6ee52194a1c302b540c",
+      "owner_approval_date_jst": "2026-12-21",
+      "baseline": "642a0021785e040b036eddea85c35ffbf04795a6",
+      "baseline_tree": "23d61bee5d2553d94a2319d89f1c788246e0c456",
+      "local_branch": "task/R1-QT-01-workspace",
+      "workspace": "Reuse the existing implementation worktree and branch only. No new worktree, branch, checkout, reset or reference movement.",
+      "starting_overlay": {
+        "format": "Existing local changes relative to HEAD. Sort relative paths ascending. For each file append the lowercase SHA-256 of raw bytes, two spaces, its path and LF. UTF-8 without BOM.",
+        "manifest_sha256": "3f71a1b04acec3bda527b95f931ae7e61ad464c7259a6819ab9cde8615cdf9f6",
+        "files_sha256": {
+          "product/prims/ui/common/controller.py": "728c206f3707b601024a602c485a0597b28059e5b9125056dfc5ac5c613e3a11",
+          "product/prims/ui/common/service.py": "ff2bd3f83271ea244d3da62b87e529893390a3a7e23d30470820abc12347818f",
+          "product/prims/ui/qt/bridge.py": "658075ce63a4b88600e512fd7a47352f747cd8a0d1812f234a3edf4aeadd9940",
+          "product/prims/ui/qt/library_page.py": "080743ae098d33831fbc06e0c2ddc458905c871764c94e2eb7c8f5bfa2b64041",
+          "product/prims/ui/qt/model.py": "aaf4f49dffe87c74ef383d3ac1c2c2c2b88056a37c9c2a174f6f5e0c65304127",
+          "product/prims/ui/qt/notes_page.py": "97c1446a93751e6d65a3ab33da9059bbb562aae0e0d7aa80edd51193e91290b6",
+          "product/prims/ui/qt/organize_page.py": "a28d6b2ab9a3a4e3b0d6e300abd6d45bc95b1cb35078ef86d34b6871706c6b1d",
+          "product/prims/ui/qt/strings.py": "9c7c9448fca198959a8f7313ee98cf9ab547ead863c2db2339ab20984cf2db00",
+          "product/prims/ui/qt/widgets.py": "bdadce713f117a9137417e6a32b3938750310ed8223f81fe7f9ee629ec225600",
+          "product/prims/ui/qt/window.py": "98167efd5da472c93fc631635fb2c690b040367ebe07dbc4c7404c24bf26b123",
+          "product/tests/wp06/qt/test_qt_model.py": "41385358194f168ebba7e2befc45572bf079abb0158d12ef46685eb3362ca7c8",
+          "product/tests/wp06/qt/test_qt_workspace.py": "f915b9ed9cdb34482fe23f0faf5cad36f33f2f41a14ae246db82dfbac2888514",
+          "product/tests/wp06/test_workspace_controller.py": "29ca2ad961c71d336bb687b677f883420e012e4d78b72a6dc17967e4adf7e650"
+        },
+        "untracked": []
+      },
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. Owner submits one prompt to the original implementation session. No unattended or duplicate dispatch. Independent of other lanes.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "stop_criteria": [
+        "Stop on any identity, ownership, scope or input mismatch, staged changes, concurrent writer or unapproved dependency. Preserve all current work.",
+        "No schema, migration, shared signature, Facade extension, production configuration, live provider, external transmission, real data, credentials, payments, host changes or activation."
+      ],
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "scope": "Target D12 independent Qt R02-01 only. Restore the D11 behavior for an initially definitive failed save and the original regression test while retaining the Q01-Q03 fixes.",
+      "allowed_paths": [
+        "product/prims/ui/common/controller.py",
+        "product/tests/wp06/test_workspace_controller.py"
+      ],
+      "path_limit": "Only these two existing files. No changes to UI text, unrelated behavior, other clients, persistent state, shared signatures, service, database or AI. Preserve the other eleven overlay files byte-for-byte.",
+      "dependencies": [
+        "Exact 13-file RP01 overlay. D12 independent Qt R02 closed Q01-Q03 but found the old assertion fails in all four language and size combinations.",
+        "Use the unmodified D11 test as the regression reference. Session-only recovery, P10 limitation and P14 non-applicability retained."
+      ],
+      "requirements": [
+        "Restore the original D11 test name and all original assertions. Do not replace or weaken them. Add separate positive tests for the distinction between definite failure and prior uncertainty.",
+        "A later save supersedes an initially definitive failure as before. Never silently remove a previously uncertain request after lookup failure or a failed completion following verified absence. Preserve draft identity and close safeguards.",
+        "Reproduce Definite in all four locale and size pairs. Verify the unchanged old test, Q01-Q03 controls, both commit outcomes, independent readback, retained assertions and Qt plus WP06 regressions."
+      ],
+      "evidence": "Local before and after evidence, exact test comparison, bilingual traces and reader counts, patch and manifest outside Git. Report stale search wording separately without changing it.",
+      "checkpoint": "Targeted independent R1-QT-D11-01-R03 or HOLD. No acceptance, integration or release."
     }
   ],
   "ui01_continuation": {
