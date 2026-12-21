@@ -3748,6 +3748,239 @@
           "product/tests/wp01/test_d10_recovery.py"
         ]
       }
+    },
+    {
+      "claim_id": "R1-I01-D16-01",
+      "task_id": "R1-I01",
+      "attempt": "R1-I01-D16-01",
+      "owner": "Codex Foundation",
+      "continuation_of": "R1-I01-D14-01-RP03",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "4d7bfe9c732c8b7ccc0f14146d6a02b1e778d636",
+      "owner_approval_date_jst": "2026-12-21",
+      "baseline": "c50c83a10459daac429dce0c1f5d540fd2d1e315",
+      "baseline_tree": "a916594b5bbffaa3508bea62285dce72dc7fed3f",
+      "local_branch": "task/R1-I01-D10-01-confirmation",
+      "workspace": "Reuse only the existing independent local checkout and branch. Preserve its reviewed unstaged changes. No checkout, reset, new branch, remote or ref change.",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. Owner submits once to the original session after dependencies are satisfied. No unattended or duplicate dispatch.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "risk": "critical",
+      "scope": "Add a separate opt-in synthetic DEV 10014 public final authorization recheck and typed service contract for preview, confirmation, one attempt and recovery. Sole shared signature writer.",
+      "allowed_paths": [
+        "product/prims/store/confirmation.py",
+        "product/prims/store/confirmation_tx.py",
+        "product/prims/service/facade.py",
+        "product/tests/wp01/d10_worker.py",
+        "product/tests/wp01/test_d10_concurrency.py",
+        "product/tests/wp01/test_d10_confirmation.py",
+        "product/tests/wp01/test_d10_recovery.py"
+      ],
+      "path_limit": "Only listed existing files. Preserve every other byte. No DDL, schema, migration, catalog, configuration, governance, live transport, or change to frozen signatures. No WP02 or UI edits. Keep frozen interface intact, separate DEV additions only.",
+      "dependencies": [
+        "Owner limited acceptance of D14 RP03 R04 synthetic DEV 10014. D15 offline AI. Joint archive SHA256 af935d93cdd24174ce6988d77255cabc901dfcd2b9c19ba5a9655c69ff25cb00. No cross-worktree synchronization."
+      ],
+      "requirements": [
+        "Expose minimal typed facts and refusal semantics. Keep Store on its owning worker. No reusable permits, private consumer access or authorization reconstructed from history.",
+        "Preserve per-domain grants, revision order, recipient, byte binding, expiry, revocation and one-shot consumption. Prove immediate pre-write recheck, concurrency and fail-closed recovery.",
+        "Supply exact public signatures, thread order, DTOs and offline consumer examples for both downstream lanes. Preserve DEV 10010."
+      ],
+      "evidence": "Preserve entry and exit identities, original assertions, bounded patch, isolated synthetic cases, commands, raw traces, independent reads or counters, limitations and file hashes outside Git.",
+      "checkpoint": "READY FOR TARGETED INDEPENDENT R1-I01-D16-01-R01 or HOLD. No freeze, acceptance, live operation or release.",
+      "stop_criteria": [
+        "Stop on identity or ownership mismatch, staged or foreign changes, unapproved scope or dependency, or a need to weaken a frozen guarantee. Preserve work and report the exact blocker.",
+        "No existing store migration or access to user stores. No live provider, real data, secrets, external transmission, new spending, host changes, production configuration, activation or publication."
+      ],
+      "starting_overlay": {
+        "format": "Raw file SHA-256, two spaces, relative path and LF in ascending path order, UTF-8 without BOM.",
+        "manifest_sha256": "c97b55146930611dc29a3a6b1c59bf0ed7ed322e70d5d055630d661f50b3ce04",
+        "files_sha256": {
+          "product/prims/store/confirmation.py": "067e43767128fe29157287b7b86ed75769fb62d853a49b5850bfe94466d409df",
+          "product/prims/store/confirmation_schema.py": "8451bb4688ec21378cf243683aa46bc77482781a5b584f875a8c459961b35081",
+          "product/prims/store/confirmation_tx.py": "985d841d1a458d5aa631b812456765cb30fa1b868cd8ce9aac20203be5f64d12",
+          "product/prims/store/coordinator.py": "242e1a9fdb4643de8a4c7dc5661c3621d1ae26632b8c30b000719494df2c6964",
+          "product/prims/store/integrity.py": "1347e381262557ff88d1d59a2a8bb8b88f4754134fa63c36f24cedc7151e13d1",
+          "product/prims/store/kernel_guard.py": "32302043ac0ff3efcdb2ce20501cb745bf9732ed013a1f49db69179cb2825126",
+          "product/prims/store/lifecycle.py": "27b4d7cca9da825869d65ffd5c9d1ef6ad83ff29787529ba168a3f1d3854b21d",
+          "product/prims/store/operations.py": "668215e99005c0a74fcd519752d50fcf195ebacc91d48fb2f54d4c8c769c474b",
+          "product/tests/wp01/d10_worker.py": "1bf5494d8c2e9f6b587169498d1f9aa76179144e4941b70f9d1506578600c2bd",
+          "product/tests/wp01/test_d10_compatibility.py": "72218082d278019228b3260335a30fdea187b1820e641ac38719f87334b844bc",
+          "product/tests/wp01/test_d10_concurrency.py": "b31646d7db137f17bfab63507040dc17ba7110e7462befa21c101b266047e356",
+          "product/tests/wp01/test_d10_confirmation.py": "ba470695801fc9a3ace7103c51d84faafa8262d0824b117cb8f1a2279cd8908a",
+          "product/tests/wp01/test_d10_model.py": "7cd231250069ba0b75186b5a2921d0801e7d55423fc5cb0f507b4de6553e0a15",
+          "product/tests/wp01/test_d10_recovery.py": "a6c99adc0a74344dfff77bd734c02c4fd1c9492e5df7ce989c7dc8cba1e7897b"
+        },
+        "untracked": [
+          "product/prims/store/confirmation.py",
+          "product/prims/store/confirmation_schema.py",
+          "product/prims/store/confirmation_tx.py",
+          "product/tests/wp01/d10_worker.py",
+          "product/tests/wp01/test_d10_compatibility.py",
+          "product/tests/wp01/test_d10_concurrency.py",
+          "product/tests/wp01/test_d10_confirmation.py",
+          "product/tests/wp01/test_d10_model.py",
+          "product/tests/wp01/test_d10_recovery.py"
+        ]
+      }
+    },
+    {
+      "claim_id": "R1-A1-D16-01",
+      "task_id": "R1-A1",
+      "attempt": "R1-A1-D16-01",
+      "owner": "Codex Intelligence",
+      "continuation_of": "R1-A1-D15-01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "4d7bfe9c732c8b7ccc0f14146d6a02b1e778d636",
+      "owner_approval_date_jst": "2026-12-21",
+      "baseline": "c4894b3ef49935d00042e3bff66d61a7f5045176",
+      "baseline_tree": "a6d0569ced1ef8d80558d220bbe26f168ea3bca8",
+      "local_branch": "task/R1-A1-D2-01-dev-request",
+      "workspace": "Reuse only the existing independent local checkout and branch. Preserve its reviewed unstaged changes. No checkout, reset, new branch, remote or ref change.",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. Owner submits once to the original session after dependencies are satisfied. No unattended or duplicate dispatch.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "risk": "critical",
+      "scope": "Implement one-shot in-app HTTPS orchestration using the fixed D16 public API and injected offline exchange only.",
+      "allowed_paths": [
+        "product/prims/service/dev_confirmation.py",
+        "product/prims/service/dev_disclosure.py",
+        "product/prims/service/dev_transport.py",
+        "product/prims/service/request.py",
+        "product/tests/wp02/test_l1_dev_confirmation.py",
+        "product/tests/wp02/test_l1_dev_disclosure.py",
+        "product/tests/wp02/test_l1_dev_route.py",
+        "product/tests/wp02/test_l1_dispatch.py",
+        "product/tests/wp02/test_l1_transport_integration.py"
+      ],
+      "path_limit": "Only listed existing files. Preserve every other byte. No DDL, schema, migration, catalog, configuration, governance, live transport, or change to frozen signatures. No shared signatures, Foundation or UI edits.",
+      "dependencies": [
+        "Owner limited acceptance of D14 RP03 R04 synthetic DEV 10014. D15 offline AI. Joint archive SHA256 af935d93cdd24174ce6988d77255cabc901dfcd2b9c19ba5a9655c69ff25cb00. No cross-worktree synchronization.",
+        "Blocked until Project Control verifies and supplies the exact R1-I01-D16-01 public contract, immutable candidate digest and offline joint test base. No implementation from drafts."
+      ],
+      "requirements": [
+        "Remove private Store reads. Bind exact disclosed bytes, destination and limits. Recheck before write on the Store worker, keep injected exchange off it.",
+        "Test concurrent use, expiry, cancellation, revocation, response persistence failure and reopen. Unknown delivery never retries. Preserve purity and original assertions."
+      ],
+      "evidence": "Preserve entry and exit identities, original assertions, bounded patch, isolated synthetic cases, commands, raw traces, independent reads or counters, limitations and file hashes outside Git.",
+      "checkpoint": "READY FOR TARGETED INDEPENDENT R1-A1-D16-01-R01 or HOLD. No freeze, acceptance, live operation or release.",
+      "stop_criteria": [
+        "Stop on identity or ownership mismatch, staged or foreign changes, unapproved scope or dependency, or a need to weaken a frozen guarantee. Preserve work and report the exact blocker.",
+        "No existing store migration or access to user stores. No live provider, real data, secrets, external transmission, new spending, host changes, production configuration, activation or publication."
+      ],
+      "starting_overlay": {
+        "format": "Raw file SHA-256, two spaces, relative path and LF in ascending path order, UTF-8 without BOM.",
+        "manifest_sha256": "965227e4321a68bfefb58893afdcdcccae56e769f69c644523c1957f3ca51d52",
+        "files_sha256": {
+          "product/prims/ai/https_adapter.py": "cb7a8ea67ad1fbcdbafab39a04fb1c6edfee65eb193a480b68c705409fc4272d",
+          "product/prims/service/dev_confirmation.py": "4fe6136a3d767f15bdcfbc095fd627c29849210cb62323329d8da4b28660bdc4",
+          "product/prims/service/dev_disclosure.py": "a8ab99ecbf793e1175be8438cdd06502fd0a618c874114b139399dc6a6290c42",
+          "product/prims/service/dev_transport.py": "c55e107effd79edd4c285364799956e2f465556b1b24f2c9afec00d88bfa0316",
+          "product/prims/service/request.py": "f205d88840fb3e7cf8037a5f0fda5cfb29ff24bd86e1f5f6cf595dd09fce5eac",
+          "product/tests/wp02/test_l1_dev_confirmation.py": "29c3aae46d2f5f0b84d812c51d2f9c4eeb3bb3d9cce41b4c75b15f0793df33cd",
+          "product/tests/wp02/test_l1_dev_disclosure.py": "9843abcc2c219a4084653343d0e4de303c5b4e85c1a0bc357876757fcb314620",
+          "product/tests/wp02/test_l1_dev_route.py": "31abf76d60875d7556441755c25d0a16b6dda119935bf0ff50cba987635acb50",
+          "product/tests/wp02/test_l1_dispatch.py": "88195cbe0e8efd9d22be8caf96ea105aea6ef155297a2adba7c709801a69d077",
+          "product/tests/wp02/test_l1_transport_integration.py": "1a270cb162254832e9091397a1c5cc401e0dc474282f4cc528e31d68c87f84d2",
+          "product/tests/wp02/test_transport_primitives.py": "3d1a267e538b7d7ba52a83802be4f78f03615138d2b8678aa5518ce4e3593b05"
+        },
+        "untracked": [
+          "product/prims/service/dev_confirmation.py",
+          "product/prims/service/dev_disclosure.py",
+          "product/prims/service/dev_transport.py",
+          "product/tests/wp02/test_l1_dev_confirmation.py",
+          "product/tests/wp02/test_l1_dev_disclosure.py",
+          "product/tests/wp02/test_l1_transport_integration.py"
+        ]
+      }
+    },
+    {
+      "claim_id": "R1-QT-D16-01",
+      "task_id": "R1-QT",
+      "attempt": "R1-QT-D16-01",
+      "owner": "Claude Application",
+      "continuation_of": "R1-QT-D11-01-RP02",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "4d7bfe9c732c8b7ccc0f14146d6a02b1e778d636",
+      "owner_approval_date_jst": "2026-12-21",
+      "baseline": "642a0021785e040b036eddea85c35ffbf04795a6",
+      "baseline_tree": "23d61bee5d2553d94a2319d89f1c788246e0c456",
+      "local_branch": "task/R1-QT-01-workspace",
+      "workspace": "Reuse only the existing independent local checkout and branch. Preserve its reviewed unstaged changes. No checkout, reset, new branch, remote or ref change.",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. Owner submits once to the original session after dependencies are satisfied. No unattended or duplicate dispatch.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "risk": "critical",
+      "scope": "Connect the bilingual Qt saved-note workspace to the fixed D16 public preview, confirmation and outcome contract. Offline only.",
+      "allowed_paths": [
+        "product/prims/ui/common/controller.py",
+        "product/prims/ui/common/service.py",
+        "product/prims/ui/qt/bridge.py",
+        "product/prims/ui/qt/model.py",
+        "product/prims/ui/qt/notes_page.py",
+        "product/prims/ui/qt/organize_page.py",
+        "product/prims/ui/qt/strings.py",
+        "product/prims/ui/qt/widgets.py",
+        "product/prims/ui/qt/window.py",
+        "product/tests/wp06/qt/test_qt_model.py",
+        "product/tests/wp06/qt/test_qt_workspace.py",
+        "product/tests/wp06/test_workspace_controller.py"
+      ],
+      "path_limit": "Only listed existing files. Preserve every other byte. No DDL, schema, migration, catalog, configuration, governance, live transport, or change to frozen signatures. UI only. Shared desktop changes only for essential worker plumbing with Tk regression.",
+      "dependencies": [
+        "Owner limited acceptance of D14 RP03 R04 synthetic DEV 10014. D15 offline AI. Joint archive SHA256 af935d93cdd24174ce6988d77255cabc901dfcd2b9c19ba5a9655c69ff25cb00. No cross-worktree synchronization.",
+        "Blocked until Project Control verifies and supplies the exact R1-I01-D16-01 public contract, immutable candidate digest and offline joint test base. No implementation from drafts."
+      ],
+      "requirements": [
+        "Show exact disclosure and limits, explicit confirmation and cancellation, stale invalidation, attempt-specific callbacks and durable recovery. No automatic send, retry, approval or admission.",
+        "No private service imports or send handles. Test both languages, keyboard, worker ownership, duplicate activation, close and reopen, review provenance and shared UI compatibility."
+      ],
+      "evidence": "Preserve entry and exit identities, original assertions, bounded patch, isolated synthetic cases, commands, raw traces, independent reads or counters, limitations and file hashes outside Git.",
+      "checkpoint": "READY FOR TARGETED INDEPENDENT R1-QT-D16-01-R01 or HOLD. No freeze, acceptance, live operation or release.",
+      "stop_criteria": [
+        "Stop on identity or ownership mismatch, staged or foreign changes, unapproved scope or dependency, or a need to weaken a frozen guarantee. Preserve work and report the exact blocker.",
+        "No existing store migration or access to user stores. No live provider, real data, secrets, external transmission, new spending, host changes, production configuration, activation or publication."
+      ],
+      "starting_overlay": {
+        "format": "Raw file SHA-256, two spaces, relative path and LF in ascending path order, UTF-8 without BOM.",
+        "manifest_sha256": "3531bf7d0745cc2bd1b4fd29c49c5fe6c18ba5fb427d95975f870f4d49cc65c8",
+        "files_sha256": {
+          "product/prims/ui/common/controller.py": "07757d3226da49a7b4607333e902dc864b597eafee05e68ad9e1d0b2be901ff1",
+          "product/prims/ui/common/service.py": "ff2bd3f83271ea244d3da62b87e529893390a3a7e23d30470820abc12347818f",
+          "product/prims/ui/qt/bridge.py": "658075ce63a4b88600e512fd7a47352f747cd8a0d1812f234a3edf4aeadd9940",
+          "product/prims/ui/qt/library_page.py": "080743ae098d33831fbc06e0c2ddc458905c871764c94e2eb7c8f5bfa2b64041",
+          "product/prims/ui/qt/model.py": "aaf4f49dffe87c74ef383d3ac1c2c2c2b88056a37c9c2a174f6f5e0c65304127",
+          "product/prims/ui/qt/notes_page.py": "97c1446a93751e6d65a3ab33da9059bbb562aae0e0d7aa80edd51193e91290b6",
+          "product/prims/ui/qt/organize_page.py": "a28d6b2ab9a3a4e3b0d6e300abd6d45bc95b1cb35078ef86d34b6871706c6b1d",
+          "product/prims/ui/qt/strings.py": "9c7c9448fca198959a8f7313ee98cf9ab547ead863c2db2339ab20984cf2db00",
+          "product/prims/ui/qt/widgets.py": "bdadce713f117a9137417e6a32b3938750310ed8223f81fe7f9ee629ec225600",
+          "product/prims/ui/qt/window.py": "98167efd5da472c93fc631635fb2c690b040367ebe07dbc4c7404c24bf26b123",
+          "product/tests/wp06/qt/test_qt_model.py": "41385358194f168ebba7e2befc45572bf079abb0158d12ef46685eb3362ca7c8",
+          "product/tests/wp06/qt/test_qt_workspace.py": "f915b9ed9cdb34482fe23f0faf5cad36f33f2f41a14ae246db82dfbac2888514",
+          "product/tests/wp06/test_workspace_controller.py": "1593cd4304492c9d7b9f11532876262e5ef9f6087b96ef62ef323dcc29530db5"
+        },
+        "untracked": []
+      }
     }
   ],
   "ui01_continuation": {
