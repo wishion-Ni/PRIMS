@@ -3591,6 +3591,85 @@
       ],
       "evidence": "Preserve entry and exit identities, original assertions, bounded patch, isolated synthetic cases, commands, raw traces, independent reads or counters, limitations and file hashes outside Git.",
       "checkpoint": "READY FOR TARGETED INDEPENDENT R1-A1-D15-01-R01 or HOLD. No release, integration or live authorization."
+    },
+    {
+      "claim_id": "R1-I01-D14-01-RP02",
+      "task_id": "R1-I01",
+      "attempt": "R1-I01-D14-01-RP02",
+      "owner": "Codex Foundation",
+      "continuation_of": "R1-I01-D14-01-RP01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "c30cade15585526b88e6364d4fe90ab6606c31e4",
+      "owner_approval_date_jst": "2026-12-21",
+      "baseline": "c50c83a10459daac429dce0c1f5d540fd2d1e315",
+      "baseline_tree": "a916594b5bbffaa3508bea62285dce72dc7fed3f",
+      "local_branch": "task/R1-I01-D10-01-confirmation",
+      "workspace": "Reuse only the existing independent local checkout and branch. Preserve its reviewed unstaged changes. No checkout, reset, new branch, remote or ref change.",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. Owner submits one prompt to the original implementation session. No unattended or duplicate dispatch. Independent of other lanes.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "risk": "critical",
+      "scope": "Repair only A-R02-01 in DEV 10014 historical choice verification. Reconcile policy expiry and route status event identity and order for superseded and current choices.",
+      "allowed_paths": [
+        "product/prims/store/confirmation_tx.py",
+        "product/prims/store/integrity.py",
+        "product/tests/wp01/test_d10_confirmation.py",
+        "product/tests/wp01/d10_worker.py"
+      ],
+      "path_limit": "Only these four existing overlay files as needed. Preserve the other ten byte for byte. No DDL, migration, lifecycle, schema, public API, WP02, Qt, catalog, configuration or governance changes.",
+      "dependencies": [
+        "Exact D14 RP01 local snapshot and independent R02 finding A-R02-01. Retain the closed recipient case, existing transaction semantics and native version checks.",
+        "Keep frozen wp01-i1/7 and DEV 10010 unchanged. No authorization expansion, secondary ledger, new dependency or rewriting of existing evidence."
+      ],
+      "requirements": [
+        "Check every historical choice against its original domain and policy revision, including null and actual validity bounds. Validate route state sequence against a matching historical event for that route before confirmation. Reject impossible ordering and unrelated events.",
+        "Preserve valid historical records across subsequent changes, expiry and revocation without restoring current authority. Keep all existing tests and assertions.",
+        "Reproduce the policy, route and future cases on isolated synthetic copies, add controls and verify integrity, full read-only and writable opens, same-setup reentry and affected recovery and consumption behavior."
+      ],
+      "evidence": "Preserve entry and exit identities, original assertions, bounded patch, isolated synthetic cases, commands, raw traces, independent reads or counters, limitations and file hashes outside Git.",
+      "checkpoint": "READY FOR TARGETED INDEPENDENT R1-I01-D14-01-R03 or HOLD. No Owner acceptance, activation, integration or release.",
+      "stop_criteria": [
+        "Stop on identity or ownership mismatch, staged or foreign changes, unapproved scope or dependency, or a need to weaken a frozen guarantee. Preserve work and report the exact blocker.",
+        "No existing store migration or access to user stores. No live provider, real data, secrets, external transmission, new spending, host changes, production configuration, activation or publication."
+      ],
+      "starting_overlay": {
+        "format": "Raw file SHA-256, two spaces, relative path and LF in ascending path order, UTF-8 without BOM.",
+        "manifest_sha256": "b8e79a2e9e525115b2f69d0490bac90ea3c8719784e56e9e75eb6eda8a854ead",
+        "files_sha256": {
+          "product/prims/store/confirmation.py": "067e43767128fe29157287b7b86ed75769fb62d853a49b5850bfe94466d409df",
+          "product/prims/store/confirmation_schema.py": "8451bb4688ec21378cf243683aa46bc77482781a5b584f875a8c459961b35081",
+          "product/prims/store/confirmation_tx.py": "47266ca0f5fba522fdd94a6dfc17dbf2ff3dd33a80891ea3c54b093c5a699a9c",
+          "product/prims/store/coordinator.py": "242e1a9fdb4643de8a4c7dc5661c3621d1ae26632b8c30b000719494df2c6964",
+          "product/prims/store/integrity.py": "1347e381262557ff88d1d59a2a8bb8b88f4754134fa63c36f24cedc7151e13d1",
+          "product/prims/store/kernel_guard.py": "32302043ac0ff3efcdb2ce20501cb745bf9732ed013a1f49db69179cb2825126",
+          "product/prims/store/lifecycle.py": "27b4d7cca9da825869d65ffd5c9d1ef6ad83ff29787529ba168a3f1d3854b21d",
+          "product/prims/store/operations.py": "668215e99005c0a74fcd519752d50fcf195ebacc91d48fb2f54d4c8c769c474b",
+          "product/tests/wp01/d10_worker.py": "1bf5494d8c2e9f6b587169498d1f9aa76179144e4941b70f9d1506578600c2bd",
+          "product/tests/wp01/test_d10_compatibility.py": "72218082d278019228b3260335a30fdea187b1820e641ac38719f87334b844bc",
+          "product/tests/wp01/test_d10_concurrency.py": "b31646d7db137f17bfab63507040dc17ba7110e7462befa21c101b266047e356",
+          "product/tests/wp01/test_d10_confirmation.py": "5cd634c449d099084348ba8ce0b4f6081d8e2e2cd7170c30986cbdca1159a49d",
+          "product/tests/wp01/test_d10_model.py": "7cd231250069ba0b75186b5a2921d0801e7d55423fc5cb0f507b4de6553e0a15",
+          "product/tests/wp01/test_d10_recovery.py": "a6c99adc0a74344dfff77bd734c02c4fd1c9492e5df7ce989c7dc8cba1e7897b"
+        },
+        "untracked": [
+          "product/prims/store/confirmation.py",
+          "product/prims/store/confirmation_schema.py",
+          "product/prims/store/confirmation_tx.py",
+          "product/tests/wp01/d10_worker.py",
+          "product/tests/wp01/test_d10_compatibility.py",
+          "product/tests/wp01/test_d10_concurrency.py",
+          "product/tests/wp01/test_d10_confirmation.py",
+          "product/tests/wp01/test_d10_model.py",
+          "product/tests/wp01/test_d10_recovery.py"
+        ]
+      }
     }
   ],
   "ui01_continuation": {
