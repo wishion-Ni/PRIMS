@@ -4257,6 +4257,153 @@
         },
         "untracked": []
       }
+    },
+    {
+      "claim_id": "R1-I01-D17-01",
+      "task_id": "R1-I01",
+      "attempt": "R1-I01-D17-01",
+      "owner": "Codex Foundation",
+      "continuation_of": "R1-I01-D16-01-RP01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "37e92728d417b96368468f476139e65d120d97dd",
+      "owner_approval_date_jst": "2026-12-22",
+      "baseline": "c50c83a10459daac429dce0c1f5d540fd2d1e315",
+      "baseline_tree": "a916594b5bbffaa3508bea62285dce72dc7fed3f",
+      "local_branch": "task/R1-I01-D10-01-confirmation",
+      "workspace": "Reuse only the existing independent local checkout and branch. Preserve its reviewed unstaged changes. No checkout, reset, new branch, remote or ref change.",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. Owner submits once to the original session after dependencies are satisfied. No unattended or duplicate dispatch.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "risk": "critical",
+      "scope": "Implement a pure, versioned comparison of review terms and the immutable proposed HTTPS POST. Check the exact synthetic route, disclosure and budget facts against the existing data shapes. Return diagnostics only, never an authority or send capability. Preserve the 10014 guard and every existing schema, trigger, write path and frozen interface.",
+      "allowed_paths": [
+        "product/prims/store/https_profile.py",
+        "product/tests/wp01/test_https_profile.py"
+      ],
+      "path_limit": "Only two new files for read-only comparison and WP01 tests. No writes, DDL, migrations, route changes, new approval source or edits to prior product files.",
+      "dependencies": [
+        "D16 RP03 limited offline acceptance. Use the fixed synthetic T1 comparison independently. No dependency on the concurrent D17 lane."
+      ],
+      "requirements": [
+        "Compare immutable prims.chat-json/2 bytes to the proposed terms without importing the adapter or adding a serializer. Keep internal IDs distinct from external model strings.",
+        "Check route revision, purpose, recipient, policy, disclosure, target, limits, time, budget and approval references. Report missing or mismatched facts individually.",
+        "Keep matching bytes separate from approval. No permission, dispatch capability or database mutation. Preserve existing DEV contracts."
+      ],
+      "evidence": "Entry and exit inventories, bounded patch including new files, exact file hashes, synthetic comparisons, regression commands, outcomes and limitations outside Git.",
+      "checkpoint": "READY FOR TARGETED INDEPENDENT R1-I01-D17-01-R01 or HOLD. No activation, self-acceptance or release.",
+      "stop_criteria": [
+        "Stop affected work on conflicting ownership, identity or scope. Preserve evidence and report the exact gap.",
+        "Isolated synthetic inputs only. No live route, credentials, network, real data, original stores, spending, configuration changes or publication."
+      ],
+      "starting_overlay": {
+        "format": "Raw file SHA-256, two spaces, relative path and LF in ascending path order, UTF-8 without BOM.",
+        "manifest_sha256": "efd43b5d948e660be464749c5bf256145876b4084747afdb8d63eb6f35dcba5e",
+        "files_sha256": {
+          "product/prims/service/facade.py": "9f36755f773c3cd3837f73b4bf1713f96c7b53d85d2ac1bf47af646e637732ea",
+          "product/prims/store/confirmation.py": "58b65248449871cf576e00415f78dd322d1d11c1455caed0618347008f557a61",
+          "product/prims/store/confirmation_schema.py": "8451bb4688ec21378cf243683aa46bc77482781a5b584f875a8c459961b35081",
+          "product/prims/store/confirmation_tx.py": "985d841d1a458d5aa631b812456765cb30fa1b868cd8ce9aac20203be5f64d12",
+          "product/prims/store/coordinator.py": "242e1a9fdb4643de8a4c7dc5661c3621d1ae26632b8c30b000719494df2c6964",
+          "product/prims/store/integrity.py": "1347e381262557ff88d1d59a2a8bb8b88f4754134fa63c36f24cedc7151e13d1",
+          "product/prims/store/kernel_guard.py": "32302043ac0ff3efcdb2ce20501cb745bf9732ed013a1f49db69179cb2825126",
+          "product/prims/store/lifecycle.py": "27b4d7cca9da825869d65ffd5c9d1ef6ad83ff29787529ba168a3f1d3854b21d",
+          "product/prims/store/operations.py": "668215e99005c0a74fcd519752d50fcf195ebacc91d48fb2f54d4c8c769c474b",
+          "product/tests/wp01/d10_worker.py": "355a40f1fba96bfa2a0357326703a72b5d04b8b51f98c64f3f13e1332afb475a",
+          "product/tests/wp01/test_d10_compatibility.py": "72218082d278019228b3260335a30fdea187b1820e641ac38719f87334b844bc",
+          "product/tests/wp01/test_d10_concurrency.py": "b31646d7db137f17bfab63507040dc17ba7110e7462befa21c101b266047e356",
+          "product/tests/wp01/test_d10_confirmation.py": "b4c291e7a73e7b3ce75f1e70d0fbb1627e2cc46160ea21df4fa1f008d07c0486",
+          "product/tests/wp01/test_d10_model.py": "7cd231250069ba0b75186b5a2921d0801e7d55423fc5cb0f507b4de6553e0a15",
+          "product/tests/wp01/test_d10_recovery.py": "a6c99adc0a74344dfff77bd734c02c4fd1c9492e5df7ce989c7dc8cba1e7897b"
+        },
+        "untracked": [
+          "product/prims/store/confirmation.py",
+          "product/prims/store/confirmation_schema.py",
+          "product/prims/store/confirmation_tx.py",
+          "product/tests/wp01/d10_worker.py",
+          "product/tests/wp01/test_d10_compatibility.py",
+          "product/tests/wp01/test_d10_concurrency.py",
+          "product/tests/wp01/test_d10_confirmation.py",
+          "product/tests/wp01/test_d10_model.py",
+          "product/tests/wp01/test_d10_recovery.py"
+        ]
+      }
+    },
+    {
+      "claim_id": "R1-A1-D17-01",
+      "task_id": "R1-A1",
+      "attempt": "R1-A1-D17-01",
+      "owner": "Codex Intelligence",
+      "continuation_of": "R1-A1-D16-01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "37e92728d417b96368468f476139e65d120d97dd",
+      "owner_approval_date_jst": "2026-12-22",
+      "baseline": "c4894b3ef49935d00042e3bff66d61a7f5045176",
+      "baseline_tree": "a6d0569ced1ef8d80558d220bbe26f168ea3bca8",
+      "local_branch": "task/R1-A1-D2-01-dev-request",
+      "workspace": "Reuse only the existing independent local checkout and branch. Preserve its reviewed unstaged changes. No checkout, reset, new branch, remote or ref change.",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. Owner submits once to the original session after dependencies are satisfied. No unattended or duplicate dispatch.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "risk": "critical",
+      "scope": "Implement opt-in, non-dispatching preview serialization and strict response inspection for the proposed Chat profile in the existing isolated codec. Preserve the single serializer and the old byte stream. No connector, existing send path, runtime activation, dependency or purity check changes.",
+      "allowed_paths": [
+        "product/prims/ai/https_adapter.py",
+        "product/tests/wp02/test_https_profile.py"
+      ],
+      "path_limit": "Only the existing adapter and one new WP02 test. No changes to send paths, purity rules, dependencies, shared interfaces, Store or UI.",
+      "dependencies": [
+        "D16 RP03 limited offline acceptance. Use the fixed synthetic T1 comparison independently. No dependency on the concurrent D17 lane."
+      ],
+      "requirements": [
+        "Provide explicit offline prims.chat-json/2 request preview and response inspection. Keep one serialization point and preserve v1 behavior and bytes.",
+        "Reproduce the exact synthetic body from inputs. Inspect complete HTTP 200 metadata, exact model, framing, content and proposal bytes. No connector or fallback.",
+        "Separate transport, schema and scientific outcomes. Keep original assertions and purity checks. Do not hard-code a vendor, model or example answer."
+      ],
+      "evidence": "Entry and exit inventories, bounded patch including new files, exact file hashes, synthetic comparisons, regression commands, outcomes and limitations outside Git.",
+      "checkpoint": "READY FOR TARGETED INDEPENDENT R1-A1-D17-01-R01 or HOLD. No activation, self-acceptance or release.",
+      "stop_criteria": [
+        "Stop affected work on conflicting ownership, identity or scope. Preserve evidence and report the exact gap.",
+        "Isolated synthetic inputs only. No live route, credentials, network, real data, original stores, spending, configuration changes or publication."
+      ],
+      "starting_overlay": {
+        "format": "Raw file SHA-256, two spaces, relative path and LF in ascending path order, UTF-8 without BOM.",
+        "manifest_sha256": "906ef55065899397894f3bf7875a167d718ea24254ecf28e6b64a756703cfd6f",
+        "files_sha256": {
+          "product/prims/ai/https_adapter.py": "cb7a8ea67ad1fbcdbafab39a04fb1c6edfee65eb193a480b68c705409fc4272d",
+          "product/prims/service/dev_confirmation.py": "2b9a21e1a963e8552e96b4f1c4e0e82a3d05d6d9d0ba8fb66faf2af908049cf5",
+          "product/prims/service/dev_disclosure.py": "a8ab99ecbf793e1175be8438cdd06502fd0a618c874114b139399dc6a6290c42",
+          "product/prims/service/dev_transport.py": "d28ec93a03bc6dca20b63dfe2cba17a6784963ae126dd7dd118fbccae6fb9a99",
+          "product/prims/service/request.py": "f205d88840fb3e7cf8037a5f0fda5cfb29ff24bd86e1f5f6cf595dd09fce5eac",
+          "product/tests/wp02/test_l1_dev_confirmation.py": "778699bab676e289c64e2601f2b7d6b168af1e459c594a8fa931b7c8a43f5c13",
+          "product/tests/wp02/test_l1_dev_disclosure.py": "9843abcc2c219a4084653343d0e4de303c5b4e85c1a0bc357876757fcb314620",
+          "product/tests/wp02/test_l1_dev_route.py": "31abf76d60875d7556441755c25d0a16b6dda119935bf0ff50cba987635acb50",
+          "product/tests/wp02/test_l1_dispatch.py": "88195cbe0e8efd9d22be8caf96ea105aea6ef155297a2adba7c709801a69d077",
+          "product/tests/wp02/test_l1_transport_integration.py": "1a270cb162254832e9091397a1c5cc401e0dc474282f4cc528e31d68c87f84d2",
+          "product/tests/wp02/test_transport_primitives.py": "3d1a267e538b7d7ba52a83802be4f78f03615138d2b8678aa5518ce4e3593b05"
+        },
+        "untracked": [
+          "product/prims/service/dev_confirmation.py",
+          "product/prims/service/dev_disclosure.py",
+          "product/prims/service/dev_transport.py",
+          "product/tests/wp02/test_l1_dev_confirmation.py",
+          "product/tests/wp02/test_l1_dev_disclosure.py",
+          "product/tests/wp02/test_l1_transport_integration.py"
+        ]
+      }
     }
   ],
   "ui01_continuation": {
