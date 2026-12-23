@@ -4627,6 +4627,72 @@
         },
         "untracked": []
       }
+    },
+    {
+      "claim_id": "R1-QT-D18-01-RP01",
+      "task_id": "R1-QT",
+      "attempt": "R1-QT-D18-01-RP01",
+      "owner": "Claude Application",
+      "continuation_of": "R1-QT-D18-01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "0357d96904eaddcd438a85a001894988b59cf9fd",
+      "owner_approval_date_jst": "2026-12-23",
+      "baseline": "642a0021785e040b036eddea85c35ffbf04795a6",
+      "baseline_tree": "23d61bee5d2553d94a2319d89f1c788246e0c456",
+      "local_branch": "task/R1-QT-01-workspace",
+      "workspace": "Reuse only the existing independent local checkout and branch. Preserve its reviewed unstaged changes. No checkout, reset, new branch, remote or ref change.",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. Owner submits once to the original session after dependencies are satisfied. No unattended or duplicate dispatch.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "risk": "critical",
+      "scope": "Repair both independent read-withdrawal findings C-R01-01 and C-R01-02, including the related delayed-result case C-R01-02-L. Protect the legacy request dialog, the read-only projection and workspace content after a refusal on the same or a different note.",
+      "allowed_paths": [
+        "product/prims/ui/qt/notes_page.py",
+        "product/prims/ui/qt/window.py",
+        "product/tests/wp06/qt/test_qt_workspace.py"
+      ],
+      "path_limit": "Only these three existing files for this repair, including window.py. Preserve all other D18 changes. No changes to common service, controller, bridge, model, translations, Tk, storage, transport, public interfaces, dependencies, permissions or governance.",
+      "dependencies": [
+        "Independent R1-QT-D18-01-R01 and D18-JOINT remain on HOLD. Preserve the D18 Qt exit. Compare with the 253-file Qt candidate 6a4e411296110d9dccaacdcd6a3b42d9b357337f93335fa3fa8df83a01b2af2e and the 256-file joint candidate 9798e77ce0494b862e02ca9a652119fa2f610de57488ecc4c001fe2b4dceecb3. Offline synthetic work only. No dependency on the separate evidence follow-up."
+      ],
+      "requirements": [
+        "On processing read denial, shield protected text, titles, digests, details and cached display values across pages and both dialog versions. Prevent new copy and accessibility retrieval, including hidden and reopened views and late callbacks. Do not alter the system clipboard.",
+        "Preserve request-specific error ownership and distinguish a missing attempt from proven domain withdrawal. Protect uncertain content until a fresh authorized read. Preserve unsaved input, valid offline legacy behavior, explicit selection, cancellation, safe outcome tracking and the strictly read-only v2 boundary.",
+        "Reproduce both findings on unchanged controls. Test the repaired Qt and joint copies in both languages. Include same-note and cross-note refusal, authorized recovery, old-result ordering, RP03 behavior, Qt and shared Tk regressions, and zero unintended writes, transmissions, retries or admissions."
+      ],
+      "evidence": "Entry and exit inventories, D18-relative patch and changed files, Qt and joint candidate manifests, per-ID regressions, bilingual timing and copy/accessibility observations, command exits, first failures, limitations and replay evidence with hashes outside Git.",
+      "checkpoint": "READY FOR TARGETED INDEPENDENT R1-QT-D18-01-R02 AND D18-JOINT RECHECK or HOLD. No self-acceptance, integration, activation or release.",
+      "stop_criteria": [
+        "Stop affected work on conflicts, identity drift, unapproved scope or any need to weaken existing guarantees. Preserve evidence and report the dependency.",
+        "Isolated synthetic development only. No real data, original stores, credentials, route activation, external transmission, new spending, host configuration changes or publication."
+      ],
+      "starting_overlay": {
+        "format": "Raw file SHA-256, two spaces, relative path and LF in ascending path order, UTF-8 without BOM.",
+        "manifest_sha256": "b9ae4dfe0ebec59a9800cec44f764e3e7e8aca96da814c019e41093fe83ee96c",
+        "files_sha256": {
+          "product/prims/ui/common/controller.py": "2ddadf4131772356caef7c6b219876bd19f22b685420905b6dd32ab63a80f455",
+          "product/prims/ui/common/service.py": "7800ebf0dbdd0b71f89f4ee7e07fb1277ae0288d03afb6efc6cd5083818cb7bd",
+          "product/prims/ui/qt/bridge.py": "658075ce63a4b88600e512fd7a47352f747cd8a0d1812f234a3edf4aeadd9940",
+          "product/prims/ui/qt/library_page.py": "080743ae098d33831fbc06e0c2ddc458905c871764c94e2eb7c8f5bfa2b64041",
+          "product/prims/ui/qt/model.py": "10224515bfd7d05616f9d0afe63a8b73461b824951e7672a4f44f67f09bcd66d",
+          "product/prims/ui/qt/notes_page.py": "c854402099cce3c2d46260e99e61edf72cdcfa86adc51f5df5e5d374d22479a7",
+          "product/prims/ui/qt/organize_page.py": "a28d6b2ab9a3a4e3b0d6e300abd6d45bc95b1cb35078ef86d34b6871706c6b1d",
+          "product/prims/ui/qt/strings.py": "a1d5b80173982e6e49f802bd8a169b0a4d4c6424d0afe7b1eb6bccd8f79208a2",
+          "product/prims/ui/qt/widgets.py": "850b540d322a6fc63cdb3a4d1289e4717d85a4af12b6fc6c32cf1a0f5df7d84e",
+          "product/prims/ui/qt/window.py": "6d0bd282ed5e6246f00e3a6f89dbefedf235ee84211bd072871bef1c84b32cfe",
+          "product/tests/wp06/qt/test_qt_model.py": "42f6e62d7d7a5cffeec4e4390391c6f862c0b727b9dc7b281e6cd1d6cbfb977e",
+          "product/tests/wp06/qt/test_qt_workspace.py": "69175215f93593d62d28849ee65d5772787fe786996fd8b62c3ee22b0fdc237b",
+          "product/tests/wp06/test_workspace_controller.py": "0193684b0e157d228ef11460e351c865a47e40b0078ce4f43e4f076cfe76786e"
+        },
+        "untracked": []
+      }
     }
   ],
   "ui01_continuation": {
