@@ -5109,6 +5109,205 @@
           "product/tests/wp02/test_l1_transport_integration.py"
         ]
       }
+    },
+    {
+      "claim_id": "R1-I01-D20-01-RP01",
+      "task_id": "R1-I01",
+      "attempt": "R1-I01-D20-01-RP01",
+      "owner": "Codex Foundation",
+      "continuation_of": "R1-I01-D20-01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "f65d7d79002cab6e073fc8c38676fae3f4d9eef6",
+      "owner_approval_date_jst": "2026-12-26",
+      "baseline": "c50c83a10459daac429dce0c1f5d540fd2d1e315",
+      "baseline_tree": "a916594b5bbffaa3508bea62285dce72dc7fed3f",
+      "local_branch": "task/R1-I01-D10-01-confirmation",
+      "workspace": "Reuse only the existing independent local checkout and branch. Preserve its reviewed unstaged changes. No checkout, reset, new branch, remote or ref change.",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. Owner submits once to the original session after dependencies are satisfied. No unattended or duplicate dispatch.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "risk": "critical",
+      "scope": "Repair D20 synthetic DEV 10020 instruction validation and sole consumption of the committed pre-write marker. Provide the private offline handoff to the fixed WP02 in-memory session and bind its outcome to the original execution.",
+      "allowed_paths": [
+        "product/prims/store/deepseek_ledger.py",
+        "product/prims/store/deepseek_tx.py",
+        "product/prims/service/_deepseek_joint.py",
+        "product/tests/wp01/test_deepseek_rp01.py"
+      ],
+      "path_limit": "Two existing D20 store modules plus one new private service orchestrator and one new WP01 test only. No public interface, schema, migration, activation, legacy behavior or WP02 edits.",
+      "dependencies": [
+        "R1-I01-D20-01 exact local D20 overlay preserved, D20 R01 findings and Control offline repair contract. Use the frozen D20 joint source as read-only reference. No dependency on concurrent edits."
+      ],
+      "requirements": [
+        "Reject NUL anywhere in instructions before quote, consumption or reservation, including otherwise coherent bytes and digests. Preserve existing valid inputs and D19 behavior.",
+        "Bind one original context, committed marker, receipt and current rights to a single private in-memory writer. No caller-issued evidence, alternate write path, transferable permission, second consumption or store-to-service dependency.",
+        "Keep original time anchors, raw epoch and synthetic-unit. Distinguish proposed fixture, validated offline readiness and actual activation. Preserve held amounts on uncertainty. No retry, release, refund, fabricated success or settlement.",
+        "Static review and synthetic pure-memory checks only. No database or SQLite operation, blocked test rerun, subprocess launcher, telemetry, network, credentials, real data, charge or publication. Keep database and same-store dynamic acceptance explicitly unverified."
+      ],
+      "evidence": "Entry and exit inventories, bounded patch and complete changed files, offline candidate manifest, test IDs, commands, observations, first failures and limitations with hashes outside Git.",
+      "checkpoint": "READY FOR TARGETED INDEPENDENT R1-I01-D20-01-R02 or HOLD. No acceptance, activation, merge or release.",
+      "stop_criteria": [
+        "Stop affected work on conflicts, identity drift, unapproved scope or any need to weaken existing guarantees. Preserve evidence and report the dependency.",
+        "Isolated synthetic development only. No real data, original stores, credentials, route activation, external transmission, new spending, host configuration changes or publication."
+      ],
+      "starting_overlay": {
+        "format": "Raw file SHA-256, two spaces, relative path and LF in ascending path order, UTF-8 without BOM.",
+        "manifest_sha256": "85216d6f6fa009e340c141439d0f599fbab795929ac905bd0c9a7ab6edfbf154",
+        "files_sha256": {
+          "product/prims/service/facade.py": "9f36755f773c3cd3837f73b4bf1713f96c7b53d85d2ac1bf47af646e637732ea",
+          "product/prims/store/confirmation.py": "e5be7629f8151dd419b5c851c0d2bd47405a597934f4b59ae020f44a4726bbb8",
+          "product/prims/store/confirmation_schema.py": "8451bb4688ec21378cf243683aa46bc77482781a5b584f875a8c459961b35081",
+          "product/prims/store/confirmation_tx.py": "943917d2c7e64b359e00a9038f8c0ab0c8ba929f21d94ad1836b481b906924a7",
+          "product/prims/store/coordinator.py": "e45e497d51044822e523bcd595579fe7108433ec9b0aa3b81590532e14e70506",
+          "product/prims/store/deepseek_ledger.py": "df8650fd5caac7296a303b07f1135f49fae4652d8ee906d8ef8188096daeb8b5",
+          "product/prims/store/deepseek_preview.py": "6bb583d7b233b84783a3cf91e4e399f22a583657951048b1954568f6a75d60f0",
+          "product/prims/store/deepseek_schema.py": "b9cb950d36867dca45ad822509c456997b67257dd262324c16772fc74ec7499c",
+          "product/prims/store/deepseek_tx.py": "9071ed9b8a3bac032931bdfeb9079b0f4b640f4802f20219565ad9e52734f38b",
+          "product/prims/store/https_profile.py": "459154ac477a734f1d49b9a54e7aa0893498e54d3e765a95decfba86dd040cef",
+          "product/prims/store/https_readback.py": "806a905ddeb55b68898a0b98cd2637f7cc8da5c7d8371c4ad2645410d912e82e",
+          "product/prims/store/integrity.py": "d04d898838e63ebe99e3c4132e2548c737bbc1722b96995f5bd8200c6bf4e25a",
+          "product/prims/store/kernel_guard.py": "c45adf3b279c5f341863003cacc65f83797d08f33d4dbdf04d9c201b3d8b085c",
+          "product/prims/store/lifecycle.py": "54a95f7f1eebf0e4cfdd0d1c86a082c2710ea65c0dcdfd129b1d05be5faf6737",
+          "product/prims/store/operations.py": "668215e99005c0a74fcd519752d50fcf195ebacc91d48fb2f54d4c8c769c474b",
+          "product/tests/wp01/d10_worker.py": "355a40f1fba96bfa2a0357326703a72b5d04b8b51f98c64f3f13e1332afb475a",
+          "product/tests/wp01/deepseek_worker.py": "7a49306767c2d2bd96710f5e98d7381fb59a238ed5b9df63df861ed0e0b3051f",
+          "product/tests/wp01/test_d10_compatibility.py": "72218082d278019228b3260335a30fdea187b1820e641ac38719f87334b844bc",
+          "product/tests/wp01/test_d10_concurrency.py": "b31646d7db137f17bfab63507040dc17ba7110e7462befa21c101b266047e356",
+          "product/tests/wp01/test_d10_confirmation.py": "b4c291e7a73e7b3ce75f1e70d0fbb1627e2cc46160ea21df4fa1f008d07c0486",
+          "product/tests/wp01/test_d10_model.py": "7cd231250069ba0b75186b5a2921d0801e7d55423fc5cb0f507b4de6553e0a15",
+          "product/tests/wp01/test_d10_recovery.py": "a6c99adc0a74344dfff77bd734c02c4fd1c9492e5df7ce989c7dc8cba1e7897b",
+          "product/tests/wp01/test_deepseek_compatibility.py": "3bdc4a832e1202ae6811e740bea41618fbc58301884b1491f6e715bcd3e399fc",
+          "product/tests/wp01/test_deepseek_concurrency.py": "405deabf8ce915a394dfefbbb2a0056ff20b5e7a98834deccb87878421524fc4",
+          "product/tests/wp01/test_deepseek_ledger.py": "fdbb19f0cdaeb278e951b5abfe247a0ad39b795d98a99b71bae75f94aafd9794",
+          "product/tests/wp01/test_deepseek_preview.py": "6eb64af86e55e11ccb3336ba1f615b6c3bbda947dfc60e06e5df85deb12fb61a",
+          "product/tests/wp01/test_deepseek_recovery.py": "4cee933ea209bf23ec3acd6a89eef011ce21d3f4d392780c09f2c65d07709baa",
+          "product/tests/wp01/test_https_profile.py": "c7053029a48d9fb9510c198a2db98c5308c3fb54d9a82f4b405c0b507981e48a",
+          "product/tests/wp01/test_https_readback.py": "16b77d5adc863d1bb5f051b04770ba043ec98eeeb372634c63fec482a6636356"
+        },
+        "untracked": [
+          "product/prims/store/confirmation.py",
+          "product/prims/store/confirmation_schema.py",
+          "product/prims/store/confirmation_tx.py",
+          "product/prims/store/deepseek_ledger.py",
+          "product/prims/store/deepseek_preview.py",
+          "product/prims/store/deepseek_schema.py",
+          "product/prims/store/deepseek_tx.py",
+          "product/prims/store/https_profile.py",
+          "product/prims/store/https_readback.py",
+          "product/tests/wp01/d10_worker.py",
+          "product/tests/wp01/deepseek_worker.py",
+          "product/tests/wp01/test_d10_compatibility.py",
+          "product/tests/wp01/test_d10_concurrency.py",
+          "product/tests/wp01/test_d10_confirmation.py",
+          "product/tests/wp01/test_d10_model.py",
+          "product/tests/wp01/test_d10_recovery.py",
+          "product/tests/wp01/test_deepseek_compatibility.py",
+          "product/tests/wp01/test_deepseek_concurrency.py",
+          "product/tests/wp01/test_deepseek_ledger.py",
+          "product/tests/wp01/test_deepseek_preview.py",
+          "product/tests/wp01/test_deepseek_recovery.py",
+          "product/tests/wp01/test_https_profile.py",
+          "product/tests/wp01/test_https_readback.py"
+        ]
+      }
+    },
+    {
+      "claim_id": "R1-A1-D20-01-RP01",
+      "task_id": "R1-A1",
+      "attempt": "R1-A1-D20-01-RP01",
+      "owner": "Codex Intelligence",
+      "continuation_of": "R1-A1-D20-01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "f65d7d79002cab6e073fc8c38676fae3f4d9eef6",
+      "owner_approval_date_jst": "2026-12-26",
+      "baseline": "c4894b3ef49935d00042e3bff66d61a7f5045176",
+      "baseline_tree": "a6d0569ced1ef8d80558d220bbe26f168ea3bca8",
+      "local_branch": "task/R1-A1-D2-01-dev-request",
+      "workspace": "Reuse only the existing independent local checkout and branch. Preserve its reviewed unstaged changes. No checkout, reset, new branch, remote or ref change.",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. Owner submits once to the original session after dependencies are satisfied. No unattended or duplicate dispatch.",
+      "merge_rules": "Local, unstaged candidate only. No staging, commits, pushes, merges, publication, or updates to main or integration. Retain historical refs.",
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "risk": "critical",
+      "scope": "Repair the D20 private synthetic session clock, earliest grant expiry, shared budget and identity checks, and single-use in-memory channel handoff. No live transport.",
+      "allowed_paths": [
+        "product/prims/service/deepseek_session.py",
+        "product/prims/service/deepseek_channel.py",
+        "product/tests/wp02/test_deepseek_session.py",
+        "product/tests/wp02/test_deepseek_channel.py"
+      ],
+      "path_limit": "Only the four existing private D20 session, channel and WP02 test files. No changes to frozen D19 code, public interfaces, WP01, activation or other transports.",
+      "dependencies": [
+        "R1-A1-D20-01 exact local D20 overlay preserved, D20 R01 findings and Control offline repair contract. Use the frozen D20 joint source as read-only reference. No dependency on concurrent edits."
+      ],
+      "requirements": [
+        "Carry one nondecreasing monotonic floor across validation, write, replay and frame return. Enforce the earliest applicable exclusive deadline against both UTC and monotonic elapsed time from the original binding. Reject rollback or unknown time.",
+        "Require the canonical synthetic-unit, original 32 lowercase hex epoch and complete verified offline facts. No aliases, invented rights, conflation of proposed fixture with active route or rebuilding grants from confirmation time.",
+        "Consume only the bound private continuation for joint writes through one fixed memory channel. Refuse reentry or reuse including changed keys. Preserve framing, redaction, post-write uncertainty, no retry and no automatic release.",
+        "Static review and synthetic pure-memory checks only. No database or SQLite operation, blocked test rerun, subprocess launcher, telemetry, network, credentials, real data, charge or publication. Keep database and same-store dynamic acceptance explicitly unverified."
+      ],
+      "evidence": "Entry and exit inventories, bounded patch and complete changed files, offline candidate manifest, test IDs, commands, observations, first failures and limitations with hashes outside Git.",
+      "checkpoint": "READY FOR TARGETED INDEPENDENT R1-A1-D20-01-R02 or HOLD. No acceptance, activation, merge or release.",
+      "stop_criteria": [
+        "Stop affected work on conflicts, identity drift, unapproved scope or any need to weaken existing guarantees. Preserve evidence and report the dependency.",
+        "Isolated synthetic development only. No real data, original stores, credentials, route activation, external transmission, new spending, host configuration changes or publication."
+      ],
+      "starting_overlay": {
+        "format": "Raw file SHA-256, two spaces, relative path and LF in ascending path order, UTF-8 without BOM.",
+        "manifest_sha256": "ef63d9336c8690029fcf121afc12cd9f67f041319a2cb72a0937e2c655300142",
+        "files_sha256": {
+          "product/prims/ai/https_adapter.py": "a03a5476f52a8892fea9ee96de2febacd2accbd794cae5975be8167e1783b759",
+          "product/prims/service/deepseek_channel.py": "77827c52a5288745f3d0d22e66c4e021a089f8567e46a17bd017b6e56a3ff47f",
+          "product/prims/service/deepseek_exchange.py": "d86163bd7b9a948f12d18e814b3adf03d88589931c9acb7f469828a7166f0a81",
+          "product/prims/service/deepseek_framing.py": "31de1e2a117ca2fc702ac80ea81e78d0a5f98d4f32655eea25f33762a55e8cc9",
+          "product/prims/service/deepseek_session.py": "96357cd7eae3c5d202f4cdd181aafe73a96fac9824500f655b4d24c4bb45a091",
+          "product/prims/service/dev_confirmation.py": "2b9a21e1a963e8552e96b4f1c4e0e82a3d05d6d9d0ba8fb66faf2af908049cf5",
+          "product/prims/service/dev_disclosure.py": "a8ab99ecbf793e1175be8438cdd06502fd0a618c874114b139399dc6a6290c42",
+          "product/prims/service/dev_transport.py": "d28ec93a03bc6dca20b63dfe2cba17a6784963ae126dd7dd118fbccae6fb9a99",
+          "product/prims/service/request.py": "f205d88840fb3e7cf8037a5f0fda5cfb29ff24bd86e1f5f6cf595dd09fce5eac",
+          "product/tests/wp02/test_deepseek_channel.py": "0d94e50408b4abd19ebeb0ab678d527dde9342c01fdf8b0533553472be6aab14",
+          "product/tests/wp02/test_deepseek_exchange.py": "c9f43af5f98607c5165c68473191138905b27745c0e37c7ab2f4534c6a5687a8",
+          "product/tests/wp02/test_deepseek_session.py": "21eb0d0b8810c8fb5efaf92c02596ef84a24817a3a6eeab0478fe5f16640aa73",
+          "product/tests/wp02/test_https_handoff.py": "44d09efecbf8e2bd96ae83266150f2cef6d65102f2a391d8986ff980f522e615",
+          "product/tests/wp02/test_https_profile.py": "b1067c0b5b446b600d42c3287512f8667943b2df19e07060872421829bdaab72",
+          "product/tests/wp02/test_l1_dev_confirmation.py": "778699bab676e289c64e2601f2b7d6b168af1e459c594a8fa931b7c8a43f5c13",
+          "product/tests/wp02/test_l1_dev_disclosure.py": "9843abcc2c219a4084653343d0e4de303c5b4e85c1a0bc357876757fcb314620",
+          "product/tests/wp02/test_l1_dev_route.py": "31abf76d60875d7556441755c25d0a16b6dda119935bf0ff50cba987635acb50",
+          "product/tests/wp02/test_l1_dispatch.py": "88195cbe0e8efd9d22be8caf96ea105aea6ef155297a2adba7c709801a69d077",
+          "product/tests/wp02/test_l1_transport_integration.py": "1a270cb162254832e9091397a1c5cc401e0dc474282f4cc528e31d68c87f84d2",
+          "product/tests/wp02/test_transport_primitives.py": "3d1a267e538b7d7ba52a83802be4f78f03615138d2b8678aa5518ce4e3593b05"
+        },
+        "untracked": [
+          "product/prims/service/deepseek_channel.py",
+          "product/prims/service/deepseek_exchange.py",
+          "product/prims/service/deepseek_framing.py",
+          "product/prims/service/deepseek_session.py",
+          "product/prims/service/dev_confirmation.py",
+          "product/prims/service/dev_disclosure.py",
+          "product/prims/service/dev_transport.py",
+          "product/tests/wp02/test_deepseek_channel.py",
+          "product/tests/wp02/test_deepseek_exchange.py",
+          "product/tests/wp02/test_deepseek_session.py",
+          "product/tests/wp02/test_https_handoff.py",
+          "product/tests/wp02/test_https_profile.py",
+          "product/tests/wp02/test_l1_dev_confirmation.py",
+          "product/tests/wp02/test_l1_dev_disclosure.py",
+          "product/tests/wp02/test_l1_transport_integration.py"
+        ]
+      }
     }
   ],
   "ui01_continuation": {
