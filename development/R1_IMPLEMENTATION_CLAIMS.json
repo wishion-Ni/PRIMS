@@ -6712,6 +6712,104 @@
         "Stop affected work on conflicts, identity drift, unapproved scope or any need to weaken existing guarantees. Preserve evidence and report the dependency.",
         "Isolated synthetic development only. No real data, original stores, credentials, route activation, external transmission, new spending, host configuration changes or publication."
       ]
+    },
+    {
+      "claim_id": "R1-N01-D25-02",
+      "task_id": "R1-N01",
+      "attempt": "R1-N01-D25-02",
+      "owner": "Runtime A",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "a2778ac4b558db52030c4b0f395b786fa6f63eb6",
+      "owner_approval_date_jst": "2026-12-27",
+      "baseline": "a2778ac4b558db52030c4b0f395b786fa6f63eb6",
+      "baseline_tree": "8ad425c072af963b49a82392d4a05c8b7360fbe3",
+      "workspace": "Separate D25 R local source kit only. No checkout or product worktree. Original D25 submissions and the original independent review remain unchanged.",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. Owner submits once to the original session after dependencies are satisfied. No unattended or duplicate dispatch.",
+      "merge_rules": "Local source-only handoff for independent review. No staged Git files, commits, releases, installer, persistent registration or changes to product trees.",
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "risk": "critical",
+      "scope": "D25 supplement to R1-N01-D25-01. Complete runtime packaging and the source connection on an isolated copy of the sealed launcher. Include a real build path for the reviewed joint inputs, freshness, terminal constraints and conservative result handling.",
+      "allowed_paths": [
+        "product/native/d25/Launch.cs",
+        "product/native/d25/Authority.cs",
+        "product/native/d25/PythonRuntime.cs",
+        "product/native/d25/build.py",
+        "product/tests/native/test_launch.py",
+        "product/native/d25/Runtime.sha256"
+      ],
+      "path_limit": "Five replacements of sealed launcher texts in the separate kit and one new runtime inventory. No edits in the original handoff or the Python application.",
+      "dependencies": [
+        "R1-N01-D25-01 sealed launcher sources with R1-A1-D25-01 on the fixed 297-file snapshot. This is only a build input. Final review requires the exact independent joint assembly including R1-I01-D25-01. No active peer trees.",
+        "Use only existing local platform facilities and the installed Python runtime. No download, installation, new service, external resource or host change."
+      ],
+      "requirements": [
+        "Rebuild the isolated Python environment with the required console and HTTPS dependencies. Use the real embedded entry and verified joint bytes. No fallback to an ambient installation.",
+        "Check fresh observations, unique attempt, independent facts and terminal state. Preserve exact, redacted outcomes and unknown delivery. Test default denial and a complete isolated synthetic route.",
+        "Compile and test only disposable, offline, inert examples. No live authorization, real accounts, secrets, provider traffic, host configuration, real data, production activation or spending.",
+        "Independent delta review and a source rebuild against the final joint identity are required before any separate owner decision. No bypass of historical restrictions."
+      ],
+      "evidence": "Original sources, exact identities, reproducible isolated build, independent interface examples, synthetic regression results, outstanding operational prerequisites and handoff. No binaries or private configuration.",
+      "checkpoint": "READY FOR TARGETED INDEPENDENT R1-N01-D25-02-R01 or HOLD. No activation, merge or release.",
+      "stop_criteria": [
+        "Stop affected work on conflicts, identity drift, unapproved scope or any need to weaken existing guarantees. Preserve evidence and report the dependency.",
+        "Isolated synthetic development only. No real data, original stores, credentials, route activation, external transmission, new spending, host configuration changes or publication."
+      ]
+    },
+    {
+      "claim_id": "R1-N02-D25-01",
+      "task_id": "R1-N02",
+      "attempt": "R1-N02-D25-01",
+      "owner": "Codex Intelligence (local sources only)",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "a2778ac4b558db52030c4b0f395b786fa6f63eb6",
+      "owner_approval_date_jst": "2026-12-27",
+      "baseline": "a2778ac4b558db52030c4b0f395b786fa6f63eb6",
+      "baseline_tree": "8ad425c072af963b49a82392d4a05c8b7360fbe3",
+      "workspace": "Separate D25 P local source kit only. No checkout or product worktree. Original D25 submissions and the original independent review remain unchanged.",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Registration only. Owner submits once to the original session after dependencies are satisfied. No unattended or duplicate dispatch.",
+      "merge_rules": "Local source-only handoff for independent review. No staged Git files, commits, releases, installer, persistent registration or changes to product trees.",
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "risk": "critical",
+      "scope": "D25 supplement. Complete the independent local approval and current-observation providers expected by the sealed Windows launcher. Include an explicit one-attempt operator workflow, role-specific source reads, loss and retirement handling, and offline tests.",
+      "allowed_paths": [
+        "product/native/d25/source/OwnerApproval.cs",
+        "product/native/d25/source/Current.cs",
+        "product/native/d25/source/Broker.cs",
+        "product/native/d25/source/Publication.cs",
+        "product/native/d25/source/build_sources.py",
+        "product/tests/native/test_sources.py"
+      ],
+      "path_limit": "Six new text files in the separate kit only. No changes in the original launcher, runtime or Python application.",
+      "dependencies": [
+        "R1-N01-D25-01 sealed launcher sources with R1-A1-D25-01 on the fixed 297-file snapshot. This is only a build input. Final review requires the exact independent joint assembly including R1-I01-D25-01. No active peer trees.",
+        "Use only existing local platform facilities and the installed Python runtime. No download, installation, new service, external resource or host change."
+      ],
+      "requirements": [
+        "Implement both independent sources and the existing typed local handoff. Current facts must be observed anew. No approval by ambient state, test fixtures, arguments or informal files.",
+        "Provide real source and operator integration points, closed by default. Prove invalidation, expiry, revocation, concurrency and interruption behavior with synthetic data. Do not create or use an operational authorization.",
+        "Compile and test only disposable, offline, inert examples. No live authorization, real accounts, secrets, provider traffic, host configuration, real data, production activation or spending.",
+        "Independent delta review and a source rebuild against the final joint identity are required before any separate owner decision. No bypass of historical restrictions."
+      ],
+      "evidence": "Original sources, exact identities, reproducible isolated build, independent interface examples, synthetic regression results, outstanding operational prerequisites and handoff. No binaries or private configuration.",
+      "checkpoint": "READY FOR TARGETED INDEPENDENT R1-N02-D25-01-R01 or HOLD. No activation, merge or release.",
+      "stop_criteria": [
+        "Stop affected work on conflicts, identity drift, unapproved scope or any need to weaken existing guarantees. Preserve evidence and report the dependency.",
+        "Isolated synthetic development only. No real data, original stores, credentials, route activation, external transmission, new spending, host configuration changes or publication."
+      ]
     }
   ],
   "ui01_continuation": {
