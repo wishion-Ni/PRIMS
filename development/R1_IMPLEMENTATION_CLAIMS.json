@@ -6810,6 +6810,155 @@
         "Stop affected work on conflicts, identity drift, unapproved scope or any need to weaken existing guarantees. Preserve evidence and report the dependency.",
         "Isolated synthetic development only. No real data, original stores, credentials, route activation, external transmission, new spending, host configuration changes or publication."
       ]
+    },
+    {
+      "claim_id": "R1-N01-D27-01",
+      "task_id": "R1-N01",
+      "attempt": "R1-N01-D27-01",
+      "owner": "Native runtime R",
+      "continuation_of": "R1-N01-D25-02",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "f4796beb2ba2fcb9e2699f8bc8090a617d7f7c80",
+      "owner_approval_date_jst": "2026-12-27",
+      "baseline": "f4796beb2ba2fcb9e2699f8bc8090a617d7f7c80",
+      "baseline_tree": "901fa13de40640864152d54f8bea1449c78d153d",
+      "source_manifest_sha256": "9ad33dec73f5eaadbf68df840853938bff2cbcb22ca06dae118bcd21ad2a413e",
+      "workspace": "Separate D27 R source kit. Offline synthetic engineering on an isolated copy only. No edits in historical worktrees, submissions or review records.",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Coordinator registration only. Owner submits one execution prompt per assigned lane. Never dispatch unattended or start duplicate writers.",
+      "merge_rules": "Local source-only handoff for independent review. No staged Git files, commits, releases, installer, persistent registration or changes to product trees.",
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "risk": "critical",
+      "scope": "Implement the runtime side of the two-process T1 design. Independently observe runtime facts, bind the reviewed build and preserve the private embedded Python interface. Provide reproducible offline pairing and closed-start build targets.",
+      "allowed_paths": [
+        "product/native/d25/Launch.cs",
+        "product/native/d25/Authority.cs",
+        "product/native/d25/PythonRuntime.cs",
+        "product/native/d25/build.py",
+        "product/tests/native/test_launch.py",
+        "product/native/d25/Runtime.sha256"
+      ],
+      "path_limit": "Replace only these 6 existing source and test files in the offline kit. No new product paths or changes in adjacent packages.",
+      "dependencies": [
+        "Sealed development snapshot containing the D25 runtime, review workflow and receipt changes, 309 source entries. Independent same-version assembly of all three D27 deltas required for review.",
+        "D26 offline design disposition. No inheritance of operational approval from earlier work. Use existing local toolchain only."
+      ],
+      "requirements": [
+        "Preserve the closed default. Distinguish application, installation and source identity. Demonstrate a fresh observation on each required check, with unknown or withdrawn evidence stopping the attempt.",
+        "Build the synthetic two-process test path separately. Share product decision logic, use only inert fixtures and record the limits of the test. No production enablement.",
+        "No external calls, private data, usable grants, real accounts, credentials, expenditure, installation or release. Same-version independent review and separate owner approval remain mandatory."
+      ],
+      "evidence": "Full scoped text delta, exact base and candidate identities, reproducible isolated tests, original observations, known limitations and handoff. No binaries or personal information.",
+      "checkpoint": "READY FOR TARGETED INDEPENDENT R1-N01-D27-01-R01 or HOLD. No activation, merge or release.",
+      "stop_criteria": [
+        "Stop affected work on conflicts, identity drift, unapproved scope or any need to weaken existing guarantees. Preserve evidence and report the dependency.",
+        "Isolated synthetic development only. No real data, original stores, credentials, route activation, external transmission, new spending, host configuration changes or publication."
+      ]
+    },
+    {
+      "claim_id": "R1-N02-D27-01",
+      "task_id": "R1-N02",
+      "attempt": "R1-N02-D27-01",
+      "owner": "Native review workflow P",
+      "continuation_of": "R1-N02-D25-01",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "f4796beb2ba2fcb9e2699f8bc8090a617d7f7c80",
+      "owner_approval_date_jst": "2026-12-27",
+      "baseline": "f4796beb2ba2fcb9e2699f8bc8090a617d7f7c80",
+      "baseline_tree": "901fa13de40640864152d54f8bea1449c78d153d",
+      "source_manifest_sha256": "9ad33dec73f5eaadbf68df840853938bff2cbcb22ca06dae118bcd21ad2a413e",
+      "workspace": "Separate D27 P source kit. Offline synthetic engineering on an isolated copy only. No edits in historical worktrees, submissions or review records.",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Coordinator registration only. Owner submits one execution prompt per assigned lane. Never dispatch unattended or start duplicate writers.",
+      "merge_rules": "Local source-only handoff for independent review. No staged Git files, commits, releases, installer, persistent registration or changes to product trees.",
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "risk": "critical",
+      "scope": "Implement the review and withdrawal side of the two-process T1 design. Replace the extra local issuer-program dependency with explicit evidence requirements. Keep intent, current facts and the three rights distinct.",
+      "allowed_paths": [
+        "product/native/d25/source/OwnerApproval.cs",
+        "product/native/d25/source/Current.cs",
+        "product/native/d25/source/Broker.cs",
+        "product/native/d25/source/Publication.cs",
+        "product/native/d25/source/build_sources.py",
+        "product/tests/native/test_sources.py"
+      ],
+      "path_limit": "Replace only these 6 existing source and test files in the offline kit. No new product paths or changes in adjacent packages.",
+      "dependencies": [
+        "Sealed development snapshot containing the D25 runtime, review workflow and receipt changes, 309 source entries. Independent same-version assembly of all three D27 deltas required for review.",
+        "D26 offline design disposition. No inheritance of operational approval from earlier work. Use existing local toolchain only."
+      ],
+      "requirements": [
+        "Complete review before pairing, support cancellation and expiry, and keep withdrawal effective. Require independent evidence for account, permission and price. Never infer evidence from a local confirmation or duplicate approval.",
+        "Verify independent source loss, cancellation and a normal synthetic handoff. Keep real operation closed without independently verified sources.",
+        "No external calls, private data, usable grants, real accounts, credentials, expenditure, installation or release. Same-version independent review and separate owner approval remain mandatory."
+      ],
+      "evidence": "Full scoped text delta, exact base and candidate identities, reproducible isolated tests, original observations, known limitations and handoff. No binaries or personal information.",
+      "checkpoint": "READY FOR TARGETED INDEPENDENT R1-N02-D27-01-R01 or HOLD. No activation, merge or release.",
+      "stop_criteria": [
+        "Stop affected work on conflicts, identity drift, unapproved scope or any need to weaken existing guarantees. Preserve evidence and report the dependency.",
+        "Isolated synthetic development only. No real data, original stores, credentials, route activation, external transmission, new spending, host configuration changes or publication."
+      ]
+    },
+    {
+      "claim_id": "R1-I01-D27-01",
+      "task_id": "R1-I01",
+      "attempt": "R1-I01-D27-01",
+      "owner": "Foundation application lifecycle F",
+      "replaces": "R1-I01-D25-01",
+      "disposition": "Prior attempt retired without integration. Preserve its evidence. The new writer works only on the pinned synthetic kit, with no permission to resume the previous working tree or modify old artifacts.",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "f4796beb2ba2fcb9e2699f8bc8090a617d7f7c80",
+      "owner_approval_date_jst": "2026-12-27",
+      "baseline": "f4796beb2ba2fcb9e2699f8bc8090a617d7f7c80",
+      "baseline_tree": "901fa13de40640864152d54f8bea1449c78d153d",
+      "source_manifest_sha256": "9ad33dec73f5eaadbf68df840853938bff2cbcb22ca06dae118bcd21ad2a413e",
+      "workspace": "Separate D27 F source kit. Offline synthetic engineering on an isolated copy only. No edits in historical worktrees, submissions or review records.",
+      "pinned_interface": {
+        "revision": "wp01-i1/7",
+        "commit": "0dcf830fcbc19cd4b7b86cedeb1b591946ee8df8",
+        "tree": "c54c3de33ac7dc8cfeb257bb5410c9e99a3c5ab1",
+        "schema_digest": "sha256:c1ab510bb5e5c2cf3ff41388bfb331210e8e52180dd2c47ffedfd262358f3b6d",
+        "historical_receipt_digest": "sha256:85bcb69bc4159b69bffa3cb92cdfb399d630ddf5ceaf9a623c9501d32e7963e9"
+      },
+      "dispatch": "Coordinator registration only. Owner submits one execution prompt per assigned lane. Never dispatch unattended or start duplicate writers.",
+      "merge_rules": "Local source-only handoff for independent review. No staged Git files, commits, releases, installer, persistent registration or changes to product trees.",
+      "retained_obligations": "Keep L1, frozen wp01-i1/7, B01-SC-01, O-1 and V-07. Preserve the existing synthetic Qt store and all seven notes. No acceptance or release implied.",
+      "risk": "critical",
+      "scope": "Correct the application lifecycle for the fixed T1 workflow. Enforce expiry and cancellation across confirmation, response handling and read-only display. Align response field-name compatibility and verify callback compatibility before user input.",
+      "allowed_paths": [
+        "product/prims/service/_deepseek_pilot.py",
+        "product/prims/service/_deepseek_issue.py",
+        "product/tests/wp01/test_deepseek_pilot.py",
+        "product/tests/wp01/test_deepseek_issue.py"
+      ],
+      "path_limit": "Replace only these 4 existing source and test files in the offline kit. No new product paths or changes in adjacent packages.",
+      "dependencies": [
+        "Sealed development snapshot containing the D25 runtime, review workflow and receipt changes, 309 source entries. Independent same-version assembly of all three D27 deltas required for review.",
+        "D26 offline design disposition. No inheritance of operational approval from earlier work. Use existing local toolchain only."
+      ],
+      "requirements": [
+        "D24-11-01: use a single history of elapsed time and wall time across the fixed attempt. Expired or withdrawn results cannot reappear. Independently check compatibility with the sealed receipt changes and D24-11-02.",
+        "Preserve the supported response grammar and existing input constraints. Cover inclusive and exclusive boundary examples, normal observations, cancellation, delayed delivery and an unknown outcome without retry.",
+        "No external calls, private data, usable grants, real accounts, credentials, expenditure, installation or release. Same-version independent review and separate owner approval remain mandatory."
+      ],
+      "evidence": "Full scoped text delta, exact base and candidate identities, reproducible isolated tests, original observations, known limitations and handoff. No binaries or personal information.",
+      "checkpoint": "READY FOR TARGETED INDEPENDENT R1-I01-D27-01-R01 or HOLD. No activation, merge or release.",
+      "stop_criteria": [
+        "Stop affected work on conflicts, identity drift, unapproved scope or any need to weaken existing guarantees. Preserve evidence and report the dependency.",
+        "Isolated synthetic development only. No real data, original stores, credentials, route activation, external transmission, new spending, host configuration changes or publication."
+      ]
     }
   ],
   "ui01_continuation": {
