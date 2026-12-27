@@ -6136,6 +6136,51 @@
           "product/tests/wp02/test_l1_transport_integration.py"
         ]
       }
+    },
+    {
+      "claim_id": "AC01-A01",
+      "task_id": "AC01",
+      "attempt": "AC01-A01",
+      "owner": "Acquisition Lab contributor",
+      "status": "reserved_authorized",
+      "authorization_parent_main": "f729233024b9201eca6ebf680a7b1d739643ac8e",
+      "owner_approval_date_jst": "2026-12-27",
+      "baseline": "f729233024b9201eca6ebf680a7b1d739643ac8e",
+      "baseline_tree": "ea4918a7ed710fd84009b2f5761ee783aae712f3",
+      "local_branch": "work/ac01",
+      "workspace": "One separate checkout of this public repository. First the coordinator records this reservation, then adds the pinned task packet on work/ac01 only. Use that packet commit or a verified in-scope descendant. Do not rebase on later main.",
+      "packet": "experiments/ac01/README.md",
+      "seed_sha256": "e57852cbe9ade08c17c60e7843432aef1c7e432276304c31e6353e0fb759e6eb",
+      "seed_checker_sha256": "7680787b57ad7ee5c96b3db4ef7cb68f740493c5077a4503813dd366603007c9",
+      "dispatch": "One owner-supplied prompt starts or resumes the same attempt. No unattended dispatch, duplicate writer or assumed account permission.",
+      "risk": "research",
+      "scope": "Standalone, synthetic acquisition manifest coverage demonstrator and regression cases. Reference REQ-DATA-004. No WP04 implementation, file intake, common interface or release dependency.",
+      "allowed_paths": [
+        "experiments/ac01/CHECKPOINT.md",
+        "experiments/ac01/acquisition.py",
+        "experiments/ac01/cli.py",
+        "experiments/ac01/compare.py",
+        "experiments/ac01/report.py",
+        "experiments/ac01/HANDOFF.md",
+        "experiments/ac01/tests/**",
+        "experiments/ac01/examples/**",
+        "experiments/ac01/docs/**",
+        "experiments/ac01/bench/**"
+      ],
+      "path_limit": "Contributor scope only. Preserve all seed materials except CHECKPOINT.md. Local ignored out/ is for handoff archives only. No product, governance, workflow, other branch, dependency, settings or real data changes.",
+      "dependencies": [
+        "Owner-dispatched task, matching active claim, approved packet and synthetic fixtures only. No product checkout dependencies."
+      ],
+      "requirements": [
+        "Use only the approved isolated task directory and Python standard library. Follow the pinned stages M1 through M7. Record tests, failures, next action and limitations at each checkpoint.",
+        "Keep presence, content evidence, duplicate events and scientific identity distinct. No real file discovery, supplier API, credentials, external service, additional spending or automation."
+      ],
+      "merge_rules": "Only reviewed, public-safe, scoped fast-forward contributions to work/ac01 with existing write access. Otherwise retain local progress and a reviewable offline handoff. No changes to main or integration by the contributor. No automatic merge or permission grant.",
+      "evidence": "Reproducible examples, independent synthetic tests, progress and handoff. Preserve the exact candidate revision or archive digest for review.",
+      "checkpoint": "M1 independently useful. M2-M7 incrementally reviewable. Final disposition ready for review or blocked. No product acceptance.",
+      "stop_criteria": [
+        "Stop affected actions for withdrawn scope, changed seed, unsafe data, writer conflict or divergent remote history. No authority to extend scope. Stop at completion of M7."
+      ]
     }
   ],
   "ui01_continuation": {
