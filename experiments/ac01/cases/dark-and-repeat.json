@@ -1,0 +1,149 @@
+{
+  "stage": 3,
+  "id": "dark-and-repeat",
+  "input": {
+    "schema": "acq-input/1",
+    "run": "demo-01",
+    "snapshot": "dark-and-repeat",
+    "scan": "full",
+    "plan": [
+      {
+        "slot": "p1",
+        "role": "signal",
+        "delay_fs": -200
+      },
+      {
+        "slot": "p2",
+        "role": "signal",
+        "delay_fs": 0
+      },
+      {
+        "slot": "p3",
+        "role": "signal",
+        "delay_fs": 200
+      },
+      {
+        "slot": "p4",
+        "role": "signal",
+        "delay_fs": 400
+      },
+      {
+        "slot": "p5",
+        "role": "signal",
+        "delay_fs": 600
+      },
+      {
+        "slot": "again",
+        "role": "signal",
+        "delay_fs": 200
+      },
+      {
+        "slot": "black",
+        "role": "dark",
+        "delay_fs": null
+      }
+    ],
+    "observations": [
+      {
+        "slot": "p1",
+        "event": "obs-1",
+        "native_name": "frame_001.dat",
+        "evidence": "verified",
+        "content_tag": "tag-1"
+      },
+      {
+        "slot": "p2",
+        "event": "obs-2",
+        "native_name": "frame_002.dat",
+        "evidence": "verified",
+        "content_tag": "tag-2"
+      },
+      {
+        "slot": "p3",
+        "event": "obs-3",
+        "native_name": "frame_003.dat",
+        "evidence": "verified",
+        "content_tag": "tag-3"
+      },
+      {
+        "slot": "p4",
+        "event": "obs-4",
+        "native_name": "frame_004.dat",
+        "evidence": "verified",
+        "content_tag": "tag-4"
+      },
+      {
+        "slot": "p5",
+        "event": "obs-5",
+        "native_name": "frame_005.dat",
+        "evidence": "verified",
+        "content_tag": "tag-5"
+      },
+      {
+        "slot": "again",
+        "event": "obs-6",
+        "native_name": "frame_006.dat",
+        "evidence": "verified",
+        "content_tag": "tag-6"
+      }
+    ]
+  },
+  "expected": {
+    "schema": "acq-report/1",
+    "run": "demo-01",
+    "snapshot": "dark-and-repeat",
+    "coverage": "partial",
+    "expected": 7,
+    "verified": 6,
+    "slots": [
+      {
+        "slot": "p1",
+        "state": "verified",
+        "events": [
+          "obs-1"
+        ]
+      },
+      {
+        "slot": "p2",
+        "state": "verified",
+        "events": [
+          "obs-2"
+        ]
+      },
+      {
+        "slot": "p3",
+        "state": "verified",
+        "events": [
+          "obs-3"
+        ]
+      },
+      {
+        "slot": "p4",
+        "state": "verified",
+        "events": [
+          "obs-4"
+        ]
+      },
+      {
+        "slot": "p5",
+        "state": "verified",
+        "events": [
+          "obs-5"
+        ]
+      },
+      {
+        "slot": "again",
+        "state": "verified",
+        "events": [
+          "obs-6"
+        ]
+      },
+      {
+        "slot": "black",
+        "state": "missing_at_scan",
+        "events": []
+      }
+    ],
+    "unplanned": []
+  }
+}

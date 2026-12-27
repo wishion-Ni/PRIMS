@@ -1,0 +1,74 @@
+{
+  "stage": 2,
+  "id": "denied",
+  "input": {
+    "schema": "acq-input/1",
+    "run": "demo-01",
+    "snapshot": "denied",
+    "scan": "denied",
+    "plan": [
+      {
+        "slot": "p1",
+        "role": "signal",
+        "delay_fs": -200
+      },
+      {
+        "slot": "p2",
+        "role": "signal",
+        "delay_fs": 0
+      },
+      {
+        "slot": "p3",
+        "role": "signal",
+        "delay_fs": 200
+      },
+      {
+        "slot": "p4",
+        "role": "signal",
+        "delay_fs": 400
+      },
+      {
+        "slot": "p5",
+        "role": "signal",
+        "delay_fs": 600
+      }
+    ],
+    "observations": []
+  },
+  "expected": {
+    "schema": "acq-report/1",
+    "run": "demo-01",
+    "snapshot": "denied",
+    "coverage": "unknown",
+    "expected": 5,
+    "verified": 0,
+    "slots": [
+      {
+        "slot": "p1",
+        "state": "unknown",
+        "events": []
+      },
+      {
+        "slot": "p2",
+        "state": "unknown",
+        "events": []
+      },
+      {
+        "slot": "p3",
+        "state": "unknown",
+        "events": []
+      },
+      {
+        "slot": "p4",
+        "state": "unknown",
+        "events": []
+      },
+      {
+        "slot": "p5",
+        "state": "unknown",
+        "events": []
+      }
+    ],
+    "unplanned": []
+  }
+}
