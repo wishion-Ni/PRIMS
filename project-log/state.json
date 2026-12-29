@@ -1,21 +1,21 @@
 {
-  "events": 768,
+  "events": 771,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
       "alerts": [],
       "heads": [
-        "554ed63202e2a3bcf16bd7c9ffe479c1a64da561c2fc1877eb03899591d7251a"
+        "4850b2a65b2e8553da104272da3ff1a1f6f2ab5237a8b12fa3c6947d1989252c"
       ],
       "last": {
-        "at": "2026-12-29T23:06:13Z",
+        "at": "2026-12-29T23:14:42Z",
         "by": "CONTROL",
-        "evidence": "test",
+        "evidence": "check",
         "focus": "integration",
-        "kind": "progress",
-        "next": "review",
+        "kind": "handoff",
+        "next": "handoff",
         "parents": [
-          "30c2747b6edf51a343d456bdaf0ae8b869ef516e7f2a8f5126c0e6442c676f0c"
+          "24a9d6888c3500a19b70e23ed05fd60d4c342418332f8434c88b938139bbad31"
         ],
         "reason": "none",
         "result": "advanced",
@@ -23,7 +23,7 @@
         "task": "D34",
         "v": 1
       },
-      "total": 232
+      "total": 234
     },
     "D34-C": {
       "alerts": [],
@@ -237,17 +237,17 @@
         "先看阻断是否影响 AI 整理、审核或回查，非关键改良暂缓"
       ],
       "heads": [
-        "5a6ea0d1db578817a8e66e2b816925959eb012fd46115390a19e9601ec14ce52"
+        "2908b0e89793baf432b53fcf8df54e7c34735a71bf85b91146968f5949e3ec8e"
       ],
       "last": {
-        "at": "2026-12-29T10:04:49Z",
+        "at": "2026-12-29T23:13:21Z",
         "by": "CONTROL",
         "evidence": "test",
-        "focus": "review",
+        "focus": "search",
         "kind": "progress",
-        "next": "review",
+        "next": "build",
         "parents": [
-          "1d350814c38f90e2bebe12721d36b2386bdb49a2a9895f4368c4a6c098e68f20"
+          "5a6ea0d1db578817a8e66e2b816925959eb012fd46115390a19e9601ec14ce52"
         ],
         "reason": "none",
         "result": "advanced",
@@ -255,7 +255,7 @@
         "task": "MVP",
         "v": 1
       },
-      "total": 3
+      "total": 4
     },
     "R1": {
       "alerts": [],
