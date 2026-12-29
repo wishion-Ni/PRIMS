@@ -1,5 +1,5 @@
 {
-  "events": 37,
+  "events": 43,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -54,149 +54,155 @@
     },
     "D34-J": {
       "alerts": [
+        "同类别连续两次受阻，核对是否同因，暂停原样重试",
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "1f27285897944b437d5588d722d26cddbdc4f0590606672b56cbf9e2e61c98ed"
+        "d079abbf9362c3fa5e8c8041afab6f3e49b73f5983667f1866227c6e0fc0cdb5"
       ],
       "last": {
-        "at": "2026-12-29T07:51:40Z",
+        "at": "2026-12-29T08:06:06Z",
         "by": "CONTROL",
         "evidence": "receipt",
         "focus": "integration",
         "kind": "receipt",
         "next": "review",
         "parents": [
-          "0fc731f675829f74e44879ef0ced86838f3305c35747e4530d1862fd4d7cef5c"
+          "1f27285897944b437d5588d722d26cddbdc4f0590606672b56cbf9e2e61c98ed"
         ],
         "reason": "missing",
         "result": "hold",
-        "stage": "S2",
+        "stage": "FINAL",
         "task": "D34-J",
         "v": 1
       },
-      "total": 3
+      "total": 4
     },
     "D34-P": {
       "alerts": [
+        "同类别连续两次受阻，核对是否同因，暂停原样重试",
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "86e921fb1c359e5e2997aa9ffcb46ddbc454deb76590e39513d4d36bb08e282b"
+        "67b69b983c8b9a4bf9b243da8455b021f8a61dce1025ce1b0f7a1cdbe3a4354c"
       ],
       "last": {
-        "at": "2026-12-29T07:57:28Z",
+        "at": "2026-12-29T08:06:06Z",
         "by": "CONTROL",
         "evidence": "receipt",
         "focus": "approval",
         "kind": "receipt",
         "next": "review",
         "parents": [
-          "aa2370d7d9d0e05078b9754c6d96a867e7c965777535fc4d75379e75a301ea56"
+          "86e921fb1c359e5e2997aa9ffcb46ddbc454deb76590e39513d4d36bb08e282b"
         ],
         "reason": "missing",
         "result": "hold",
-        "stage": "S2",
+        "stage": "FINAL",
         "task": "D34-P",
         "v": 1
       },
-      "total": 4
+      "total": 5
     },
     "D34-Q": {
-      "alerts": [],
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "b3affe085652a912ba7d73560df1c9a53b3eaca1f838695bfac00b826982f8b4"
+        "456ec4b0c1b985e8713a364e0517285f45d80fd0eefdd1a8dd970cf01de6fa0f"
       ],
       "last": {
-        "at": "2026-12-29T07:56:21Z",
+        "at": "2026-12-29T08:06:06Z",
         "by": "CONTROL",
         "evidence": "receipt",
         "focus": "review",
         "kind": "receipt",
         "next": "review",
         "parents": [
-          "a82c1e6702865b9ad7d6bdcadb28a690ff63dff72fabf5376e0eaf411fa3549c"
+          "b3affe085652a912ba7d73560df1c9a53b3eaca1f838695bfac00b826982f8b4"
         ],
-        "reason": "none",
-        "result": "received",
-        "stage": "S2",
+        "reason": "version",
+        "result": "hold",
+        "stage": "FINAL",
         "task": "D34-Q",
         "v": 1
       },
-      "total": 4
+      "total": 5
     },
     "D34-R": {
-      "alerts": [],
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "2398884de1c4eafed077175a6bdad3709fde7ea42f04667748b4c6907883d16c"
+        "2f15ba4e57918781160a15520017e8c4d818c0be02e96b4500467b4dc4f7c581"
       ],
       "last": {
-        "at": "2026-12-29T07:55:29Z",
+        "at": "2026-12-29T08:06:06Z",
         "by": "CONTROL",
         "evidence": "receipt",
         "focus": "archive",
         "kind": "receipt",
         "next": "review",
         "parents": [
-          "44cf15af86f325453ef687048468debf9a0b141cb5c7653733725257e2bbed8c"
+          "2398884de1c4eafed077175a6bdad3709fde7ea42f04667748b4c6907883d16c"
         ],
-        "reason": "none",
-        "result": "received",
-        "stage": "S2",
+        "reason": "version",
+        "result": "hold",
+        "stage": "FINAL",
         "task": "D34-R",
         "v": 1
       },
-      "total": 4
+      "total": 5
     },
     "D34-T": {
       "alerts": [
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "281454d3178b09d717256b30b9bc1cf13f90d8c50ea694c0bff552b08e44675b"
+        "d4f0b50ce5619da43bb1296fa43dd8004823744d76023779688e40be7ffbf92b"
       ],
       "last": {
-        "at": "2026-12-29T07:56:08Z",
+        "at": "2026-12-29T08:06:06Z",
         "by": "CONTROL",
         "evidence": "receipt",
-        "focus": "transport",
-        "kind": "decision",
-        "next": "integrate",
+        "focus": "request",
+        "kind": "receipt",
+        "next": "review",
         "parents": [
-          "9061a88db1adef849ecdf0281c1448f5431bb566d148ffbd9c5faee21541f7cb"
+          "281454d3178b09d717256b30b9bc1cf13f90d8c50ea694c0bff552b08e44675b"
         ],
-        "reason": "dependency",
+        "reason": "missing",
         "result": "hold",
-        "stage": "S2",
+        "stage": "FINAL",
         "task": "D34-T",
         "v": 1
       },
-      "total": 5
+      "total": 6
     },
     "D34-V": {
       "alerts": [
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "9d38156d665e9969e102307e60185506c7181254df87f4e395caaded8e390f2a"
+        "112fd42c1938993969ecd203c490696a58c9322632018a7516c8efd3fc3b7680"
       ],
       "last": {
-        "at": "2026-12-29T07:56:08Z",
+        "at": "2026-12-29T08:06:06Z",
         "by": "CONTROL",
         "evidence": "receipt",
         "focus": "science",
-        "kind": "decision",
-        "next": "test",
+        "kind": "receipt",
+        "next": "review",
         "parents": [
-          "0e395c7a8d451531e8409defe218669b75b603db8a4e28f1c0357e0fa34fd4a9"
+          "9d38156d665e9969e102307e60185506c7181254df87f4e395caaded8e390f2a"
         ],
-        "reason": "unexpected",
+        "reason": "missing",
         "result": "hold",
-        "stage": "S2",
+        "stage": "FINAL",
         "task": "D34-V",
         "v": 1
       },
-      "total": 5
+      "total": 6
     },
     "L2": {
       "alerts": [],
