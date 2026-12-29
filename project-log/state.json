@@ -1,5 +1,5 @@
 {
-  "events": 43,
+  "events": 55,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -7,25 +7,25 @@
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "3a848c58fc9d3e5c95c7b10fdec676c8ab8651224238849f4bc07c075b0637ef"
+        "7b0f6c95a03a27c4b0123b108c0cc414a317319c169a61f236388afb37b2cbec"
       ],
       "last": {
-        "at": "2026-12-29T07:57:28Z",
+        "at": "2026-12-29T08:26:18Z",
         "by": "CONTROL",
-        "evidence": "receipt",
+        "evidence": "rebuild",
         "focus": "transport",
         "kind": "decision",
         "next": "integrate",
         "parents": [
-          "f9e15c47dbae1e82edad56f723e8d6bffc97e86763c48acac7ffedfffa6b262e"
+          "8cfee53579c6f7052fa05021a69b786bb7c7ef3d7c93d2bf784a30e147de2c55"
         ],
-        "reason": "version",
+        "reason": "dependency",
         "result": "hold",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 4
+      "total": 6
     },
     "D34-C": {
       "alerts": [
@@ -53,162 +53,169 @@
       "total": 6
     },
     "D34-J": {
-      "alerts": [
-        "同类别连续两次受阻，核对是否同因，暂停原样重试",
-        "有未解除阻断，核对下一步"
-      ],
+      "alerts": [],
       "heads": [
-        "d079abbf9362c3fa5e8c8041afab6f3e49b73f5983667f1866227c6e0fc0cdb5"
+        "071e9e02166ded9d8be93c225d450d0c266bedad50f8887f02c3198e8ad66979"
       ],
       "last": {
-        "at": "2026-12-29T08:06:06Z",
+        "at": "2026-12-29T08:22:11Z",
         "by": "CONTROL",
-        "evidence": "receipt",
+        "evidence": "rebuild",
         "focus": "integration",
-        "kind": "receipt",
+        "kind": "review",
         "next": "review",
         "parents": [
-          "1f27285897944b437d5588d722d26cddbdc4f0590606672b56cbf9e2e61c98ed"
+          "d079abbf9362c3fa5e8c8041afab6f3e49b73f5983667f1866227c6e0fc0cdb5"
         ],
-        "reason": "missing",
-        "result": "hold",
-        "stage": "FINAL",
+        "reason": "none",
+        "result": "advanced",
+        "stage": "REVIEW",
         "task": "D34-J",
         "v": 1
       },
-      "total": 4
+      "total": 5
     },
     "D34-P": {
       "alerts": [
-        "同类别连续两次受阻，核对是否同因，暂停原样重试",
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "67b69b983c8b9a4bf9b243da8455b021f8a61dce1025ce1b0f7a1cdbe3a4354c"
+        "9220bc5978c4233c61910a1a4fc8c8c197caf4026d5e8a7a072f70a78b540abd"
       ],
       "last": {
-        "at": "2026-12-29T08:06:06Z",
+        "at": "2026-12-29T08:26:18Z",
         "by": "CONTROL",
-        "evidence": "receipt",
+        "evidence": "test",
         "focus": "approval",
-        "kind": "receipt",
-        "next": "review",
+        "kind": "review",
+        "next": "integrate",
         "parents": [
-          "86e921fb1c359e5e2997aa9ffcb46ddbc454deb76590e39513d4d36bb08e282b"
+          "67b69b983c8b9a4bf9b243da8455b021f8a61dce1025ce1b0f7a1cdbe3a4354c"
         ],
-        "reason": "missing",
+        "reason": "dependency",
         "result": "hold",
-        "stage": "FINAL",
+        "stage": "REVIEW",
         "task": "D34-P",
         "v": 1
       },
-      "total": 5
+      "total": 6
     },
     "D34-Q": {
-      "alerts": [
-        "有未解除阻断，核对下一步"
-      ],
+      "alerts": [],
       "heads": [
-        "456ec4b0c1b985e8713a364e0517285f45d80fd0eefdd1a8dd970cf01de6fa0f"
+        "286d6bdeb66eed6cfd18ab1a86094590140f15a80515d1b762e766be4746e108"
       ],
       "last": {
-        "at": "2026-12-29T08:06:06Z",
+        "at": "2026-12-29T08:26:18Z",
         "by": "CONTROL",
-        "evidence": "receipt",
-        "focus": "review",
-        "kind": "receipt",
+        "evidence": "test",
+        "focus": "search",
+        "kind": "review",
         "next": "review",
         "parents": [
-          "b3affe085652a912ba7d73560df1c9a53b3eaca1f838695bfac00b826982f8b4"
+          "533ade5cab2310f546e3d02368bc21aeaf48ccc3b11b2bfc4db3a7c318fe228c"
         ],
-        "reason": "version",
-        "result": "hold",
-        "stage": "FINAL",
+        "reason": "none",
+        "result": "advanced",
+        "stage": "REVIEW",
         "task": "D34-Q",
         "v": 1
       },
-      "total": 5
+      "total": 7
     },
     "D34-R": {
-      "alerts": [
-        "有未解除阻断，核对下一步"
-      ],
+      "alerts": [],
       "heads": [
-        "2f15ba4e57918781160a15520017e8c4d818c0be02e96b4500467b4dc4f7c581"
+        "89fcc29d404f7dcc6ac788aad1e47a1cb6b5c611e704cdae01fd930ab59313ee"
       ],
       "last": {
-        "at": "2026-12-29T08:06:06Z",
+        "at": "2026-12-29T08:12:25Z",
         "by": "CONTROL",
-        "evidence": "receipt",
+        "evidence": "test",
         "focus": "archive",
-        "kind": "receipt",
+        "kind": "review",
         "next": "review",
         "parents": [
-          "2398884de1c4eafed077175a6bdad3709fde7ea42f04667748b4c6907883d16c"
+          "054abb368754a50c1e7eb8d9abef3371e849ac3cf974b944e911ddc95e566117"
         ],
-        "reason": "version",
-        "result": "hold",
-        "stage": "FINAL",
+        "reason": "none",
+        "result": "advanced",
+        "stage": "REVIEW",
         "task": "D34-R",
         "v": 1
       },
-      "total": 5
+      "total": 7
     },
     "D34-T": {
       "alerts": [
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "d4f0b50ce5619da43bb1296fa43dd8004823744d76023779688e40be7ffbf92b"
+        "55a346ff610e2688ea0e53e2f9c98f6c1aa7ffbc65b9544d4268f77f19972621"
       ],
       "last": {
-        "at": "2026-12-29T08:06:06Z",
+        "at": "2026-12-29T08:26:18Z",
         "by": "CONTROL",
-        "evidence": "receipt",
-        "focus": "request",
-        "kind": "receipt",
-        "next": "review",
+        "evidence": "test",
+        "focus": "transport",
+        "kind": "review",
+        "next": "integrate",
         "parents": [
-          "281454d3178b09d717256b30b9bc1cf13f90d8c50ea694c0bff552b08e44675b"
+          "d4f0b50ce5619da43bb1296fa43dd8004823744d76023779688e40be7ffbf92b"
         ],
-        "reason": "missing",
+        "reason": "dependency",
         "result": "hold",
-        "stage": "FINAL",
+        "stage": "REVIEW",
         "task": "D34-T",
         "v": 1
       },
-      "total": 6
+      "total": 7
     },
     "D34-V": {
+      "alerts": [],
+      "heads": [
+        "6703860b946f4efdb9ff93569d86abaae9b6cebbe3b06e0c6f5852775fdfddf9"
+      ],
+      "last": {
+        "at": "2026-12-29T08:26:18Z",
+        "by": "CONTROL",
+        "evidence": "test",
+        "focus": "science",
+        "kind": "review",
+        "next": "review",
+        "parents": [
+          "112fd42c1938993969ecd203c490696a58c9322632018a7516c8efd3fc3b7680"
+        ],
+        "reason": "missing",
+        "result": "pending",
+        "stage": "REVIEW",
+        "task": "D34-V",
+        "v": 1
+      },
+      "total": 7
+    },
+    "L2": {
       "alerts": [
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "112fd42c1938993969ecd203c490696a58c9322632018a7516c8efd3fc3b7680"
+        "87270438c5b64ad0a978eec429d74b5d8f5d4f9bb87234a61bd8543a65cbd257"
       ],
       "last": {
-        "at": "2026-12-29T08:06:06Z",
+        "at": "2026-12-29T08:26:18Z",
         "by": "CONTROL",
-        "evidence": "receipt",
-        "focus": "science",
-        "kind": "receipt",
-        "next": "review",
-        "parents": [
-          "9d38156d665e9969e102307e60185506c7181254df87f4e395caaded8e390f2a"
-        ],
-        "reason": "missing",
+        "evidence": "decision",
+        "focus": "transport",
+        "kind": "pause",
+        "next": "wait",
+        "parents": [],
+        "reason": "dependency",
         "result": "hold",
-        "stage": "FINAL",
-        "task": "D34-V",
+        "stage": "REVIEW",
+        "task": "L2",
         "v": 1
       },
-      "total": 6
-    },
-    "L2": {
-      "alerts": [],
-      "heads": [],
-      "last": null,
-      "total": 0
+      "total": 1
     },
     "L3": {
       "alerts": [],
@@ -227,23 +234,25 @@
         "先看阻断是否影响 AI 整理、审核或回查，非关键改良暂缓"
       ],
       "heads": [
-        "3e38f899948c31746ebdc8f49082f1e54c1029c52d97c950655e20a9243777e2"
+        "1d350814c38f90e2bebe12721d36b2386bdb49a2a9895f4368c4a6c098e68f20"
       ],
       "last": {
-        "at": "2026-12-29T07:45:16Z",
+        "at": "2026-12-29T08:26:18Z",
         "by": "CONTROL",
-        "evidence": "decision",
-        "focus": "scope",
-        "kind": "decision",
+        "evidence": "test",
+        "focus": "review",
+        "kind": "progress",
         "next": "integrate",
-        "parents": [],
+        "parents": [
+          "3e38f899948c31746ebdc8f49082f1e54c1029c52d97c950655e20a9243777e2"
+        ],
         "reason": "none",
-        "result": "pending",
-        "stage": "PLAN",
+        "result": "advanced",
+        "stage": "REVIEW",
         "task": "MVP",
         "v": 1
       },
-      "total": 1
+      "total": 2
     },
     "R1": {
       "alerts": [],
