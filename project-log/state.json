@@ -1,46 +1,44 @@
 {
-  "events": 432,
+  "events": 435,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
-      "alerts": [
-        "部分端尚无启动证据，先核会话再决定"
-      ],
+      "alerts": [],
       "heads": [
-        "f14c04e436c60d8a26775c3f83ea5d128f436fb43e35369b6c9bbb666d648f1d"
+        "bd5f8a989763ce9fdb1b922fef5248fbbbab4f475294bec029d959b361415021"
       ],
       "last": {
-        "at": "2026-12-29T15:49:20Z",
+        "at": "2026-12-29T15:56:40Z",
         "by": "CONTROL",
         "evidence": "decision",
         "focus": "control",
-        "kind": "handoff",
-        "next": "review",
+        "kind": "decision",
+        "next": "build",
         "parents": [
-          "ce5a77f9c178fef09d515e6b78d34a2c56e8959300f094efe17003eb908c5b89"
+          "f14c04e436c60d8a26775c3f83ea5d128f436fb43e35369b6c9bbb666d648f1d"
         ],
         "reason": "none",
-        "result": "pending",
+        "result": "advanced",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 91
+      "total": 92
     },
     "D34-C": {
       "alerts": [],
       "heads": [
-        "b65e27ddbdd8053ffdf9dcfdd866279ed5b41571f267f0f6340b227e8a6b3323"
+        "b268974c9e08dd143b51cac2e112daca2ad738433a99d4a6cebfa341d4b613f6"
       ],
       "last": {
-        "at": "2026-12-29T15:30:32Z",
+        "at": "2026-12-29T15:56:40Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "decision",
         "focus": "delivery",
-        "kind": "planned",
+        "kind": "assigned",
         "next": "review",
         "parents": [
-          "d13f1fdb4ae8548c4bdfff91dbd11b933aa7676ba8eac1afcdfb07fca0eda8f2"
+          "b65e27ddbdd8053ffdf9dcfdd866279ed5b41571f267f0f6340b227e8a6b3323"
         ],
         "reason": "none",
         "result": "pending",
@@ -48,22 +46,22 @@
         "task": "D34-C",
         "v": 1
       },
-      "total": 65
+      "total": 66
     },
     "D34-J": {
       "alerts": [],
       "heads": [
-        "d5368b19fcbb33c7e4298185aaa3ab3863edf01867782c18b9cca69fbd578d8f"
+        "cf4e5524f27b748697a817c915dd1c8cc8e0494e8161f4cd20f1accae9ec03b7"
       ],
       "last": {
-        "at": "2026-12-29T15:30:32Z",
+        "at": "2026-12-29T15:56:40Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "decision",
         "focus": "delivery",
-        "kind": "planned",
+        "kind": "assigned",
         "next": "review",
         "parents": [
-          "1445bfa15f214cdfba6fa5ff84765bbacef998529958426ef68807655e1daff0"
+          "d5368b19fcbb33c7e4298185aaa3ab3863edf01867782c18b9cca69fbd578d8f"
         ],
         "reason": "none",
         "result": "pending",
@@ -71,7 +69,7 @@
         "task": "D34-J",
         "v": 1
       },
-      "total": 92
+      "total": 93
     },
     "D34-P": {
       "alerts": [],
