@@ -1,5 +1,5 @@
 {
-  "events": 511,
+  "events": 554,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -74,73 +74,73 @@
     "D34-P": {
       "alerts": [],
       "heads": [
-        "364746b48c2713cb629208fe2e130a440f8fde967aa4814998d0f77acab4c8c3"
+        "9297b6f0f102e5f12694ade1b26605c2d168433fb18b955b7a124429ec974bb8"
       ],
       "last": {
-        "at": "2026-12-29T16:07:25Z",
-        "by": "P",
-        "evidence": "test",
-        "focus": "review",
-        "kind": "progress",
-        "next": "review",
+        "at": "2026-12-29T16:18:43Z",
+        "by": "CONTROL",
+        "evidence": "check",
+        "focus": "approval",
+        "kind": "review",
+        "next": "integrate",
         "parents": [
-          "77f2e67ae723b90fcbb00f0fd08b0ed08e0de80383c337c0b2b5d3caa68c2bae"
+          "7d1b1754ddf4064c2a3b0e30464673374023772d581a2c9424ac164f58e3c6f7"
         ],
         "reason": "none",
-        "result": "advanced",
+        "result": "verified",
         "stage": "REVIEW",
         "task": "D34-P",
         "v": 1
       },
-      "total": 41
+      "total": 54
     },
     "D34-Q": {
-      "alerts": [],
-      "heads": [
-        "f5b827b5dfc18cf1904af417906124adda97d6d92752db865e2c21790132e910"
-      ],
-      "last": {
-        "at": "2026-12-29T16:07:25Z",
-        "by": "Q",
-        "evidence": "rebuild",
-        "focus": "integration",
-        "kind": "progress",
-        "next": "test",
-        "parents": [
-          "44b5a44d03a98bb0396b9340c3661e3332d382e69dd58dec1ab74e5609766fee"
-        ],
-        "reason": "dependency",
-        "result": "advanced",
-        "stage": "REVIEW",
-        "task": "D34-Q",
-        "v": 1
-      },
-      "total": 55
-    },
-    "D34-R": {
       "alerts": [
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "115fdd2f8cb63fc1475776b3fc6e4d6e3007f1962b362ed8b4e8319c74390461"
+        "be394f2119ccafcff0ba43622486409b51decceb71f2db729a26a9bf2aad864a"
       ],
       "last": {
-        "at": "2026-12-29T16:07:25Z",
+        "at": "2026-12-29T16:21:28Z",
+        "by": "CONTROL",
+        "evidence": "decision",
+        "focus": "integration",
+        "kind": "blocked",
+        "next": "integrate",
+        "parents": [
+          "bddae9b17707f631ddc056584dbfbf079829816df6341bb27c37aa81589734c8"
+        ],
+        "reason": "environment",
+        "result": "hold",
+        "stage": "REVIEW",
+        "task": "D34-Q",
+        "v": 1
+      },
+      "total": 65
+    },
+    "D34-R": {
+      "alerts": [],
+      "heads": [
+        "5c1a62dabfc9839c81f08bd95821b869b53df532e9ec409e11378f5f6af8f531"
+      ],
+      "last": {
+        "at": "2026-12-29T16:20:44Z",
         "by": "R",
         "evidence": "test",
         "focus": "integration",
-        "kind": "blocked",
-        "next": "review",
+        "kind": "progress",
+        "next": "test",
         "parents": [
-          "88bc8981ba0cadcc9553e6112082e26dfa1182cb6fe82c3bc8bb32e4f5dc8102"
+          "1c7d5708ed51632f180c3ee53e04dab9f16a52d7380282de30699b8732205fd9"
         ],
-        "reason": "unexpected",
-        "result": "failed",
+        "reason": "none",
+        "result": "advanced",
         "stage": "REVIEW",
         "task": "D34-R",
         "v": 1
       },
-      "total": 43
+      "total": 62
     },
     "D34-T": {
       "alerts": [
@@ -172,17 +172,17 @@
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "3ac079a7d5169e77cf1b65e179ecc732af4ab167e13dd862509f41b5d2406ff1"
+        "dc4ea2aed9202b3536427e72b21e8d7171b7b6c49b79c2ed5f7b256b7cdd26c1"
       ],
       "last": {
-        "at": "2026-12-29T16:12:50Z",
+        "at": "2026-12-29T16:21:28Z",
         "by": "CONTROL",
         "evidence": "decision",
-        "focus": "science",
+        "focus": "integration",
         "kind": "blocked",
         "next": "integrate",
         "parents": [
-          "ea0280ee96f88e01fe38b5c557573ce062feab4d6e6870060cdf47e242f21ca5"
+          "3ac079a7d5169e77cf1b65e179ecc732af4ab167e13dd862509f41b5d2406ff1"
         ],
         "reason": "environment",
         "result": "hold",
@@ -190,7 +190,7 @@
         "task": "D34-V",
         "v": 1
       },
-      "total": 48
+      "total": 49
     },
     "L2": {
       "alerts": [
