@@ -1,0 +1,290 @@
+{
+  "events": 20,
+  "evidence_level": "reports_only",
+  "nodes": {
+    "D34": {
+      "alerts": [],
+      "heads": [
+        "372e989ffd430f114e6de3ac2e3dd847ed1b1d2f51b9d7380af38075940705ed"
+      ],
+      "last": {
+        "at": "2026-12-29T07:45:16Z",
+        "by": "CONTROL",
+        "evidence": "decision",
+        "focus": "control",
+        "kind": "decision",
+        "next": "review",
+        "parents": [
+          "8835bbb51621063aadc90073815c8dfa611030f52839e13b010c3f86fc3159ff"
+        ],
+        "reason": "none",
+        "result": "advanced",
+        "stage": "S1",
+        "task": "D34",
+        "v": 1
+      },
+      "total": 2
+    },
+    "D34-C": {
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
+      "heads": [
+        "5ffaa2f3b7f2a4ad7ab0151953948752f3c7a1e93169ae4220120148ffb2b3f0"
+      ],
+      "last": {
+        "at": "2026-12-29T07:47:04Z",
+        "by": "CONTROL",
+        "evidence": "receipt",
+        "focus": "scope",
+        "kind": "receipt",
+        "next": "review",
+        "parents": [
+          "6d03d9d852ba356af0b5b4b8f7a58573d12f17c49d2c4637c8358ce0d8c66724"
+        ],
+        "reason": "missing",
+        "result": "hold",
+        "stage": "S1",
+        "task": "D34-C",
+        "v": 1
+      },
+      "total": 3
+    },
+    "D34-J": {
+      "alerts": [],
+      "heads": [
+        "0fc731f675829f74e44879ef0ced86838f3305c35747e4530d1862fd4d7cef5c"
+      ],
+      "last": {
+        "at": "2026-12-29T07:45:18Z",
+        "by": "CONTROL",
+        "evidence": "receipt",
+        "focus": "integration",
+        "kind": "receipt",
+        "next": "review",
+        "parents": [
+          "f057a9d0d63b4e2f5c24e2c71de137e2999d110dac3a502957b5f04f6dbc5e4a"
+        ],
+        "reason": "none",
+        "result": "received",
+        "stage": "S1",
+        "task": "D34-J",
+        "v": 1
+      },
+      "total": 2
+    },
+    "D34-P": {
+      "alerts": [],
+      "heads": [
+        "c5322222a9d5c517293cfe15d7245c7fd31e2be5e4e419cdf6b1543bfa1b8f3d"
+      ],
+      "last": {
+        "at": "2026-12-29T07:45:17Z",
+        "by": "CONTROL",
+        "evidence": "marker",
+        "focus": "approval",
+        "kind": "activity",
+        "next": "build",
+        "parents": [
+          "1d2e5e4e0fbc05b82549e7cae32270f39bbb8ab83813e2c43d619e1225f977e5"
+        ],
+        "reason": "none",
+        "result": "pending",
+        "stage": "S1",
+        "task": "D34-P",
+        "v": 1
+      },
+      "total": 2
+    },
+    "D34-Q": {
+      "alerts": [],
+      "heads": [
+        "329e8f9172eeddcbcbe1d78c0b0ca0af8d5eb13421cbb83122aae03923957e01"
+      ],
+      "last": {
+        "at": "2026-12-29T07:45:17Z",
+        "by": "CONTROL",
+        "evidence": "marker",
+        "focus": "review",
+        "kind": "activity",
+        "next": "build",
+        "parents": [
+          "ecedb566573f235af7f215d6736d51ed68b5c4b577966751197b4a9903c74565"
+        ],
+        "reason": "none",
+        "result": "pending",
+        "stage": "S1",
+        "task": "D34-Q",
+        "v": 1
+      },
+      "total": 2
+    },
+    "D34-R": {
+      "alerts": [],
+      "heads": [
+        "44cf15af86f325453ef687048468debf9a0b141cb5c7653733725257e2bbed8c"
+      ],
+      "last": {
+        "at": "2026-12-29T07:47:04Z",
+        "by": "CONTROL",
+        "evidence": "receipt",
+        "focus": "archive",
+        "kind": "receipt",
+        "next": "review",
+        "parents": [
+          "f03c87ad59bbfc34c2ba98a9bf5f363007315cd6c75ab5cc1ae6e148ceebc5e0"
+        ],
+        "reason": "none",
+        "result": "received",
+        "stage": "S1",
+        "task": "D34-R",
+        "v": 1
+      },
+      "total": 3
+    },
+    "D34-T": {
+      "alerts": [],
+      "heads": [
+        "8de401a895a98d5e5b6ce62f321021486e4c1974843217de9dd2590cbb83cc7b"
+      ],
+      "last": {
+        "at": "2026-12-29T07:45:17Z",
+        "by": "CONTROL",
+        "evidence": "marker",
+        "focus": "request",
+        "kind": "activity",
+        "next": "build",
+        "parents": [
+          "d6cf97365402d948642105c05b35ab365638822d158926f4f2b45dc48983f924"
+        ],
+        "reason": "none",
+        "result": "pending",
+        "stage": "S1",
+        "task": "D34-T",
+        "v": 1
+      },
+      "total": 2
+    },
+    "D34-V": {
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
+      "heads": [
+        "465d1ed435eda45fcb3299fcec71cb41cbbac6db820f805e692abd83307988cb"
+      ],
+      "last": {
+        "at": "2026-12-29T07:47:04Z",
+        "by": "CONTROL",
+        "evidence": "receipt",
+        "focus": "science",
+        "kind": "receipt",
+        "next": "review",
+        "parents": [
+          "a06e6b3f8c8ff8cb26cd1e79a4c08bb73c8c58aa25a3fde39c8991c2b1921036"
+        ],
+        "reason": "missing",
+        "result": "hold",
+        "stage": "S1",
+        "task": "D34-V",
+        "v": 1
+      },
+      "total": 3
+    },
+    "L2": {
+      "alerts": [],
+      "heads": [],
+      "last": null,
+      "total": 0
+    },
+    "L3": {
+      "alerts": [],
+      "heads": [],
+      "last": null,
+      "total": 0
+    },
+    "L4": {
+      "alerts": [],
+      "heads": [],
+      "last": null,
+      "total": 0
+    },
+    "MVP": {
+      "alerts": [
+        "先看阻断是否影响 AI 整理、审核或回查，非关键改良暂缓"
+      ],
+      "heads": [
+        "3e38f899948c31746ebdc8f49082f1e54c1029c52d97c950655e20a9243777e2"
+      ],
+      "last": {
+        "at": "2026-12-29T07:45:16Z",
+        "by": "CONTROL",
+        "evidence": "decision",
+        "focus": "scope",
+        "kind": "decision",
+        "next": "integrate",
+        "parents": [],
+        "reason": "none",
+        "result": "pending",
+        "stage": "PLAN",
+        "task": "MVP",
+        "v": 1
+      },
+      "total": 1
+    },
+    "R1": {
+      "alerts": [],
+      "heads": [],
+      "last": null,
+      "total": 0
+    },
+    "R2": {
+      "alerts": [],
+      "heads": [],
+      "last": null,
+      "total": 0
+    },
+    "R3": {
+      "alerts": [],
+      "heads": [],
+      "last": null,
+      "total": 0
+    },
+    "WP01": {
+      "alerts": [],
+      "heads": [],
+      "last": null,
+      "total": 0
+    },
+    "WP02": {
+      "alerts": [],
+      "heads": [],
+      "last": null,
+      "total": 0
+    },
+    "WP03": {
+      "alerts": [],
+      "heads": [],
+      "last": null,
+      "total": 0
+    },
+    "WP04": {
+      "alerts": [],
+      "heads": [],
+      "last": null,
+      "total": 0
+    },
+    "WP05": {
+      "alerts": [],
+      "heads": [],
+      "last": null,
+      "total": 0
+    },
+    "WP06": {
+      "alerts": [],
+      "heads": [],
+      "last": null,
+      "total": 0
+    }
+  },
+  "version": 1
+}
