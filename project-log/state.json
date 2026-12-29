@@ -1,52 +1,52 @@
 {
-  "events": 670,
+  "events": 672,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
       "alerts": [],
       "heads": [
-        "dd00873aa70d78584c3995249d1fe36b2d284a217eaabb4d00a80392fc0da4ab"
+        "f697a59aec61f4f3d663b832592495b5d946e1875bc8678922e8b78395fac091"
       ],
       "last": {
-        "at": "2026-12-29T19:50:51Z",
+        "at": "2026-12-29T20:00:14Z",
         "by": "CONTROL",
-        "evidence": "decision",
+        "evidence": "source",
         "focus": "integration",
-        "kind": "handoff",
-        "next": "review",
-        "parents": [
-          "573b94f0d5f76234467c6b5bcff2df9770de373b281996815dc2207ed7cc9faf"
-        ],
-        "reason": "none",
-        "result": "pending",
-        "stage": "REVIEW",
-        "task": "D34",
-        "v": 1
-      },
-      "total": 167
-    },
-    "D34-C": {
-      "alerts": [],
-      "heads": [
-        "d1123f4b2e574a37d3923906ce655f37e294ac82ec33b910e5d6990743dbb341"
-      ],
-      "last": {
-        "at": "2026-12-29T19:50:13Z",
-        "by": "CONTROL",
-        "evidence": "decision",
-        "focus": "scope",
         "kind": "progress",
         "next": "review",
         "parents": [
-          "ea5d9220cf2e92040ac0f679677aaceb8d1aa0869e9c0d6a4f098c848fcf71ad"
+          "dd00873aa70d78584c3995249d1fe36b2d284a217eaabb4d00a80392fc0da4ab"
         ],
         "reason": "none",
         "result": "advanced",
         "stage": "REVIEW",
+        "task": "D34",
+        "v": 1
+      },
+      "total": 168
+    },
+    "D34-C": {
+      "alerts": [],
+      "heads": [
+        "0d6085e934ed2d1308f03ef3d35886a1bf77a92c8ef3f6c99f49db32855967fe"
+      ],
+      "last": {
+        "at": "2026-12-29T19:58:23Z",
+        "by": "CONTROL",
+        "evidence": "receipt",
+        "focus": "scope",
+        "kind": "receipt",
+        "next": "review",
+        "parents": [
+          "d1123f4b2e574a37d3923906ce655f37e294ac82ec33b910e5d6990743dbb341"
+        ],
+        "reason": "none",
+        "result": "received",
+        "stage": "REVIEW",
         "task": "D34-C",
         "v": 1
       },
-      "total": 107
+      "total": 108
     },
     "D34-J": {
       "alerts": [
