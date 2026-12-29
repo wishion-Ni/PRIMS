@@ -1,29 +1,29 @@
 {
-  "events": 655,
+  "events": 658,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
       "alerts": [],
       "heads": [
-        "2b73f1d2fdedff3ae18c293940a9fbab09843d6d3039b7a8747524a2b5f07b79"
+        "c8771a47b8360a6ecd8e57ec847740b96f6a8ac8155794eeb526634d3bc60ebf"
       ],
       "last": {
-        "at": "2026-12-29T19:18:46Z",
+        "at": "2026-12-29T19:22:30Z",
         "by": "CONTROL",
-        "evidence": "test",
+        "evidence": "decision",
         "focus": "integration",
-        "kind": "progress",
+        "kind": "handoff",
         "next": "review",
         "parents": [
-          "d3d6739f7b4ee205165358bd45202f0cbcfd630ab16e99072354b1139caef373"
+          "5740c71a81dcce6bdc42fb1a661e7d061d68c23728c2d70536bfd3267fc1d6bf"
         ],
         "reason": "none",
-        "result": "advanced",
+        "result": "pending",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 155
+      "total": 158
     },
     "D34-C": {
       "alerts": [],
