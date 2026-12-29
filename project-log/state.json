@@ -1,5 +1,5 @@
 {
-  "events": 564,
+  "events": 570,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -122,25 +122,25 @@
     "D34-R": {
       "alerts": [],
       "heads": [
-        "b3c136e53a138241ddf11e67bf323898c9ce955e397ec3f66f2869fed60a59a5"
+        "f67225f584b6686b8921ecf24eb8b29091847ec7d867558dd57765e682891862"
       ],
       "last": {
-        "at": "2026-12-29T16:27:15Z",
-        "by": "R",
-        "evidence": "decision",
+        "at": "2026-12-29T16:30:21Z",
+        "by": "CONTROL",
+        "evidence": "source",
         "focus": "integration",
-        "kind": "progress",
+        "kind": "receipt",
         "next": "review",
         "parents": [
-          "518d6e2671c6bb638ffb247fcf04f018cd19c167d2b3e8f196b76dc584c6ad9f"
+          "3acea09d31dc34d37f55cfb947d5d51521502f05a29145ff3eaa4b0d8fabc9d9"
         ],
         "reason": "none",
-        "result": "advanced",
+        "result": "received",
         "stage": "REVIEW",
         "task": "D34-R",
         "v": 1
       },
-      "total": 69
+      "total": 75
     },
     "D34-T": {
       "alerts": [
