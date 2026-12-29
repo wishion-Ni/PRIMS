@@ -1,21 +1,21 @@
 {
-  "events": 763,
+  "events": 768,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
       "alerts": [],
       "heads": [
-        "548b8192df9034e0f5bf40806056b29722f32f520386cb83ff48c9a0dfb156e5"
+        "554ed63202e2a3bcf16bd7c9ffe479c1a64da561c2fc1877eb03899591d7251a"
       ],
       "last": {
-        "at": "2026-12-29T22:55:35Z",
+        "at": "2026-12-29T23:06:13Z",
         "by": "CONTROL",
         "evidence": "test",
         "focus": "integration",
-        "kind": "handoff",
+        "kind": "progress",
         "next": "review",
         "parents": [
-          "ebf1fe5d8c5f38ac446b11fec748b2b575be9f469aa343713eee1ebf78d1170a"
+          "30c2747b6edf51a343d456bdaf0ae8b869ef516e7f2a8f5126c0e6442c676f0c"
         ],
         "reason": "none",
         "result": "advanced",
@@ -23,22 +23,22 @@
         "task": "D34",
         "v": 1
       },
-      "total": 230
+      "total": 232
     },
     "D34-C": {
       "alerts": [],
       "heads": [
-        "988692abe399bb2fb03bcd0153d6fa1817bcf2319d763ddf3d0a1224517b8a77"
+        "11671f3235d19ed43dff62253e31aff8c33694d037bbe584e36f74cd0b85b40d"
       ],
       "last": {
-        "at": "2026-12-29T23:01:20Z",
+        "at": "2026-12-29T23:10:26Z",
         "by": "CONTROL",
         "evidence": "check",
-        "focus": "transport",
+        "focus": "recovery",
         "kind": "review",
-        "next": "integrate",
+        "next": "handoff",
         "parents": [
-          "ee5c6521d17e50f260206c17b2dcfb2d879231ce994334396fc1696a2c555679"
+          "d835e2f343f6d18bdc6c59ce50ad1d0bb28dd01aee2e3cc372cab5ef9520f7f5"
         ],
         "reason": "none",
         "result": "verified",
@@ -46,7 +46,7 @@
         "task": "D34-C",
         "v": 1
       },
-      "total": 137
+      "total": 140
     },
     "D34-J": {
       "alerts": [
