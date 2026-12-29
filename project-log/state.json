@@ -1,31 +1,31 @@
 {
-  "events": 279,
+  "events": 410,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
       "alerts": [
-        "部分端尚无启动证据，先核会话再决定"
+        "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "661e7ffa312394ddcd43c072c34312b4beade52916c0842842e7b65efb72656d"
+        "4cd3feea209c6996997944cc2276a6f186b3d8757d1130f7a2209416b43d5dbb"
       ],
       "last": {
-        "at": "2026-12-29T14:24:33Z",
+        "at": "2026-12-29T15:12:07Z",
         "by": "CONTROL",
         "evidence": "decision",
         "focus": "integration",
         "kind": "handoff",
-        "next": "wait",
+        "next": "integrate",
         "parents": [
-          "f6b0ebc435bd71aae781e00c139525ce1891af90748e3d8c5f61b6f7a917c771"
+          "2053c4f17b5a09d79ca2b6825533b8820f8fc3083236cdae4bae07b6ab4e5fd6"
         ],
-        "reason": "none",
-        "result": "ready",
+        "reason": "dependency",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 67
+      "total": 71
     },
     "D34-C": {
       "alerts": [],
@@ -76,117 +76,119 @@
     "D34-P": {
       "alerts": [],
       "heads": [
-        "90850f6bf331ed916ddeb0598f2fc92767e271c6ac1fa77496eb2cf07e81042e"
+        "75c7791b0b054a91b0ab9b5d9d66511aa4b0a998fb3becffaedf55ad69907b81"
       ],
       "last": {
-        "at": "2026-12-29T14:17:50Z",
+        "at": "2026-12-29T15:11:05Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "check",
         "focus": "approval",
-        "kind": "planned",
-        "next": "build",
+        "kind": "review",
+        "next": "integrate",
         "parents": [
-          "7799eb7aa4ab8df30a231a1e63c92d5f12da11f2ab91f152701d11c06bac7cfc"
+          "9d1151a7ac6cc99e6e0825cb569d239b6281a660a1eb59362813a6bb1aea61b0"
         ],
         "reason": "none",
-        "result": "pending",
+        "result": "verified",
         "stage": "REVIEW",
         "task": "D34-P",
         "v": 1
       },
-      "total": 8
+      "total": 32
     },
     "D34-Q": {
       "alerts": [],
       "heads": [
-        "9650c97206d331fad941a9902d46396533492f6216cbdbfa384c847235b60669"
+        "53c24185a9a541e1d17c5017db83eb475bf51a10967758f52e78ca38610c961e"
       ],
       "last": {
-        "at": "2026-12-29T14:17:50Z",
+        "at": "2026-12-29T15:11:06Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "check",
         "focus": "search",
-        "kind": "planned",
-        "next": "build",
+        "kind": "review",
+        "next": "integrate",
         "parents": [
-          "2d5fe0ac7f757fc4f58c8bc32c5a39e6bb683b7b7a990df4a4a5a1f579a4daa7"
+          "6959e1087fa9743bd1b784aaf89cabd60bea44d07f51a1bd1950a5f751c60784"
         ],
         "reason": "none",
-        "result": "pending",
+        "result": "verified",
         "stage": "REVIEW",
         "task": "D34-Q",
         "v": 1
       },
-      "total": 16
+      "total": 45
     },
     "D34-R": {
       "alerts": [],
       "heads": [
-        "918199d8d7b2407ba0d40b9ddd23ece9a5f43332a09ff8eaec849662434479d8"
+        "a2b878024cffc596dfd2f37960c4a48a1cfe2381630476ce6f7563d23c61e64b"
       ],
       "last": {
-        "at": "2026-12-29T14:17:50Z",
+        "at": "2026-12-29T15:11:05Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "check",
         "focus": "archive",
-        "kind": "planned",
-        "next": "build",
+        "kind": "review",
+        "next": "integrate",
         "parents": [
-          "bf0dc9f0032622c3e6bc05f3f51b368b2b6be81a1cc16c72b40a5ef63f8acee8"
+          "432c98000c1c5a11c90da82bec6a9c9276d4b5154b2e86d5afedc8e6009d7c56"
         ],
         "reason": "none",
-        "result": "pending",
+        "result": "verified",
         "stage": "REVIEW",
         "task": "D34-R",
         "v": 1
       },
-      "total": 9
+      "total": 36
     },
     "D34-T": {
-      "alerts": [],
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "51ce495712388006f73b1e103da6f59cde87525f105ad3ce5a02dd076b13410f"
+        "8104584a68e84995672839f615150d0211ee29297cb123607522480f45be0c4c"
       ],
       "last": {
-        "at": "2026-12-29T14:17:50Z",
+        "at": "2026-12-29T15:11:05Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "check",
         "focus": "transport",
-        "kind": "planned",
-        "next": "build",
+        "kind": "review",
+        "next": "wait",
         "parents": [
-          "9e20cab8533ff5a351b191b26f213baef18d103ee20127f88db4fea0298b0d08"
+          "22515db9486f5a43f608fd2e9b98f76ae6245248d9e2eb8694a4c751883f155b"
         ],
-        "reason": "none",
-        "result": "pending",
+        "reason": "dependency",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "D34-T",
         "v": 1
       },
-      "total": 9
+      "total": 29
     },
     "D34-V": {
       "alerts": [],
       "heads": [
-        "05d0ad6ebc7e412eeb38b775a97f047a71a996415f2d3ca743b5edb8b2c7aaca"
+        "f376abaa3f9858c0d573b55f2ffe924dd940870b97630ec1e50f32a926ca1d8f"
       ],
       "last": {
-        "at": "2026-12-29T14:17:50Z",
+        "at": "2026-12-29T15:11:06Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "check",
         "focus": "science",
-        "kind": "planned",
-        "next": "build",
+        "kind": "review",
+        "next": "integrate",
         "parents": [
-          "ee153722f2f431a4f4f4d4ee124d8fa48dc32cff7bc4853e665b98731b5288ec"
+          "ebf85f8ed4b596e5cdde44aac4e0fed22ac4e1549ff66af550af8d7a388016bf"
         ],
         "reason": "none",
-        "result": "pending",
+        "result": "verified",
         "stage": "REVIEW",
         "task": "D34-V",
         "v": 1
       },
-      "total": 9
+      "total": 36
     },
     "L2": {
       "alerts": [
@@ -227,7 +229,9 @@
       "total": 0
     },
     "MVP": {
-      "alerts": [],
+      "alerts": [
+        "先看阻断是否影响 AI 整理、审核或回查，非关键改良暂缓"
+      ],
       "heads": [
         "5a6ea0d1db578817a8e66e2b816925959eb012fd46115390a19e9601ec14ce52"
       ],
