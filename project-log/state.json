@@ -1,54 +1,52 @@
 {
-  "events": 720,
+  "events": 725,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
-      "alerts": [
-        "有未解除阻断，核对下一步"
-      ],
+      "alerts": [],
       "heads": [
-        "71a686563758528006d19b06b2efc6aa558ae73f414b6f664c642d6f62e1d0a1"
+        "76de95e41a2fb34384dad24457fe9c335a5e736e4065f74369323073e90c586c"
       ],
       "last": {
-        "at": "2026-12-29T21:45:53Z",
+        "at": "2026-12-29T21:50:59Z",
         "by": "CONTROL",
         "evidence": "test",
-        "focus": "transport",
-        "kind": "blocked",
-        "next": "integrate",
+        "focus": "integration",
+        "kind": "handoff",
+        "next": "review",
         "parents": [
-          "34613a63516dc2f5f9c7944d59430a97563cfcb3bf622d795cc821dca2008bff"
+          "a8deab249a31a35aa444e6846e4ded7fda50fb7769efeb4920d0dec25b964e8f"
         ],
-        "reason": "unexpected",
-        "result": "hold",
+        "reason": "none",
+        "result": "advanced",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 201
+      "total": 204
     },
     "D34-C": {
       "alerts": [],
       "heads": [
-        "41bcc65ff1e798fd963e91ed415aa35d295e9dd8017023bf3796c362e53bded9"
+        "198014001f16319e800993b2795bfd87d3c99fce842979cc2368829b95971ebc"
       ],
       "last": {
-        "at": "2026-12-29T21:45:53Z",
+        "at": "2026-12-29T21:50:15Z",
         "by": "CONTROL",
-        "evidence": "receipt",
+        "evidence": "test",
         "focus": "transport",
-        "kind": "receipt",
+        "kind": "assigned",
         "next": "review",
         "parents": [
-          "2dbd1a79f1d7eeb4f7a93b7aeaaddb100aeedd3b29010e005ac6f64da336ca14"
+          "d5bc8d749d7667b0d109c014ba613a2aaf60d88f8d3c10b001bf912d09346e06"
         ],
         "reason": "none",
-        "result": "received",
+        "result": "advanced",
         "stage": "REVIEW",
         "task": "D34-C",
         "v": 1
       },
-      "total": 123
+      "total": 125
     },
     "D34-J": {
       "alerts": [
