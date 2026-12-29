@@ -1,75 +1,79 @@
 {
-  "events": 570,
+  "events": 587,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
       "alerts": [],
       "heads": [
-        "83bb697c20e1b3af2720dcd0a8bdd95ef3cc3d736c02a4a59fe213eedaf8b4ea"
+        "1435aafd003dea6d86cb7e82614b73e4b214f8e71db67e297c7522499193f02c"
       ],
       "last": {
-        "at": "2026-12-29T16:27:17Z",
+        "at": "2026-12-29T16:49:42Z",
         "by": "CONTROL",
-        "evidence": "decision",
-        "focus": "integration",
-        "kind": "handoff",
+        "evidence": "test",
+        "focus": "review",
+        "kind": "progress",
         "next": "integrate",
         "parents": [
-          "b8e72c397377ac1dcee18562948d40b2988313cb99121735235aa7e901ff56d0"
+          "c452fe68f11e36779c3146bd18453911858aa5f10e2ec1060cd8763332a102b9"
         ],
         "reason": "none",
-        "result": "pending",
+        "result": "advanced",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 99
+      "total": 108
     },
     "D34-C": {
-      "alerts": [],
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "c17c815dcb363e8fba98e5309e71d1afaf733d5a38a3b3238f7743a8ce15893c"
+        "7ef84406d9208f7c50f4164f9b9c11977b135c4a30c712b815ea7adfa6141e22"
       ],
       "last": {
-        "at": "2026-12-29T16:07:55Z",
+        "at": "2026-12-29T16:50:26Z",
         "by": "CONTROL",
-        "evidence": "check",
-        "focus": "delivery",
-        "kind": "review",
-        "next": "build",
+        "evidence": "decision",
+        "focus": "review",
+        "kind": "blocked",
+        "next": "integrate",
         "parents": [
-          "c7a84dcec786bf04863d1ae7ba5a09b41d26700ff1a17358f3ad832a49d0a42b"
+          "2ae11eb23705a5d0ca74dcab98235e1e1e9a7f9abcfa04451a1bb83f1ee4d8d7"
         ],
-        "reason": "none",
-        "result": "verified",
+        "reason": "dependency",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "D34-C",
         "v": 1
       },
-      "total": 78
+      "total": 83
     },
     "D34-J": {
-      "alerts": [],
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "8914833d623be7b55e29230cbe4b4384177a1e49b15870d9c527427cba669d5e"
+        "bfdef16e42b6a87688c92f72a9067a82578ff1aa0b5f951532a171723abcf4df"
       ],
       "last": {
-        "at": "2026-12-29T16:07:55Z",
+        "at": "2026-12-29T16:40:47Z",
         "by": "CONTROL",
-        "evidence": "check",
-        "focus": "delivery",
-        "kind": "review",
-        "next": "build",
+        "evidence": "decision",
+        "focus": "review",
+        "kind": "blocked",
+        "next": "review",
         "parents": [
-          "db28c9b99dc34055a6ce6e270d03b048db6c8769c373adea4c924c4e69f0406c"
+          "33d81f8fa0716fd30d700e5d3c3dad3924a9a63a48c005df40c8f7fd27ba680c"
         ],
-        "reason": "none",
-        "result": "verified",
+        "reason": "environment",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "D34-J",
         "v": 1
       },
-      "total": 106
+      "total": 108
     },
     "D34-P": {
       "alerts": [],
@@ -122,25 +126,25 @@
     "D34-R": {
       "alerts": [],
       "heads": [
-        "f67225f584b6686b8921ecf24eb8b29091847ec7d867558dd57765e682891862"
+        "bec41509ac8b2534be7a28a7676f96e33eb47ead5505f9d07e91281ff74585f8"
       ],
       "last": {
-        "at": "2026-12-29T16:30:21Z",
+        "at": "2026-12-29T16:32:19Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "test",
         "focus": "integration",
-        "kind": "receipt",
-        "next": "review",
+        "kind": "progress",
+        "next": "integrate",
         "parents": [
-          "3acea09d31dc34d37f55cfb947d5d51521502f05a29145ff3eaa4b0d8fabc9d9"
+          "f67225f584b6686b8921ecf24eb8b29091847ec7d867558dd57765e682891862"
         ],
         "reason": "none",
-        "result": "received",
+        "result": "advanced",
         "stage": "REVIEW",
         "task": "D34-R",
         "v": 1
       },
-      "total": 75
+      "total": 76
     },
     "D34-T": {
       "alerts": [
