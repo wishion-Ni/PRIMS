@@ -1,54 +1,52 @@
 {
-  "events": 587,
+  "events": 592,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
       "alerts": [],
       "heads": [
-        "1435aafd003dea6d86cb7e82614b73e4b214f8e71db67e297c7522499193f02c"
+        "06e382dcdb7651a5205940a309cf4395ccd254a5318b9cc24eb04251afbf212b"
       ],
       "last": {
-        "at": "2026-12-29T16:49:42Z",
+        "at": "2026-12-29T16:57:13Z",
         "by": "CONTROL",
-        "evidence": "test",
-        "focus": "review",
-        "kind": "progress",
-        "next": "integrate",
+        "evidence": "decision",
+        "focus": "integration",
+        "kind": "handoff",
+        "next": "review",
         "parents": [
-          "c452fe68f11e36779c3146bd18453911858aa5f10e2ec1060cd8763332a102b9"
+          "7608d89618c73d15cbf0c8263daf817ff65ff9712068e371b94113ea8937d487"
         ],
         "reason": "none",
-        "result": "advanced",
+        "result": "pending",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 108
+      "total": 112
     },
     "D34-C": {
-      "alerts": [
-        "有未解除阻断，核对下一步"
-      ],
+      "alerts": [],
       "heads": [
-        "7ef84406d9208f7c50f4164f9b9c11977b135c4a30c712b815ea7adfa6141e22"
+        "8c863a057970dc70bb22a0d00f1ca5423125c008023fbb456627890a58246c96"
       ],
       "last": {
-        "at": "2026-12-29T16:50:26Z",
+        "at": "2026-12-29T16:56:33Z",
         "by": "CONTROL",
         "evidence": "decision",
         "focus": "review",
-        "kind": "blocked",
-        "next": "integrate",
+        "kind": "assigned",
+        "next": "review",
         "parents": [
-          "2ae11eb23705a5d0ca74dcab98235e1e1e9a7f9abcfa04451a1bb83f1ee4d8d7"
+          "7ef84406d9208f7c50f4164f9b9c11977b135c4a30c712b815ea7adfa6141e22"
         ],
-        "reason": "dependency",
-        "result": "hold",
+        "reason": "none",
+        "result": "pending",
         "stage": "REVIEW",
         "task": "D34-C",
         "v": 1
       },
-      "total": 83
+      "total": 84
     },
     "D34-J": {
       "alerts": [
