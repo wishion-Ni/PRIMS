@@ -1,5 +1,5 @@
 {
-  "events": 410,
+  "events": 419,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -7,25 +7,25 @@
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "4cd3feea209c6996997944cc2276a6f186b3d8757d1130f7a2209416b43d5dbb"
+        "31ccfb55d2e39dbc377db8d04dad52e68888cccfc1adb1125259ae8f0f9a4ce6"
       ],
       "last": {
-        "at": "2026-12-29T15:12:07Z",
+        "at": "2026-12-29T15:24:21Z",
         "by": "CONTROL",
         "evidence": "decision",
-        "focus": "integration",
+        "focus": "delivery",
         "kind": "handoff",
-        "next": "integrate",
+        "next": "review",
         "parents": [
-          "2053c4f17b5a09d79ca2b6825533b8820f8fc3083236cdae4bae07b6ab4e5fd6"
+          "a5788fc2fe3d22e458f265e5b04b0178b16781b46978ae056f951ed9ff2a2670"
         ],
-        "reason": "dependency",
+        "reason": "environment",
         "result": "hold",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 71
+      "total": 80
     },
     "D34-C": {
       "alerts": [],
