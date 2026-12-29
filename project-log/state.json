@@ -1,5 +1,5 @@
 {
-  "events": 592,
+  "events": 594,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -26,27 +26,29 @@
       "total": 112
     },
     "D34-C": {
-      "alerts": [],
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "8c863a057970dc70bb22a0d00f1ca5423125c008023fbb456627890a58246c96"
+        "4b1e5b987b335e2f4e76b1ddd98a0af722073204d7de6b091636d072140b644a"
       ],
       "last": {
-        "at": "2026-12-29T16:56:33Z",
+        "at": "2026-12-29T17:03:13Z",
         "by": "CONTROL",
         "evidence": "decision",
         "focus": "review",
-        "kind": "assigned",
-        "next": "review",
+        "kind": "blocked",
+        "next": "integrate",
         "parents": [
-          "7ef84406d9208f7c50f4164f9b9c11977b135c4a30c712b815ea7adfa6141e22"
+          "03d19ebd9c0b62124f269e83bb959c2ff1fccbf2aab0c0c341be2f0a3b7a7150"
         ],
-        "reason": "none",
-        "result": "pending",
+        "reason": "dependency",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "D34-C",
         "v": 1
       },
-      "total": 84
+      "total": 86
     },
     "D34-J": {
       "alerts": [
