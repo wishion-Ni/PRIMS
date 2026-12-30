@@ -1,5 +1,5 @@
 {
-  "events": 1047,
+  "events": 1051,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -230,17 +230,17 @@
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "1c3d7d48f67bde8352e70fd210ac714430c70e3b98b8d9aec4a14c208f355044"
+        "8841c8a3043432fd963796dd16d1c6b9a57fc6401f535c1202f1b749192a59d7"
       ],
       "last": {
-        "at": "2026-12-30T11:01:59Z",
+        "at": "2026-12-30T11:43:09Z",
         "by": "CONTROL",
         "evidence": "decision",
         "focus": "interface",
         "kind": "decision",
         "next": "build",
         "parents": [
-          "9bca9624f44d8b2294d8ea3002d316565107c19fb355227b20a918286e033fc6"
+          "1c3d7d48f67bde8352e70fd210ac714430c70e3b98b8d9aec4a14c208f355044"
         ],
         "reason": "dependency",
         "result": "hold",
@@ -248,30 +248,32 @@
         "task": "MVP",
         "v": 1
       },
-      "total": 9
+      "total": 10
     },
     "R1": {
-      "alerts": [],
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "f6c2dd1bf90950f008fe747174e26cd86a2f62ba9c4d71f4aa7a2613af847944"
+        "8a239408b8cca80d968ad44aabc1d199f37f7ff4203b9ef7e02dcef4e32a9df1"
       ],
       "last": {
-        "at": "2026-12-30T11:12:39Z",
+        "at": "2026-12-30T11:44:56Z",
         "by": "CONTROL",
-        "evidence": "check",
-        "focus": "control",
-        "kind": "progress",
+        "evidence": "decision",
+        "focus": "integration",
+        "kind": "handoff",
         "next": "build",
         "parents": [
-          "ce8083d7d09072f766a376db517057f4ebcd61b518cd02b2891a3bd9923f3999"
+          "f6c2dd1bf90950f008fe747174e26cd86a2f62ba9c4d71f4aa7a2613af847944"
         ],
-        "reason": "none",
-        "result": "advanced",
+        "reason": "dependency",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "R1",
         "v": 1
       },
-      "total": 23
+      "total": 24
     },
     "R2": {
       "alerts": [],
@@ -401,27 +403,29 @@
       "total": 7
     },
     "WP06": {
-      "alerts": [],
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "6d7a02b4899494a702e188f23df9c5a91733d34444a23a4917a0507a72459e53"
+        "d9268d102eacbd396852569393d254ec597545ceb9c09c5fced65307bacf4305"
       ],
       "last": {
-        "at": "2026-12-30T11:39:01Z",
+        "at": "2026-12-30T11:43:12Z",
         "by": "CONTROL",
-        "evidence": "check",
-        "focus": "integration",
-        "kind": "review",
-        "next": "review",
+        "evidence": "decision",
+        "focus": "interface",
+        "kind": "decision",
+        "next": "build",
         "parents": [
-          "4ec33ac8753c97768da276d4513e43b028aab3d68c654ce58d0ea55661915c95"
+          "4e8300f1087a93f09b15343590cd6cfc33552d579a13f345e6ab8b932795e1d4"
         ],
-        "reason": "none",
-        "result": "verified",
+        "reason": "dependency",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "WP06",
         "v": 1
       },
-      "total": 23
+      "total": 25
     }
   },
   "version": 1
