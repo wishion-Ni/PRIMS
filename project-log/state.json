@@ -1,29 +1,31 @@
 {
-  "events": 818,
+  "events": 826,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
-      "alerts": [],
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "fd14a96495bcd07a36e3298ca4f0f6317a960f3f7e23138b52f4e7ac7aed9818"
+        "d13c2f4761b58b4040b1c6c335c4f61fb65c812252e99236b8f8f6579128c0aa"
       ],
       "last": {
-        "at": "2026-12-30T05:17:46Z",
+        "at": "2026-12-30T06:17:29Z",
         "by": "CONTROL",
-        "evidence": "test",
-        "focus": "science",
-        "kind": "progress",
-        "next": "integrate",
+        "evidence": "decision",
+        "focus": "integration",
+        "kind": "handoff",
+        "next": "build",
         "parents": [
-          "0c4f86351613ea42964d774227d07ed5be04e0d1e536728b5e1f8d28ce2f3ff8"
+          "5601e0b2cfa6ba3de9c7da19b04813229294f8021c68b2a02c49233032a61470"
         ],
-        "reason": "none",
-        "result": "advanced",
+        "reason": "dependency",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 261
+      "total": 269
     },
     "D34-C": {
       "alerts": [],
