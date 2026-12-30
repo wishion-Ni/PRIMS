@@ -1,21 +1,21 @@
 {
-  "events": 1364,
+  "events": 1376,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
       "alerts": [],
       "heads": [
-        "6201edb69dc97cc2542058171441b4074d72439030feb5795b683bf9893c0979"
+        "56f624de8473329276afd49e695cbd5f43c717a7f9aecc20fc48637cdadb10a6"
       ],
       "last": {
-        "at": "2026-12-30T17:51:58Z",
+        "at": "2026-12-30T17:59:17Z",
         "by": "CONTROL",
         "evidence": "source",
         "focus": "integration",
         "kind": "progress",
         "next": "review",
         "parents": [
-          "56bee70e8caeb105be402afcf2e4808da52469b01767d716f00c1843c002e43d"
+          "a476e4f6b484eb86882c603ba04e9552270a83260838835ec6428d7533b20eba"
         ],
         "reason": "none",
         "result": "advanced",
@@ -23,45 +23,45 @@
         "task": "D34",
         "v": 1
       },
-      "total": 350
+      "total": 354
     },
     "D34-C": {
       "alerts": [],
       "heads": [
-        "bd5518997b92b8fd0c2ea4b82f6af162be4a85d3ca008cfce6ef76bcc911ecc1"
+        "c7a46a6b8f80b8bc6c0e97dd82dd0cc827e19adc38e0f67a799d6490e0fbd232"
       ],
       "last": {
-        "at": "2026-12-30T17:52:06Z",
+        "at": "2026-12-30T17:58:16Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "receipt",
         "focus": "integration",
-        "kind": "progress",
-        "next": "build",
+        "kind": "review",
+        "next": "integrate",
         "parents": [
-          "581e5de176c5647d727c71b1068d86d3b81c10b926a9da40181a89c401306d5a"
+          "bd5518997b92b8fd0c2ea4b82f6af162be4a85d3ca008cfce6ef76bcc911ecc1"
         ],
         "reason": "none",
-        "result": "advanced",
+        "result": "received",
         "stage": "REVIEW",
         "task": "D34-C",
         "v": 1
       },
-      "total": 198
+      "total": 199
     },
     "D34-J": {
       "alerts": [],
       "heads": [
-        "13f1858b48e8e79f71c422ceccdf048f93bfa2bd1448384e61cce9e321e391ba"
+        "f48b42b6014e96256cb3436b8613430bd90987bf328d4798722e250a2ccf4cc6"
       ],
       "last": {
-        "at": "2026-12-30T17:52:13Z",
+        "at": "2026-12-30T17:59:32Z",
         "by": "CONTROL",
         "evidence": "source",
         "focus": "integration",
         "kind": "progress",
         "next": "build",
         "parents": [
-          "73e0e4136db6bc5b642b21600728cc695b8a50667e067a4eb61c717cd00bf034"
+          "2b1c622ff337e1f0356cb02233dfb9d0e1e9b8c6ab35d9cb9d38e56a729303bc"
         ],
         "reason": "none",
         "result": "advanced",
@@ -69,7 +69,7 @@
         "task": "D34-J",
         "v": 1
       },
-      "total": 167
+      "total": 169
     },
     "D34-P": {
       "alerts": [],
@@ -97,17 +97,17 @@
     "D34-Q": {
       "alerts": [],
       "heads": [
-        "ed59f4c81c786e7319de27c665b1e629e96ac63612ddc83255bb213c22d7fbcf"
+        "fbc8a0bb8dba2d2b8e835a4c528048ed0f6e1bbb434ebc93d70d4c3b865b6b00"
       ],
       "last": {
-        "at": "2026-12-30T17:45:38Z",
+        "at": "2026-12-30T17:59:25Z",
         "by": "CONTROL",
         "evidence": "source",
         "focus": "integration",
         "kind": "progress",
         "next": "build",
         "parents": [
-          "1a2ce16213442791b6cdbd040bb020764044644260c4e8651fa49cff2742b217"
+          "9bcfe3469ebed62d1adbaf402334aba8f72166b0fe62496786050f026652be10"
         ],
         "reason": "none",
         "result": "advanced",
@@ -115,30 +115,30 @@
         "task": "D34-Q",
         "v": 1
       },
-      "total": 101
+      "total": 103
     },
     "D34-R": {
       "alerts": [],
       "heads": [
-        "f8e2a70b21841a86c1bf0792202fcd6eed65852404772ed2e0ae4b97caad0d86"
+        "3df02d2bb3a7a365d5894f2f37306aa0e8e98e0ef856e48192bdaa11756b641a"
       ],
       "last": {
-        "at": "2026-12-30T17:52:26Z",
+        "at": "2026-12-30T17:59:14Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "receipt",
         "focus": "integration",
-        "kind": "progress",
-        "next": "build",
+        "kind": "review",
+        "next": "integrate",
         "parents": [
-          "716745300c7f668239bdb6044c130ba453a892e5468c5f82e3c8e0f06a683d17"
+          "f8e2a70b21841a86c1bf0792202fcd6eed65852404772ed2e0ae4b97caad0d86"
         ],
         "reason": "none",
-        "result": "advanced",
+        "result": "received",
         "stage": "REVIEW",
         "task": "D34-R",
         "v": 1
       },
-      "total": 110
+      "total": 111
     },
     "D34-T": {
       "alerts": [
@@ -168,25 +168,25 @@
     "D34-V": {
       "alerts": [],
       "heads": [
-        "1309bb7cdb72af73eb711b92bc5cb082d60401c3dc0047d2d88502731372bafa"
+        "a2ebe35a06778fbdc66cfa1b416bb6d43c60a62c3543778e2987b9ffe7892216"
       ],
       "last": {
-        "at": "2026-12-30T17:52:19Z",
+        "at": "2026-12-30T17:58:18Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "receipt",
         "focus": "integration",
-        "kind": "progress",
-        "next": "build",
+        "kind": "review",
+        "next": "integrate",
         "parents": [
-          "18ca69023fa95ce6d0693730cb7f83496ce75e0a8cd4d3512504f42fd64e1b1f"
+          "1309bb7cdb72af73eb711b92bc5cb082d60401c3dc0047d2d88502731372bafa"
         ],
         "reason": "none",
-        "result": "advanced",
+        "result": "received",
         "stage": "REVIEW",
         "task": "D34-V",
         "v": 1
       },
-      "total": 84
+      "total": 85
     },
     "L2": {
       "alerts": [
@@ -405,17 +405,17 @@
     "WP06": {
       "alerts": [],
       "heads": [
-        "b65e15edb3228a40d555bf763d1bc789d263382a659afda20742f5b12c55ad51"
+        "cee31ca2ade24797c50368545f4676be5b8fabbe0407abef163ac4ec86f3f4f9"
       ],
       "last": {
-        "at": "2026-12-30T17:45:48Z",
+        "at": "2026-12-30T17:55:18Z",
         "by": "CONTROL",
         "evidence": "test",
         "focus": "delivery",
         "kind": "review",
         "next": "review",
         "parents": [
-          "eafd8152e62f4adc946ae4341812920394e5a6c9fffa1c5baab9540b5f879796"
+          "b65e15edb3228a40d555bf763d1bc789d263382a659afda20742f5b12c55ad51"
         ],
         "reason": "none",
         "result": "verified",
@@ -423,7 +423,7 @@
         "task": "WP06",
         "v": 1
       },
-      "total": 85
+      "total": 86
     }
   },
   "version": 1
