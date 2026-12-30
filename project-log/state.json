@@ -1,5 +1,5 @@
 {
-  "events": 1022,
+  "events": 1024,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -230,17 +230,17 @@
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "9bca9624f44d8b2294d8ea3002d316565107c19fb355227b20a918286e033fc6"
+        "1c3d7d48f67bde8352e70fd210ac714430c70e3b98b8d9aec4a14c208f355044"
       ],
       "last": {
-        "at": "2026-12-30T09:08:23Z",
+        "at": "2026-12-30T11:01:59Z",
         "by": "CONTROL",
         "evidence": "decision",
         "focus": "interface",
         "kind": "decision",
         "next": "build",
         "parents": [
-          "7aa6eb228f5bf2af9d26869b9a9edd31014ae0569a86441a3fb87e48007c6c4d"
+          "9bca9624f44d8b2294d8ea3002d316565107c19fb355227b20a918286e033fc6"
         ],
         "reason": "dependency",
         "result": "hold",
@@ -248,30 +248,32 @@
         "task": "MVP",
         "v": 1
       },
-      "total": 8
+      "total": 9
     },
     "R1": {
-      "alerts": [],
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "6cbd7a089c2428b411e52c50d309cc1602f83a9dea550619171d9116b42b8267"
+        "ce8083d7d09072f766a376db517057f4ebcd61b518cd02b2891a3bd9923f3999"
       ],
       "last": {
-        "at": "2026-12-30T10:58:36Z",
+        "at": "2026-12-30T11:02:02Z",
         "by": "CONTROL",
-        "evidence": "check",
-        "focus": "control",
-        "kind": "review",
-        "next": "integrate",
+        "evidence": "decision",
+        "focus": "integration",
+        "kind": "handoff",
+        "next": "build",
         "parents": [
-          "7548524fb31b6a5abe9ae0db4d2894fa25541994675289c6363fab24017bf914"
+          "6cbd7a089c2428b411e52c50d309cc1602f83a9dea550619171d9116b42b8267"
         ],
-        "reason": "none",
-        "result": "verified",
+        "reason": "dependency",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "R1",
         "v": 1
       },
-      "total": 21
+      "total": 22
     },
     "R2": {
       "alerts": [],
