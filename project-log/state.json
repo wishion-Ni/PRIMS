@@ -1,29 +1,31 @@
 {
-  "events": 1107,
+  "events": 1114,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
-      "alerts": [],
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "b74da254d5fa4914c092d2846abc33c37ac5b79e79a17b8d03f5866f68eb71d0"
+        "cab2ab9519d3c7ac58a5985af91070e741c21eeea611d6176cfb2ff3fab118df"
       ],
       "last": {
-        "at": "2026-12-30T13:32:26Z",
+        "at": "2026-12-30T13:39:26Z",
         "by": "CONTROL",
         "evidence": "check",
-        "focus": "delivery",
-        "kind": "progress",
-        "next": "review",
+        "focus": "control",
+        "kind": "decision",
+        "next": "handoff",
         "parents": [
-          "355fa7c22f494200396eb60e6bc8960192e58f810e4db951bd256a89ee2052a5"
+          "b74da254d5fa4914c092d2846abc33c37ac5b79e79a17b8d03f5866f68eb71d0"
         ],
-        "reason": "none",
-        "result": "advanced",
+        "reason": "transport",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 301
+      "total": 302
     },
     "D34-C": {
       "alerts": [],
@@ -254,17 +256,17 @@
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "36f5b0cbe34ccf090c344c2f285cbfe920207a65123f97698cecfa5105f07a78"
+        "a6db0fde4f5d3bc68411152827163e76b0734317d9de07e88410addab5459823"
       ],
       "last": {
-        "at": "2026-12-30T12:50:20Z",
+        "at": "2026-12-30T13:39:31Z",
         "by": "CONTROL",
         "evidence": "decision",
         "focus": "integration",
         "kind": "handoff",
         "next": "build",
         "parents": [
-          "c15a523d7a3bb0ed1c37fc9a25b9389230377e77b928088d6d815bcc2360bd0c"
+          "36f5b0cbe34ccf090c344c2f285cbfe920207a65123f97698cecfa5105f07a78"
         ],
         "reason": "dependency",
         "result": "hold",
@@ -272,7 +274,7 @@
         "task": "R1",
         "v": 1
       },
-      "total": 26
+      "total": 27
     },
     "R2": {
       "alerts": [],
@@ -404,25 +406,25 @@
     "WP06": {
       "alerts": [],
       "heads": [
-        "6b5da5afddc8218982a34c890778155d320f585b9cb5a52a7988425081c0c58c"
+        "fa1a66150e835f7d8b3c69170d31c7636ac92ce1a0a8c1fb7fbf297b84d36821"
       ],
       "last": {
-        "at": "2026-12-30T13:33:19Z",
+        "at": "2026-12-30T13:39:28Z",
         "by": "CONTROL",
-        "evidence": "decision",
+        "evidence": "check",
         "focus": "delivery",
-        "kind": "decision",
+        "kind": "handoff",
         "next": "test",
         "parents": [
-          "bc24f8cb7a582c95b3fde1cd8f9ba5ba4d9fe3f09cc843214623cdceeab03d8a"
+          "ef00530e1e46891e0de9c37d8265a6c67533399665b547ecb26fe1681fe552a4"
         ],
         "reason": "none",
-        "result": "advanced",
+        "result": "verified",
         "stage": "REVIEW",
         "task": "WP06",
         "v": 1
       },
-      "total": 49
+      "total": 54
     }
   },
   "version": 1
