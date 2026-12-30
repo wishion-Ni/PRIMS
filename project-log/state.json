@@ -1,5 +1,5 @@
 {
-  "events": 1095,
+  "events": 1099,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -404,17 +404,17 @@
     "WP06": {
       "alerts": [],
       "heads": [
-        "115350665b2800c5f7df2ed435b907a8e8420dbf05a111f21103a79fd76cecaa"
+        "dcdb6b497c62c59d3d98f3d8260791e9240a28cb70bb553acfe671095c518e0e"
       ],
       "last": {
-        "at": "2026-12-30T13:21:42Z",
+        "at": "2026-12-30T13:25:37Z",
         "by": "CONTROL",
         "evidence": "check",
         "focus": "integration",
         "kind": "review",
-        "next": "decide",
+        "next": "test",
         "parents": [
-          "e20fc0fbae1a814c7d4ae2b8872a93e123f25cb418c94d34c9900a6e923a1886"
+          "a7cc90930123838bfc695a0c215944acb233e085297ad06b767fc3f91dd89244"
         ],
         "reason": "none",
         "result": "verified",
@@ -422,7 +422,7 @@
         "task": "WP06",
         "v": 1
       },
-      "total": 40
+      "total": 44
     }
   },
   "version": 1
