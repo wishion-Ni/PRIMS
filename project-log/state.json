@@ -1,29 +1,31 @@
 {
-  "events": 885,
+  "events": 891,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
-      "alerts": [],
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "c94860b707382728bce8539f07f5c2db9fa81c25090c7238145a4a20823ab5a4"
+        "9c5aa7b73ca1371f873aaf4808a5f7100be0f71d991de8663f986063536ff20d"
       ],
       "last": {
-        "at": "2026-12-30T07:11:24Z",
+        "at": "2026-12-30T07:15:42Z",
         "by": "CONTROL",
-        "evidence": "check",
-        "focus": "recovery",
-        "kind": "progress",
-        "next": "review",
+        "evidence": "decision",
+        "focus": "integration",
+        "kind": "handoff",
+        "next": "build",
         "parents": [
-          "cc72197315fa2e59bdd05e2477294dc5a554594df5b8d0874e2283f049fe47b5"
+          "6f2046fdd521947a335992a32bfd216eb8a29b71abcda04f049228f0bbf69b4e"
         ],
-        "reason": "none",
-        "result": "verified",
+        "reason": "dependency",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 287
+      "total": 290
     },
     "D34-C": {
       "alerts": [],
@@ -97,25 +99,25 @@
     "D34-Q": {
       "alerts": [],
       "heads": [
-        "981565cd474cd6daa00857234955f32bc8859b2b220ca3b64035cb180bc4f7ef"
+        "b01910663e123bca9c9b0fe95768439eb342e363da8ac4baf7d31ff381657202"
       ],
       "last": {
-        "at": "2026-12-30T06:54:06Z",
+        "at": "2026-12-30T07:15:33Z",
         "by": "CONTROL",
         "evidence": "test",
-        "focus": "search",
-        "kind": "progress",
-        "next": "review",
+        "focus": "review",
+        "kind": "review",
+        "next": "integrate",
         "parents": [
-          "cd9f8a212724b5bf7d1e1efa5539cbaeaeb6624c7a82a258fea4842b9cb048cc"
+          "981565cd474cd6daa00857234955f32bc8859b2b220ca3b64035cb180bc4f7ef"
         ],
         "reason": "none",
-        "result": "advanced",
+        "result": "verified",
         "stage": "REVIEW",
         "task": "D34-Q",
         "v": 1
       },
-      "total": 70
+      "total": 71
     },
     "D34-R": {
       "alerts": [],
@@ -141,29 +143,27 @@
       "total": 81
     },
     "D34-T": {
-      "alerts": [
-        "有未解除阻断，核对下一步"
-      ],
+      "alerts": [],
       "heads": [
-        "4718962258aaeb9f5fb65736ea53f8e09e14f4e9a63e564ac7e1f24b4580dde1"
+        "ae5ff47214331ab376fd09ed5a91461bbfa6c5b8270628068e14cf95b709538e"
       ],
       "last": {
-        "at": "2026-12-30T06:54:54Z",
+        "at": "2026-12-30T07:15:35Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "test",
         "focus": "transport",
-        "kind": "review",
+        "kind": "progress",
         "next": "build",
         "parents": [
-          "80af84619a3859644d90989415d7d0342ce4b7878b5594fbc0e528b69acb7de0"
+          "4718962258aaeb9f5fb65736ea53f8e09e14f4e9a63e564ac7e1f24b4580dde1"
         ],
-        "reason": "dependency",
-        "result": "hold",
+        "reason": "none",
+        "result": "advanced",
         "stage": "REVIEW",
         "task": "D34-T",
         "v": 1
       },
-      "total": 44
+      "total": 45
     },
     "D34-V": {
       "alerts": [],
@@ -228,21 +228,21 @@
     },
     "MVP": {
       "alerts": [
-        "有未解除阻断，核对下一步",
-        "先看阻断是否影响 AI 整理、审核或回查，非关键改良暂缓"
+        "同类别连续两次受阻，核对是否同因，暂停原样重试",
+        "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "ae37ada8fe2785fe6c77a7e3cf0a0c5b2df95300578bea2fd42980c08b30f8e0"
+        "e1cab0bf2c366ccb090a1fb0a0cd005079b4fe0c815f70f352c8c4acd277e84b"
       ],
       "last": {
-        "at": "2026-12-29T23:34:42Z",
+        "at": "2026-12-30T07:15:40Z",
         "by": "CONTROL",
         "evidence": "decision",
         "focus": "interface",
         "kind": "decision",
         "next": "build",
         "parents": [
-          "2908b0e89793baf432b53fcf8df54e7c34735a71bf85b91146968f5949e3ec8e"
+          "ae37ada8fe2785fe6c77a7e3cf0a0c5b2df95300578bea2fd42980c08b30f8e0"
         ],
         "reason": "dependency",
         "result": "hold",
@@ -250,7 +250,7 @@
         "task": "MVP",
         "v": 1
       },
-      "total": 5
+      "total": 6
     },
     "R1": {
       "alerts": [],
