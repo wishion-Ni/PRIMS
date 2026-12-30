@@ -1,5 +1,5 @@
 {
-  "events": 1115,
+  "events": 1122,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -225,29 +225,27 @@
       "total": 0
     },
     "MVP": {
-      "alerts": [
-        "有未解除阻断，核对下一步"
-      ],
+      "alerts": [],
       "heads": [
-        "301c629f99ba3c1e2d56d56546b58712baf4785b50f186a0cb2ca2221f686530"
+        "44f8459550d4a395c79a7382cc0db70322da20bdaa763b166db327c2551987e6"
       ],
       "last": {
-        "at": "2026-12-30T12:50:17Z",
+        "at": "2026-12-30T14:17:35Z",
         "by": "CONTROL",
-        "evidence": "decision",
+        "evidence": "source",
         "focus": "integration",
-        "kind": "decision",
-        "next": "build",
+        "kind": "progress",
+        "next": "review",
         "parents": [
-          "2f262e99c0909e7bb209841d1592e67cc1c6dc3e8efc04ef4e88de64694be8b4"
+          "ad8d980f21ac18b31dac60165af64e4ffdf4782bfbbfc1c3b3d0bf9a7055e75c"
         ],
-        "reason": "dependency",
-        "result": "hold",
+        "reason": "none",
+        "result": "advanced",
         "stage": "REVIEW",
         "task": "MVP",
         "v": 1
       },
-      "total": 17
+      "total": 23
     },
     "R1": {
       "alerts": [
@@ -404,17 +402,17 @@
     "WP06": {
       "alerts": [],
       "heads": [
-        "fa1a66150e835f7d8b3c69170d31c7636ac92ce1a0a8c1fb7fbf297b84d36821"
+        "cd8805628599db23eb63441c74ad62d8e078e59619b58b3430d33032b2ab2612"
       ],
       "last": {
-        "at": "2026-12-30T13:39:28Z",
+        "at": "2026-12-30T14:16:31Z",
         "by": "CONTROL",
-        "evidence": "check",
+        "evidence": "test",
         "focus": "delivery",
-        "kind": "handoff",
-        "next": "test",
+        "kind": "review",
+        "next": "review",
         "parents": [
-          "ef00530e1e46891e0de9c37d8265a6c67533399665b547ecb26fe1681fe552a4"
+          "fa1a66150e835f7d8b3c69170d31c7636ac92ce1a0a8c1fb7fbf297b84d36821"
         ],
         "reason": "none",
         "result": "verified",
@@ -422,7 +420,7 @@
         "task": "WP06",
         "v": 1
       },
-      "total": 54
+      "total": 55
     }
   },
   "version": 1
