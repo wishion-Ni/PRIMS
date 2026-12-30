@@ -1,5 +1,5 @@
 {
-  "events": 1093,
+  "events": 1095,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -402,29 +402,27 @@
       "total": 7
     },
     "WP06": {
-      "alerts": [
-        "有未解除阻断，核对下一步"
-      ],
+      "alerts": [],
       "heads": [
-        "4f217c190172672e0e3bd864c0c9079aee4c2423b0e99d99ad037e3b0b4f212d"
+        "115350665b2800c5f7df2ed435b907a8e8420dbf05a111f21103a79fd76cecaa"
       ],
       "last": {
-        "at": "2026-12-30T12:50:13Z",
+        "at": "2026-12-30T13:21:42Z",
         "by": "CONTROL",
         "evidence": "check",
         "focus": "integration",
-        "kind": "decision",
-        "next": "build",
+        "kind": "review",
+        "next": "decide",
         "parents": [
-          "c8815fbb8ab451e5477b6ba2f4cfda16d24bbfcb71a2bee2188f874af5f008d6"
+          "e20fc0fbae1a814c7d4ae2b8872a93e123f25cb418c94d34c9900a6e923a1886"
         ],
-        "reason": "dependency",
-        "result": "hold",
+        "reason": "none",
+        "result": "verified",
         "stage": "REVIEW",
         "task": "WP06",
         "v": 1
       },
-      "total": 38
+      "total": 40
     }
   },
   "version": 1
