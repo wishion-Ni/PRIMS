@@ -1,5 +1,5 @@
 {
-  "events": 1167,
+  "events": 1169,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -28,25 +28,25 @@
     "D34-C": {
       "alerts": [],
       "heads": [
-        "bc0356726425f004636dee8a5089580031238443456dd9ade2d5031ebb6e8462"
+        "1d7e9ea63ab9e626fb454f68b152ca92487a858ba41f574d0b3cc14a4a7705e0"
       ],
       "last": {
-        "at": "2026-12-30T15:18:03Z",
+        "at": "2026-12-30T15:20:53Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "receipt",
         "focus": "integration",
-        "kind": "progress",
-        "next": "review",
+        "kind": "review",
+        "next": "build",
         "parents": [
-          "5eb5dd15ae634fd0f5662fc3b196b0bbd7512b7c53381f72b76b85cdfd45f059"
+          "bc0356726425f004636dee8a5089580031238443456dd9ade2d5031ebb6e8462"
         ],
         "reason": "none",
-        "result": "advanced",
+        "result": "received",
         "stage": "REVIEW",
         "task": "D34-C",
         "v": 1
       },
-      "total": 179
+      "total": 180
     },
     "D34-J": {
       "alerts": [],
@@ -248,29 +248,27 @@
       "total": 31
     },
     "R1": {
-      "alerts": [
-        "有未解除阻断，核对下一步"
-      ],
+      "alerts": [],
       "heads": [
-        "a5f1dc2ce52b098359c5fd9d15c10cd27ed883f1b98fa7211b24f95bff0d3e75"
+        "0481597790112fc7754b8e7553e5eeb3aeff169e232e10d1c630d75aa59d7734"
       ],
       "last": {
-        "at": "2026-12-30T14:37:20Z",
+        "at": "2026-12-30T15:20:40Z",
         "by": "CONTROL",
         "evidence": "decision",
-        "focus": "integration",
-        "kind": "handoff",
+        "focus": "delivery",
+        "kind": "progress",
         "next": "build",
         "parents": [
-          "a6db0fde4f5d3bc68411152827163e76b0734317d9de07e88410addab5459823"
+          "a5f1dc2ce52b098359c5fd9d15c10cd27ed883f1b98fa7211b24f95bff0d3e75"
         ],
-        "reason": "dependency",
-        "result": "hold",
+        "reason": "none",
+        "result": "advanced",
         "stage": "REVIEW",
         "task": "R1",
         "v": 1
       },
-      "total": 28
+      "total": 29
     },
     "R2": {
       "alerts": [],
