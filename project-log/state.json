@@ -1,29 +1,29 @@
 {
-  "events": 1089,
+  "events": 1093,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
       "alerts": [],
       "heads": [
-        "b1a0bf7f6f0e822ccf7e3f47c3f66cf71f5fb08fed5f8f74ff8d433e8fd4297f"
+        "355fa7c22f494200396eb60e6bc8960192e58f810e4db951bd256a89ee2052a5"
       ],
       "last": {
-        "at": "2026-12-30T12:46:05Z",
+        "at": "2026-12-30T12:50:10Z",
         "by": "CONTROL",
-        "evidence": "check",
-        "focus": "control",
-        "kind": "progress",
+        "evidence": "test",
+        "focus": "integration",
+        "kind": "review",
         "next": "review",
         "parents": [
-          "2807f17c068bfd2260f6e58657a9b830786bbc02c31416e8f6054a0da42b4311"
+          "b1a0bf7f6f0e822ccf7e3f47c3f66cf71f5fb08fed5f8f74ff8d433e8fd4297f"
         ],
         "reason": "none",
-        "result": "advanced",
+        "result": "verified",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 299
+      "total": 300
     },
     "D34-C": {
       "alerts": [],
@@ -225,44 +225,46 @@
       "total": 0
     },
     "MVP": {
-      "alerts": [],
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "2f262e99c0909e7bb209841d1592e67cc1c6dc3e8efc04ef4e88de64694be8b4"
+        "301c629f99ba3c1e2d56d56546b58712baf4785b50f186a0cb2ca2221f686530"
       ],
       "last": {
-        "at": "2026-12-30T12:46:18Z",
+        "at": "2026-12-30T12:50:17Z",
         "by": "CONTROL",
-        "evidence": "check",
+        "evidence": "decision",
         "focus": "integration",
-        "kind": "review",
-        "next": "review",
+        "kind": "decision",
+        "next": "build",
         "parents": [
-          "8e4c6b9037a4b464605929eaebb671b75fa3016ea1d2a05ebfd9c81401abfa6c"
+          "2f262e99c0909e7bb209841d1592e67cc1c6dc3e8efc04ef4e88de64694be8b4"
         ],
-        "reason": "none",
-        "result": "verified",
+        "reason": "dependency",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "MVP",
         "v": 1
       },
-      "total": 16
+      "total": 17
     },
     "R1": {
       "alerts": [
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "c15a523d7a3bb0ed1c37fc9a25b9389230377e77b928088d6d815bcc2360bd0c"
+        "36f5b0cbe34ccf090c344c2f285cbfe920207a65123f97698cecfa5105f07a78"
       ],
       "last": {
-        "at": "2026-12-30T12:03:53Z",
+        "at": "2026-12-30T12:50:20Z",
         "by": "CONTROL",
         "evidence": "decision",
         "focus": "integration",
         "kind": "handoff",
         "next": "build",
         "parents": [
-          "8a239408b8cca80d968ad44aabc1d199f37f7ff4203b9ef7e02dcef4e32a9df1"
+          "c15a523d7a3bb0ed1c37fc9a25b9389230377e77b928088d6d815bcc2360bd0c"
         ],
         "reason": "dependency",
         "result": "hold",
@@ -270,7 +272,7 @@
         "task": "R1",
         "v": 1
       },
-      "total": 25
+      "total": 26
     },
     "R2": {
       "alerts": [],
@@ -400,27 +402,29 @@
       "total": 7
     },
     "WP06": {
-      "alerts": [],
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "c8815fbb8ab451e5477b6ba2f4cfda16d24bbfcb71a2bee2188f874af5f008d6"
+        "4f217c190172672e0e3bd864c0c9079aee4c2423b0e99d99ad037e3b0b4f212d"
       ],
       "last": {
-        "at": "2026-12-30T12:40:30Z",
+        "at": "2026-12-30T12:50:13Z",
         "by": "CONTROL",
         "evidence": "check",
-        "focus": "control",
-        "kind": "progress",
-        "next": "review",
+        "focus": "integration",
+        "kind": "decision",
+        "next": "build",
         "parents": [
-          "32af095895fc650711fb93155ad1f50d1013fbfe37573f2c6024062eaa89e8d8"
+          "c8815fbb8ab451e5477b6ba2f4cfda16d24bbfcb71a2bee2188f874af5f008d6"
         ],
-        "reason": "none",
-        "result": "advanced",
+        "reason": "dependency",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "WP06",
         "v": 1
       },
-      "total": 37
+      "total": 38
     }
   },
   "version": 1
