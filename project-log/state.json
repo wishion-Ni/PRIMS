@@ -1,21 +1,21 @@
 {
-  "events": 1352,
+  "events": 1364,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
       "alerts": [],
       "heads": [
-        "4696f8b98eaa2e5acfdacb67462e6970196698955bf1533f0aeb0fe98f2393b0"
+        "6201edb69dc97cc2542058171441b4074d72439030feb5795b683bf9893c0979"
       ],
       "last": {
-        "at": "2026-12-30T17:45:05Z",
+        "at": "2026-12-30T17:51:58Z",
         "by": "CONTROL",
         "evidence": "source",
         "focus": "integration",
         "kind": "progress",
-        "next": "build",
+        "next": "review",
         "parents": [
-          "9ca52724acbfc3b7e15d0ce7ed140eff393289f29e2936a9da5833fcfc311788"
+          "56bee70e8caeb105be402afcf2e4808da52469b01767d716f00c1843c002e43d"
         ],
         "reason": "none",
         "result": "advanced",
@@ -23,22 +23,22 @@
         "task": "D34",
         "v": 1
       },
-      "total": 347
+      "total": 350
     },
     "D34-C": {
       "alerts": [],
       "heads": [
-        "eaacc88ef41e340e5651c48d965845de777785c658b9163d7eef231e83322929"
+        "bd5518997b92b8fd0c2ea4b82f6af162be4a85d3ca008cfce6ef76bcc911ecc1"
       ],
       "last": {
-        "at": "2026-12-30T17:42:23Z",
+        "at": "2026-12-30T17:52:06Z",
         "by": "CONTROL",
         "evidence": "source",
         "focus": "integration",
         "kind": "progress",
         "next": "build",
         "parents": [
-          "e335bf808369587786804b4adc0dcdf00be50bd0621c662a2beaf25ff278ffb7"
+          "581e5de176c5647d727c71b1068d86d3b81c10b926a9da40181a89c401306d5a"
         ],
         "reason": "none",
         "result": "advanced",
@@ -46,45 +46,45 @@
         "task": "D34-C",
         "v": 1
       },
-      "total": 196
+      "total": 198
     },
     "D34-J": {
       "alerts": [],
       "heads": [
-        "73e0e4136db6bc5b642b21600728cc695b8a50667e067a4eb61c717cd00bf034"
+        "13f1858b48e8e79f71c422ceccdf048f93bfa2bd1448384e61cce9e321e391ba"
       ],
       "last": {
-        "at": "2026-12-30T17:45:50Z",
-        "by": "CONTROL",
-        "evidence": "receipt",
-        "focus": "integration",
-        "kind": "review",
-        "next": "integrate",
-        "parents": [
-          "c7ad42c9c68d98f71d5284974d9dfda25949be1de5ae9f9c80bbcc6edb1f49cd"
-        ],
-        "reason": "none",
-        "result": "received",
-        "stage": "REVIEW",
-        "task": "D34-J",
-        "v": 1
-      },
-      "total": 166
-    },
-    "D34-P": {
-      "alerts": [],
-      "heads": [
-        "c33c0940e133862eb1a3eb85c2c844095c50928aa75462ab771e444612731004"
-      ],
-      "last": {
-        "at": "2026-12-30T17:42:19Z",
+        "at": "2026-12-30T17:52:13Z",
         "by": "CONTROL",
         "evidence": "source",
         "focus": "integration",
         "kind": "progress",
         "next": "build",
         "parents": [
-          "31a3220cf4eec9c7ff5840f31e0ed6cf4e76675fdc51b8c0809b759b84012477"
+          "73e0e4136db6bc5b642b21600728cc695b8a50667e067a4eb61c717cd00bf034"
+        ],
+        "reason": "none",
+        "result": "advanced",
+        "stage": "REVIEW",
+        "task": "D34-J",
+        "v": 1
+      },
+      "total": 167
+    },
+    "D34-P": {
+      "alerts": [],
+      "heads": [
+        "3632a84e04622faf8b400efab1e87fc099237a5e8777d75e901248187f6e86b3"
+      ],
+      "last": {
+        "at": "2026-12-30T17:52:35Z",
+        "by": "CONTROL",
+        "evidence": "source",
+        "focus": "integration",
+        "kind": "progress",
+        "next": "build",
+        "parents": [
+          "a3a09e3c7b618d453b4da4ab760d1178993ff158551ee84b80712b920bd0f172"
         ],
         "reason": "none",
         "result": "advanced",
@@ -92,7 +92,7 @@
         "task": "D34-P",
         "v": 1
       },
-      "total": 88
+      "total": 90
     },
     "D34-Q": {
       "alerts": [],
@@ -120,17 +120,17 @@
     "D34-R": {
       "alerts": [],
       "heads": [
-        "28fb47717da9dd2be6900e6da9f2ea71a4053215c47a0f757c9520fe14bdc6ca"
+        "f8e2a70b21841a86c1bf0792202fcd6eed65852404772ed2e0ae4b97caad0d86"
       ],
       "last": {
-        "at": "2026-12-30T17:42:17Z",
+        "at": "2026-12-30T17:52:26Z",
         "by": "CONTROL",
         "evidence": "source",
         "focus": "integration",
         "kind": "progress",
         "next": "build",
         "parents": [
-          "794ee01c2c373e74de7cc89bd7e9d422a62036a328f36dd010836fe22d6a43e5"
+          "716745300c7f668239bdb6044c130ba453a892e5468c5f82e3c8e0f06a683d17"
         ],
         "reason": "none",
         "result": "advanced",
@@ -138,7 +138,7 @@
         "task": "D34-R",
         "v": 1
       },
-      "total": 108
+      "total": 110
     },
     "D34-T": {
       "alerts": [
@@ -168,17 +168,17 @@
     "D34-V": {
       "alerts": [],
       "heads": [
-        "f1cb6290a10b68e882ef810dd76ee8a50c4dd177e9809903e885f618971715cf"
+        "1309bb7cdb72af73eb711b92bc5cb082d60401c3dc0047d2d88502731372bafa"
       ],
       "last": {
-        "at": "2026-12-30T17:42:14Z",
+        "at": "2026-12-30T17:52:19Z",
         "by": "CONTROL",
         "evidence": "source",
         "focus": "integration",
         "kind": "progress",
         "next": "build",
         "parents": [
-          "b802cb6d297997597fc201a61d2aba896360bc77df7e76c5ca37e684c177d042"
+          "18ca69023fa95ce6d0693730cb7f83496ce75e0a8cd4d3512504f42fd64e1b1f"
         ],
         "reason": "none",
         "result": "advanced",
@@ -186,7 +186,7 @@
         "task": "D34-V",
         "v": 1
       },
-      "total": 82
+      "total": 84
     },
     "L2": {
       "alerts": [
