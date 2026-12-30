@@ -1,5 +1,5 @@
 {
-  "events": 980,
+  "events": 984,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -26,44 +26,42 @@
       "total": 292
     },
     "D34-C": {
-      "alerts": [
-        "有未解除阻断，核对下一步"
-      ],
+      "alerts": [],
       "heads": [
-        "ad4149fae0710b421e550dc7cc3cd50acf8c8d24091096a34c7b155a686afa25"
+        "12feeb52141897c33b135f2b01220f82070c9f8f081c4774563ea27df5f207c2"
       ],
       "last": {
-        "at": "2026-12-30T09:00:53Z",
+        "at": "2026-12-30T09:04:23Z",
         "by": "CONTROL",
         "evidence": "rebuild",
-        "focus": "integration",
+        "focus": "approval",
         "kind": "review",
-        "next": "build",
+        "next": "integrate",
         "parents": [
-          "5398152cf084c2c88069fe21037fc153dc7ad2025c3e3bdc7eb3910c516f34b3"
+          "ad4149fae0710b421e550dc7cc3cd50acf8c8d24091096a34c7b155a686afa25"
         ],
-        "reason": "dependency",
-        "result": "hold",
+        "reason": "none",
+        "result": "verified",
         "stage": "REVIEW",
         "task": "D34-C",
         "v": 1
       },
-      "total": 163
+      "total": 164
     },
     "D34-J": {
       "alerts": [],
       "heads": [
-        "f6d4422c9c39542fe0e0ec28015c4c5a437ac0d8de54914cc47367636805a99c"
+        "3ed82ae701a5145ca8449dd48a545bd98ad8f85039035e789af488e2906d5d73"
       ],
       "last": {
-        "at": "2026-12-30T09:00:58Z",
+        "at": "2026-12-30T09:04:36Z",
         "by": "CONTROL",
         "evidence": "rebuild",
-        "focus": "integration",
+        "focus": "recovery",
         "kind": "review",
-        "next": "build",
+        "next": "integrate",
         "parents": [
-          "a4c80c81c453c9d6da5e2ef14ff92ee447dee74c5b6ac0f7a2ba97a57fd3d83e"
+          "f6d4422c9c39542fe0e0ec28015c4c5a437ac0d8de54914cc47367636805a99c"
         ],
         "reason": "none",
         "result": "verified",
@@ -71,7 +69,7 @@
         "task": "D34-J",
         "v": 1
       },
-      "total": 131
+      "total": 132
     },
     "D34-P": {
       "alerts": [],
@@ -229,8 +227,7 @@
     "MVP": {
       "alerts": [
         "同类别连续两次受阻，核对是否同因，暂停原样重试",
-        "有未解除阻断，核对下一步",
-        "先看阻断是否影响 AI 整理、审核或回查，非关键改良暂缓"
+        "有未解除阻断，核对下一步"
       ],
       "heads": [
         "7aa6eb228f5bf2af9d26869b9a9edd31014ae0569a86441a3fb87e48007c6c4d"
@@ -256,17 +253,17 @@
     "R1": {
       "alerts": [],
       "heads": [
-        "6cf8ec15c3e56799487a378f869dd5c5d74583a0f8732c8d45e2fac258ba36e3"
+        "8ec946140a3b929a98ea574a3bb937d399df4deb765ee77aca8e0889ec775844"
       ],
       "last": {
-        "at": "2026-12-30T08:57:03Z",
+        "at": "2026-12-30T09:04:21Z",
         "by": "CONTROL",
         "evidence": "check",
         "focus": "integration",
         "kind": "progress",
         "next": "review",
         "parents": [
-          "1ddd6263d3fc4301eb142507219ab4f72935c70e9282d6878e29d44f0927380f"
+          "6cf8ec15c3e56799487a378f869dd5c5d74583a0f8732c8d45e2fac258ba36e3"
         ],
         "reason": "none",
         "result": "advanced",
@@ -274,7 +271,7 @@
         "task": "R1",
         "v": 1
       },
-      "total": 13
+      "total": 14
     },
     "R2": {
       "alerts": [],
@@ -314,17 +311,17 @@
     "WP02": {
       "alerts": [],
       "heads": [
-        "6b696919c9a7ef21d0cc68e87dacc198605a65536fb4be3ba564c6f4fd50d29f"
+        "0fbdf66f358ea4e705bdf459d5c65b3b24dd9d55723e25bf4794de6452a50302"
       ],
       "last": {
-        "at": "2026-12-30T09:01:01Z",
+        "at": "2026-12-30T09:04:19Z",
         "by": "CONTROL",
         "evidence": "test",
         "focus": "integration",
-        "kind": "progress",
+        "kind": "review",
         "next": "review",
         "parents": [
-          "e5a8b7e04902f69c53f4d172a7ed3de804742090aa46f3e572a40da49c1ad199"
+          "6b696919c9a7ef21d0cc68e87dacc198605a65536fb4be3ba564c6f4fd50d29f"
         ],
         "reason": "none",
         "result": "verified",
@@ -332,7 +329,7 @@
         "task": "WP02",
         "v": 1
       },
-      "total": 12
+      "total": 13
     },
     "WP03": {
       "alerts": [],
