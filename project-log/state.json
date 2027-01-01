@@ -1,32 +1,29 @@
 {
-  "events": 1678,
+  "events": 1682,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
-      "alerts": [
-        "同类别连续两次受阻，核对是否同因，暂停原样重试",
-        "有未解除阻断，核对下一步"
-      ],
+      "alerts": [],
       "heads": [
-        "7e0807f5bb3cd86b195bee7dd2f2f05f1b28b8dbfd800feb164baaeabe738b32"
+        "196701fb6decc8b65193c96735a8e81d4e2b16cd19c90e20d4896ecb509fb5bc"
       ],
       "last": {
-        "at": "2027-01-01T13:13:27Z",
+        "at": "2027-01-01T13:48:55Z",
         "by": "CONTROL",
-        "evidence": "decision",
+        "evidence": "check",
         "focus": "integration",
-        "kind": "decision",
+        "kind": "progress",
         "next": "review",
         "parents": [
-          "c1ef9ae8eed4e23c2eaa7df762ce91392c52d481999213b863484df20d7f4450"
+          "b6b80b1790bb1d16a051433b6d335c92b94c872584b3eff7041ed83a793caca8"
         ],
-        "reason": "dependency",
-        "result": "hold",
+        "reason": "none",
+        "result": "verified",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 449
+      "total": 452
     },
     "D34-C": {
       "alerts": [
@@ -56,17 +53,17 @@
     "D34-J": {
       "alerts": [],
       "heads": [
-        "c89f140d1e52b5d4267b7d9e968678014faa94554ecdab2bb7fd4a07469cc618"
+        "b9a001d1d3fe8b67e588d26b69201def26005ccc0448a7026d8a23b53045118b"
       ],
       "last": {
-        "at": "2027-01-01T13:11:05Z",
+        "at": "2027-01-01T13:48:52Z",
         "by": "CONTROL",
         "evidence": "receipt",
         "focus": "integration",
         "kind": "receipt",
         "next": "integrate",
         "parents": [
-          "cbc6e70a196fc66e4e635308a43734c0619bc3b2b99b993dea616153dff7b7d9"
+          "c89f140d1e52b5d4267b7d9e968678014faa94554ecdab2bb7fd4a07469cc618"
         ],
         "reason": "none",
         "result": "received",
@@ -74,7 +71,7 @@
         "task": "D34-J",
         "v": 1
       },
-      "total": 216
+      "total": 217
     },
     "D34-P": {
       "alerts": [],
