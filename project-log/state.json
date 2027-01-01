@@ -1,29 +1,29 @@
 {
-  "events": 1482,
+  "events": 1494,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
       "alerts": [],
       "heads": [
-        "80c4d445ae6f7e87da232984b71974b7a8b47387d91a93d87b87647430ca118d"
+        "f4ab24a25c9b5d336df4b10342587c2dcd2b60cc26cfac348378694b76ee1bf8"
       ],
       "last": {
-        "at": "2026-12-30T19:02:33Z",
+        "at": "2027-01-01T07:59:34Z",
         "by": "CONTROL",
-        "evidence": "test",
+        "evidence": "source",
         "focus": "integration",
-        "kind": "progress",
+        "kind": "planned",
         "next": "review",
         "parents": [
-          "1b8d59a2f0ad5c72ea86f76457b9210a0ba5765758adbd2b406ff82f30b0e4a0"
+          "a13239ae437f6c86c8ff5786289dec3412c038088fcf26d0e53287fc8bcc37e7"
         ],
         "reason": "none",
-        "result": "advanced",
+        "result": "pending",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 378
+      "total": 384
     },
     "D34-C": {
       "alerts": [
@@ -78,48 +78,48 @@
     "D34-P": {
       "alerts": [],
       "heads": [
-        "1a48c6dcfe0f64bbeae1b866385b5aa76b90418da4b3b546c2c29deb9d3f3810"
+        "f371c108594d28edc4d08e090a0863620fcd20601e21ec6ffda74d36454b2175"
       ],
       "last": {
-        "at": "2027-01-01T07:41:25Z",
+        "at": "2027-01-01T07:47:39Z",
         "by": "CONTROL",
-        "evidence": "receipt",
+        "evidence": "source",
         "focus": "integration",
-        "kind": "review",
-        "next": "integrate",
+        "kind": "progress",
+        "next": "test",
         "parents": [
-          "a099e88a480c7fa1ce3310ad9bea9bc012200b26e4097f73c3904541bb626d1f"
+          "1a48c6dcfe0f64bbeae1b866385b5aa76b90418da4b3b546c2c29deb9d3f3810"
         ],
         "reason": "none",
-        "result": "received",
+        "result": "advanced",
         "stage": "REVIEW",
         "task": "D34-P",
         "v": 1
       },
-      "total": 104
+      "total": 105
     },
     "D34-Q": {
       "alerts": [],
       "heads": [
-        "161067e3115c8b74a4506a8fdb7afdec2a5d9ef83026599fd4b86c6c8a03712f"
+        "fac840fd7d8acd06b6f934c59ccfa1adb07bbfba4f6de1264d2b520dfa413bcd"
       ],
       "last": {
-        "at": "2027-01-01T07:41:31Z",
+        "at": "2027-01-01T07:47:35Z",
         "by": "CONTROL",
-        "evidence": "receipt",
+        "evidence": "test",
         "focus": "integration",
         "kind": "review",
-        "next": "integrate",
+        "next": "review",
         "parents": [
-          "3021edb41aedb0a7561b02bed3da4a432ae80dba28c48c3ec10bf9f7bbbf0aa0"
+          "60e8327c5ed5b3677cdc62d949e85bf66b930aaeb35b3b0b1c8b37d80cc17fa0"
         ],
         "reason": "none",
-        "result": "received",
+        "result": "verified",
         "stage": "REVIEW",
         "task": "D34-Q",
         "v": 1
       },
-      "total": 114
+      "total": 116
     },
     "D34-R": {
       "alerts": [],
@@ -261,17 +261,17 @@
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "866cfda0c8bf5a8063e73b9a3f43df922e6caf098e9348811883a24c8302f3db"
+        "f17ef3d535939bc98cf74c9209c9c0f23000bc81263dcf1bffea4553a80f84bb"
       ],
       "last": {
-        "at": "2026-12-30T19:01:14Z",
+        "at": "2027-01-01T08:00:35Z",
         "by": "CONTROL",
         "evidence": "decision",
         "focus": "integration",
         "kind": "handoff",
-        "next": "build",
+        "next": "review",
         "parents": [
-          "cb532bc2385ed99a44e55cf5b074c02047d8ca3a20eff92c4d5f5eb268558d0e"
+          "866cfda0c8bf5a8063e73b9a3f43df922e6caf098e9348811883a24c8302f3db"
         ],
         "reason": "dependency",
         "result": "hold",
@@ -279,7 +279,7 @@
         "task": "R1",
         "v": 1
       },
-      "total": 35
+      "total": 36
     },
     "R2": {
       "alerts": [],
@@ -411,17 +411,17 @@
     "WP06": {
       "alerts": [],
       "heads": [
-        "a9febe6454c87ac9f2ef62200ea510ddee0527aae62b35afa46899559d4c4d94"
+        "62b86736eea17b6f67975ef966d12a2b97dad2df072865aea91b9b530f336e29"
       ],
       "last": {
-        "at": "2026-12-30T18:21:33Z",
+        "at": "2027-01-01T07:54:56Z",
         "by": "CONTROL",
         "evidence": "test",
         "focus": "delivery",
         "kind": "review",
         "next": "review",
         "parents": [
-          "7ed95e57a962fbb2e21e666ecf20637f595e2299a9f3c8f892067dc595bf3604"
+          "eca6aa8ef3239009978959b43ebacc04e3af4935d6d3d8eb824adab1503f7c3f"
         ],
         "reason": "none",
         "result": "verified",
@@ -429,7 +429,7 @@
         "task": "WP06",
         "v": 1
       },
-      "total": 89
+      "total": 91
     }
   },
   "version": 1
