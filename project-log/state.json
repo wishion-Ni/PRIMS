@@ -1,5 +1,5 @@
 {
-  "events": 1618,
+  "events": 1620,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -99,25 +99,25 @@
     "D34-Q": {
       "alerts": [],
       "heads": [
-        "525f88b85ed5cdb1579cf7c7125991bf6587999de4e644ed880132fcbce366c0"
+        "43556a2509866567f86cc7af5753acd8bb4a912c3fa62a5cb90bc7ccf8ef1200"
       ],
       "last": {
-        "at": "2027-01-01T11:34:30Z",
+        "at": "2027-01-01T11:42:47Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "receipt",
         "focus": "integration",
-        "kind": "progress",
-        "next": "review",
+        "kind": "receipt",
+        "next": "integrate",
         "parents": [
-          "33c495e4fe5c66081dce80bc573e09a86049283d0547cb971371572d124fc55b"
+          "525f88b85ed5cdb1579cf7c7125991bf6587999de4e644ed880132fcbce366c0"
         ],
         "reason": "none",
-        "result": "advanced",
+        "result": "received",
         "stage": "REVIEW",
         "task": "D34-Q",
         "v": 1
       },
-      "total": 128
+      "total": 129
     },
     "D34-R": {
       "alerts": [
@@ -170,25 +170,25 @@
     "D34-V": {
       "alerts": [],
       "heads": [
-        "d7a49d28bf7f7a967f7344dd685476f79c674fba5ebcea951f3209beb1650210"
+        "ec65346cd2efc0d86ee66689665a703014d4682008339692177a02e1cbc741f5"
       ],
       "last": {
-        "at": "2027-01-01T11:34:33Z",
+        "at": "2027-01-01T11:42:52Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "receipt",
         "focus": "integration",
-        "kind": "progress",
-        "next": "review",
+        "kind": "receipt",
+        "next": "integrate",
         "parents": [
-          "d5f1d52a2da8f6c744ecd571fa9ece61ce90cc129b61b99d324f45e56cdab5ce"
+          "d7a49d28bf7f7a967f7344dd685476f79c674fba5ebcea951f3209beb1650210"
         ],
         "reason": "none",
-        "result": "advanced",
+        "result": "received",
         "stage": "REVIEW",
         "task": "D34-V",
         "v": 1
       },
-      "total": 106
+      "total": 107
     },
     "L2": {
       "alerts": [
