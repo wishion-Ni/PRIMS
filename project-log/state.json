@@ -1,29 +1,32 @@
 {
-  "events": 1686,
+  "events": 1689,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
-      "alerts": [],
+      "alerts": [
+        "同类别连续两次受阻，核对是否同因，暂停原样重试",
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "9b18ef697eabdf639f17369cb8cebb6c33867dc74a619f3bf27dedeb60999092"
+        "4708ec7b4942c0fdf904a9e7c473557b9fdb10298d7a26a67674c3a7d2dc8721"
       ],
       "last": {
-        "at": "2027-01-01T13:53:35Z",
+        "at": "2027-01-01T13:57:40Z",
         "by": "CONTROL",
-        "evidence": "check",
+        "evidence": "decision",
         "focus": "integration",
-        "kind": "review",
-        "next": "integrate",
+        "kind": "decision",
+        "next": "wait",
         "parents": [
-          "774a4c2df3f1e5c7d497375675c4c4dd752aa2ce83abfc14661e2f3744483857"
+          "d9b134b2a41cce3249e079694af9b29e631c20468542d087393094c373e5431a"
         ],
-        "reason": "none",
-        "result": "verified",
+        "reason": "dependency",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 454
+      "total": 456
     },
     "D34-C": {
       "alerts": [
@@ -259,17 +262,17 @@
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "fd705d8caab4c2cfe58e29ce07e8ee86b78adc32ec64af14e18b38d61a16251c"
+        "35fe30b314cc3726849dcf098a5e6b569093d53debcb22c1229cba8d7522585f"
       ],
       "last": {
-        "at": "2027-01-01T13:13:30Z",
+        "at": "2027-01-01T13:57:43Z",
         "by": "CONTROL",
         "evidence": "decision",
         "focus": "integration",
         "kind": "handoff",
-        "next": "review",
+        "next": "wait",
         "parents": [
-          "ef9afa28666dfd1d964da2db713ccd0ac97bd80f4295bdb9974d3f2288ec2d1b"
+          "fd705d8caab4c2cfe58e29ce07e8ee86b78adc32ec64af14e18b38d61a16251c"
         ],
         "reason": "dependency",
         "result": "hold",
@@ -277,7 +280,7 @@
         "task": "R1",
         "v": 1
       },
-      "total": 41
+      "total": 42
     },
     "R2": {
       "alerts": [],
