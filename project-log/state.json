@@ -1,31 +1,29 @@
 {
-  "events": 1729,
+  "events": 1733,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
-      "alerts": [
-        "有未解除阻断，核对下一步"
-      ],
+      "alerts": [],
       "heads": [
-        "82f24874d619db276a211486248b41b9720ec00dc91900afe1f5a18d420544c8"
+        "0ddc90464301d21f58d93b04dc6dee8db264ecb0cc002b6d3ba86eda45a068dc"
       ],
       "last": {
-        "at": "2027-01-01T15:16:34Z",
+        "at": "2027-01-01T15:36:54Z",
         "by": "CONTROL",
         "evidence": "decision",
         "focus": "integration",
         "kind": "decision",
         "next": "integrate",
         "parents": [
-          "51a0b9592507efc7d785351f682830b0da8f4ff846b95415e8ab79bcbe4acbe6"
+          "82f24874d619db276a211486248b41b9720ec00dc91900afe1f5a18d420544c8"
         ],
-        "reason": "dependency",
-        "result": "hold",
+        "reason": "none",
+        "result": "advanced",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 478
+      "total": 479
     },
     "D34-C": {
       "alerts": [
@@ -172,25 +170,25 @@
     "D34-V": {
       "alerts": [],
       "heads": [
-        "55659b4c39663d40ccd3cd5425206295dfcdcc1645a5be4338b51c9038dcab77"
+        "21b3c1310cdda1c19981e2fe7278f512efb5166380ca30d0bcd0bce429e9837c"
       ],
       "last": {
-        "at": "2027-01-01T15:03:13Z",
+        "at": "2027-01-01T15:39:16Z",
         "by": "CONTROL",
-        "evidence": "receipt",
+        "evidence": "source",
         "focus": "integration",
-        "kind": "receipt",
-        "next": "integrate",
+        "kind": "progress",
+        "next": "review",
         "parents": [
-          "5a66275cca5f91adf70e3022e31264ace6f68929df79769eb45e33f89a80ebcf"
+          "64a601362110facdedd7ad7c43e7aaccb69efa69655d5a987fc37ec426fadce6"
         ],
         "reason": "none",
-        "result": "received",
+        "result": "advanced",
         "stage": "REVIEW",
         "task": "D34-V",
         "v": 1
       },
-      "total": 110
+      "total": 113
     },
     "L2": {
       "alerts": [
