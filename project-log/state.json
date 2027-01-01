@@ -1,29 +1,32 @@
 {
-  "events": 1674,
+  "events": 1678,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
-      "alerts": [],
+      "alerts": [
+        "同类别连续两次受阻，核对是否同因，暂停原样重试",
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "f279dbfc0ad0417bf80eb8c5b4e5accd0b707a12180b43a8cda8e47dd7b25a46"
+        "7e0807f5bb3cd86b195bee7dd2f2f05f1b28b8dbfd800feb164baaeabe738b32"
       ],
       "last": {
-        "at": "2027-01-01T13:09:01Z",
+        "at": "2027-01-01T13:13:27Z",
         "by": "CONTROL",
-        "evidence": "test",
+        "evidence": "decision",
         "focus": "integration",
-        "kind": "progress",
+        "kind": "decision",
         "next": "review",
         "parents": [
-          "1defa303794d31a3d79f58a7e692cdde329b37d15bd62613f9fcbbaeaa310ce4"
+          "c1ef9ae8eed4e23c2eaa7df762ce91392c52d481999213b863484df20d7f4450"
         ],
-        "reason": "none",
-        "result": "verified",
+        "reason": "dependency",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 446
+      "total": 449
     },
     "D34-C": {
       "alerts": [
@@ -259,17 +262,17 @@
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "ef9afa28666dfd1d964da2db713ccd0ac97bd80f4295bdb9974d3f2288ec2d1b"
+        "fd705d8caab4c2cfe58e29ce07e8ee86b78adc32ec64af14e18b38d61a16251c"
       ],
       "last": {
-        "at": "2027-01-01T12:01:04Z",
+        "at": "2027-01-01T13:13:30Z",
         "by": "CONTROL",
         "evidence": "decision",
         "focus": "integration",
         "kind": "handoff",
         "next": "review",
         "parents": [
-          "0b7db14d81484c15380373d3b3f3ebd99e0b7b3bfd5fc98f7e669c68ca8fdba5"
+          "ef9afa28666dfd1d964da2db713ccd0ac97bd80f4295bdb9974d3f2288ec2d1b"
         ],
         "reason": "dependency",
         "result": "hold",
@@ -277,7 +280,7 @@
         "task": "R1",
         "v": 1
       },
-      "total": 40
+      "total": 41
     },
     "R2": {
       "alerts": [],
