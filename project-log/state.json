@@ -1,29 +1,31 @@
 {
-  "events": 1793,
+  "events": 1796,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
-      "alerts": [],
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "90990f54188849916b68d679bedf31e114afa4fa246ee7d43879f6824b269903"
+        "41659ab71110f5d7e83c60dd757667e313deed513a63320afa3adf3fc70f18c8"
       ],
       "last": {
-        "at": "2027-01-01T16:46:25Z",
+        "at": "2027-01-01T16:49:41Z",
         "by": "CONTROL",
-        "evidence": "test",
+        "evidence": "decision",
         "focus": "integration",
-        "kind": "progress",
-        "next": "review",
+        "kind": "decision",
+        "next": "integrate",
         "parents": [
-          "1a956c5b520f56537d08114861b60231c209dbaaa1c0f73447f82cebda672197"
+          "0e7336d798774ec71f54d86dcb94bb7132bf3096a4d1fb10e4fde10675a753d1"
         ],
-        "reason": "none",
-        "result": "verified",
+        "reason": "dependency",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 510
+      "total": 512
     },
     "D34-C": {
       "alerts": [
@@ -259,17 +261,17 @@
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "2d2af443d4cb3a74613bf59c64f141f8e4214b11a9351223ea3ffcdfa3f00899"
+        "abf3ff8f9571b40e52a42bcf34ada2ba78f92575cc2b5d94cb44c6a1417d7e18"
       ],
       "last": {
-        "at": "2027-01-01T16:16:15Z",
+        "at": "2027-01-01T16:49:44Z",
         "by": "CONTROL",
         "evidence": "decision",
         "focus": "integration",
         "kind": "handoff",
         "next": "integrate",
         "parents": [
-          "36c4e1b295e4dfebead48020b4a831395bfc155e6dd5ad1b7678129383cb23b9"
+          "2d2af443d4cb3a74613bf59c64f141f8e4214b11a9351223ea3ffcdfa3f00899"
         ],
         "reason": "dependency",
         "result": "hold",
@@ -277,7 +279,7 @@
         "task": "R1",
         "v": 1
       },
-      "total": 46
+      "total": 47
     },
     "R2": {
       "alerts": [],
