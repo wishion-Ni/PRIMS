@@ -1,31 +1,29 @@
 {
-  "events": 1568,
+  "events": 1577,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
-      "alerts": [
-        "有未解除阻断，核对下一步"
-      ],
+      "alerts": [],
       "heads": [
-        "03eb02d82a7a8e2e35f0787c45a862f34586219c56e381be6a9e3d12657bd65e"
+        "b4554f5066a572ae5e646a39f3350d0fe1fef121e5a13438e113fdcc9528d4db"
       ],
       "last": {
-        "at": "2027-01-01T09:35:48Z",
+        "at": "2027-01-01T10:47:27Z",
         "by": "CONTROL",
-        "evidence": "check",
-        "focus": "approval",
-        "kind": "blocked",
-        "next": "review",
+        "evidence": "test",
+        "focus": "integration",
+        "kind": "review",
+        "next": "integrate",
         "parents": [
-          "19c87d2044561f0ede8299521e311bc0feb4f6d241a117e42234d29f44849085"
+          "2bb0cfef0982360570e55f551a6fe94a302192a24bb93779168df86a244e8038"
         ],
-        "reason": "dependency",
-        "result": "hold",
+        "reason": "none",
+        "result": "verified",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 403
+      "total": 406
     },
     "D34-C": {
       "alerts": [
@@ -78,40 +76,40 @@
     "D34-P": {
       "alerts": [],
       "heads": [
-        "81f829887027a934ee4634f9847e58b5343786c03640f713e3da155203675a21"
+        "4013115929c73b5449748bf99e1aeadddb3ad449f99ac2e022709549a05bb8ce"
       ],
       "last": {
-        "at": "2027-01-01T09:10:15Z",
+        "at": "2027-01-01T10:44:11Z",
         "by": "CONTROL",
-        "evidence": "receipt",
+        "evidence": "source",
         "focus": "integration",
-        "kind": "receipt",
+        "kind": "start",
         "next": "integrate",
         "parents": [
-          "efe33d690c8f9a173197704d3520a454f52be6114b5a6b0f123b18fe04c0fe5e"
+          "81f829887027a934ee4634f9847e58b5343786c03640f713e3da155203675a21"
         ],
         "reason": "none",
-        "result": "received",
+        "result": "advanced",
         "stage": "REVIEW",
         "task": "D34-P",
         "v": 1
       },
-      "total": 111
+      "total": 112
     },
     "D34-Q": {
       "alerts": [],
       "heads": [
-        "e73957232b87808ed54cf9a7394c86c30470b26362e219d648f8167b7bc68890"
+        "98ad9e95d6a1461aa0cea9ac55dbd7c6ab6360a643d641a61592eb54888da27b"
       ],
       "last": {
-        "at": "2027-01-01T09:17:36Z",
+        "at": "2027-01-01T10:44:17Z",
         "by": "CONTROL",
         "evidence": "source",
         "focus": "integration",
-        "kind": "progress",
-        "next": "review",
+        "kind": "start",
+        "next": "integrate",
         "parents": [
-          "afd3880ddfd4b22a533cb72169514d44458c5b103e8542dde48f8ed36b6c8a41"
+          "e73957232b87808ed54cf9a7394c86c30470b26362e219d648f8167b7bc68890"
         ],
         "reason": "none",
         "result": "advanced",
@@ -119,45 +117,45 @@
         "task": "D34-Q",
         "v": 1
       },
-      "total": 123
+      "total": 124
     },
     "D34-R": {
       "alerts": [],
       "heads": [
-        "ccfb70b90ea02da68bcbf853f782b8ab3a5045751904bb535ac9f9fecdc6ef47"
+        "c09264a1b774d164b2a98299fb6e4c5676bfb00e68796ec8fb93ff66e4a49eed"
       ],
       "last": {
-        "at": "2027-01-01T09:10:42Z",
+        "at": "2027-01-01T10:44:05Z",
         "by": "CONTROL",
-        "evidence": "receipt",
+        "evidence": "source",
         "focus": "integration",
-        "kind": "receipt",
+        "kind": "start",
         "next": "integrate",
         "parents": [
-          "4343e693184e7276855a2319417b610619c41c06e7d971f5a28ed7e572c2d64f"
+          "ccfb70b90ea02da68bcbf853f782b8ab3a5045751904bb535ac9f9fecdc6ef47"
         ],
         "reason": "none",
-        "result": "received",
+        "result": "advanced",
         "stage": "REVIEW",
         "task": "D34-R",
         "v": 1
       },
-      "total": 127
+      "total": 128
     },
     "D34-T": {
       "alerts": [],
       "heads": [
-        "8577f8430a6dcf6d14e343ed021e607a3a1e05d2a0af2863d0735e3caa0d40ad"
+        "8e8f19893059b4a6006c6fd17d9a19fa17ad027b7c5f4c64da87eb25bcf0a0c0"
       ],
       "last": {
-        "at": "2027-01-01T09:10:10Z",
+        "at": "2027-01-01T10:49:56Z",
         "by": "CONTROL",
         "evidence": "receipt",
         "focus": "integration",
         "kind": "receipt",
         "next": "integrate",
         "parents": [
-          "d5e712ecec3f391c61b4fc4296d0b7351cdd68937ed2111965ac4c803957cb5e"
+          "885961a972997ed3f8f7fca04e8ec4b134662e61ba458de144757d291d7e4c4b"
         ],
         "reason": "none",
         "result": "received",
@@ -165,30 +163,30 @@
         "task": "D34-T",
         "v": 1
       },
-      "total": 65
+      "total": 67
     },
     "D34-V": {
       "alerts": [],
       "heads": [
-        "283ddece1e369b3321bf96f66b7a340cf2723c3ab13e4c67521b95e59fc4fcd8"
+        "82f2ca521f89a82e5e5f8454edbffc2b95a917845e8d05680ca742c848b4ba7c"
       ],
       "last": {
-        "at": "2027-01-01T09:10:05Z",
+        "at": "2027-01-01T10:44:14Z",
         "by": "CONTROL",
-        "evidence": "receipt",
+        "evidence": "source",
         "focus": "integration",
-        "kind": "receipt",
+        "kind": "start",
         "next": "integrate",
         "parents": [
-          "f099e2dc673e56c204657ab374b00f8d2e827b80657de50ebac841eb7467e430"
+          "283ddece1e369b3321bf96f66b7a340cf2723c3ab13e4c67521b95e59fc4fcd8"
         ],
         "reason": "none",
-        "result": "received",
+        "result": "advanced",
         "stage": "REVIEW",
         "task": "D34-V",
         "v": 1
       },
-      "total": 101
+      "total": 102
     },
     "L2": {
       "alerts": [
