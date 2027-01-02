@@ -1,5 +1,5 @@
 {
-  "events": 1870,
+  "events": 1871,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -261,17 +261,17 @@
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "a73f14328fa356e588c35e1a43170725a73f1b006910ec3e4ac920ba86fd5dbd"
+        "12262b7fd43a283865a8fc0e51fb6ed89c2cfd75cdf662f14fdecd7aa03a295b"
       ],
       "last": {
-        "at": "2027-01-02T05:55:16Z",
+        "at": "2027-01-02T06:07:59Z",
         "by": "CONTROL",
         "evidence": "decision",
         "focus": "integration",
         "kind": "handoff",
         "next": "integrate",
         "parents": [
-          "1e63c792d74cce7818d8868b1f033d7b3c2c0b60330e77b63e31f05248adb63c"
+          "a73f14328fa356e588c35e1a43170725a73f1b006910ec3e4ac920ba86fd5dbd"
         ],
         "reason": "dependency",
         "result": "hold",
@@ -279,7 +279,7 @@
         "task": "R1",
         "v": 1
       },
-      "total": 51
+      "total": 52
     },
     "R2": {
       "alerts": [],
