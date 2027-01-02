@@ -1,5 +1,5 @@
 {
-  "events": 1982,
+  "events": 1984,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -53,25 +53,25 @@
     "D34-J": {
       "alerts": [],
       "heads": [
-        "a79e38c611302eb6a7ae5188b44d6a1f61da4e254a05db483ab3fcef390177ff"
+        "e16ab648581eebdaf8ab752b5c65acce9c080f49f6f2a5894951c23178a37856"
       ],
       "last": {
-        "at": "2027-01-02T09:16:08Z",
+        "at": "2027-01-02T09:17:50Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "receipt",
         "focus": "integration",
-        "kind": "assigned",
+        "kind": "receipt",
         "next": "review",
         "parents": [
-          "8f09fe38c2706d5e6bb4be46ae276dee5a7ea726490c5f684ed2cfb8755e3df7"
+          "a79e38c611302eb6a7ae5188b44d6a1f61da4e254a05db483ab3fcef390177ff"
         ],
         "reason": "none",
-        "result": "pending",
+        "result": "received",
         "stage": "REVIEW",
         "task": "D34-J",
         "v": 1
       },
-      "total": 255
+      "total": 256
     },
     "D34-P": {
       "alerts": [],
@@ -170,25 +170,25 @@
     "D34-V": {
       "alerts": [],
       "heads": [
-        "440ecad58ea3ef9599a9ac90a09c39791299c27c404c6711e4907abcee569731"
+        "5355098506755f0b8bbc3510fa3b4a645f86b2699a44053d7d30a750866528dc"
       ],
       "last": {
-        "at": "2027-01-02T09:16:00Z",
+        "at": "2027-01-02T09:17:45Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "receipt",
         "focus": "integration",
-        "kind": "assigned",
+        "kind": "receipt",
         "next": "review",
         "parents": [
-          "62ca64cbb1068aa3068ab6f5cd91d9b3dfb9747a606eaac5c02c34f3a9b25a7b"
+          "440ecad58ea3ef9599a9ac90a09c39791299c27c404c6711e4907abcee569731"
         ],
         "reason": "none",
-        "result": "pending",
+        "result": "received",
         "stage": "REVIEW",
         "task": "D34-V",
         "v": 1
       },
-      "total": 132
+      "total": 133
     },
     "L2": {
       "alerts": [
