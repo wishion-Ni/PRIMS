@@ -1,29 +1,29 @@
 {
-  "events": 1992,
+  "events": 1996,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
       "alerts": [],
       "heads": [
-        "00314c72bea0d2698152d8c8918ae03714080354a912b7b9bf6aadb9df16609a"
+        "1b1b962dc4e9966fd5df134139f38b55a2f85f88efd9ca8d6dd4d3ed4e6d05e5"
       ],
       "last": {
-        "at": "2027-01-02T09:49:49Z",
+        "at": "2027-01-02T09:52:01Z",
         "by": "CONTROL",
-        "evidence": "decision",
+        "evidence": "test",
         "focus": "integration",
-        "kind": "start",
-        "next": "build",
+        "kind": "check",
+        "next": "review",
         "parents": [
-          "9bfce0d3627d22670621fe28610084952b5948ca3696549c17bf0ce905863c73"
+          "00314c72bea0d2698152d8c8918ae03714080354a912b7b9bf6aadb9df16609a"
         ],
         "reason": "none",
-        "result": "pending",
+        "result": "verified",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 623
+      "total": 624
     },
     "D34-C": {
       "alerts": [
@@ -53,25 +53,25 @@
     "D34-J": {
       "alerts": [],
       "heads": [
-        "e16ab648581eebdaf8ab752b5c65acce9c080f49f6f2a5894951c23178a37856"
+        "cbe4f7c75b78affed47152245e781688dcb8dd8627f9a571d38def0d40da2506"
       ],
       "last": {
-        "at": "2027-01-02T09:17:50Z",
+        "at": "2027-01-02T09:52:04Z",
         "by": "CONTROL",
-        "evidence": "receipt",
+        "evidence": "source",
         "focus": "integration",
-        "kind": "receipt",
+        "kind": "assigned",
         "next": "review",
         "parents": [
-          "a79e38c611302eb6a7ae5188b44d6a1f61da4e254a05db483ab3fcef390177ff"
+          "e16ab648581eebdaf8ab752b5c65acce9c080f49f6f2a5894951c23178a37856"
         ],
         "reason": "none",
-        "result": "received",
+        "result": "pending",
         "stage": "REVIEW",
         "task": "D34-J",
         "v": 1
       },
-      "total": 256
+      "total": 257
     },
     "D34-P": {
       "alerts": [],
@@ -99,17 +99,17 @@
     "D34-Q": {
       "alerts": [],
       "heads": [
-        "4fc3815640ad8c7101d66a08c4dc8594bed6ff24b4ebb8fb6c141b4defcd8db7"
+        "c09c923762a328c4a2a252316065ce8b9eaa70e69d83b002d89c822f9b5d7e39"
       ],
       "last": {
-        "at": "2027-01-02T09:16:49Z",
+        "at": "2027-01-02T09:52:51Z",
         "by": "CONTROL",
         "evidence": "receipt",
         "focus": "integration",
         "kind": "receipt",
         "next": "review",
         "parents": [
-          "62df8aa445d2781735ec30969848fe98838f37fdb38d23136addd3c3fd6a66f5"
+          "3aea9bce8c3c481005b94f1a81afb557ab4541f1652199ec78279c7b892d4e32"
         ],
         "reason": "none",
         "result": "received",
@@ -117,7 +117,7 @@
         "task": "D34-Q",
         "v": 1
       },
-      "total": 171
+      "total": 173
     },
     "D34-R": {
       "alerts": [
