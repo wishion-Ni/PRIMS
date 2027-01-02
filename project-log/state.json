@@ -1,5 +1,5 @@
 {
-  "events": 2174,
+  "events": 2178,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -7,17 +7,17 @@
         "连续三次同一局部无新增证据，回到上级目标"
       ],
       "heads": [
-        "d265d9325ac8188295547b1a053afc7c5bafbd6673fdbc602554ea682048cfb2"
+        "0e4e71e7fb3f9b68bd864cd66b24c81dc7adc62a945f8e8893243f455119ebab"
       ],
       "last": {
-        "at": "2027-01-02T14:06:32Z",
+        "at": "2027-01-02T14:10:54Z",
         "by": "CONTROL",
         "evidence": "check",
         "focus": "integration",
         "kind": "progress",
         "next": "review",
         "parents": [
-          "50aa6b3abd1978763d59c8291590bdb13d8be0c23424b9c5e2ababee8ca8bc12"
+          "f285aceacd272554cbf39e40af1b355e70ffb40be17b18a9fb3efae06b4bd31e"
         ],
         "reason": "none",
         "result": "verified",
@@ -25,7 +25,7 @@
         "task": "D34",
         "v": 1
       },
-      "total": 713
+      "total": 717
     },
     "D34-C": {
       "alerts": [
