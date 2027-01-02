@@ -1,21 +1,21 @@
 {
-  "events": 2226,
+  "events": 2230,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
       "alerts": [],
       "heads": [
-        "ecc6bf5cbb7f31338ae55aa583eb6e4273b7315ca6c2c7d6300edb95557dc85f"
+        "53671f950768ca5012fe0e110fe7f9781db378ed54e78fc5f5f25c5c3bbddbbe"
       ],
       "last": {
-        "at": "2027-01-02T15:41:34Z",
+        "at": "2027-01-02T16:08:29Z",
         "by": "CONTROL",
         "evidence": "decision",
         "focus": "delivery",
         "kind": "handoff",
         "next": "wait",
         "parents": [
-          "fe1abdf33979e8aa55bf3204d3b2ac4e6908f8e8e14a8dbda385f154b9aeff6d"
+          "84d5f04f811b524d38807a06fffd274502a7d42e5feaa27f720b8639968012f4"
         ],
         "reason": "permission",
         "result": "pending",
@@ -23,7 +23,7 @@
         "task": "D34",
         "v": 1
       },
-      "total": 738
+      "total": 742
     },
     "D34-C": {
       "alerts": [
