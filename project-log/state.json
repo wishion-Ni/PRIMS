@@ -1,21 +1,23 @@
 {
-  "events": 2167,
+  "events": 2173,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
-      "alerts": [],
+      "alerts": [
+        "连续三次同一局部无新增证据，回到上级目标"
+      ],
       "heads": [
-        "116e82f59bea0fc2230bbf8b6773f71ae4230f40457370d0e9f7b1d0e8d1177c"
+        "d265d9325ac8188295547b1a053afc7c5bafbd6673fdbc602554ea682048cfb2"
       ],
       "last": {
-        "at": "2027-01-02T13:56:35Z",
+        "at": "2027-01-02T14:06:32Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "check",
         "focus": "integration",
         "kind": "progress",
-        "next": "test",
+        "next": "review",
         "parents": [
-          "edbd95156e3f1e16ef403a7d46d4fc513db8300a0294d98b22c895ebb902cc0c"
+          "50aa6b3abd1978763d59c8291590bdb13d8be0c23424b9c5e2ababee8ca8bc12"
         ],
         "reason": "none",
         "result": "verified",
@@ -23,7 +25,7 @@
         "task": "D34",
         "v": 1
       },
-      "total": 708
+      "total": 713
     },
     "D34-C": {
       "alerts": [
@@ -99,25 +101,25 @@
     "D34-Q": {
       "alerts": [],
       "heads": [
-        "98f9a3eed14332c4d0e407056c7504a47ac6c953ca0ae597d62799a53f59bf0f"
+        "30e4e2a3e958c72f7789cd6db1333024cf903261e4852782dbbbee7cff28dffd"
       ],
       "last": {
-        "at": "2027-01-02T13:42:56Z",
+        "at": "2027-01-02T14:08:08Z",
         "by": "CONTROL",
-        "evidence": "check",
+        "evidence": "receipt",
         "focus": "integration",
-        "kind": "review",
-        "next": "handoff",
+        "kind": "receipt",
+        "next": "review",
         "parents": [
-          "59ef961d644154a7b603d54687d5adbe6594f206f2801e011d7be50db0725918"
+          "98f9a3eed14332c4d0e407056c7504a47ac6c953ca0ae597d62799a53f59bf0f"
         ],
         "reason": "none",
-        "result": "verified",
+        "result": "received",
         "stage": "REVIEW",
         "task": "D34-Q",
         "v": 1
       },
-      "total": 197
+      "total": 198
     },
     "D34-R": {
       "alerts": [
