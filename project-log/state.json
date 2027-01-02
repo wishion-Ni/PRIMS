@@ -1,21 +1,21 @@
 {
-  "events": 2130,
+  "events": 2134,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
       "alerts": [],
       "heads": [
-        "df907dae94afb309f0d1b865398a4b283c4307d5874fbf364de71633bfa8148f"
+        "2fd0deb8fa37de711246b44b00fb2b76bf32168198c606cc8cce0c54fce16e9d"
       ],
       "last": {
-        "at": "2027-01-02T13:11:54Z",
+        "at": "2027-01-02T13:18:12Z",
         "by": "CONTROL",
-        "evidence": "decision",
+        "evidence": "check",
         "focus": "integration",
-        "kind": "decision",
-        "next": "build",
+        "kind": "progress",
+        "next": "review",
         "parents": [
-          "110d3fa29833498806027d16c67a3c1d8706a2b96908387bf8530517fc502d50"
+          "de30c8fbe0f21dee5f03cc088283828e2b1c729022dacab260cec1746d3dad72"
         ],
         "reason": "none",
         "result": "verified",
@@ -23,7 +23,7 @@
         "task": "D34",
         "v": 1
       },
-      "total": 695
+      "total": 697
     },
     "D34-C": {
       "alerts": [
@@ -53,25 +53,25 @@
     "D34-J": {
       "alerts": [],
       "heads": [
-        "f824f49389a07949065bafde2f96f71fddd44c5f76f8142d317ac19b4dd978ab"
+        "cce0795887e670394bf081c5f747a0f35f1d9dbd65108b4eff32a89f1f77506c"
       ],
       "last": {
-        "at": "2027-01-02T12:54:00Z",
+        "at": "2027-01-02T13:20:33Z",
         "by": "CONTROL",
-        "evidence": "check",
+        "evidence": "receipt",
         "focus": "integration",
-        "kind": "review",
-        "next": "handoff",
+        "kind": "receipt",
+        "next": "review",
         "parents": [
-          "7ca7812fa1956a53160a7fe024dbacc38a6bf601e22ef923ac893c51a1a4bc9e"
+          "53a16f78b205a2394c6ce1d0bf66de9796b727d8bba8733d7de0117b36b0e7b5"
         ],
         "reason": "none",
-        "result": "verified",
+        "result": "received",
         "stage": "REVIEW",
         "task": "D34-J",
         "v": 1
       },
-      "total": 278
+      "total": 280
     },
     "D34-P": {
       "alerts": [],
