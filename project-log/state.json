@@ -1,29 +1,29 @@
 {
-  "events": 1865,
+  "events": 1868,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
       "alerts": [],
       "heads": [
-        "bd48c55f3a5468a53c0b7d6cf503b3c7768412861aaf7c948090780b29e810af"
+        "5e8fec50c53cb8019a83c85227119845ae2f37d01896512c2072a855d611dfad"
       ],
       "last": {
-        "at": "2027-01-02T05:55:13Z",
+        "at": "2027-01-02T06:02:10Z",
         "by": "CONTROL",
-        "evidence": "check",
+        "evidence": "receipt",
         "focus": "integration",
-        "kind": "review",
-        "next": "integrate",
+        "kind": "receipt",
+        "next": "review",
         "parents": [
-          "d8ede85af32f50626e05fbcda9fa06b15e72fdd98f6a0ddda7717cfe2313e317"
+          "da4e37faea6e87d46f1c3c524302e7f5ebc3ea8ea24ca33fd7a167d07a6b1717"
         ],
         "reason": "none",
-        "result": "verified",
+        "result": "received",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 558
+      "total": 561
     },
     "D34-C": {
       "alerts": [
