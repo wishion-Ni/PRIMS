@@ -1,31 +1,29 @@
 {
-  "events": 2194,
+  "events": 2196,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
-      "alerts": [
-        "有未解除阻断，核对下一步"
-      ],
+      "alerts": [],
       "heads": [
-        "e1a01a0d1d28ca5f4b5274ec68c145db0db551c8503b815e8029144f19a3e608"
+        "45d343fae231b7816062018800f42a731249e80b2765898e2c0c4ddfebb15341"
       ],
       "last": {
-        "at": "2027-01-02T14:33:58Z",
+        "at": "2027-01-02T14:42:07Z",
         "by": "CONTROL",
-        "evidence": "decision",
+        "evidence": "check",
         "focus": "integration",
-        "kind": "handoff",
-        "next": "wait",
+        "kind": "start",
+        "next": "integrate",
         "parents": [
-          "587d1036255add8fa32053a22c6949f84852ccdc13a875601c21db5375979285"
+          "e1a01a0d1d28ca5f4b5274ec68c145db0db551c8503b815e8029144f19a3e608"
         ],
-        "reason": "unexpected",
-        "result": "hold",
+        "reason": "none",
+        "result": "advanced",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 727
+      "total": 728
     },
     "D34-C": {
       "alerts": [
@@ -78,17 +76,17 @@
     "D34-P": {
       "alerts": [],
       "heads": [
-        "11966150734d8ec349b781d0951d024104bb87558eb467cc0bf6fb9e002ef5a6"
+        "20ed137afd368bc56554c1b0405578d50a68193de7c2a02c7badfc146757819a"
       ],
       "last": {
-        "at": "2027-01-02T14:31:43Z",
+        "at": "2027-01-02T14:42:12Z",
         "by": "CONTROL",
         "evidence": "receipt",
         "focus": "integration",
         "kind": "receipt",
         "next": "review",
         "parents": [
-          "3b0c6a7bfe577de3803beaed4749ebf68ef458ef87290acdc39b9206b11609c6"
+          "11966150734d8ec349b781d0951d024104bb87558eb467cc0bf6fb9e002ef5a6"
         ],
         "reason": "none",
         "result": "received",
@@ -96,7 +94,7 @@
         "task": "D34-P",
         "v": 1
       },
-      "total": 137
+      "total": 138
     },
     "D34-Q": {
       "alerts": [],
