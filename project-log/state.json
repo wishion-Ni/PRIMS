@@ -1,21 +1,21 @@
 {
-  "events": 1908,
+  "events": 1911,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
       "alerts": [],
       "heads": [
-        "67f2791059093a185ca1a630b76f09d696fc8976321bf49336820ad228bd662b"
+        "2c20f8e7ffc69f9beb8f78897bc8167af08157a7817314c4abd44fa482514b16"
       ],
       "last": {
-        "at": "2027-01-02T06:54:59Z",
+        "at": "2027-01-02T07:13:34Z",
         "by": "CONTROL",
-        "evidence": "decision",
+        "evidence": "check",
         "focus": "integration",
         "kind": "progress",
         "next": "review",
         "parents": [
-          "c2a50caeef2ce114fba847f2ca352e328a06bfc28c0a5d41ffc20adae82f99be"
+          "484f0226bd8523aadfef1c0baddf289a48d0d516a6582536c3de69e08071f8e4"
         ],
         "reason": "none",
         "result": "advanced",
@@ -23,7 +23,7 @@
         "task": "D34",
         "v": 1
       },
-      "total": 573
+      "total": 575
     },
     "D34-C": {
       "alerts": [
@@ -255,27 +255,29 @@
       "total": 32
     },
     "R1": {
-      "alerts": [],
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "ef985314152c9525dfb8d6540a86aee7d337edcd13faa9a0593c6fa9872432f0"
+        "4a32b491aa0c7391d0dbf4d001169b2ec32fef5ea9163a878a56c0eb1a83ec48"
       ],
       "last": {
-        "at": "2027-01-02T07:11:59Z",
+        "at": "2027-01-02T07:15:02Z",
         "by": "CONTROL",
-        "evidence": "receipt",
+        "evidence": "decision",
         "focus": "integration",
-        "kind": "receipt",
-        "next": "review",
+        "kind": "handoff",
+        "next": "integrate",
         "parents": [
-          "a2fc6173f0935bad4bc777d2ff7bcc1385fd0751164288c64e4d9761be9e81e1"
+          "ef985314152c9525dfb8d6540a86aee7d337edcd13faa9a0593c6fa9872432f0"
         ],
-        "reason": "none",
-        "result": "received",
+        "reason": "dependency",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "R1",
         "v": 1
       },
-      "total": 69
+      "total": 70
     },
     "R2": {
       "alerts": [],
