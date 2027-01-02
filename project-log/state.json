@@ -1,5 +1,5 @@
 {
-  "events": 2232,
+  "events": 2235,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -147,25 +147,25 @@
     "D34-T": {
       "alerts": [],
       "heads": [
-        "0de164bc2f71797ca68d81ddd878ce6ef3115583deaa911139d078d327bb46df"
+        "444c03bb1901ba103a2309c3c1ca8bc1c1864057b1fc7ef889244389d30533cc"
       ],
       "last": {
-        "at": "2027-01-02T14:47:27Z",
+        "at": "2027-01-02T16:58:50Z",
         "by": "CONTROL",
-        "evidence": "receipt",
-        "focus": "integration",
-        "kind": "receipt",
-        "next": "review",
+        "evidence": "test",
+        "focus": "approval",
+        "kind": "check",
+        "next": "integrate",
         "parents": [
-          "17e77216f94d2d6a861450bef957537db4d350bead6cbdb40417cb8a7e3638eb"
+          "22e9c336976a5408132aa873dc7e24b1d7eab4ec7d4a4825585ec595c202a7f6"
         ],
         "reason": "none",
-        "result": "received",
+        "result": "verified",
         "stage": "REVIEW",
         "task": "D34-T",
         "v": 1
       },
-      "total": 73
+      "total": 75
     },
     "D34-V": {
       "alerts": [],
@@ -192,29 +192,28 @@
     },
     "L2": {
       "alerts": [
-        "同类别连续两次受阻，核对是否同因，暂停原样重试",
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "eadd9da12942e1b7dddb60770b98a0de0d52088c2a5af568ce3ba1186390d9a8"
+        "d77340b5d9d35085ecda1f1d4e0f06287d4211815bf4986a0a93fb04a924bc35"
       ],
       "last": {
-        "at": "2026-12-29T09:01:06Z",
+        "at": "2027-01-02T16:58:51Z",
         "by": "CONTROL",
-        "evidence": "decision",
+        "evidence": "check",
         "focus": "transport",
-        "kind": "pause",
-        "next": "wait",
+        "kind": "blocked",
+        "next": "decide",
         "parents": [
-          "87270438c5b64ad0a978eec429d74b5d8f5d4f9bb87234a61bd8543a65cbd257"
+          "eadd9da12942e1b7dddb60770b98a0de0d52088c2a5af568ce3ba1186390d9a8"
         ],
-        "reason": "dependency",
+        "reason": "scope",
         "result": "hold",
         "stage": "REVIEW",
         "task": "L2",
         "v": 1
       },
-      "total": 2
+      "total": 3
     },
     "L3": {
       "alerts": [],
