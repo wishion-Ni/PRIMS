@@ -1,29 +1,31 @@
 {
-  "events": 1960,
+  "events": 1963,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
-      "alerts": [],
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "b6390229122cd09f59f13c8fb1fa996c141241e316a6a311d3fea2a61e48edd0"
+        "a04f55a53a7eac5dad4b35027a41af8c3881dbfde03e32e380ecfb83d5e4ad76"
       ],
       "last": {
-        "at": "2027-01-02T08:58:48Z",
+        "at": "2027-01-02T09:01:09Z",
         "by": "CONTROL",
-        "evidence": "receipt",
+        "evidence": "decision",
         "focus": "integration",
-        "kind": "receipt",
-        "next": "review",
+        "kind": "decision",
+        "next": "wait",
         "parents": [
-          "53c8b1dd86619a05725ad82cf14006e964bd924e7fad33d58c45925cfee08c19"
+          "7c5dd49b26afccf83f25734187d0e1e3d0813590d3651c3651229584b55b38b1"
         ],
-        "reason": "none",
-        "result": "received",
+        "reason": "dependency",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 608
+      "total": 610
     },
     "D34-C": {
       "alerts": [
@@ -259,17 +261,17 @@
         "有未解除阻断，核对下一步"
       ],
       "heads": [
-        "4525833f457693788f437e0acff304b119c520d5c4e4a336ffb98004e7da0464"
+        "696dbef9e978c42cfac018d9d725fabbcb7bc6dbd53f635dd1c09ddfeb4b1d4a"
       ],
       "last": {
-        "at": "2027-01-02T08:32:04Z",
+        "at": "2027-01-02T09:01:18Z",
         "by": "CONTROL",
         "evidence": "decision",
         "focus": "integration",
         "kind": "handoff",
         "next": "wait",
         "parents": [
-          "e931bffee536526a921482fdccf8fa24ae79f1a668e85efb2c557d9597e04629"
+          "4525833f457693788f437e0acff304b119c520d5c4e4a336ffb98004e7da0464"
         ],
         "reason": "permission",
         "result": "hold",
@@ -277,7 +279,7 @@
         "task": "R1",
         "v": 1
       },
-      "total": 74
+      "total": 75
     },
     "R2": {
       "alerts": [],
