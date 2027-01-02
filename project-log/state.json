@@ -1,5 +1,5 @@
 {
-  "events": 1893,
+  "events": 1895,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -255,27 +255,29 @@
       "total": 32
     },
     "R1": {
-      "alerts": [],
+      "alerts": [
+        "有未解除阻断，核对下一步"
+      ],
       "heads": [
-        "a62f761995bc09bda37b8fbe7354a097cb01d59c739d626fd123d4a202818ff0"
+        "548506f3f010dc894bb0b5d18624750680cb4beb4eb74e830aeb11d24d0072b5"
       ],
       "last": {
-        "at": "2027-01-02T06:44:28Z",
+        "at": "2027-01-02T06:46:01Z",
         "by": "CONTROL",
-        "evidence": "receipt",
+        "evidence": "decision",
         "focus": "integration",
-        "kind": "receipt",
-        "next": "review",
+        "kind": "handoff",
+        "next": "integrate",
         "parents": [
-          "647c3b56b829591851474d31294f19a934a95b54dcae6e0e9999eaa1fc140ea9"
+          "0eb569e6f489b38f3e6d36045c9bb58fefdbc8b8f091fff8b7f626372253d7ea"
         ],
-        "reason": "none",
-        "result": "received",
+        "reason": "dependency",
+        "result": "hold",
         "stage": "REVIEW",
         "task": "R1",
         "v": 1
       },
-      "total": 57
+      "total": 59
     },
     "R2": {
       "alerts": [],
