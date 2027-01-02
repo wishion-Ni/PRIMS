@@ -1,21 +1,21 @@
 {
-  "events": 1996,
+  "events": 1998,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
       "alerts": [],
       "heads": [
-        "1b1b962dc4e9966fd5df134139f38b55a2f85f88efd9ca8d6dd4d3ed4e6d05e5"
+        "e307a02acf78bcffb711c9f4559696b420ceabe066d11b0dcba1c36879c0142a"
       ],
       "last": {
-        "at": "2027-01-02T09:52:01Z",
+        "at": "2027-01-02T09:54:09Z",
         "by": "CONTROL",
-        "evidence": "test",
+        "evidence": "decision",
         "focus": "integration",
-        "kind": "check",
-        "next": "review",
+        "kind": "decision",
+        "next": "integrate",
         "parents": [
-          "00314c72bea0d2698152d8c8918ae03714080354a912b7b9bf6aadb9df16609a"
+          "1b1b962dc4e9966fd5df134139f38b55a2f85f88efd9ca8d6dd4d3ed4e6d05e5"
         ],
         "reason": "none",
         "result": "verified",
@@ -23,7 +23,7 @@
         "task": "D34",
         "v": 1
       },
-      "total": 624
+      "total": 625
     },
     "D34-C": {
       "alerts": [
@@ -53,25 +53,25 @@
     "D34-J": {
       "alerts": [],
       "heads": [
-        "cbe4f7c75b78affed47152245e781688dcb8dd8627f9a571d38def0d40da2506"
+        "32528b23799a1780d80dca05639b1befc5ce4dde021602535eaa34536f9d9c8b"
       ],
       "last": {
-        "at": "2027-01-02T09:52:04Z",
+        "at": "2027-01-02T09:54:06Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "receipt",
         "focus": "integration",
-        "kind": "assigned",
+        "kind": "receipt",
         "next": "review",
         "parents": [
-          "e16ab648581eebdaf8ab752b5c65acce9c080f49f6f2a5894951c23178a37856"
+          "cbe4f7c75b78affed47152245e781688dcb8dd8627f9a571d38def0d40da2506"
         ],
         "reason": "none",
-        "result": "pending",
+        "result": "received",
         "stage": "REVIEW",
         "task": "D34-J",
         "v": 1
       },
-      "total": 257
+      "total": 258
     },
     "D34-P": {
       "alerts": [],
