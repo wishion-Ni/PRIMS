@@ -1,5 +1,5 @@
 {
-  "events": 2203,
+  "events": 2205,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
@@ -53,25 +53,25 @@
     "D34-J": {
       "alerts": [],
       "heads": [
-        "ba81286d0dca08ea533005e6e9f9a66eb22231be3470ac36fe700ea6f184383d"
+        "15bc9991aadd41db2bcf8f43c9a598c8a65dc4d916d620a9c89e24bf57511197"
       ],
       "last": {
-        "at": "2027-01-02T14:51:23Z",
+        "at": "2027-01-02T14:54:04Z",
         "by": "CONTROL",
-        "evidence": "test",
+        "evidence": "receipt",
         "focus": "integration",
-        "kind": "progress",
+        "kind": "receipt",
         "next": "review",
         "parents": [
-          "3415832b2cce4d5dd5b536e105d2147a4fc97922d922b25433ad466a2eb6791d"
+          "ba81286d0dca08ea533005e6e9f9a66eb22231be3470ac36fe700ea6f184383d"
         ],
         "reason": "none",
-        "result": "verified",
+        "result": "received",
         "stage": "REVIEW",
         "task": "D34-J",
         "v": 1
       },
-      "total": 287
+      "total": 288
     },
     "D34-P": {
       "alerts": [],
@@ -99,25 +99,25 @@
     "D34-Q": {
       "alerts": [],
       "heads": [
-        "0ecb2be7d5732c3f36b325d41c8561cdaefde8939326838b0d51c6fef40df95a"
+        "f45a70dae92b6171d49178ea76043cdafa29cd9aab9788ce1af4c3e2eb951bf2"
       ],
       "last": {
-        "at": "2027-01-02T14:51:28Z",
+        "at": "2027-01-02T14:54:08Z",
         "by": "CONTROL",
-        "evidence": "test",
+        "evidence": "receipt",
         "focus": "integration",
-        "kind": "progress",
+        "kind": "receipt",
         "next": "review",
         "parents": [
-          "ab890f4e34655d3f5abb3237824d5f9869c9f7cbf6eac50eccd42f3ac91c9232"
+          "0ecb2be7d5732c3f36b325d41c8561cdaefde8939326838b0d51c6fef40df95a"
         ],
         "reason": "none",
-        "result": "verified",
+        "result": "received",
         "stage": "REVIEW",
         "task": "D34-Q",
         "v": 1
       },
-      "total": 201
+      "total": 202
     },
     "D34-R": {
       "alerts": [
