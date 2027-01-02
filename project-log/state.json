@@ -1,31 +1,29 @@
 {
-  "events": 1975,
+  "events": 1977,
   "evidence_level": "reports_only",
   "nodes": {
     "D34": {
-      "alerts": [
-        "有未解除阻断，核对下一步"
-      ],
+      "alerts": [],
       "heads": [
-        "2c70d92bbc3f81b898ab35cf39741c106f41340de8f8a50b079ce133e93b8a46"
+        "59c8cd00a1559f57d6c6e707864cb67aea400117dead3f2a655d23f3d984793f"
       ],
       "last": {
-        "at": "2027-01-02T09:11:32Z",
+        "at": "2027-01-02T09:13:56Z",
         "by": "CONTROL",
-        "evidence": "receipt",
+        "evidence": "source",
         "focus": "integration",
-        "kind": "blocked",
-        "next": "build",
+        "kind": "progress",
+        "next": "test",
         "parents": [
-          "a9c0fa3c4b2abfa8178b06f0b3062948909e0c75bb8910f5a7968850988166d6"
+          "2c70d92bbc3f81b898ab35cf39741c106f41340de8f8a50b079ce133e93b8a46"
         ],
-        "reason": "unexpected",
-        "result": "hold",
+        "reason": "none",
+        "result": "advanced",
         "stage": "REVIEW",
         "task": "D34",
         "v": 1
       },
-      "total": 615
+      "total": 616
     },
     "D34-C": {
       "alerts": [
@@ -55,25 +53,25 @@
     "D34-J": {
       "alerts": [],
       "heads": [
-        "a2d6a5f6da1f7c391e25cc5962fddf5a572523484194406571d7720ea9e859cb"
+        "8f09fe38c2706d5e6bb4be46ae276dee5a7ea726490c5f684ed2cfb8755e3df7"
       ],
       "last": {
-        "at": "2027-01-02T09:09:59Z",
+        "at": "2027-01-02T09:13:53Z",
         "by": "CONTROL",
-        "evidence": "source",
+        "evidence": "receipt",
         "focus": "integration",
-        "kind": "assigned",
+        "kind": "receipt",
         "next": "review",
         "parents": [
-          "6979c3df0985e4e33724f7373579b3c804cbc4dc7b5654d3e0c370fe76c7ffe8"
+          "a2d6a5f6da1f7c391e25cc5962fddf5a572523484194406571d7720ea9e859cb"
         ],
         "reason": "none",
-        "result": "pending",
+        "result": "received",
         "stage": "REVIEW",
         "task": "D34-J",
         "v": 1
       },
-      "total": 253
+      "total": 254
     },
     "D34-P": {
       "alerts": [],
